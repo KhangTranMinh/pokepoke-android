@@ -16,6 +16,8 @@ import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 
+private const val MASK = DebugNetworkInterceptor.MASK
+
 class DebugNetworkInterceptorTest {
 
     private val server = MockWebServer()
@@ -75,6 +77,121 @@ class DebugNetworkInterceptorTest {
         assertEquals("text/plain", request["Accept"])
         assertEquals(DebugNetworkInterceptor.MASK, entry.responseHeaders.toMap()["Set-Cookie"])
         assertTrue(entry.requestHeaders.none { "secret" in it.second })
+    }
+
+    private fun json(path: String, body: String) = Request.Builder()
+        .url(server.url(path))
+        .post(body.toRequestBody("application/json".toMediaType()))
+        .build()
+
+    private fun enqueueJson(body: String) = server.enqueue(
+        MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build(),
+    )
+
+    /** Sends [requestBody] and returns the entry, after checking that both sides got the real bytes. */
+    private fun exchange(path: String, requestBody: String, responseBody: String): NetworkLogEntry {
+        enqueueJson(responseBody)
+
+        val received = call(json(path, requestBody))
+
+        assertEquals(responseBody, received)
+        assertEquals(requestBody, server.takeRequest().body?.utf8())
+        return store.entries.value.first()
+    }
+
+    @Test
+    fun `masks the tokens of a login response and keeps the expiry times`() {
+        val entry = exchange(
+            "/v1/auth/google",
+            """{"idToken":"google-secret"}""",
+            """{"status":"authenticated","session":{"accessToken":"a-secret","accessTokenExpiresAt":"2026-12-22T10:00:00Z",""" +
+                """"refreshToken":"r-secret","refreshTokenExpiresAt":"2027-01-22T10:00:00Z"},"user":{"id":"u1"}}""",
+        )
+
+        assertEquals("""{"idToken":"$MASK"}""", entry.requestBody)
+        assertEquals(
+            """{"status":"authenticated","session":{"accessToken":"$MASK","accessTokenExpiresAt":"2026-12-22T10:00:00Z",""" +
+                """"refreshToken":"$MASK","refreshTokenExpiresAt":"2027-01-22T10:00:00Z"},"user":{"id":"u1"}}""",
+            entry.responseBody,
+        )
+    }
+
+    @Test
+    fun `masks the refresh token sent to refresh and the new pair it returns`() {
+        val entry = exchange(
+            "/v1/auth/refresh",
+            """{"refreshToken":"old-secret"}""",
+            """{"session":{"accessToken":"a-secret","refreshToken":"r-secret"}}""",
+        )
+
+        assertEquals("""{"refreshToken":"$MASK"}""", entry.requestBody)
+        assertEquals("""{"session":{"accessToken":"$MASK","refreshToken":"$MASK"}}""", entry.responseBody)
+    }
+
+    @Test
+    fun `masks the refresh token sent to logout`() {
+        val entry = exchange("/v1/auth/logout", """{"refreshToken":"r-secret"}""", "")
+
+        assertEquals("""{"refreshToken":"$MASK"}""", entry.requestBody)
+    }
+
+    @Test
+    fun `masks tokens at any depth with any whitespace and escaped characters`() {
+        val body = """[{"a":{"b":[{"accessToken"  :
+            	"se\"cr\\et\u0041\/x" , "name":"n"}]}},{"idToken" : ""}]"""
+
+        val entry = exchange("/nested", body, body)
+
+        val expected = """[{"a":{"b":[{"accessToken"  :
+            	"$MASK" , "name":"n"}]}},{"idToken" : "$MASK"}]"""
+        assertEquals(expected, entry.requestBody)
+        assertEquals(expected, entry.responseBody)
+    }
+
+    @Test
+    fun `masks a value that is cut off before its closing quote`() {
+        listOf("\"half-a-secr", "\"half\\\"secr", "\"half-a-secr\\", "\"").forEach { cut ->
+            val body = """{"id":1,"refreshToken":$cut"""
+
+            val entry = exchange("/cut", body, body)
+
+            assertEquals("""{"id":1,"refreshToken":"$MASK""", entry.requestBody)
+            assertEquals("""{"id":1,"refreshToken":"$MASK""", entry.responseBody)
+        }
+    }
+
+    @Test
+    fun `masks a very long value full of escapes`() {
+        val body = """{"accessToken":"${"a\\/".repeat(50_000)}"}"""
+
+        val entry = exchange("/long", body, body)
+
+        assertEquals("""{"accessToken":"$MASK"}""", entry.responseBody)
+    }
+
+    @Test
+    fun `masks the tokens of a request whose call fails`() {
+        val request = json("/v1/auth/refresh", """{"refreshToken":"r-secret"}""")
+        server.close()
+
+        try {
+            call(request)
+            fail("expected an IOException")
+        } catch (_: IOException) {
+        }
+
+        assertEquals("""{"refreshToken":"$MASK"}""", store.entries.value.single().requestBody)
+    }
+
+    @Test
+    fun `leaves a body without token values untouched`() {
+        val body = """{"name":"pikachu","token":"t","accessTokenExpiresAt":"x","refreshToken":null,""" +
+            """"note":"send \"idToken\": \"here\"","keys":["accessToken"]}"""
+
+        val entry = exchange("/pokemon", body, body)
+
+        assertEquals(body, entry.requestBody)
+        assertEquals(body, entry.responseBody)
     }
 
     @Test

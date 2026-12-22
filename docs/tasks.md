@@ -356,3 +356,5 @@
 - [x] **T30b — Network log của debug luôn nằm trong cùng (task chèn thêm theo yêu cầu).** Thứ tự của `@AppInterceptors Set<Interceptor>` thay đổi giữa các lần mở app (`HashSet`) nên có lúc log chỉ thấy kết quả cuối, mất `401` và lần gửi đầu. Đọc contracts.md §2.1.
   - `:core:network` thêm qualifier `@NetworkObservers` (chỉ quan sát, luôn thêm sau mọi `@AppInterceptors`); `DebugNetworkInterceptor` chuyển sang set này. Không đổi logic refresh.
   DoD: lệnh "Giống CI" xanh; test observer thấy cả hai lần gửi; test đồ thị Hilt thật có network log ở trong cùng.
+- [x] **T30d — Che token trong body của network log debug (task chèn thêm theo yêu cầu).** Đọc screens.md §8. `accessToken`, `refreshToken`, `idToken` hiện `••••`; dữ liệu gửi / nhận thật không đổi.
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh.
