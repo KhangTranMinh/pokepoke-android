@@ -432,6 +432,7 @@ Ngoại lệ: `testFixtures(project(X))` được tính như phụ thuộc vào 
 - `src/test/resources/robolectric.properties`: `sdk=36` (nếu Robolectric 4.18.1 báo không hỗ trợ, dùng mức cao nhất được hỗ trợ) và `graphicsMode=NATIVE`.
 - Ghi ảnh: `./gradlew recordRoborazziDebug`; kiểm tra: `./gradlew verifyRoborazziDebug`. Ảnh commit vào `src/test/screenshots/` của từng module.
 - Thiết bị mặc định: `@Config(qualifiers = "w411dp-h891dp-xxhdpi")`; ảnh tablet/foldable mở: `w841dp-h701dp-xhdpi`.
+- Ảnh từ mạng trong dữ liệu mẫu (preview + screenshot test): để url rỗng / null, hoặc cố định trạng thái bằng `LocalAsyncImagePreviewHandler` (kèm `LocalInspectionMode`). Request Coil thật chạy trên thread nền mà test không chờ, nên ảnh chụp lúc được lúc không (T30f).
 
 ## 8. `gradle.properties`
 

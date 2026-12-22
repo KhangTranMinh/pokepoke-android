@@ -25,6 +25,7 @@ import coil3.request.ErrorResult
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -91,6 +92,22 @@ class RemoteImageBackgroundTest {
         setContent { Subject(transparentImage(), null) }
         waitForIdle()
         assertEquals(placeholder.toArgb(), cornerColor())
+    }
+
+    @Test
+    fun `a blank url shows the placeholder without starting a request`() = runComposeUiTest {
+        var requests = 0
+        val counting = AsyncImagePreviewHandler { _, _ ->
+            requests++
+            AsyncImagePainter.State.Loading(painter = null)
+        }
+        setContent { Subject(counting, "") }
+        waitForIdle()
+        assertEquals(0, requests)
+        assertEquals(placeholder.toArgb(), cornerColor())
+        val pixels = onNodeWithTag(TAG).captureToImage().toPixelMap()
+        val iconDrawn = (0 until pixels.width).any { pixels[it, pixels.height / 2].toArgb() != placeholder.toArgb() }
+        assertTrue("the Pokéball icon is drawn", iconDrawn)
     }
 
     private companion object {

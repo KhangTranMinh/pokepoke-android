@@ -362,3 +362,5 @@
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh.
 - [x] **T30e — `:konsist` kiểm tra mỗi use case một file (task chèn thêm theo yêu cầu).** layers.md §5 luật 12.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh.
+- [x] **T30f — Screenshot test chạy ổn định (task chèn thêm theo yêu cầu).** `RemoteImage` không tạo request Coil cho url rỗng; build.md §7.
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh; chạy lặp `verifyRoborazziDebug` của `:feature:home:impl` dưới tải CPU không lỗi.

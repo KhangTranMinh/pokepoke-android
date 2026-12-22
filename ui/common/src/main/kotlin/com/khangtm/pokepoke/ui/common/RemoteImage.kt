@@ -17,9 +17,12 @@ import coil3.compose.AsyncImagePainter
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
 
 /**
- * Coil image. While loading, on error and when [url] is null the background is `surfaceContainerHigh`; on error or
- * when [url] is null a Pokéball icon (color `outline`) is shown in the center. Once the image is loaded there is no
- * background (the backend's images are transparent PNGs, a box behind them looks wrong).
+ * Coil image. While loading, on error and when [url] is null or blank the background is `surfaceContainerHigh`; on
+ * error or when [url] is null or blank a Pokéball icon (color `outline`) is shown in the center. Once the image is
+ * loaded there is no background (the backend's images are transparent PNGs, a box behind them looks wrong).
+ *
+ * A blank [url] starts no request: it could only fail, and Coil reports that failure from a background thread that
+ * screenshot tests do not wait for, so the icon would be missing from some captures.
  */
 @Composable
 fun RemoteImage(
@@ -28,15 +31,16 @@ fun RemoteImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
 ) {
-    var failed by remember(url) { mutableStateOf(false) }
-    var loaded by remember(url) { mutableStateOf(false) }
+    val model = url?.takeUnless { it.isBlank() }
+    var failed by remember(model) { mutableStateOf(false) }
+    var loaded by remember(model) { mutableStateOf(false) }
     Box(
-        modifier = if (url != null && loaded) modifier else modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = if (model != null && loaded) modifier else modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
-        if (url != null) {
+        if (model != null) {
             AsyncImage(
-                model = url,
+                model = model,
                 contentDescription = contentDescription,
                 modifier = Modifier.matchParentSize(),
                 contentScale = contentScale,
@@ -46,7 +50,7 @@ fun RemoteImage(
                 },
             )
         }
-        if (url == null || failed) {
+        if (model == null || failed) {
             Icon(
                 imageVector = PokeIcons.Pokeball,
                 contentDescription = null,
