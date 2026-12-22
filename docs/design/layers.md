@@ -138,6 +138,7 @@ internal class PokemonRepositoryImpl @Inject constructor(        // :business:da
 }
 ```
 
+- **Mỗi use case một file**, tên file theo use case: interface + `Impl` cùng module thì ở chung `XxxUseCase.kt` (interface trước); interface ở `:feature:*:api` mà `Impl` ở `:impl` thì `XxxUseCase.kt` (api) + `XxxUseCaseImpl.kt` (impl). Kiểu / hằng số là kết quả hoặc tham số của riêng một use case nằm cùng file đó. Test: `XxxUseCaseTest.kt`, fake / fixture dùng chung nằm ở file hỗ trợ của package.
 - Use case chỉ đọc lại dữ liệu (pass-through) **vẫn phải có** — ViewModel không bao giờ gọi Repository.
 - Use case đọc một lần từ Flow: `repository.observeX().first().toAppResult()`.
 - Fake để test:
