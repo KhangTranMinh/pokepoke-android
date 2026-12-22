@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.feature.push.impl.permission
+package com.khangtm.pokepoke.feature.push.impl.presentation.permission
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

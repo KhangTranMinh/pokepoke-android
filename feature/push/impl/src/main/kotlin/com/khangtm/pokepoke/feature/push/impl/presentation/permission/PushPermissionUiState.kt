@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.feature.push.impl.permission
+package com.khangtm.pokepoke.feature.push.impl.presentation.permission
 
 internal data class PushPermissionUiState(
     /** True from the decision to ask until the user answered: the Composable shows the system dialog while it is true. */

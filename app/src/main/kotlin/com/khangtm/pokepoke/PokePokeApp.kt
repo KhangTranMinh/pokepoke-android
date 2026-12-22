@@ -9,12 +9,12 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
-import com.khangtm.pokepoke.feature.main.impl.MainShell
+import com.khangtm.pokepoke.feature.main.impl.presentation.main.MainShell
+import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 
 /**
  * Root composable of [MainActivity]: theme, shell (bottom bar / rail) and the `NavDisplay` showing

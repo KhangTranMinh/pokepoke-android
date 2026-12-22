@@ -12,7 +12,7 @@ import com.khangtm.pokepoke.feature.push.impl.domain.ShouldRequestNotificationPe
 import com.khangtm.pokepoke.feature.push.impl.domain.ShouldRequestNotificationPermissionUseCaseImpl
 import com.khangtm.pokepoke.feature.push.impl.notification.CoilNotificationImageLoader
 import com.khangtm.pokepoke.feature.push.impl.notification.NotificationImageLoader
-import com.khangtm.pokepoke.feature.push.impl.permission.PushPermissionShellEffect
+import com.khangtm.pokepoke.feature.push.impl.presentation.permission.PushPermissionShellEffect
 import com.khangtm.pokepoke.feature.push.impl.topic.FirebasePushTopicSubscriber
 import dagger.Binds
 import dagger.Module

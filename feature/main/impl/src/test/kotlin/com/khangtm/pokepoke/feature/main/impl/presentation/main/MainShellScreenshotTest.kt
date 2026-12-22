@@ -1,9 +1,9 @@
-package com.khangtm.pokepoke.feature.main.impl
+package com.khangtm.pokepoke.feature.main.impl.presentation.main
 
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.core.testing.runComposeScreenshotLightDark
+import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

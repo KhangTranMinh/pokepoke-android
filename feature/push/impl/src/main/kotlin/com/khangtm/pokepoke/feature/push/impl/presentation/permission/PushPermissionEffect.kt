@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.feature.push.impl.permission
+package com.khangtm.pokepoke.feature.push.impl.presentation.permission
 
 import android.Manifest
 import android.content.pm.PackageManager
