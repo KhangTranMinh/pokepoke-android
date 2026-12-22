@@ -356,6 +356,8 @@
 - [x] **T30b — Network log của debug luôn nằm trong cùng (task chèn thêm theo yêu cầu).** Thứ tự của `@AppInterceptors Set<Interceptor>` thay đổi giữa các lần mở app (`HashSet`) nên có lúc log chỉ thấy kết quả cuối, mất `401` và lần gửi đầu. Đọc contracts.md §2.1.
   - `:core:network` thêm qualifier `@NetworkObservers` (chỉ quan sát, luôn thêm sau mọi `@AppInterceptors`); `DebugNetworkInterceptor` chuyển sang set này. Không đổi logic refresh.
   DoD: lệnh "Giống CI" xanh; test observer thấy cả hai lần gửi; test đồ thị Hilt thật có network log ở trong cùng.
+- [x] **T30c — Lint không còn crash ngẫu nhiên (task chèn thêm theo yêu cầu).** Lint phân tích test lấy cả thư mục module làm source root nên đọc code sinh của variant khác đang được ghi lại. `build-logic` xếp các phân tích này sau các task sinh code (build.md §9a).
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh; vòng lặp tái hiện 0 lần fail (trước khi sửa: 3/10).
 - [x] **T30d — Che token trong body của network log debug (task chèn thêm theo yêu cầu).** Đọc screens.md §8. `accessToken`, `refreshToken`, `idToken` hiện `••••`; dữ liệu gửi / nhận thật không đổi.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh.
 - [x] **T30e — `:konsist` kiểm tra mỗi use case một file (task chèn thêm theo yêu cầu).** layers.md §5 luật 12.

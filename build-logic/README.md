@@ -9,7 +9,7 @@ config theo môi trường do plugin cấu hình. File này tự đọc hiểu �
 | Plugin id | Áp dụng / cấu hình |
 |---|---|
 | `pokepoke.android.application` | `com.android.application`; SDK + JVM toolchain từ catalog; `versionName` / `versionCode` từ `version.properties`; build type `debug` (`-debug`) và `release` (R8 bật); flavor `dev` / `qa` / `stg` / `prod`; signing; `BuildConfig` + manifest placeholder từ `configs/env/`; task `verifyModuleDependencies`, `verifyReleaseHasNoDebugTool` |
-| `pokepoke.android.library` | `com.android.library`; SDK + JVM; test dependency chung (junit, mockk, turbine, coroutines-test, robolectric, androidx-test-junit + module trong `[library].testImplementation`); áp `pokepoke.kover`; task `verifyModuleDependencies` |
+| `pokepoke.android.library` | `com.android.library`; SDK + JVM; test dependency chung (junit, mockk, turbine, coroutines-test, robolectric, androidx-test-junit + module trong `[library].testImplementation`); áp `pokepoke.kover`; task `verifyModuleDependencies`; lint phân tích test chạy sau các task sinh code (cả `application`, tránh lint crash ngẫu nhiên) |
 | `pokepoke.android.compose` | Compose compiler plugin + `buildFeatures.compose`; Compose BOM, ui, foundation, material3, icons, tooling; Roborazzi (ảnh vào `src/test/screenshots`) |
 | `pokepoke.android.feature.api` | `pokepoke.android.library` + test fixtures; `api` các module trong `[feature.api]` + coroutines-core |
 | `pokepoke.android.feature.impl` | `pokepoke.android.library` + `pokepoke.android.compose` + `pokepoke.hilt`; `implementation` các module trong `[feature.impl]` + lifecycle, Navigation 3, Material3 Adaptive; test fixtures của `[feature.impl].testFixtures` |
