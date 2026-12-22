@@ -17,11 +17,12 @@ internal fun createJson(): Json = Json {
     coerceInputValues = true
 }
 
-internal fun createOkHttpClient(interceptors: Set<Interceptor>): OkHttpClient =
+/** [observers] go after [interceptors], so they are innermost. Both are application interceptors. */
+internal fun createOkHttpClient(interceptors: Set<Interceptor>, observers: Set<Interceptor> = emptySet()): OkHttpClient =
     OkHttpClient.Builder()
         .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .apply { interceptors.forEach { addInterceptor(it) } }
+        .apply { (interceptors.toList() + observers).forEach { addInterceptor(it) } }
         .build()
 
 internal fun createRetrofit(baseUrl: String, client: OkHttpClient, json: Json): Retrofit =

@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.debugtool.di
 
-import com.khangtm.pokepoke.core.network.AppInterceptors
+import com.khangtm.pokepoke.core.network.NetworkObservers
 import com.khangtm.pokepoke.core.securestorage.api.SecureStorageFactory
 import com.khangtm.pokepoke.core.storage.api.KeyValueStoreFactory
 import com.khangtm.pokepoke.debugtool.network.DebugNetworkInterceptor
@@ -18,7 +18,7 @@ internal abstract class DebugToolModule {
 
     @Binds
     @IntoSet
-    @AppInterceptors
+    @NetworkObservers
     abstract fun bindNetworkInterceptor(impl: DebugNetworkInterceptor): Interceptor
 }
 

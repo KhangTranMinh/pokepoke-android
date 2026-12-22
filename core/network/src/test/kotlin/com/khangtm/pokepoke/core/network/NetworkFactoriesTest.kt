@@ -43,9 +43,10 @@ class NetworkFactoriesTest {
 
     private fun api(
         interceptors: Set<Interceptor> = emptySet(),
+        observers: Set<Interceptor> = emptySet(),
         client: (OkHttpClient) -> OkHttpClient = { it },
     ): SampleApi {
-        val okHttp = client(createOkHttpClient(interceptors))
+        val okHttp = client(createOkHttpClient(interceptors, observers))
         val retrofit = createRetrofit(server.url("/").toString(), okHttp, createJson())
         return ApiServiceFactoryImpl(retrofit).create()
     }
@@ -112,6 +113,28 @@ class NetworkFactoriesTest {
         val request = server.takeRequest()
         assertEquals("1", request.headers["X-A"])
         assertEquals("2", request.headers["X-B"])
+    }
+
+    @Test
+    fun `an observer sees every send of an interceptor that resends, with the headers it added`() {
+        server.enqueue(json("{}", code = 401))
+        server.enqueue(json("""{"id":1,"name":"a"}"""))
+        val resendOnce = Interceptor { chain ->
+            val request = chain.request().newBuilder().header("X-Added", "yes").build()
+            val response = chain.proceed(request)
+            if (response.code != 401) return@Interceptor response
+            response.close()
+            chain.proceed(request)
+        }
+        val seen = mutableListOf<Pair<String?, Int>>()
+        val observer = Interceptor { chain ->
+            chain.proceed(chain.request()).also { seen += chain.request().header("X-Added") to it.code }
+        }
+
+        val result = call(api(interceptors = setOf(resendOnce), observers = setOf(observer)))
+
+        assertEquals(DataResult.Success(SampleDto(id = 1, name = "a")), result)
+        assertEquals(listOf("yes" to 401, "yes" to 200), seen)
     }
 
     @Test

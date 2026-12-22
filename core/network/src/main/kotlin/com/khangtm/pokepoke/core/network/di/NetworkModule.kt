@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.core.network.di
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.AppInterceptors
 import com.khangtm.pokepoke.core.network.BaseUrl
+import com.khangtm.pokepoke.core.network.NetworkObservers
 import com.khangtm.pokepoke.core.network.ApiServiceFactoryImpl
 import com.khangtm.pokepoke.core.network.createJson
 import com.khangtm.pokepoke.core.network.createOkHttpClient
@@ -26,10 +27,15 @@ internal abstract class NetworkModule {
     @Binds
     abstract fun bindApiServiceFactory(impl: ApiServiceFactoryImpl): ApiServiceFactory
 
-    /** Empty by default; `:debugtool` (debug builds only) contributes with `@IntoSet`. */
+    /** Empty by default; other modules contribute with `@IntoSet`. */
     @Multibinds
     @AppInterceptors
     abstract fun interceptors(): Set<Interceptor>
+
+    /** Empty by default; `:debugtool` (dev / qa / stg only) contributes with `@IntoSet`. */
+    @Multibinds
+    @NetworkObservers
+    abstract fun observers(): Set<Interceptor>
 
     companion object {
         @Provides
@@ -38,8 +44,10 @@ internal abstract class NetworkModule {
 
         @Provides
         @Singleton
-        fun provideOkHttpClient(@AppInterceptors interceptors: Set<@JvmSuppressWildcards Interceptor>): OkHttpClient =
-            createOkHttpClient(interceptors)
+        fun provideOkHttpClient(
+            @AppInterceptors interceptors: Set<@JvmSuppressWildcards Interceptor>,
+            @NetworkObservers observers: Set<@JvmSuppressWildcards Interceptor>,
+        ): OkHttpClient = createOkHttpClient(interceptors, observers)
 
         @Provides
         @Singleton

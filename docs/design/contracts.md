@@ -144,8 +144,13 @@ package com.khangtm.pokepoke.core.network
 /** Base URL do :app cung cấp theo flavor: @Provides @BaseUrl fun provideBaseUrl(): String = BuildConfig.BASE_URL (từ configs/env/config.toml, build.md §4b) */
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class BaseUrl
 
-/** Interceptor bổ sung (vd. debugtool). Module khai báo @Multibinds Set<Interceptor> với qualifier này. */
+/** Interceptor bổ sung được phép sửa request / response (header chung, auth). Thứ tự giữa chúng không xác định nên không được phụ thuộc nhau.
+ *  Module khai báo @Multibinds Set<Interceptor> với qualifier này. */
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class AppInterceptors
+
+/** Interceptor chỉ quan sát traffic, không sửa (vd. network log của debugtool). Luôn thêm sau mọi @AppInterceptors (nằm trong cùng),
+ *  nên thấy từng request đúng như lúc gửi, kể cả lần gửi lại. Cũng có @Multibinds riêng. */
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class NetworkObservers
 
 interface ApiServiceFactory {
     fun <T : Any> create(service: Class<T>): T
@@ -167,7 +172,7 @@ fun interface HttpErrorCodeParser {
 }
 ```
 
-Cài đặt (`internal`): OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>`), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit với `asConverterFactory("application/json".toMediaType())`, `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
+Cài đặt (`internal`): OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>` rồi tới `@NetworkObservers Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit với `asConverterFactory("application/json".toMediaType())`, `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
 
 Header chung (T25a): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`). `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
 
@@ -814,6 +819,7 @@ fun interface HeartbeatStarter { fun start() }
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26) |
 | `Set<SessionCleaner>` | favourite |
 | `Set<SessionInitializer>` | favourite (T25d) |
-| `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), debugtool (chỉ debug) |
+| `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c) |
+| `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |
 
 Mỗi set đều có `@Multibinds` ở module impl của core tương ứng để set rỗng vẫn hợp lệ.

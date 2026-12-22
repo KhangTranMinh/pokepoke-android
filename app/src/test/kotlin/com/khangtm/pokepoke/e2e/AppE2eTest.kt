@@ -7,6 +7,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
@@ -15,6 +16,8 @@ import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
+import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,7 +26,17 @@ import org.junit.Test
 @HiltAndroidTest
 class AppE2eTest : E2eTest() {
 
+    @Inject lateinit var apiClient: OkHttpClient
+
     private val pikachuDetails = listOf(HomeNavKey, DetailsNavKey(25))
+
+    @Test
+    fun `the debug network log is the innermost interceptor of the API client, and absent from prod`() {
+        val names = apiClient.interceptors.map { it.javaClass.name }
+        val log = "com.khangtm.pokepoke.debugtool.network.DebugNetworkInterceptor"
+
+        if (BuildConfig.FLAVOR == "prod") assertTrue(log !in names) else assertEquals(log, names.last())
+    }
 
     @Test
     fun `first launch shows onboarding then Home with the list`() {
