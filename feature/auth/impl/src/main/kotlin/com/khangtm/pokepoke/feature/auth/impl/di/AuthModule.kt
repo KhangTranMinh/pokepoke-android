@@ -12,11 +12,16 @@ import com.khangtm.pokepoke.feature.auth.api.RefreshAccountUseCase
 import com.khangtm.pokepoke.feature.auth.api.RevokeSessionUseCase
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.auth.api.SessionInitializer
+import com.khangtm.pokepoke.feature.auth.api.SessionStartup
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthApi
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepositoryImpl
+import com.khangtm.pokepoke.feature.auth.impl.domain.ClearExpiredSessionUseCase
+import com.khangtm.pokepoke.feature.auth.impl.domain.ClearExpiredSessionUseCaseImpl
 import com.khangtm.pokepoke.feature.auth.impl.domain.ClearSessionLocallyUseCase
 import com.khangtm.pokepoke.feature.auth.impl.domain.ClearSessionLocallyUseCaseImpl
+import com.khangtm.pokepoke.feature.auth.impl.domain.DiscardLegacySessionUseCase
+import com.khangtm.pokepoke.feature.auth.impl.domain.DiscardLegacySessionUseCaseImpl
 import com.khangtm.pokepoke.feature.auth.impl.domain.GetSessionsUseCaseImpl
 import com.khangtm.pokepoke.feature.auth.impl.domain.LoginUseCase
 import com.khangtm.pokepoke.feature.auth.impl.domain.LoginUseCaseImpl
@@ -24,6 +29,7 @@ import com.khangtm.pokepoke.feature.auth.impl.domain.LogoutUseCaseImpl
 import com.khangtm.pokepoke.feature.auth.impl.domain.ObserveAuthStateUseCaseImpl
 import com.khangtm.pokepoke.feature.auth.impl.domain.RefreshAccountUseCaseImpl
 import com.khangtm.pokepoke.feature.auth.impl.domain.RevokeSessionUseCaseImpl
+import com.khangtm.pokepoke.feature.auth.impl.domain.SessionStartupImpl
 import com.khangtm.pokepoke.feature.auth.impl.google.CredentialManagerGoogleIdTokenSource
 import com.khangtm.pokepoke.feature.auth.impl.google.GoogleIdTokenSource
 import com.khangtm.pokepoke.feature.auth.impl.google.GoogleWebClientId
@@ -68,6 +74,15 @@ internal abstract class AuthBindingsModule {
     @Binds
     abstract fun bindClearSessionLocally(impl: ClearSessionLocallyUseCaseImpl): ClearSessionLocallyUseCase
 
+    @Binds
+    abstract fun bindClearExpiredSession(impl: ClearExpiredSessionUseCaseImpl): ClearExpiredSessionUseCase
+
+    @Binds
+    abstract fun bindDiscardLegacySession(impl: DiscardLegacySessionUseCaseImpl): DiscardLegacySessionUseCase
+
+    @Binds
+    abstract fun bindSessionStartup(impl: SessionStartupImpl): SessionStartup
+
     /** Empty set so logout works while no module contributes a cleaner (favourite does from T18). */
     @Multibinds
     abstract fun sessionCleaners(): Set<SessionCleaner>
@@ -80,7 +95,7 @@ internal abstract class AuthBindingsModule {
     @IntoSet
     abstract fun bindInterceptor(impl: AuthInterceptor): NavigationInterceptor
 
-    /** `Authorization: Bearer` + 401 handling on every backend request (T25c). */
+    /** `Authorization: Bearer`, token refresh and 401 handling on every backend request (T25c, T30). */
     @Binds
     @IntoSet
     @AppInterceptors

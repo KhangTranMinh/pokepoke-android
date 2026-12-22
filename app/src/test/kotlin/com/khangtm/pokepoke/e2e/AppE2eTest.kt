@@ -196,6 +196,20 @@ class AppE2eTest : E2eTest() {
     }
 
     @Test
+    fun `an expired access token is refreshed and the favourites still show`() {
+        backend.favouriteIds += 25
+        backend.expireAccessTokenOnce = true
+        markOnboardingSeen()
+        seedSession()
+        launch(deepLink("favourite"))
+
+        waitForText("Pikachu")
+
+        assertEquals(1, backend.calls.count { it == "POST /v1/auth/refresh" })
+        assertTrue(backend.calls.count { it == "GET /v1/me/favourites" } >= 2)
+    }
+
+    @Test
     fun `removing a favourite in the Favourite tab is sent to the server`() {
         backend.favouriteIds += 25
         markOnboardingSeen()

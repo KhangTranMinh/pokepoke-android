@@ -5,7 +5,7 @@
 ## Tính năng
 
 - **Onboarding**: chỉ hiện lần đầu sau khi cài.
-- **Đăng nhập Google** (Credential Manager) qua backend; session token lưu ở secure storage và gắn vào mọi request (`Authorization: Bearer`). App không bắt đăng nhập ngay khi mở.
+- **Đăng nhập Google** (Credential Manager) qua backend; access token (JWT, 15 phút) và refresh token lưu ở secure storage; access token gắn vào mọi request (`Authorization: Bearer`) và tự được refresh khi hết hạn. App không bắt đăng nhập ngay khi mở.
 - **Home**: danh sách Pokémon phân trang (20 item mỗi lần), tìm kiếm gần đúng (fuzzy).
 - **Details**: thông tin, hình ảnh, kỹ năng, chuỗi tiến hóa; nút add / remove favourite.
 - **Favourite**: danh sách đã thích, có nút remove. Lưu trên server theo tài khoản (đăng nhập máy khác / cài lại vẫn thấy), máy giữ bản cache để xem offline.

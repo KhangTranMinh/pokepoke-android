@@ -4,6 +4,7 @@ import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.ApplicationScope
 import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
+import com.khangtm.pokepoke.core.common.IoDispatcher
 import com.khangtm.pokepoke.core.common.map
 import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState
@@ -16,8 +17,10 @@ import com.khangtm.pokepoke.feature.auth.api.RevokeSessionUseCase
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.auth.api.SessionInitializer
+import com.khangtm.pokepoke.feature.auth.api.SessionStartup
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -76,7 +79,7 @@ internal class ObserveAuthStateUseCaseImpl @Inject constructor(
 
 /**
  * Ends the session on this device only: clears it first, then every cleaner; keeps going after an error and returns
- * the first one. Used by logout and when the backend answers `401` to a request with the token (T25c).
+ * the first one. Used by logout.
  */
 internal fun interface ClearSessionLocallyUseCase {
     suspend operator fun invoke(): AppResult<Unit>
@@ -92,11 +95,67 @@ internal class ClearSessionLocallyUseCaseImpl @Inject constructor(
      * left as soon as the session is gone); half a logout would leave the user's data on the device.
      */
     override suspend fun invoke(): AppResult<Unit> = withContext(NonCancellable) {
-        val results = buildList {
-            add(repository.clearSession().toAppResult())
-            cleaners.forEach { add(it.clear()) }
+        cleaners.clearAll(repository.clearSession().toAppResult())
+    }
+}
+
+/** Runs every cleaner and returns the first error, [sessionResult] included. */
+private suspend fun Set<SessionCleaner>.clearAll(sessionResult: AppResult<Unit>): AppResult<Unit> {
+    val results = listOf(sessionResult) + map { it.clear() }
+    return results.filterIsInstance<AppResult.Failure>().firstOrNull() ?: AppResult.Success(Unit)
+}
+
+/**
+ * The server ended the session (`401`, T25c / T30): like [ClearSessionLocallyUseCase], but does nothing when the user
+ * has signed in again in the meantime.
+ */
+internal fun interface ClearExpiredSessionUseCase {
+    suspend operator fun invoke(): AppResult<Unit>
+}
+
+internal class ClearExpiredSessionUseCaseImpl @Inject constructor(
+    private val repository: AuthRepository,
+    private val cleaners: @JvmSuppressWildcards Set<SessionCleaner>,
+) : ClearExpiredSessionUseCase {
+
+    override suspend fun invoke(): AppResult<Unit> = withContext(NonCancellable) {
+        val cleared = repository.clearExpiredSession()
+        if (cleared == DataResult.Success(false)) {
+            AppResult.Success(Unit)
+        } else {
+            cleaners.clearAll(cleared.toAppResult().map { })
         }
-        results.filterIsInstance<AppResult.Failure>().firstOrNull() ?: AppResult.Success(Unit)
+    }
+}
+
+/**
+ * The app was upgraded from a version with a single session token (T30): the backend no longer accepts it, so that
+ * session is removed and every cleaner runs, once, without any API call. Does nothing otherwise.
+ */
+internal fun interface DiscardLegacySessionUseCase {
+    suspend operator fun invoke(): AppResult<Unit>
+}
+
+internal class DiscardLegacySessionUseCaseImpl @Inject constructor(
+    private val repository: AuthRepository,
+    private val cleaners: @JvmSuppressWildcards Set<SessionCleaner>,
+) : DiscardLegacySessionUseCase {
+
+    override suspend fun invoke(): AppResult<Unit> = withContext(NonCancellable) {
+        when (val cleared = repository.clearLegacySession()) {
+            is DataResult.Success -> if (cleared.value) cleaners.clearAll(AppResult.Success(Unit)) else AppResult.Success(Unit)
+            is DataResult.Failure -> cleared.toAppResult().map { }
+        }
+    }
+}
+
+internal class SessionStartupImpl @Inject constructor(
+    private val discardLegacySession: DiscardLegacySessionUseCase,
+    @ApplicationScope private val scope: CoroutineScope,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+) : SessionStartup {
+    override fun start() {
+        scope.launch(ioDispatcher) { discardLegacySession() }
     }
 }
 

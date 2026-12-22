@@ -8,6 +8,7 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.khangtm.pokepoke.core.common.CrashReporter
 import com.khangtm.pokepoke.crash.setAppKeys
+import com.khangtm.pokepoke.feature.auth.api.SessionStartup
 import com.khangtm.pokepoke.network.currentAppLanguage
 import com.khangtm.pokepoke.feature.heartbeat.api.HeartbeatStarter
 import com.khangtm.pokepoke.feature.push.api.PushTopicSubscriber
@@ -22,11 +23,14 @@ class PokePokeApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var pushTopicSubscriber: PushTopicSubscriber
     @Inject lateinit var crashReporter: CrashReporter
     @Inject lateinit var heartbeatStarter: HeartbeatStarter
+    @Inject lateinit var sessionStartup: SessionStartup
 
     override fun onCreate() {
         super.onCreate() // Hilt injects here
         // Keys first, so even a crash right at start carries them (docs/design/contracts.md §1.1).
         crashReporter.setAppKeys(BuildConfig.FLAVOR, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(), currentAppLanguage())
+        // Signs out a session left by a version before refresh tokens (docs/design/contracts.md §10); off the main thread.
+        sessionStartup.start()
         // Every start: FCM keeps the subscription, asking again is cheap and repairs a failed earlier one (docs/design/contracts.md §13).
         pushTopicSubscriber.subscribe()
         // Reports this device to the backend dashboard when it is due (docs/design/contracts.md §12b).

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Looper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -180,8 +181,10 @@ abstract class E2eTest {
 
     protected fun seedSession(displayName: String = "Ash") = runBlocking {
         secureStores.create("auth").apply {
-            put("token", "test-token")
-            put("expires_at", "2027-01-30T08:00:00Z")
+            put("access_token", "test-access-token")
+            put("access_token_expires_at", "2026-12-22T08:15:00Z")
+            put("refresh_token", "test-refresh-token")
+            put("refresh_token_expires_at", "2027-02-20T08:00:00Z")
             put("email", "ash@example.com")
             put("display_name", displayName)
             put("logged_in_at", "1700000000000")
@@ -223,9 +226,13 @@ abstract class E2eTest {
      * Logout is more than the screen shows: the session goes first (the tabs already show "signed out"), then the cleaners
      * run, then the Me tab resets its own stack. A test that moves on at the first sign would race with that reset, so wait
      * until the favourites are gone from the device and the main thread has finished its work.
+     *
+     * The logout runs on `Dispatchers.Main` and continues there after each storage step, and this condition asks only the
+     * repository, so it has to run the main looper itself: nothing else does while it waits.
      */
     protected fun waitForLogoutToFinish() {
         waitFor("the favourites to be removed from the device", TIMEOUT) {
+            shadowOf(Looper.getMainLooper()).idle()
             runBlocking { (favourites.observeFavourites().first() as? DataResult.Success)?.value.orEmpty().isEmpty() }
         }
         compose.waitForIdle()
