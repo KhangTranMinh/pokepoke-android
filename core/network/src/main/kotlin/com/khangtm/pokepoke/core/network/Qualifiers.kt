@@ -7,7 +7,18 @@ import javax.inject.Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class BaseUrl
 
-/** Extra OkHttp interceptors (e.g. from `:debugtool`). `:core:network:impl` declares an empty `@Multibinds Set<Interceptor>`. */
+/**
+ * Extra OkHttp interceptors that may change the traffic (e.g. headers, auth). Their order among themselves is not defined, so
+ * they must not depend on each other. `:core:network` declares an empty `@Multibinds Set<Interceptor>`.
+ */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class AppInterceptors
+
+/**
+ * Interceptors that only watch traffic (never change it), always added after every [AppInterceptors] one, so they see each
+ * request as it is sent, including a resend. `:core:network` declares an empty `@Multibinds Set<Interceptor>`.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class NetworkObservers

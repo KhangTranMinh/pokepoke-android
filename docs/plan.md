@@ -112,7 +112,7 @@ versionCode=200
 :core:common-kotlin              ← (JVM thuần) DataResult / AppResult, network-first helper, qualifier dispatcher, AppInfo
 :core:common-android             ← AppInfoImpl + Hilt module (dispatchers, ApplicationScope); chỉ :app phụ thuộc
 :core:network                    ← (không tách api/impl) HttpClient, JSON, mapping lỗi, hook Set<Interceptor>; public: ApiServiceFactory,
-                                    @BaseUrl, @AppInterceptors, toNetworkDataError; cài đặt internal; base URL do :app cấp
+                                    @BaseUrl, @AppInterceptors, @NetworkObservers, toNetworkDataError; cài đặt internal; base URL do :app cấp
 :core:connectivity                ← NetworkMonitor (trạng thái kết nối); tách riêng để module chỉ cần mạng không kéo Retrofit
 :core:storage:api / :impl         ← key-value store generic (DataStore)
 :core:securestorage:api / :impl   ← lưu/đọc có mã hóa, generic
