@@ -165,7 +165,7 @@ fun Throwable.toNetworkDataError(parser: HttpErrorCodeParser = HttpErrorCodePars
 
 /** Hook trung lập: `:core:network` (dùng chung, sẽ publish) không biết format lỗi của backend nào. Repository inject parser của app và gọi
  *  dataResultOf({ it.toNetworkDataError(parser) }) { api.xxx() }. Bản của backend Pokepoke: `BackendErrorCodeParser` (`internal`, `:business:data`,
- *  đọc `{"error":{"code":...}}`, bind `@Binds HttpErrorCodeParser`; không đọc `message`). */
+ *  đọc `{"error":{"code":...}}`, `@Binds HttpErrorCodeParser` trong `BackendNetworkModule` ở `...business.data.di`; không đọc `message`). */
 fun interface HttpErrorCodeParser {
     fun parse(body: String): String?   // trả null nếu body không có code
     companion object { val None: HttpErrorCodeParser }   // luôn null
@@ -473,7 +473,7 @@ testFixtures:
 
 ### 8.2. `:business:data` — API, DTO, Room, cài đặt repository
 
-Android library (`pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`), namespace `com.khangtm.pokepoke.business.data`, phần Pokémon ở sub-package `.pokemon`. **Mọi thứ `internal`**; Hilt module (`...business.data.di`) bind `PokemonRepository`, cung cấp `PokemonApi` (`apiServiceFactory.create()`) và `PokemonDatabase` (`@Singleton`). Phụ thuộc: `api(projects.business.domain)`, `implementation(projects.core.network)`, `implementation(projects.core.connectivity)`; test: `testFixtures(projects.core.network)` (`createTestApiServiceFactory`), `testFixtures(projects.core.connectivity)` (`FakeNetworkMonitor`), MockWebServer, JSON mẫu **thật** lấy từ backend dev (`curl` list / detail 1, 25, 133 / search `pikahcu`, không sửa) trong `src/test/resources/backend_*.json`.
+Android library (`pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`), namespace `com.khangtm.pokepoke.business.data`, phần Pokémon ở sub-package `.pokemon`. **Mọi thứ `internal`**; Hilt module (`...business.data.di`; `BackendNetworkModule` bind `HttpErrorCodeParser` dùng chung cho mọi repository gọi backend) bind `PokemonRepository`, cung cấp `PokemonApi` (`apiServiceFactory.create()`) và `PokemonDatabase` (`@Singleton`). Phụ thuộc: `api(projects.business.domain)`, `implementation(projects.core.network)`, `implementation(projects.core.connectivity)`; test: `testFixtures(projects.core.network)` (`createTestApiServiceFactory`), `testFixtures(projects.core.connectivity)` (`FakeNetworkMonitor`), MockWebServer, JSON mẫu **thật** lấy từ backend dev (`curl` list / detail 1, 25, 133 / search `pikahcu`, không sửa) trong `src/test/resources/backend_*.json`.
 
 
 ```kotlin
