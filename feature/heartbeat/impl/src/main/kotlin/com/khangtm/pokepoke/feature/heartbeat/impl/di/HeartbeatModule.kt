@@ -9,8 +9,8 @@ import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.heartbeat.api.HeartbeatStarter
 import com.khangtm.pokepoke.feature.heartbeat.impl.data.HeartbeatApi
-import com.khangtm.pokepoke.feature.heartbeat.impl.data.HeartbeatRepository
 import com.khangtm.pokepoke.feature.heartbeat.impl.data.HeartbeatRepositoryImpl
+import com.khangtm.pokepoke.feature.heartbeat.impl.domain.HeartbeatRepository
 import com.khangtm.pokepoke.feature.heartbeat.impl.domain.SendHeartbeatUseCase
 import com.khangtm.pokepoke.feature.heartbeat.impl.domain.SendHeartbeatUseCaseImpl
 import com.khangtm.pokepoke.feature.heartbeat.impl.trigger.HeartbeatStarterImpl

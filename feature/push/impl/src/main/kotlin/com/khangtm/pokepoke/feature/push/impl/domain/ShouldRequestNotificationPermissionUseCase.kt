@@ -2,7 +2,6 @@ package com.khangtm.pokepoke.feature.push.impl.domain
 
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.toAppResult
-import com.khangtm.pokepoke.feature.push.impl.data.PushPermissionRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 

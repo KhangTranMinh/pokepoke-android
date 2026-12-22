@@ -5,7 +5,6 @@ import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.common.map
 import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
-import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import javax.inject.Inject
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext

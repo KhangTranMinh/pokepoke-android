@@ -2,7 +2,6 @@ package com.khangtm.pokepoke.feature.auth.impl.domain
 
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.LogoutUseCase
-import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import javax.inject.Inject
 
 /** `POST v1/auth/logout` first (an error or being offline is ignored), then [ClearSessionLocallyUseCase]. */

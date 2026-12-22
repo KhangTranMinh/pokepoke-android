@@ -9,8 +9,6 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.heartbeat.api.HeartbeatDeviceInfo
-import com.khangtm.pokepoke.feature.heartbeat.impl.data.HeartbeatRecord
-import com.khangtm.pokepoke.feature.heartbeat.impl.data.HeartbeatRepository
 import com.khangtm.pokepoke.feature.heartbeat.impl.data.deviceInfo
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

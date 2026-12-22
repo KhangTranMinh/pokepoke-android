@@ -3,7 +3,6 @@ package com.khangtm.pokepoke.feature.auth.impl.domain
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.RefreshAccountUseCase
-import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import javax.inject.Inject
 
 internal class RefreshAccountUseCaseImpl @Inject constructor(

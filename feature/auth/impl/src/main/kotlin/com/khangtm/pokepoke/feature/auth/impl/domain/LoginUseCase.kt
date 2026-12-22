@@ -8,7 +8,6 @@ import com.khangtm.pokepoke.core.common.map
 import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.auth.api.SessionInitializer
-import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

@@ -5,7 +5,6 @@ import com.khangtm.pokepoke.core.common.map
 import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.DeviceSession
 import com.khangtm.pokepoke.feature.auth.api.GetSessionsUseCase
-import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import javax.inject.Inject
 
 /** This device first, then the most recently used (the server's order is not promised). */

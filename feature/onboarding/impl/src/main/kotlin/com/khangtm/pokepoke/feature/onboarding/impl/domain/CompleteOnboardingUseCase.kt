@@ -2,7 +2,6 @@ package com.khangtm.pokepoke.feature.onboarding.impl.domain
 
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.toAppResult
-import com.khangtm.pokepoke.feature.onboarding.impl.data.OnboardingRepository
 import javax.inject.Inject
 
 /** Remembers that onboarding is done, so it is not shown again. */
