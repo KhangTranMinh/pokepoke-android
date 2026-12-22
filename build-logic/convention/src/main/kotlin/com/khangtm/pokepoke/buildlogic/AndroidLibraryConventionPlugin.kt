@@ -18,6 +18,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 testOptions.unitTests.isIncludeAndroidResources = true
             }
             registerVerifyModuleDependencies()
+            orderTestLintAfterSourceGeneration()
             tasks.withType<Test>().configureEach { failOnNoDiscoveredTests.set(false) }
 
             addDep("testImplementation", "junit")

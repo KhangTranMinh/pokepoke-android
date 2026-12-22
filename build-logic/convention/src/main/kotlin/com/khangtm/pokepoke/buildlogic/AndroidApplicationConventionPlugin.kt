@@ -151,6 +151,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             }
         }
         registerVerifyModuleDependencies()
+        orderTestLintAfterSourceGeneration()
         registerVerifyReleaseHasNoDebugTool()
     }
 }

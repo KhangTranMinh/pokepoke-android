@@ -460,6 +460,12 @@ Giữ nguyên `org.gradle.configuration-cache=true` và `kotlin.code.style=offic
 | Phát qa / prod cho tester (user; agent chỉ chạy với `dry_run:true`) | `bundle exec fastlane distribute_qa` / `distribute_prod` (§12.6) |
 | Giống CI | `./gradlew :app:assembleQaDebug :app:assembleQaRelease check verifyRoborazziDebug koverVerify` + `./gradlew -p build-logic check` |
 
+## 9a. Lint phân tích test chạy sau các task sinh code
+
+`lintAnalyze<Variant>{UnitTest,AndroidTest,TestFixtures}` có `mustRunAfter` các task ghi `.java` vào `build/generated/` của cùng module (`ksp*Kotlin`, `hiltAggregateDeps*`, `hiltJavaCompile*`, `compile*JavaWithJavac`, `generate*BuildConfig`). Code: `LintTaskOrdering.kt`, áp bởi `pokepoke.android.application` / `.library`.
+
+Lý do (T30c): model lint của các phân tích này không có source set main; lint 32.5.2 khi đó lấy **cả thư mục module** làm source root Java, nên đọc mọi `.java` dưới `build/`, kể cả code của variant khác đang bị xóa / ghi lại (`org.gradle.parallel=true`) → thỉnh thoảng "Unexpected failure during lint analysis" (`FileNotFoundException` hoặc lỗi resolve FIR). Không có DSL giới hạn source root. Đổi version AGP → kiểm tra lại xem còn cần không.
+
 ## 10. CI (GitHub Actions) & bảo vệ `main`
 
 **Workflow `.github/workflows/ci.yml`** (tên hiển thị *CI · Build & Test*; tên workflow đổi thoải mái, chỉ tên **job** `build` là check bắt buộc) — job `build` (tên check bắt buộc trong ruleset):
