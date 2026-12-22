@@ -148,7 +148,7 @@ internal class PokemonRepositoryImpl @Inject constructor(        // :business:da
 
 ## 5. Checklist review (quy ước bắt buộc)
 
-Không áp dụng cho `:core:*` và `:debugtool` (trừ luật 11). Trước khi commit mỗi task, tự rà. Luật đánh dấu 🤖 được test kiến trúc trong module `:konsist` kiểm tra tự động (`./gradlew check`, từ T15e):
+Không áp dụng cho `:core:*` và `:debugtool` (trừ luật 11, 12). Trước khi commit mỗi task, tự rà. Luật đánh dấu 🤖 được test kiến trúc trong module `:konsist` kiểm tra tự động (`./gradlew check`, từ T15e):
 
 | # | Luật |
 |---|---|
@@ -163,5 +163,6 @@ Không áp dụng cho `:core:*` và `:debugtool` (trừ luật 11). Trước khi
 | 9 | `:business:data` không inject use case, không chứa quyết định nghiệp vụ (§1.1); repository interface ở `:business:domain` không có hàm kỹ thuật `save*` / `upsert*`. |
 | 10 | `:business:domain` là Kotlin/JVM thuần (build tự chặn `android.*`); không phụ thuộc thêm thư viện ngoài coroutines, `javax.inject`, `hilt-core`, `core:common-kotlin`. |
 | 11 🤖 | Mọi `*ViewModel` (kể cả `:debugtool`): file không import `android.content.Context`, `android.content.res.Resources`, `android.app.Application`; không kế thừa `AndroidViewModel`; không có tham số `@ApplicationContext`. Text cho UI là `UiText` / `UiMessage`. |
+| 12 🤖 | Source production (`src/main`): mỗi file khai báo tối đa một use case (`XxxUseCase` và `XxxUseCaseImpl` tính là một); file tên `XxxUseCase.kt`, hoặc `XxxUseCaseImpl.kt` nếu chỉ chứa impl. Test / testFixtures ngoài phạm vi. |
 
 Luật chưa có 🤖 có thể chuyển dần sang `:konsist` (thêm hàm test, không đổi thiết kế).
