@@ -54,7 +54,6 @@ firebaseCrashlyticsPlugin = "3.0.8"  # plugin com.google.firebase.crashlytics (T
 # Test
 junit = "4.13.2"
 androidxTestJunit = "1.3.0"
-espresso = "3.7.0"
 turbine = "1.2.1"
 mockk = "1.14.12"
 robolectric = "4.18.1"
@@ -103,7 +102,7 @@ Cột "Alias gợi ý" là alias trong catalog `pokepoke` hoặc `libs` — phâ
 | firebase-bom | `com.google.firebase:firebase-bom` (version `firebaseBom`; catalog `libs`, `:feature:push:impl` + `:app` (T28, cho Crashlytics), qua `platform(...)`) |
 | firebase-messaging | `com.google.firebase:firebase-messaging` (version từ BoM; catalog `libs`, chỉ `:feature:push:impl` + `testImplementation` của `:app`) |
 | firebase-crashlytics | `com.google.firebase:firebase-crashlytics` (version từ BoM; catalog `libs`, chỉ `:app`, T28) |
-| junit, androidx-test-junit, espresso-core, turbine, mockk, robolectric | như tên |
+| junit, androidx-test-junit, turbine, mockk, robolectric | như tên |
 | roborazzi / roborazzi-compose / roborazzi-junit-rule | `io.github.takahirom.roborazzi:*` |
 | konsist | `com.lemonappdev:konsist` — catalog `libs`, chỉ `:konsist` (`testImplementation`) |
 | tomlj | `org.tomlj:tomlj` — chỉ `build-logic/convention` (`implementation`: chạy lúc build, khác các Gradle plugin `compileOnly`) |
@@ -146,7 +145,7 @@ Bảng version ở §1 / §1.1 / §1.2 vẫn là nguồn chuẩn cho **giá tr�
 |---|---|---|---|
 | `gradle/pokepoke.versions.toml` | `pokepoke` | Mọi thứ `build-logic` đọc hoặc tự thêm: version SDK / JVM (`compileSdk`, `compileSdkMinor`, `minSdk`, `targetSdk`, `jvm`); artifact Gradle plugin (AGP, KGP, compose compiler, KSP, Hilt, Room, Kover, Roborazzi) + `[plugins]` tương ứng + alias convention plugin `pokepoke-*`; thư viện plugin tự thêm (Compose BOM + ui / foundation / material3 / icons / tooling / test, hilt-android / compiler / testing, room-*, kotlinx-serialization-json, kotlinx-coroutines-core / test, lifecycle-runtime / viewmodel-compose, hilt-lifecycle-viewmodel-compose, navigation3-runtime, material3-adaptive*, junit, mockk, turbine, robolectric, androidx-test-junit, roborazzi*); `tomlj`; cùng họ version với các thư viện trên: `hilt-core`, `kotlinx-coroutines-android`, `androidx-navigation3-ui`, `androidx-lifecycle-viewmodel-navigation3`, `androidx-lifecycle-process` (để một version chỉ khai báo một lần) | `build-logic` (`Catalog.kt`, `build-logic/settings.gradle.kts`); module `:core:*` và module khác dùng trực tiếp khi cần (`pokepoke.junit`, `pokepoke.plugins.pokepoke.android.library`...) |
 | `gradle/core.versions.toml` | `coreLibs` | Thư viện ngoài của module `:core:*` (từ T15d, mục 11): `javax-inject`, `retrofit`, `retrofit-converter-kotlinx-serialization`, `okhttp`, `okhttp-mockwebserver`, `androidx-datastore-preferences`, `tink-android` | `core/**`; module khác khi cần (vd. `coreLibs.retrofit` ở `:business:data`). `build-logic` **không** đọc |
-| `gradle/libs.versions.toml` | `libs` | Thư viện riêng của app mà module tự khai báo: coil, startup, activity-compose, core-ktx, splashscreen, appcompat, credentials, credentials-play-services-auth, googleid, firebase-bom, firebase-messaging, firebase-crashlytics, plugin google-services, plugin firebase-crashlytics, material3-navigation-suite, espresso, konsist | Module ngoài `:core:*` (`:ui:*`, `:business:*`, `:feature:*`, `:app`, `:debugtool`); `core/**` không dùng |
+| `gradle/libs.versions.toml` | `libs` | Thư viện riêng của app mà module tự khai báo: coil, startup, activity-compose, core-ktx, splashscreen, appcompat, credentials, credentials-play-services-auth, googleid, firebase-bom, firebase-messaging, firebase-crashlytics, plugin google-services, plugin firebase-crashlytics, material3-navigation-suite, konsist | Module ngoài `:core:*` (`:ui:*`, `:business:*`, `:feature:*`, `:app`, `:debugtool`); `core/**` không dùng |
 
 - **Mỗi artifact (`group:name`) nằm ở đúng một catalog** (kể cả cùng version): trùng → Gradle âm thầm chọn bản cao hơn, khó phát hiện. Test `CatalogConsistencyTest` trong `build-logic` đọc cả ba file (tomlj), fail nếu trùng `group:name` (library) hoặc trùng plugin id giữa hai file bất kỳ, nếu `version.ref` trỏ ngoài `[versions]` của chính file, hoặc nếu alias / version / plugin id mà convention plugin dùng không có trong `pokepoke.versions.toml`. Version tham chiếu (`version.ref`) chỉ trỏ tới `[versions]` **cùng file**.
 - Root `settings.gradle.kts` khai báo cả `pokepoke` và `coreLibs`: `versionCatalogs { create("pokepoke") { from(files("gradle/pokepoke.versions.toml")) }; create("coreLibs") { from(files("gradle/core.versions.toml")) } }` (`libs` vẫn được Gradle tự tạo từ `gradle/libs.versions.toml`).

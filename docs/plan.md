@@ -451,7 +451,7 @@ Chuỗi giao diện nằm ở `:ui:translation` (mục 9a); việc đổi ngôn 
 | Repository gọi API (`:business:data`) | MockWebServer (DTO parsing, dịch từng loại lỗi → `DataError`) |
 | Module có Room (`:business:data`) | DAO + luật merge với in-memory DB (Robolectric) |
 | UI (`impl`, `designsystem`, `ui`, `debugtool`) | Compose UI test (Robolectric), screenshot test (Roborazzi) trên các state mẫu |
-| `:app` | `androidTest` end-to-end cho navigation, deeplink, auth guard |
+| `:app` | End-to-end cho navigation, deeplink, auth guard bằng Robolectric (`src/test/.../e2e`) |
 
 - Kover: coverage từng module, có thể đặt ngưỡng tối thiểu từng module.
 
