@@ -358,3 +358,5 @@
   DoD: lệnh "Giống CI" xanh; test observer thấy cả hai lần gửi; test đồ thị Hilt thật có network log ở trong cùng.
 - [x] **T30d — Che token trong body của network log debug (task chèn thêm theo yêu cầu).** Đọc screens.md §8. `accessToken`, `refreshToken`, `idToken` hiện `••••`; dữ liệu gửi / nhận thật không đổi.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh.
+- [x] **T30e — `:konsist` kiểm tra mỗi use case một file (task chèn thêm theo yêu cầu).** layers.md §5 luật 12.
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh.
