@@ -150,7 +150,7 @@ versionCode=200
 :debugtool                        ← network log, xem / query local DB, xem local storage (mục 8)
 ```
 
-- **`:impl` của feature**: package `presentation/`, `navigation/`, `di/`; `domain/` chỉ để ghép use case riêng cho màn hình; `data/` chỉ ở feature có dữ liệu riêng chưa thuộc `:business:domain` (onboarding, auth).
+- **`:impl` của feature**: package `presentation/`, `navigation/`, `di/`; `domain/` chứa use case nội bộ (ghép use case riêng cho màn hình, hoặc cho dữ liệu riêng của feature) và repository interface của dữ liệu riêng; `data/` chỉ ở feature có dữ liệu riêng chưa thuộc `:business:domain` (auth, heartbeat, onboarding, push), chứa cài đặt repository, API, DTO; `data` phụ thuộc `domain`, không ngược lại.
 - **`:api`**: chỉ chứa `NavKey`, **use case interface** (chỉ khi module khác cần), model mà use case cần, extension point; fake để trong `testFixtures`. Repository luôn `internal` trong `:impl` (chi tiết: contracts.md "Quy tắc `:feature:*:api`"). Core public interface kiểu capability (`Navigator`, `KeyValueStore`...).
 - **`:business:domain`**: model, repository interface, use case interface public; use case `Impl` + Hilt module internal; fake trong `testFixtures`. **`:business:data`**: mọi thứ internal, chỉ :app phụ thuộc.
 - **Chỉ core business vào `:business:*`** (entity cốt lõi nhiều feature cùng dùng — hiện là Pokémon, Favourite). Không tạo thêm module business khác; dữ liệu chỉ một feature dùng (flag onboarding, token, ngôn ngữ) ở trong feature, feature tự dùng Clean Architecture bên trong `:impl`.
