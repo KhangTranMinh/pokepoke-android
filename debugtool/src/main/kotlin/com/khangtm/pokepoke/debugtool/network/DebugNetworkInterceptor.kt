@@ -9,7 +9,10 @@ import okhttp3.Request
 import okhttp3.Response
 import okio.Buffer
 
-/** Records every call into [NetworkLogStore]. Bodies are kept only when they are text and at most [MAX_BODY_BYTES]. */
+/**
+ * Records every call into [NetworkLogStore]. Bodies are kept only when they are text and at most [MAX_BODY_BYTES].
+ * Sensitive headers and the tokens in JSON bodies are masked before an entry reaches the store.
+ */
 internal class DebugNetworkInterceptor @Inject constructor(
     private val store: NetworkLogStore,
 ) : Interceptor {
@@ -42,10 +45,10 @@ internal class DebugNetworkInterceptor @Inject constructor(
         url = request.url.toString(),
         path = request.url.encodedPath + request.url.encodedQuery?.let { "?$it" }.orEmpty(),
         requestHeaders = request.headers.redacted(),
-        requestBody = requestBody,
+        requestBody = requestBody?.redactTokens(),
         responseCode = response?.code,
         responseHeaders = response?.headers?.redacted().orEmpty(),
-        responseBody = response?.let(::readResponseBody),
+        responseBody = response?.let(::readResponseBody)?.redactTokens(),
         error = error,
         durationMs = System.currentTimeMillis() - startedAt,
         timestampMs = startedAt,
@@ -71,6 +74,17 @@ internal class DebugNetworkInterceptor @Inject constructor(
         const val MAX_BODY_BYTES = 250L * 1024
         const val MASK = "••••"
         private val SENSITIVE_HEADERS = setOf("authorization", "proxy-authorization", "cookie", "set-cookie")
+
+        /**
+         * The opening `"key": "` (group 1) and the string value of a token key. A regex, not a JSON parser, so that
+         * the rest of the body stays as it was and a cut off or invalid body is masked too: the value ends at the
+         * first unescaped quote, or at the end of the text.
+         */
+        private val TOKEN_VALUE = Regex(
+            """("(?:accessToken|refreshToken|idToken)"\s*:\s*")[^"\\]*+(?:\\[\s\S][^"\\]*+)*+\\?""",
+        )
+
+        private fun String.redactTokens(): String = TOKEN_VALUE.replace(this) { it.groupValues[1] + MASK }
 
         private fun Headers.redacted(): List<Pair<String, String>> =
             map { (name, value) -> name to if (name.lowercase() in SENSITIVE_HEADERS) MASK else value }
