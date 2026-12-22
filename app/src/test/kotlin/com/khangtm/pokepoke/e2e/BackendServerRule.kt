@@ -29,7 +29,12 @@ class BackendServerRule : ExternalResource() {
      */
     val favouriteIds: MutableList<Int> = CopyOnWriteArrayList()
 
+    /** The next request with the seeded access token is `401 token_expired` (T30), once. */
+    @Volatile
+    var expireAccessTokenOnce: Boolean = false
+
     override fun before() {
+        expireAccessTokenOnce = false
         requests.clear()
         calls.clear()
         favouriteIds.clear()
@@ -57,6 +62,8 @@ class BackendServerRule : ExternalResource() {
         when (path) {
             "/v1/auth/google" -> return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body(LOGIN_RESULT).build()
+            "/v1/auth/refresh" -> return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body("""{"session":${session("e2e-access-2", "e2e-refresh-2")}}""").build()
             "/v1/auth/logout" -> return MockResponse.Builder().code(204).build()
         }
         val body = when {
@@ -72,6 +79,10 @@ class BackendServerRule : ExternalResource() {
     private fun respondMe(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
+        }
+        if (expireAccessTokenOnce) {
+            expireAccessTokenOnce = false
+            return MockResponse.Builder().code(401).body("""{"error":{"code":"token_expired","message":"x","requestId":"r"}}""").build()
         }
         val path = request.url.encodedPath
         if (path == "/v1/me") {
@@ -99,10 +110,15 @@ class BackendServerRule : ExternalResource() {
             25 to """{"id":25,"name":"pikachu","imageUrl":"https://pokepoke-dev.duckdns.org/images/artwork/25.png","thumbnailUrl":"https://pokepoke-dev.duckdns.org/images/thumb/25.png","types":["electric"]}""",
         )
 
+        /** `Session` as in the backend `docs/api.md` §2. */
+        private fun session(accessToken: String, refreshToken: String) =
+            """{"accessToken":"$accessToken","accessTokenExpiresAt":"2026-12-22T08:15:00Z",""" +
+                """"refreshToken":"$refreshToken","refreshTokenExpiresAt":"2027-02-20T08:00:00Z"}"""
+
         /** `LoginResult` as in the backend `docs/api.md` §2. */
         private val LOGIN_RESULT = """
             {"status":"authenticated",
-             "session":{"token":"q8V-e2e-token","expiresAt":"2027-01-30T08:00:00Z"},
+             "session":${session("e2e-access-1", "e2e-refresh-1")},
              "user":{"id":"0190d0f2-aaaa","email":"ash@example.com","emailVerified":true,"displayName":"Ash",
                      "hasPassword":false,"linkedProviders":["google"],"twoFactorEnabled":false,"createdAt":"2026-12-01T08:00:00Z"}}
         """.trimIndent()

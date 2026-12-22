@@ -647,16 +647,24 @@ fun interface SessionCleaner { suspend fun clear(): AppResult<Unit> }
  * initializer trên `@ApplicationScope` rồi trả `LoggedIn` ngay; `Failure` / ngoại lệ bị bỏ qua, dữ liệu được tải lại khi cần.
  */
 fun interface SessionInitializer { suspend fun onLoggedIn(): AppResult<Unit> }
+
+/**
+ * T30: `:app` gọi một lần trong `Application.onCreate`. Xóa phiên của bản app cũ (chỉ có `token`) mà backend không còn nhận.
+ * Trả về ngay, việc chạy nền trên `@ApplicationScope` + `@IoDispatcher`.
+ */
+fun interface SessionStartup { fun start() }
 ```
 
 impl (`internal`, trừ phần Google ghi rõ bên dưới):
 
 ```kotlin
-internal interface AuthRepository {                  // SecureStorageFactory.create("auth"): token, expires_at, user_id, email, display_name, logged_in_at
-    fun observeSession(): Flow<DataResult<Session?>>  // null = chưa login (thiếu bất kỳ khóa nào ngoài token / expires_at → null)
+internal interface AuthRepository {                  // SecureStorageFactory.create("auth"): access_token(+_expires_at), refresh_token(+_expires_at), user_id, email, display_name, logged_in_at
+    fun observeSession(): Flow<DataResult<Session?>>  // null = chưa login (thiếu refresh_token hoặc khóa user nào → null)
     suspend fun loginWithGoogle(idToken: String): DataResult<Session>   // POST v1/auth/google → lưu → Session (loggedInAt = core Clock)
-    suspend fun logout(): DataResult<Unit>            // POST v1/auth/logout (204); không đụng session cục bộ
+    suspend fun logout(): DataResult<Unit>            // POST v1/auth/logout {refreshToken} (204); không có refresh token thì không gọi; không đụng session cục bộ
     suspend fun clearSession(): DataResult<Unit>      // xóa storage + cache token trong bộ nhớ
+    suspend fun clearExpiredSession(): DataResult<Boolean>  // như trên nhưng false (không xóa gì) nếu đã có phiên mới đăng nhập
+    suspend fun clearLegacySession(): DataResult<Boolean>   // còn khóa `token` cũ và không có refresh_token → xóa, true
     suspend fun refreshAccount(): DataResult<Unit>    // GET v1/me → ghi email / display_name nếu user_id đang lưu vẫn là user của câu trả lời (đã logout / đổi tài khoản giữa chừng thì không ghi gì)
     suspend fun getSessions(): DataResult<List<DeviceSession>>   // GET v1/me/sessions; thời gian ISO-8601 sai → Network.Parse
     suspend fun revokeSession(sessionId: String): DataResult<Unit>   // DELETE v1/me/sessions/{id}; 404 → DataError.NotFound
@@ -668,16 +676,24 @@ internal sealed interface LoginOutcome {
     data object InvalidGoogleToken : LoginOutcome       // 401 invalid_google_token
 }
 internal fun interface LoginUseCase { suspend operator fun invoke(idToken: String): AppResult<LoginOutcome> }
-/** Xóa session trên máy (không gọi API): session → từng SessionCleaner; dùng bởi logout và bởi 401. */
+/** Xóa session trên máy (không gọi API): session → từng SessionCleaner; dùng bởi logout. */
 internal fun interface ClearSessionLocallyUseCase { suspend operator fun invoke(): AppResult<Unit> }
+/** Phiên bị server kết thúc (401 / refresh 401): như trên nhưng không làm gì nếu user đã đăng nhập lại. */
+internal fun interface ClearExpiredSessionUseCase { suspend operator fun invoke(): AppResult<Unit> }
+/** Nâng cấp app: `clearLegacySession()` true → chạy mọi cleaner một lần; không gọi API. */
+internal fun interface DiscardLegacySessionUseCase { suspend operator fun invoke(): AppResult<Unit> }
 ```
 
-- `AuthApi` (Retrofit, `internal`): `POST v1/auth/google {idToken}` → `LoginResult`, `POST v1/auth/logout` → `204`, `GET v1/me` → `User`, `GET v1/me/sessions` → `{items}`, `DELETE v1/me/sessions/{id}` → `204` (T25e). DTO theo api.md §2 (`LoginResultDto(status, session?, user?)`).
-- `loginWithGoogle`: lỗi đi qua `toNetworkDataError(HttpErrorCodeParser)` (parser do `:business:data` bind, `auth:impl` chỉ inject interface của `:core:network`). `status != "authenticated"` (hoặc thiếu `session` / `user`) → `Network.Parse` → `AppError.Unknown` (api.md §8: Phase 2 có thể trả `mfa_required`). Thứ tự ghi: `token`, `expires_at`, `email`, `display_name`, `logged_in_at`, `user_id` (cuối cùng, để observer không thấy session nửa vời), rồi cập nhật cache token.
+- `AuthApi` (Retrofit, `internal`): `POST v1/auth/google {idToken}` → `LoginResult`, `POST v1/auth/refresh {refreshToken}` → `{session}` (`Call`, chạy đồng bộ), `POST v1/auth/logout {refreshToken}` → `204`, `GET v1/me` → `User`, `GET v1/me/sessions` → `{items}`, `DELETE v1/me/sessions/{id}` → `204` (T25e). DTO theo api.md §2 (`LoginResultDto(status, session?, user?)`, `SessionDto(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt)`).
+- `loginWithGoogle`: lỗi đi qua `toNetworkDataError(HttpErrorCodeParser)` (parser do `:business:data` bind, `auth:impl` chỉ inject interface của `:core:network`). `status != "authenticated"` (hoặc thiếu `session` / `user`) → `Network.Parse` → `AppError.Unknown` (api.md §8: Phase 2 có thể trả `mfa_required`). Thứ tự ghi: xóa khóa cũ `token` / `expires_at`, rồi `refresh_token`, `refresh_token_expires_at`, `access_token`, `access_token_expires_at`, `email`, `display_name`, `logged_in_at`, `user_id` (cuối cùng, để observer không thấy session nửa vời), rồi cập nhật cache token. Mọi lệnh ghi token (login, refresh, xóa phiên) giữ chung `SessionTokenCache.writeLock`.
 - `LoginUseCaseImpl(repository, initializers: Set<@JvmSuppressWildcards SessionInitializer>)`: `Failure(Network.Http(401, "invalid_google_token"))` → `Success(InvalidGoogleToken)`; Failure khác → `Failure(e.toAppError())`; Success(session) → `launch` từng `SessionInitializer.onLoggedIn()` trên `@ApplicationScope` (session đã lưu nên request của chúng mang Bearer mới; kết quả bỏ qua; **không chờ**, initializer treo không làm treo login) rồi trả ngay `Success(LoggedIn(session))`. Initializer không chạy khi login lỗi.
 - `ObserveAuthStateUseCaseImpl`: `observeSession().toAppResult().map { r -> r.map { it?.let(AuthState::LoggedIn) ?: AuthState.LoggedOut } }`.
-- `ClearSessionLocallyUseCaseImpl(repository, cleaners: Set<@JvmSuppressWildcards SessionCleaner>)`: `clearSession()` trước, rồi từng cleaner; trả lỗi đầu tiên. `LogoutUseCaseImpl(repository, clearSessionLocally)`: `repository.logout()` (kết quả bỏ qua) rồi `clearSessionLocally()`.
-- **Bearer + 401** (`BearerInterceptor`, OkHttp, đóng góp `@IntoSet @AppInterceptors`): đọc token từ `SessionTokenCache` (singleton, bộ nhớ; nạp từ secure storage lần đầu cần, `loginWithGoogle` / `clearSession` cập nhật) và thêm `Authorization: Bearer <token>`. Request đánh dấu header nội bộ `X-Skip-Auth` (chỉ `POST v1/auth/google`) không mang token; header này bị bỏ trước khi gửi. Response `401` của request **có** token → `cache.clearIfCurrent(token)` (nhiều 401 cùng lúc chỉ xử lý một lần) rồi `@ApplicationScope.launch { ClearSessionLocallyUseCase() }` (không gọi API logout; `Lazy` để tránh vòng phụ thuộc OkHttpClient → interceptor → repository → API → OkHttpClient). Response `401` của request không có token: không làm gì. Response `401` của `POST v1/heartbeat` (path kết thúc bằng `v1/heartbeat`) cũng không làm gì dù request có token: endpoint đó không bao giờ được làm app đăng xuất (xem §12b); backend vốn không trả 401 ở đó, đây là lớp bảo vệ thứ hai. Màn đang mở giữ nguyên; thao tác cần login sau đó đi qua `AuthInterceptor` và hỏi login lại.
+- `ClearSessionLocallyUseCaseImpl(repository, cleaners: Set<@JvmSuppressWildcards SessionCleaner>)`: `clearSession()` trước, rồi từng cleaner; trả lỗi đầu tiên. `LogoutUseCaseImpl(repository, clearSessionLocally)`: `repository.logout()` (đọc refresh token trước khi xóa cục bộ; kết quả bỏ qua) rồi `clearSessionLocally()`.
+- **Bearer, refresh và 401** (`BearerInterceptor`, OkHttp, đóng góp `@IntoSet @AppInterceptors`): đọc cặp token từ `SessionTokenCache` (singleton, bộ nhớ; nạp từ secure storage lần đầu cần; login / refresh / xóa phiên cập nhật) và thêm `Authorization: Bearer <accessToken>`. Request đánh dấu `X-Skip-Auth` (`POST v1/auth/google`, `refresh`, `logout`) không mang token, không qua luật 401; header bị bỏ trước khi gửi. Request không có token và `401` của `v1/heartbeat`: không làm gì (không refresh, không đăng xuất). Với `401` của request có token, đọc `error.code` bằng `peekBody` + `HttpErrorCodeParser`:
+  - `token_expired` → `SessionRefresher.refresh` (một luồng một lúc; `Call.execute()` trên thread của request đang giữ lock, không chiếm slot dispatcher và không bị hủy theo request gốc). Access token trong cache đã khác (cùng phiên) → chỉ gửi lại. Phiên đã đổi (logout / đăng nhập khác) → trả `401` gốc, không ghi gì. Refresh `200` → cập nhật cache rồi storage (ghi storage lỗi vẫn dùng cặp mới trong bộ nhớ) → gửi lại đúng một lần. Refresh `401` và refresh token đã dùng vẫn là hiện tại → xóa phiên + mọi cleaner một lần, trả `401` gốc. Refresh lỗi mạng / `5xx` / `429` / `400` / body không đọc được → giữ phiên, request gốc ném `IOException` (repository thấy `NoConnection`); các request đang chờ lượt refresh đó thất bại cùng, không tự refresh lại; request sau thử lại.
+  - code khác / không đọc được → nếu access token đó vẫn là hiện tại thì xóa phiên + cleaner một lần (`@ApplicationScope.launch { ClearExpiredSessionUseCase() }`), trả `401`.
+  - Request gửi lại: `401 token_expired` → trả về, không refresh lần hai, không đăng xuất; `401` khác → xóa phiên như trên.
+  Màn đang mở giữ nguyên; thao tác cần login sau đó đi qua `AuthInterceptor` và hỏi login lại. Không refresh chủ động, không giải mã JWT.
 - Interceptor điều hướng priority 100: chỉ xét khi request có key `RequiresAuth`; `observeAuthState().first()`: `Success(LoggedIn)` → `Proceed`; `Success(LoggedOut)` hoặc `Failure` → redirect:
   - `Push(k)`/`ReplaceTop(k)` → `Redirect(Push(LoginNavKey(pending = request)))`.
   - `ResetTo(keys)` có key `RequiresAuth` đầu tiên tại vị trí `i` → `Redirect(ResetTo(keys.take(i) + LoginNavKey(pending = request)))`.

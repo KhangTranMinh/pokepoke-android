@@ -11,6 +11,7 @@ import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.auth.api.SessionInitializer
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthApi
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepositoryImpl
+import com.khangtm.pokepoke.feature.auth.impl.data.SessionRefresher
 import com.khangtm.pokepoke.feature.auth.impl.data.SessionTokenCache
 import com.khangtm.pokepoke.feature.auth.impl.data.TestErrorCodeParser
 import com.khangtm.pokepoke.feature.auth.impl.data.errorJson
@@ -51,7 +52,8 @@ class AuthUseCasesTest {
     fun setUp() {
         server = MockWebServer().apply { start() }
         // The real Bearer interceptor, so logout shows the token goes out with the request; 401 handling is not under test here.
-        val bearer = BearerInterceptor(cache, { error("not used") }, CoroutineScope(UnconfinedTestDispatcher()))
+        val refresher = SessionRefresher(factory, { error("not used") }, cache, TestErrorCodeParser)
+        val bearer = BearerInterceptor(cache, refresher, { error("not used") }, CoroutineScope(UnconfinedTestDispatcher()))
         val api = createTestApiServiceFactory(server.url("/").toString(), setOf(bearer)).create<AuthApi>()
         repository = AuthRepositoryImpl(factory, api, cache, TestErrorCodeParser) { 42L }
         login = LoginUseCaseImpl(repository, emptySet(), appScope)
@@ -76,7 +78,7 @@ class AuthUseCasesTest {
         server.enqueue(json(200, loginResultJson()))
 
         assertEquals(AppResult.Success(LoginOutcome.LoggedIn(session)), login("g-token"))
-        assertEquals("q8V-token", store.get(AuthRepositoryImpl.KEY_TOKEN))
+        assertEquals("access-1", store.get(AuthRepositoryImpl.KEY_ACCESS_TOKEN))
     }
 
     @Test
@@ -84,7 +86,7 @@ class AuthUseCasesTest {
         server.enqueue(json(200, loginResultJson()))
         val calls = mutableListOf<String?>()
         val ok = SessionInitializer {
-            calls += store.get(AuthRepositoryImpl.KEY_TOKEN)
+            calls += store.get(AuthRepositoryImpl.KEY_ACCESS_TOKEN)
             AppResult.Success(Unit)
         }
         val failing = SessionInitializer {
@@ -94,9 +96,9 @@ class AuthUseCasesTest {
 
         assertEquals(AppResult.Success(LoginOutcome.LoggedIn(session)), loginWith(failing, ok)("g-token"))
 
-        assertEquals(setOf("failing", "q8V-token"), calls.toSet())
+        assertEquals(setOf("failing", "access-1"), calls.toSet())
         assertEquals(2, calls.size)
-        assertEquals("q8V-token", store.get(AuthRepositoryImpl.KEY_TOKEN))
+        assertEquals("access-1", store.get(AuthRepositoryImpl.KEY_ACCESS_TOKEN))
     }
 
     @Test
@@ -193,7 +195,7 @@ class AuthUseCasesTest {
     // --- Logout --------------------------------------------------------------------------------------------------
 
     @Test
-    fun `logout calls the API with the token, then clears the session and every cleaner`() = runTest {
+    fun `logout sends the refresh token without Bearer, then clears the session and every cleaner`() = runTest {
         server.enqueue(json(200, loginResultJson()))
         server.enqueue(MockResponse.Builder().code(204).build())
         login("g")
@@ -214,7 +216,8 @@ class AuthUseCasesTest {
         assertEquals(AppResult.Success(Unit), result)
         val request = server.takeRequest()
         assertEquals("/v1/auth/logout", request.url.encodedPath)
-        assertEquals("Bearer q8V-token", request.headers["Authorization"])
+        assertEquals("""{"refreshToken":"refresh-1"}""", request.body?.utf8())
+        assertNull(request.headers["Authorization"])
         assertEquals(setOf("a", "b"), calls.toSet())
         assertEquals(AppResult.Success(AuthState.LoggedOut), observe().first())
         assertNull(cache.current())
@@ -316,6 +319,50 @@ class AuthUseCasesTest {
 
         assertEquals(AppResult.Failure(AppError.Unknown(cause)), result)
         assertTrue(cleanerCalled)
+    }
+
+    // --- Session ended by the server / left by an old version -------------------------------------------------------
+
+    @Test
+    fun `an expired session runs no cleaner once someone signed in again`() = runTest {
+        server.enqueue(json(200, loginResultJson()))
+        login("g")
+        var cleaned = 0
+
+        val result = ClearExpiredSessionUseCaseImpl(repository, setOf(SessionCleaner { cleaned++; AppResult.Success(Unit) }))()
+
+        assertEquals(AppResult.Success(Unit), result)
+        assertEquals(0, cleaned)
+        assertEquals(AppResult.Success(AuthState.LoggedIn(session)), observe().first())
+    }
+
+    @Test
+    fun `startup removes a session from before T30, runs the cleaners once and calls no API`() = runTest {
+        store.put(AuthRepositoryImpl.KEY_LEGACY_TOKEN, "old")
+        store.put(AuthRepositoryImpl.KEY_USER_ID, "u1")
+        var cleaned = 0
+        val startup = SessionStartupImpl(
+            DiscardLegacySessionUseCaseImpl(repository, setOf(SessionCleaner { cleaned++; AppResult.Success(Unit) })),
+            appScope,
+            UnconfinedTestDispatcher(testScheduler),
+        )
+
+        startup.start()
+        startup.start()
+
+        assertEquals(1, cleaned)
+        assertNull(store.get(AuthRepositoryImpl.KEY_LEGACY_TOKEN))
+        assertNull(store.get(AuthRepositoryImpl.KEY_USER_ID))
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `startup on a fresh install runs no cleaner`() = runTest {
+        var cleaned = 0
+
+        DiscardLegacySessionUseCaseImpl(repository, setOf(SessionCleaner { cleaned++; AppResult.Success(Unit) }))()
+
+        assertEquals(0, cleaned)
     }
 
     @Test

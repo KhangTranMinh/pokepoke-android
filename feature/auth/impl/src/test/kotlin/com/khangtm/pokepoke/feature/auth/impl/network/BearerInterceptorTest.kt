@@ -5,11 +5,14 @@ import com.khangtm.pokepoke.core.network.createTestApiServiceFactory
 import com.khangtm.pokepoke.core.securestorage.api.FakeSecureStorageFactory
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthApi
 import com.khangtm.pokepoke.feature.auth.impl.data.GoogleLoginRequestDto
+import com.khangtm.pokepoke.feature.auth.impl.data.SessionRefresher
 import com.khangtm.pokepoke.feature.auth.impl.data.SessionTokenCache
+import com.khangtm.pokepoke.feature.auth.impl.data.SessionTokens
+import com.khangtm.pokepoke.feature.auth.impl.data.TestErrorCodeParser
 import com.khangtm.pokepoke.feature.auth.impl.data.errorJson
 import com.khangtm.pokepoke.feature.auth.impl.data.json
 import com.khangtm.pokepoke.feature.auth.impl.data.loginResultJson
-import com.khangtm.pokepoke.feature.auth.impl.domain.ClearSessionLocallyUseCase
+import com.khangtm.pokepoke.feature.auth.impl.domain.ClearExpiredSessionUseCase
 import com.khangtm.pokepoke.core.network.create
 import dagger.Lazy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +32,8 @@ import retrofit2.HttpException
 class BearerInterceptorTest {
 
     private lateinit var server: MockWebServer
-    private val cache = SessionTokenCache(FakeSecureStorageFactory())
+    private val factory = FakeSecureStorageFactory()
+    private val cache = SessionTokenCache(factory)
     private var clearCalls = 0
     private val scope = TestScope(UnconfinedTestDispatcher())
 
@@ -38,11 +42,11 @@ class BearerInterceptorTest {
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
-        val clear = ClearSessionLocallyUseCase {
+        val clear = ClearExpiredSessionUseCase {
             clearCalls++
             AppResult.Success(Unit)
         }
-        val interceptor = BearerInterceptor(cache, Lazy { clear }, scope)
+        val interceptor = interceptor(clear)
         api = createTestApiServiceFactory(server.url("/").toString(), setOf(interceptor)).create<AuthApi>()
     }
 
@@ -54,6 +58,13 @@ class BearerInterceptorTest {
         e
     }
 
+    private fun interceptor(clear: ClearExpiredSessionUseCase): BearerInterceptor {
+        val refresher = SessionRefresher(factory, { api }, cache, TestErrorCodeParser)
+        return BearerInterceptor(cache, refresher, Lazy { clear }, scope)
+    }
+
+    private fun signIn() = cache.set(SessionTokens("tok-1", "ref-1"))
+
     @After
     fun tearDown() {
         server.close()
@@ -61,10 +72,10 @@ class BearerInterceptorTest {
 
     @Test
     fun `adds the Bearer token while a session exists`() = runTest {
-        cache.set("tok-1")
+        signIn()
         server.enqueue(MockResponse.Builder().code(204).build())
 
-        api.logout()
+        api.revokeSession("s")
 
         assertEquals("Bearer tok-1", server.takeRequest().headers["Authorization"])
     }
@@ -73,14 +84,14 @@ class BearerInterceptorTest {
     fun `sends no Authorization header without a session`() = runTest {
         server.enqueue(MockResponse.Builder().code(204).build())
 
-        api.logout()
+        api.revokeSession("s")
 
         assertNull(server.takeRequest().headers["Authorization"])
     }
 
     @Test
     fun `the login request carries no token and no internal header even with a session`() = runTest {
-        cache.set("tok-1")
+        signIn()
         server.enqueue(json(200, loginResultJson()))
 
         api.loginWithGoogle(GoogleLoginRequestDto("g"))
@@ -92,11 +103,11 @@ class BearerInterceptorTest {
 
     @Test
     fun `401 to a request with the token ends the local session once`() = runTest {
-        cache.set("tok-1")
+        signIn()
         server.enqueue(errorJson(401, "unauthorized"))
         server.enqueue(errorJson(401, "unauthorized"))
 
-        repeat(2) { failureOf { api.logout() } }
+        repeat(2) { failureOf { api.me() } }
 
         assertEquals(1, clearCalls)
         assertNull(cache.current())
@@ -104,10 +115,10 @@ class BearerInterceptorTest {
 
     @Test
     fun `401 is still returned to the caller`() = runTest {
-        cache.set("tok-1")
+        signIn()
         server.enqueue(errorJson(401, "unauthorized"))
 
-        val error = failureOf { api.logout() }
+        val error = failureOf { api.me() }
 
         assertEquals(401, error?.code())
     }
@@ -116,31 +127,31 @@ class BearerInterceptorTest {
     fun `401 to a request without the token does nothing`() = runTest {
         server.enqueue(errorJson(401, "unauthorized"))
 
-        failureOf { api.logout() }
+        failureOf { api.me() }
 
         assertEquals(0, clearCalls)
     }
 
     @Test
     fun `401 to the login request does not end an existing session`() = runTest {
-        cache.set("tok-1")
+        signIn()
         server.enqueue(errorJson(401, "invalid_google_token"))
 
         failureOf { api.loginWithGoogle(GoogleLoginRequestDto("bad")) }
 
         assertEquals(0, clearCalls)
-        assertEquals("tok-1", cache.current())
+        assertEquals("tok-1", cache.current()?.tokens?.accessToken)
     }
 
     @Test
     fun `other errors keep the session`() = runTest {
-        cache.set("tok-1")
+        signIn()
         server.enqueue(errorJson(500, "internal_error"))
 
-        failureOf { api.logout() }
+        failureOf { api.me() }
 
         assertEquals(0, clearCalls)
-        assertEquals("tok-1", cache.current())
+        assertEquals("tok-1", cache.current()?.tokens?.accessToken)
     }
 
     /** Same shape as the heartbeat endpoint (backend api.md §11): the real API lives in `:feature:heartbeat:impl`. */
@@ -151,11 +162,11 @@ class BearerInterceptorTest {
 
     @Test
     fun `401 from v1 heartbeat keeps the session and still carries the token`() = runTest {
-        cache.set("tok-1")
+        signIn()
         server.enqueue(errorJson(401, "unauthorized"))
         val heartbeat = createTestApiServiceFactory(
             server.url("/").toString(),
-            setOf(BearerInterceptor(cache, Lazy { ClearSessionLocallyUseCase { clearCalls++; AppResult.Success(Unit) } }, scope)),
+            setOf(interceptor(ClearExpiredSessionUseCase { clearCalls++; AppResult.Success(Unit) })),
         ).create<HeartbeatLikeApi>()
 
         try {
@@ -166,6 +177,6 @@ class BearerInterceptorTest {
 
         assertEquals("Bearer tok-1", server.takeRequest().headers["Authorization"])
         assertEquals(0, clearCalls)
-        assertEquals("tok-1", cache.current())
+        assertEquals("tok-1", cache.current()?.tokens?.accessToken)
     }
 }

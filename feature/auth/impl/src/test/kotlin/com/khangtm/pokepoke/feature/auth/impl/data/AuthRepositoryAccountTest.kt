@@ -38,7 +38,8 @@ class AuthRepositoryAccountTest {
     }
 
     private suspend fun signedIn() {
-        store.put(AuthRepositoryImpl.KEY_TOKEN, "tok")
+        store.put(AuthRepositoryImpl.KEY_ACCESS_TOKEN, "tok")
+        store.put(AuthRepositoryImpl.KEY_REFRESH_TOKEN, "ref")
         store.put(AuthRepositoryImpl.KEY_EMAIL, "old@example.com")
         store.put(AuthRepositoryImpl.KEY_DISPLAY_NAME, "Old Name")
         store.put(AuthRepositoryImpl.KEY_LOGGED_IN_AT, "1700000000000")
@@ -72,7 +73,7 @@ class AuthRepositoryAccountTest {
         assertEquals("ash@example.com", store.get(AuthRepositoryImpl.KEY_EMAIL))
         assertEquals("Ash Ketchum", store.get(AuthRepositoryImpl.KEY_DISPLAY_NAME))
         // Nothing else is touched.
-        assertEquals("tok", store.get(AuthRepositoryImpl.KEY_TOKEN))
+        assertEquals("tok", store.get(AuthRepositoryImpl.KEY_ACCESS_TOKEN))
         assertEquals("1700000000000", store.get(AuthRepositoryImpl.KEY_LOGGED_IN_AT))
         assertEquals("0190d0f2-aaaa", store.get(AuthRepositoryImpl.KEY_USER_ID))
     }
