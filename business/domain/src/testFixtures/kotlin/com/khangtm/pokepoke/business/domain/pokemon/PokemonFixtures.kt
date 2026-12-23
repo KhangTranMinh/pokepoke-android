@@ -4,7 +4,7 @@ package com.khangtm.pokepoke.business.domain.pokemon
 object PokemonFixtures {
 
     /** Same URLs as the real backend samples in `:business:data` test resources (dev host). */
-    private const val IMAGE_BASE_URL = "https://pokepoke-dev.duckdns.org/images/"
+    private const val IMAGE_BASE_URL = "https://dev.pokepoke-khang.duckdns.org/images/"
 
     fun summary(id: Int, name: String): PokemonSummary =
         PokemonSummary(id, name, "${IMAGE_BASE_URL}artwork/$id.png", "${IMAGE_BASE_URL}thumb/$id.png")

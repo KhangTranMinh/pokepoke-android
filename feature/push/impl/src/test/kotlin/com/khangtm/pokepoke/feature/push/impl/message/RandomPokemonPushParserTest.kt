@@ -11,14 +11,14 @@ class RandomPokemonPushParserTest {
         "type" to "random_pokemon",
         "pokemonId" to "25",
         "pokemonName" to "pikachu",
-        "imageUrl" to "https://pokepoke-prod.duckdns.org/images/thumb/25.png",
+        "imageUrl" to "https://pokepoke-khang.duckdns.org/images/thumb/25.png",
         "slotAt" to "2026-12-10T06:00:00Z",
     )
 
     @Test
     fun `a full payload is parsed`() {
         assertEquals(
-            RandomPokemonPush(25, "pikachu", "https://pokepoke-prod.duckdns.org/images/thumb/25.png"),
+            RandomPokemonPush(25, "pikachu", "https://pokepoke-khang.duckdns.org/images/thumb/25.png"),
             RandomPokemonPushParser.parse(full),
         )
     }

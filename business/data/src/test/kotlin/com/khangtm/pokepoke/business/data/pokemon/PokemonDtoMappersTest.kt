@@ -28,8 +28,8 @@ class PokemonDtoMappersTest {
             page.items.take(3).map { it.toSummary() },
         )
         val first = page.items.first().toSummary()
-        assertEquals("https://pokepoke-dev.duckdns.org/images/artwork/1.png", first.imageUrl)
-        assertEquals("https://pokepoke-dev.duckdns.org/images/thumb/1.png", first.thumbnailUrl)
+        assertEquals("https://dev.pokepoke-khang.duckdns.org/images/artwork/1.png", first.imageUrl)
+        assertEquals("https://dev.pokepoke-khang.duckdns.org/images/thumb/1.png", first.thumbnailUrl)
     }
 
     @Test

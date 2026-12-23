@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.business.data.pokemon
 import kotlinx.serialization.json.Json
 
 /**
- * Real responses of the backend dev instance (`curl https://pokepoke-dev.duckdns.org/v1/pokemon...`: list,
+ * Real responses of the backend dev instance (`curl https://dev.pokepoke-khang.duckdns.org/v1/pokemon...`: list,
  * detail 1 / 25 / 133, search `pikahcu`), unedited, in `src/test/resources`.
  */
 internal object PokemonJsonSamples {

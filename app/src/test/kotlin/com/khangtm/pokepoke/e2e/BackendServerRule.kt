@@ -110,8 +110,8 @@ class BackendServerRule : ExternalResource() {
     companion object {
         /** `PokemonItem`s of the backend (api.md §2; the same as in the samples of `:business:data`). */
         private val FAVOURITE_ITEMS = mapOf(
-            1 to """{"id":1,"name":"bulbasaur","imageUrl":"https://pokepoke-dev.duckdns.org/images/artwork/1.png","thumbnailUrl":"https://pokepoke-dev.duckdns.org/images/thumb/1.png","types":["grass","poison"]}""",
-            25 to """{"id":25,"name":"pikachu","imageUrl":"https://pokepoke-dev.duckdns.org/images/artwork/25.png","thumbnailUrl":"https://pokepoke-dev.duckdns.org/images/thumb/25.png","types":["electric"]}""",
+            1 to """{"id":1,"name":"bulbasaur","imageUrl":"https://dev.pokepoke-khang.duckdns.org/images/artwork/1.png","thumbnailUrl":"https://dev.pokepoke-khang.duckdns.org/images/thumb/1.png","types":["grass","poison"]}""",
+            25 to """{"id":25,"name":"pikachu","imageUrl":"https://dev.pokepoke-khang.duckdns.org/images/artwork/25.png","thumbnailUrl":"https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png","types":["electric"]}""",
         )
 
         /** `Session` as in the backend `docs/api.md` §2. */
