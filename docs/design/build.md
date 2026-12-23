@@ -258,7 +258,7 @@ Cấu hình trong `pokepoke.android.application` (module library **không** có 
 - applicationId (từ T24, build type không đổi applicationId; `devDebug` / `qaDebug` / `qaRelease` / `stgDebug` / `stgRelease` / `prodDebug` / `prodRelease`): `com.khangtm.pokepoke.dev`, `com.khangtm.pokepoke.qa` (qaDebug và qaRelease), `com.khangtm.pokepoke.stg`, `com.khangtm.pokepoke` (prodDebug và prodRelease). Các môi trường (flavor) cài song song được. versionName ví dụ `1.0.0-dev-debug`, `1.0.0-qa-debug`, `1.0.0-qa`, `1.0.0-stg`, `1.0.0-debug` (prodDebug), `1.0.0` (prodRelease).
 - **Hệ quả của việc debug và release cùng package:** qa / stg debug và release cùng khóa ký (debug) nên cài đè lên nhau được và giữ dữ liệu; `prodDebug` (khóa debug) và `prodRelease` (khóa release) khác chữ ký nên muốn chạy bản này trên máy đang có bản kia phải gỡ app trước.
 - **`stg` (staging, từ T15i)**: môi trường giữa qa và prod. Giống qa ở mọi điểm (khóa debug, có `:debugtool`, phát qua Firebase project của qa, chỉ từ branch `release/*`), khác: applicationId / tên app / deeplink riêng, nhóm tester `stg`, và **chỉ phát tay** (§12.2).
-- `@BaseUrl` trong Hilt module của `:app` = `BuildConfig.BASE_URL`. Giá trị theo môi trường **không** nằm trong `build-logic`: đọc từ `configs/env/config.toml` (§4b). `BASE_URL` khai báo ở từng flavor (từ T25b): `dev` → `https://pokepoke-dev.duckdns.org/`, `qa` và `stg` → `https://pokepoke-qa.duckdns.org/`, `prod` → `https://pokepoke-prod.duckdns.org/` (backend Pokepoke, path API có tiền tố `v1/`; mọi môi trường đều HTTPS).
+- `@BaseUrl` trong Hilt module của `:app` = `BuildConfig.BASE_URL`. Giá trị theo môi trường **không** nằm trong `build-logic`: đọc từ `configs/env/config.toml` (§4b). `BASE_URL` khai báo ở từng flavor (từ T25b): `dev` → `https://dev.pokepoke-khang.duckdns.org/`, `qa` và `stg` → `https://qa.pokepoke-khang.duckdns.org/`, `prod` → `https://pokepoke-khang.duckdns.org/` (backend Pokepoke, path API có tiền tố `v1/`; mọi môi trường đều HTTPS).
 - **Override `app_name` theo flavor** (ngoại lệ duy nhất của luật "string chỉ ở `:ui:translation`", CLAUDE.md): file `app/src/<flavor>/res/values/non-translation.xml` chỉ được **override key đã có** trong `:ui:translation` (hiện chỉ `app_name`), không thêm key mới, không có `values-vi`. Resource của `:app` thắng resource của library khi merge nên không lỗi trùng; áp dụng cho launcher và mọi chỗ dùng `R.string.app_name`.
 - **Icon và màu theo flavor (T32)**: ngoài `app_name`, `app/src/<flavor>/res` chỉ được chứa hai thứ sau, và chỉ override resource **đã có**:
   - `drawable/ic_launcher_foreground.xml` (dev / qa / stg): `layer-list` gồm `@drawable/ic_launcher_ball` (chung, ở `main`) và một vector dải `#1B2A41` + chữ vẽ đè lên. Bóng giống hệt prod (bán kính 24, tâm (54, 54)); dải phủ hết phần đáy, từ y=68 đến y=108 của canvas 108dp, che phần dưới của bóng nhưng không chạm nút. Chữ là path vẽ bằng `stroke` (vector drawable không chứa được text), span y 72,5..83,5, nằm trong safe zone 66dp.
@@ -339,7 +339,7 @@ Giá trị khác nhau giữa dev / qa / stg / prod (URL, cờ, secret) là **d�
 # GOOGLE_WEB_CLIENT_ID = Web client ID (không bí mật) của project Google Cloud: dev / qa / stg = `pokepoke2026`,
 # prod = `pokepoke2026-prod`. Là `serverClientId` của đăng nhập Google (T25c); backend phải có nó trong GOOGLE_CLIENT_IDS.
 [dev]
-BASE_URL = "https://pokepoke-dev.duckdns.org/"
+BASE_URL = "https://dev.pokepoke-khang.duckdns.org/"
 GOOGLE_WEB_CLIENT_ID = "477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke-dev"
 DEEPLINK_HOST = "dev.pokepoke.com"
@@ -347,7 +347,7 @@ PUSH_TOPIC = "random-pokemon-dev"
 CRASHLYTICS_ENABLED = false
 
 [qa]
-BASE_URL = "https://pokepoke-qa.duckdns.org/"
+BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
 GOOGLE_WEB_CLIENT_ID = "477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke-qa"
 DEEPLINK_HOST = "qa.pokepoke.com"
@@ -355,7 +355,7 @@ PUSH_TOPIC = "random-pokemon-qa"
 CRASHLYTICS_ENABLED = true
 
 [stg]
-BASE_URL = "https://pokepoke-qa.duckdns.org/"     # stg dùng chung backend qa
+BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"     # stg dùng chung backend qa
 GOOGLE_WEB_CLIENT_ID = "477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke-stg"
 DEEPLINK_HOST = "stg.pokepoke.com"
@@ -363,7 +363,7 @@ PUSH_TOPIC = "random-pokemon-stg"
 CRASHLYTICS_ENABLED = true
 
 [prod]
-BASE_URL = "https://pokepoke-prod.duckdns.org/"
+BASE_URL = "https://pokepoke-khang.duckdns.org/"
 GOOGLE_WEB_CLIENT_ID = "702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke"
 DEEPLINK_HOST = "pokepoke.com"

@@ -44,7 +44,7 @@ class PushE2eTest : E2eTest() {
         "type" to "random_pokemon",
         "pokemonId" to "25",
         "pokemonName" to "pikachu",
-        "imageUrl" to "https://pokepoke-dev.duckdns.org/images/thumb/25.png",
+        "imageUrl" to "https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png",
     )
 
     private fun notificationIntent(): Intent {

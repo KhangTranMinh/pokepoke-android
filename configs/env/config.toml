@@ -12,7 +12,7 @@
 # Deeplink theo môi trường (docs/design/deeplinks.md §1). Tạm thời dev / qa / stg gắn tên môi trường vào scheme và host
 # để các bản cài song song không tranh link với nhau; prod giữ giá trị gốc.
 [dev]
-BASE_URL = "https://pokepoke-dev.duckdns.org/"
+BASE_URL = "https://dev.pokepoke-khang.duckdns.org/"
 GOOGLE_WEB_CLIENT_ID = "477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke-dev"
 DEEPLINK_HOST = "dev.pokepoke.com"
@@ -20,7 +20,7 @@ PUSH_TOPIC = "random-pokemon-dev"
 CRASHLYTICS_ENABLED = false
 
 [qa]
-BASE_URL = "https://pokepoke-qa.duckdns.org/"
+BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
 GOOGLE_WEB_CLIENT_ID = "477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke-qa"
 DEEPLINK_HOST = "qa.pokepoke.com"
@@ -28,7 +28,7 @@ PUSH_TOPIC = "random-pokemon-qa"
 CRASHLYTICS_ENABLED = true
 
 [stg]
-BASE_URL = "https://pokepoke-qa.duckdns.org/"
+BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
 GOOGLE_WEB_CLIENT_ID = "477109968891-l27b8p3qsflh5tjtehs2jpmvqashm6up.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke-stg"
 DEEPLINK_HOST = "stg.pokepoke.com"
@@ -36,7 +36,7 @@ PUSH_TOPIC = "random-pokemon-stg"
 CRASHLYTICS_ENABLED = true
 
 [prod]
-BASE_URL = "https://pokepoke-prod.duckdns.org/"
+BASE_URL = "https://pokepoke-khang.duckdns.org/"
 GOOGLE_WEB_CLIENT_ID = "702504399810-migqersqv7ipiuv8hc9a6mhhp8ff9tkv.apps.googleusercontent.com"
 DEEPLINK_SCHEME = "pokepoke"
 DEEPLINK_HOST = "pokepoke.com"

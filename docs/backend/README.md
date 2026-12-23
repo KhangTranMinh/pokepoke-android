@@ -8,7 +8,7 @@ Dành cho app Android:
 |---|---|
 | Hợp đồng REST API, mã lỗi | `docs/api.md` |
 | Gợi ý task tích hợp Android Phase 1 | `docs/api.md` §9 |
-| Base URL theo môi trường | `docs/README.md` §Môi trường: dev `https://pokepoke-dev.duckdns.org/`, qa và stg `https://pokepoke-qa.duckdns.org/`, prod `https://pokepoke-prod.duckdns.org/` |
+| Base URL theo môi trường | `docs/README.md` §Môi trường: dev `https://dev.pokepoke-khang.duckdns.org/`, qa và stg `https://qa.pokepoke-khang.duckdns.org/`, prod `https://pokepoke-khang.duckdns.org/` |
 | Cấu hình Google Sign-In (Web / Android client ID) | `docs/deploy.md` §6 |
 
 Lịch sử bản thiết kế khi còn ở đây: PR #45 của repo này.

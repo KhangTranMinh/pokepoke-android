@@ -35,7 +35,7 @@ feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
 ### 1.1. `:app`
 
 - `PokePokeApplication` (`@HiltAndroidApp`, implements `SingletonImageLoader.Factory`): Coil `ImageLoader` với `OkHttpNetworkFetcherFactory` dùng **OkHttpClient riêng** (không có interceptor debug), `crossfade(true)`.
-- Hilt module của app: `@BaseUrl` = `BuildConfig.BASE_URL` (theo flavor, sinh từ `configs/env/config.toml`, build.md §4b; mỗi flavor một backend Pokepoke: `dev` = `https://pokepoke-dev.duckdns.org/`, `qa` và `stg` = `https://pokepoke-qa.duckdns.org/`, `prod` = `https://pokepoke-prod.duckdns.org/`; path API có tiền tố `v1/`), `DeepLinkConfig(setOf(BuildConfig.DEEPLINK_SCHEME), setOf(BuildConfig.DEEPLINK_HOST))` (theo flavor, deeplinks.md §1).
+- Hilt module của app: `@BaseUrl` = `BuildConfig.BASE_URL` (theo flavor, sinh từ `configs/env/config.toml`, build.md §4b; mỗi flavor một backend Pokepoke: `dev` = `https://dev.pokepoke-khang.duckdns.org/`, `qa` và `stg` = `https://qa.pokepoke-khang.duckdns.org/`, `prod` = `https://pokepoke-khang.duckdns.org/`; path API có tiền tố `v1/`), `DeepLinkConfig(setOf(BuildConfig.DEEPLINK_SCHEME), setOf(BuildConfig.DEEPLINK_HOST))` (theo flavor, deeplinks.md §1).
 - `MainActivity : AppCompatActivity` (`@AndroidEntryPoint`; AppCompat cần để đổi ngôn ngữ trên Android 11–12):
   - `installSplashScreen().setKeepOnScreenCondition { navigator.backStack.isEmpty() }`, `enableEdgeToEdge()`.
   - `savedInstanceState == null && navigator.backStack.isEmpty()`: nếu `intent.data != null` → `deepLinkDispatcher.dispatch(uri)`; nếu không có hoặc dispatch trả `false` → `navigator.execute(ResetTo(listOf(HomeNavKey)))`.
