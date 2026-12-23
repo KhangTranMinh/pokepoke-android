@@ -558,7 +558,7 @@ testFixtures: `FakeFavouriteRepository` (in-memory, cùng luật, `var failWith:
 
 ### 8b.2. `:business:data` — sub-package `.favourite`
 
-Mọi thứ `internal`; Hilt bind `FavouriteRepository`, cung cấp `FavouriteApi` và `FavouriteDatabase` (`@Singleton`).
+Mọi thứ `internal`; Hilt bind `FavouriteRepository` (`@Singleton`: khoá đồng bộ, refresh dùng chung và bộ đếm phiên chỉ đúng khi mọi nơi dùng cùng một instance), cung cấp `FavouriteApi` và `FavouriteDatabase` (`@Singleton`).
 
 - `FavouriteApi` (Retrofit): `GET v1/me/favourites` → `FavouriteListDto(items: [{ pokemon: PokemonItemDto, addedAt: ISO-8601 }])`, `PUT` / `DELETE v1/me/favourites/{pokemonId}` → `204` (idempotent). Cần Bearer (interceptor của auth, §10); lỗi qua `toNetworkDataError(HttpErrorCodeParser)`; `addedAt` không đọc được → `Network.Parse`.
 - Room `FavouriteDatabase` (`favourite.db`, bảng `favourite(pokemon_id INT PK, added_at INT)`, `exportSchema = true`, **không** destructive migration) = **cache** của server nhưng vẫn giữ luật không destructive (offline sau khi cập nhật app vẫn thấy favourite; T27). Schema giữ version 1.

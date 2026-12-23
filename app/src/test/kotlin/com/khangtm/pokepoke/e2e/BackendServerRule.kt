@@ -17,7 +17,10 @@ class BackendServerRule : ExternalResource() {
 
     private lateinit var server: MockWebServer
 
-    /** Paths (with query) the app asked for, in order. */
+    /**
+     * Paths (with query) the app asked for, in the order they were handled. A request is listed (here and in [calls])
+     * only after its response is made, so whoever sees it also sees what it did on the "server" ([favouriteIds]).
+     */
     val requests: MutableList<String> = CopyOnWriteArrayList()
 
     /** Same requests with the method in front (`PUT /v1/me/favourites/25`). */
@@ -41,9 +44,10 @@ class BackendServerRule : ExternalResource() {
         server = MockWebServer().apply {
             dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
+                    val response = respond(request)
                     requests += request.target
                     calls += "${request.method} ${request.target}"
-                    return respond(request)
+                    return response
                 }
             }
             start()

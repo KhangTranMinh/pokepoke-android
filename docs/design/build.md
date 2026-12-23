@@ -438,6 +438,7 @@ Ngoại lệ: `testFixtures(project(X))` được tính như phụ thuộc vào 
 - Ghi ảnh: `./gradlew recordRoborazziDebug`; kiểm tra: `./gradlew verifyRoborazziDebug`. Ảnh commit vào `src/test/screenshots/` của từng module.
 - Thiết bị mặc định: `@Config(qualifiers = "w411dp-h891dp-xxhdpi")`; ảnh tablet/foldable mở: `w841dp-h701dp-xhdpi`.
 - Ảnh từ mạng trong dữ liệu mẫu (preview + screenshot test): để url rỗng / null, hoặc cố định trạng thái bằng `LocalAsyncImagePreviewHandler` (kèm `LocalInspectionMode`). Request Coil thật chạy trên thread nền mà test không chờ, nên ảnh chụp lúc được lúc không (T30f).
+- Server giả (`BackendServerRule`) chỉ ghi request vào `requests` / `calls` sau khi đã tạo response: test chờ thấy request thì được đọc ngay trạng thái "server" (T33). Server giả mới cũng phải theo luật này.
 
 ## 8. `gradle.properties`
 

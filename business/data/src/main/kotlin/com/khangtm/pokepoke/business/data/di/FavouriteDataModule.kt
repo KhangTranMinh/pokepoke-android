@@ -21,7 +21,9 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal abstract class FavouriteDataModule {
 
+    /** One instance: its lock, shared refresh and session counter only work if every caller uses the same one. */
     @Binds
+    @Singleton
     abstract fun bindFavouriteRepository(impl: FavouriteRepositoryImpl): FavouriteRepository
 
     companion object {
