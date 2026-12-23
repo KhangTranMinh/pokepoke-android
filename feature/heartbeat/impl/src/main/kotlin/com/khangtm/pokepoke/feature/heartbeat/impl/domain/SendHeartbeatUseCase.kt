@@ -6,8 +6,6 @@ import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.heartbeat.api.HeartbeatDeviceInfoProvider
-import com.khangtm.pokepoke.feature.heartbeat.impl.data.HeartbeatRecord
-import com.khangtm.pokepoke.feature.heartbeat.impl.data.HeartbeatRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 

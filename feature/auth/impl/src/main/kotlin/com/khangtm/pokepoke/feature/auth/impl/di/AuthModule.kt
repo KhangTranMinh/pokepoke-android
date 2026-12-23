@@ -14,8 +14,8 @@ import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.auth.api.SessionInitializer
 import com.khangtm.pokepoke.feature.auth.api.SessionStartup
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthApi
-import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepositoryImpl
+import com.khangtm.pokepoke.feature.auth.impl.domain.AuthRepository
 import com.khangtm.pokepoke.feature.auth.impl.domain.ClearExpiredSessionUseCase
 import com.khangtm.pokepoke.feature.auth.impl.domain.ClearExpiredSessionUseCaseImpl
 import com.khangtm.pokepoke.feature.auth.impl.domain.ClearSessionLocallyUseCase

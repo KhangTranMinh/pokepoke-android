@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.feature.main.impl
+package com.khangtm.pokepoke.feature.main.impl.presentation.main
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text

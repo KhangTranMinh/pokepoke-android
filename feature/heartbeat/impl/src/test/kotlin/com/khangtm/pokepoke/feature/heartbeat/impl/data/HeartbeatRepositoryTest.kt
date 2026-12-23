@@ -6,6 +6,7 @@ import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.core.network.createTestApiServiceFactory
 import com.khangtm.pokepoke.core.storage.api.FakeKeyValueStoreFactory
+import com.khangtm.pokepoke.feature.heartbeat.impl.domain.HeartbeatRecord
 import java.util.UUID
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

@@ -2,7 +2,6 @@ package com.khangtm.pokepoke.feature.onboarding.impl.domain
 
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.toAppResult
-import com.khangtm.pokepoke.feature.onboarding.impl.data.OnboardingRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 

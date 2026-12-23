@@ -364,3 +364,6 @@
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh.
 - [x] **T30f — Screenshot test chạy ổn định (task chèn thêm theo yêu cầu).** `RemoteImage` không tạo request Coil cho url rỗng; build.md §7.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh; chạy lặp `verifyRoborazziDebug` của `:feature:home:impl` dưới tải CPU không lỗi.
+- [x] **T31 — Dọn cấu trúc project (task chèn thêm theo yêu cầu).** Chỉ di chuyển / đổi tên code và thêm luật 13 ở layers.md §5 (`domain` không import `data`), không đổi hành vi. PR này có nhiều commit nhỏ theo yêu cầu (ngoại lệ của luật một task một commit).
+  - Repository interface của feature chuyển sang `impl/domain/`; UI của push / main vào `presentation/`; `BackendNetworkModule` giữ binding `HttpErrorCodeParser`; bỏ instrumented test mẫu + espresso; tách / đổi tên vài file theo nội dung.
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh; số test chỉ tăng do test Konsist mới; ảnh Roborazzi không đổi.

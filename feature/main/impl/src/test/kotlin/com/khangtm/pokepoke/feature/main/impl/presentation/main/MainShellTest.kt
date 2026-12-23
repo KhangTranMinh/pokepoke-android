@@ -1,8 +1,9 @@
-package com.khangtm.pokepoke.feature.main.impl
+package com.khangtm.pokepoke.feature.main.impl.presentation.main
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -10,12 +11,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.test.assertCountEquals
 import androidx.test.core.app.ApplicationProvider
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -11,8 +11,6 @@ android {
 dependencies {
     // NavRequest is part of the DeepLinkHandler signature.
     api(projects.core.navigation)
-}
 
-dependencies {
     testImplementation(testFixtures(projects.core.navigation))
 }

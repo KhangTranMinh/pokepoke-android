@@ -165,7 +165,7 @@ fun Throwable.toNetworkDataError(parser: HttpErrorCodeParser = HttpErrorCodePars
 
 /** Hook trung lập: `:core:network` (dùng chung, sẽ publish) không biết format lỗi của backend nào. Repository inject parser của app và gọi
  *  dataResultOf({ it.toNetworkDataError(parser) }) { api.xxx() }. Bản của backend Pokepoke: `BackendErrorCodeParser` (`internal`, `:business:data`,
- *  đọc `{"error":{"code":...}}`, bind `@Binds HttpErrorCodeParser`; không đọc `message`). */
+ *  đọc `{"error":{"code":...}}`, `@Binds HttpErrorCodeParser` trong `BackendNetworkModule` ở `...business.data.di`; không đọc `message`). */
 fun interface HttpErrorCodeParser {
     fun parse(body: String): String?   // trả null nếu body không có code
     companion object { val None: HttpErrorCodeParser }   // luôn null
@@ -473,7 +473,7 @@ testFixtures:
 
 ### 8.2. `:business:data` — API, DTO, Room, cài đặt repository
 
-Android library (`pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`), namespace `com.khangtm.pokepoke.business.data`, phần Pokémon ở sub-package `.pokemon`. **Mọi thứ `internal`**; Hilt module (`...business.data.di`) bind `PokemonRepository`, cung cấp `PokemonApi` (`apiServiceFactory.create()`) và `PokemonDatabase` (`@Singleton`). Phụ thuộc: `api(projects.business.domain)`, `implementation(projects.core.network)`, `implementation(projects.core.connectivity)`; test: `testFixtures(projects.core.network)` (`createTestApiServiceFactory`), `testFixtures(projects.core.connectivity)` (`FakeNetworkMonitor`), MockWebServer, JSON mẫu **thật** lấy từ backend dev (`curl` list / detail 1, 25, 133 / search `pikahcu`, không sửa) trong `src/test/resources/backend_*.json`.
+Android library (`pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`), namespace `com.khangtm.pokepoke.business.data`, phần Pokémon ở sub-package `.pokemon`. **Mọi thứ `internal`**; Hilt module (`...business.data.di`; `BackendNetworkModule` bind `HttpErrorCodeParser` dùng chung cho mọi repository gọi backend) bind `PokemonRepository`, cung cấp `PokemonApi` (`apiServiceFactory.create()`) và `PokemonDatabase` (`@Singleton`). Phụ thuộc: `api(projects.business.domain)`, `implementation(projects.core.network)`, `implementation(projects.core.connectivity)`; test: `testFixtures(projects.core.network)` (`createTestApiServiceFactory`), `testFixtures(projects.core.connectivity)` (`FakeNetworkMonitor`), MockWebServer, JSON mẫu **thật** lấy từ backend dev (`curl` list / detail 1, 25, 133 / search `pikahcu`, không sửa) trong `src/test/resources/backend_*.json`.
 
 
 ```kotlin
@@ -579,7 +579,7 @@ Mọi thứ `internal`; Hilt bind `FavouriteRepository`, cung cấp `FavouriteAp
 
 Repository, DAO, DTO, use case nội bộ, ViewModel luôn `internal` trong `:impl`. Thêm use case vào api = thay đổi contract → ghi `docs/decisions.md`.
 
-Business model, repository interface và use case dùng chung **không** đặt ở `:feature:*:api` mà ở `:business:domain` (§8, §8b). Feature Pokémon / Favourite không có `data/`; onboarding, auth, profile vẫn tự giữ dữ liệu của mình trong `:impl` (ngoài phạm vi `:business:domain`).
+Business model, repository interface và use case dùng chung **không** đặt ở `:feature:*:api` mà ở `:business:domain` (§8, §8b). Feature Pokémon / Favourite không có `data/`; auth, heartbeat, onboarding, push, profile vẫn tự giữ dữ liệu của mình trong `:impl` (ngoài phạm vi `:business:domain`): repository interface ở `impl/domain/`, cài đặt ở `impl/data/` (profile không có repository).
 
 Use case luôn trả `AppResult<T>` (suspend) hoặc `Flow<AppResult<T>>` (observe) — luật đầy đủ ở [layers.md](layers.md).
 
@@ -593,7 +593,7 @@ data class OnboardingNavKey(val pending: NavRequest) : NavKey, FullScreen
 
 Không module nào khác cần đọc trạng thái onboarding → api **chỉ có key**.
 
-impl (`internal`):
+impl (`internal`; `OnboardingRepository` ở `domain/`, `OnboardingRepositoryImpl` ở `data/`):
 
 ```kotlin
 internal interface OnboardingRepository {            // KeyValueStoreFactory.create("onboarding"), key "completed"
@@ -660,7 +660,7 @@ fun interface SessionInitializer { suspend fun onLoggedIn(): AppResult<Unit> }
 fun interface SessionStartup { fun start() }
 ```
 
-impl (`internal`, trừ phần Google ghi rõ bên dưới):
+impl (`internal`, trừ phần Google ghi rõ bên dưới; `AuthRepository` ở `domain/`, `AuthRepositoryImpl` ở `data/`):
 
 ```kotlin
 internal interface AuthRepository {                  // SecureStorageFactory.create("auth"): access_token(+_expires_at), refresh_token(+_expires_at), user_id, email, display_name, logged_in_at
@@ -782,7 +782,7 @@ fun interface PushTopicSubscriber { fun subscribe() }
 `:feature:push:impl` (không feature / business nào khác import Firebase; chỉ `:app` phụ thuộc impl):
 - `RandomPokemonMessagingService : FirebaseMessagingService` (`@AndroidEntryPoint`, manifest `exported=false`; class public chỉ để test `:app` khởi tạo được): `onNewToken` → `subscriber.subscribe()`; `onMessageReceived` → `RandomPokemonPushParser.parse(data)` (bỏ qua `type` lạ / `pokemonId` không phải số nguyên dương) → `RandomPokemonNotifier.show(push)` (`runBlocking`: FCM gọi ở thread nền và cần xong trước khi return).
 - `RandomPokemonNotifier` (internal): channel `random_pokemon`, notification id cố định `2601`, ảnh qua `NotificationImageLoader` (Coil `SingletonImageLoader`, giới hạn 5 s, lỗi / quá hạn thì không ảnh), `contentIntent` = `DeepLinkIntentFactory.pendingIntent("<scheme>://pokemon/<id>", id)`. Không có quyền `POST_NOTIFICATIONS` (Android 13+) thì không đăng.
-- Quyền: `PushPermissionShellEffect : ShellEffect` → `PushPermissionEffect` (Composable biết quyền hệ thống + launcher) → `PushPermissionViewModel` (chỉ inject `ShouldRequestNotificationPermissionUseCase`, `MarkNotificationPermissionAskedUseCase`) → `PushPermissionRepository` (`KeyValueStoreFactory.create("push")`, key `permission_asked`, đều internal).
+- Quyền: `PushPermissionShellEffect : ShellEffect` → `PushPermissionEffect` (Composable biết quyền hệ thống + launcher) → `PushPermissionViewModel` (chỉ inject `ShouldRequestNotificationPermissionUseCase`, `MarkNotificationPermissionAskedUseCase`) → `PushPermissionRepository` (interface ở `domain/`, `PushPermissionRepositoryImpl` ở `data/`; `KeyValueStoreFactory.create("push")`, key `permission_asked`, đều internal).
 - Hilt: `PushBindingsModule` (internal), `PushEffectModule` (`@IntoSet ShellEffect`), `PushTopicModule` (**public**, `@Provides PushTopicSubscriber` = `FirebasePushTopicSubscriber(config)`; public để test `:app` `@TestInstallIn(replaces = [PushTopicModule::class])` thay riêng cuộc gọi Firebase).
 
 ## 12b. `:feature:heartbeat:api` (T29)
@@ -802,7 +802,7 @@ fun interface HeartbeatStarter { fun start() }
 
 `:feature:heartbeat:impl` (không có UI; phụ thuộc `auth:api`, `core:network`, `core:storage:api`, `lifecycle-process`; chỉ `:app` phụ thuộc impl):
 - `HeartbeatApi` (`POST v1/heartbeat`, `204` không body) + `HeartbeatRequestDto` (đúng tên field api.md §11.1; `platform` luôn `android`) — internal.
-- `HeartbeatRepository` (internal, `DataResult`, `dataResultOf`): `getLastSent()`, `send(info)`, `saveLastSent(record)`. Store `KeyValueStoreFactory.create("heartbeat")`: `installation_id` (UUID v4 `UUID.randomUUID()`, sinh lần đầu cần, một `Mutex`; không dùng ANDROID_ID), `last_sent_at` (Long, epoch ms), `last_sent_signature` (String). Lỗi mạng / 4xx / 5xx / lưu trữ đều thành `Failure`, không ném.
+- `HeartbeatRepository` (internal; interface + `HeartbeatRecord` ở `domain/`, `HeartbeatRepositoryImpl` ở `data/`; `DataResult`, `dataResultOf`): `getLastSent()`, `send(info)`, `saveLastSent(record)`. Store `KeyValueStoreFactory.create("heartbeat")`: `installation_id` (UUID v4 `UUID.randomUUID()`, sinh lần đầu cần, một `Mutex`; không dùng ANDROID_ID), `last_sent_at` (Long, epoch ms), `last_sent_signature` (String). Lỗi mạng / 4xx / 5xx / lưu trữ đều thành `Failure`, không ném.
 - `SendHeartbeatUseCase` (internal, `AppResult<Unit>`): tính `signature = "<userId|null>|<locale>|<pushEnabled>"` từ `ObserveAuthStateUseCase` + `HeartbeatDeviceInfoProvider`; **không gửi** (trả `Success`) khi bản ghi gần nhất có cùng signature và cách `Clock` hiện tại `[0, 15 phút)`; ngược lại gửi, thành công mới ghi `last_sent_*`. Đổi signature (đăng nhập / đăng xuất / đổi tài khoản / đổi ngôn ngữ / đổi quyền notification) = gửi ngay, nên mọi trigger chỉ cần gọi use case. `Clock` là `fun interface` của `:core:common-kotlin` (dùng chung với auth; `CommonModule` của `:core:common-android` cung cấp bản `System.currentTimeMillis()`, test dùng lambda). Không đọc được bản ghi = coi như chưa gửi.
 - `HeartbeatStarterImpl`: gom trigger thành một luồng rồi `debounce(500 ms)` và gọi use case tuần tự trên `@ApplicationScope` + `@IoDispatcher` (UI không chờ; kết quả bỏ qua; không retry, lần trigger sau tự thử lại). Trigger: `ProcessLifecycleOwner` `ON_START` và `ON_RESUME` (resume bắt cả việc quay lại sau hộp thoại quyền / màn cài đặt notification), `ComponentCallbacks.onConfigurationChanged` của Application (đổi ngôn ngữ app trên Android 13+), và `userId` của `ObserveAuthStateUseCase` đổi (đăng nhập / đăng xuất).
 - Bearer gắn bởi `BearerInterceptor` có sẵn (đăng nhập thì server gắn user). `401` từ `v1/heartbeat` không xóa phiên: `BearerInterceptor` bỏ qua 401 của path này (test ở auth:impl); backend cũng không trả 401 ở đây (api.md §11.1).

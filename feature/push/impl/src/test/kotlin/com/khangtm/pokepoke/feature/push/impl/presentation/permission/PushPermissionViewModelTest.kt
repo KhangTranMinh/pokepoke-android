@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.feature.push.impl.permission
+package com.khangtm.pokepoke.feature.push.impl.presentation.permission
 
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult

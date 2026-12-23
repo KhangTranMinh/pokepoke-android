@@ -5,17 +5,10 @@ import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.common.asDataResult
 import com.khangtm.pokepoke.core.common.dataResultOf
 import com.khangtm.pokepoke.core.storage.api.KeyValueStoreFactory
+import com.khangtm.pokepoke.feature.onboarding.impl.domain.OnboardingRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-
-/** Owns the "onboarding completed" flag (docs/design/contracts.md §9). */
-internal interface OnboardingRepository {
-    /** Emits `false` while the flag was never written. */
-    fun observeCompleted(): Flow<DataResult<Boolean>>
-
-    suspend fun markCompleted(): DataResult<Unit>
-}
 
 internal class OnboardingRepositoryImpl @Inject constructor(
     storeFactory: KeyValueStoreFactory,

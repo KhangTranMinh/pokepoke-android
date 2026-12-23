@@ -6,8 +6,9 @@
 
 ```
 feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
-  data/            ← CHỈ feature có dữ liệu riêng (onboarding, auth): data source, Repository (interface + Impl)
-  domain/          ← UseCase nội bộ (fun interface + Impl): dữ liệu riêng của feature, hoặc ghép use case của :business:domain cho màn hình
+  data/            ← CHỈ feature có dữ liệu riêng (auth, heartbeat, onboarding, push): data source, XxxRepositoryImpl
+  domain/          ← Repository interface của dữ liệu riêng (XxxRepository.kt); UseCase nội bộ (fun interface + Impl):
+                     dữ liệu riêng của feature, hoặc ghép use case của :business:domain cho màn hình
                      (Pokémon / Favourite: model + use case ở :business:domain, API / Room ở :business:data — contracts.md §8, §8b)
   presentation/<screen>/
     <Screen>UiState.kt

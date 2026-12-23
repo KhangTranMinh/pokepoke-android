@@ -5,7 +5,6 @@ import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.RevokeSessionUseCase
-import com.khangtm.pokepoke.feature.auth.impl.data.AuthRepository
 import javax.inject.Inject
 
 /** `404 not_found` (`DataError.NotFound`) means the session is already gone, which is what the user asked for. */

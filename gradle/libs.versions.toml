@@ -24,7 +24,6 @@ googleServices = "4.6.0"
 firebaseCrashlyticsPlugin = "3.0.8"
 
 # Test
-espresso = "3.7.0"
 konsist = "0.18.1"
 
 [libraries]
@@ -49,7 +48,6 @@ firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" } # version từ Firebase BoM
 
 # Test
-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
 
 [plugins]

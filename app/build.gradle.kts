@@ -15,7 +15,6 @@ android {
 
     defaultConfig {
         applicationId = "com.khangtm.pokepoke"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -88,6 +87,4 @@ dependencies {
     testImplementation(coreLibs.okhttp.mockwebserver)
     testImplementation(testFixtures(projects.core.navigation))
     testImplementation(testFixtures(projects.core.commonKotlin))
-    androidTestImplementation(pokepoke.androidx.test.junit)
-    androidTestImplementation(libs.espresso.core)
 }
