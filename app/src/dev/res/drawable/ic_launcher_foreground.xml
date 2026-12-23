@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dev: the shared centred Pokéball, and over its lower part a band from y=68 to the bottom of the canvas with the label
+     DEV. Letters are stroked paths, moved down 4 to span y 72.5..83.5 (inside the 66dp safe circle). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_ball" />
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:fillColor="#1B2A41"
+                android:pathData="M0,68h108v40h-108z" />
+            <group android:translateY="4">
+                <path
+                    android:pathData="M41,69.7H43.4C45.6,69.7 46.8,71.5 46.8,74C46.8,76.5 45.6,78.3 43.4,78.3H41z"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineJoin="miter"
+                    android:strokeWidth="2.4" />
+                <path
+                    android:pathData="M57,69.7H51.4V78.3H57M51.4,74H56.2"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineJoin="miter"
+                    android:strokeWidth="2.4" />
+                <path
+                    android:pathData="M61.3,69L64.2,78L67.1,69"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="2.4" />
+            </group>
+        </vector>
+    </item>
+</layer-list>

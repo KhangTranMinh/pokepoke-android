@@ -56,6 +56,7 @@ internal class RandomPokemonNotifier @Inject constructor(
         val text = texts.getString(Strings.string.push_random_pokemon_text, name)
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.push_ic_notification)
+            .setColor(ContextCompat.getColor(context, R.color.push_notification_accent))
             .setContentTitle(texts.getString(Strings.string.push_random_pokemon_title))
             .setContentText(text)
             .setContentIntent(intentFactory.pendingIntent(push.deepLinkUri(deepLinkConfig), push.pokemonId))
