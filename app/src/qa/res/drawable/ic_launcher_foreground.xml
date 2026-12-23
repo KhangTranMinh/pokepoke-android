@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- qa: the shared centred Pokéball, and over its lower part a band from y=68 to the bottom of the canvas with the label
+     QA. Letters are stroked paths, moved down 4 to span y 72.5..83.5 (inside the 66dp safe circle). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_ball" />
+    <item>
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <path
+                android:fillColor="#1B2A41"
+                android:pathData="M0,68h108v40h-108z" />
+            <group android:translateY="4">
+                <path
+                    android:pathData="M48.9,69.7C50.7,69.7 51.8,71.5 51.8,74C51.8,76.5 50.7,78.3 48.9,78.3C47.1,78.3 46,76.5 46,74C46,71.5 47.1,69.7 48.9,69.7z"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineJoin="miter"
+                    android:strokeWidth="2.4" />
+                <path
+                    android:pathData="M49.5,75.6L52.5,79.3"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineJoin="miter"
+                    android:strokeWidth="2.4" />
+                <path
+                    android:pathData="M56.1,79.5L59.1,70L62.1,79.5"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="2.4" />
+                <path
+                    android:pathData="M57.4,76H60.8"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineJoin="miter"
+                    android:strokeWidth="2.4" />
+            </group>
+        </vector>
+    </item>
+</layer-list>

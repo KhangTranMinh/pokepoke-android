@@ -58,6 +58,8 @@ object PokeSizes { val minTouchTarget = 48.dp; val buttonHeight = 52.dp; val car
 
 XML theme (đặt trong `:app`, xem screens.md §1): `Theme.PokePoke` (parent `Theme.AppCompat.DayNight.NoActionBar`, `android:windowBackground` = background) và `Theme.PokePoke.Starting` (parent `Theme.SplashScreen`).
 
+Icon launcher / splash (T32, resource của `:app`, build.md §4a): Pokéball nửa trên `#7A2410`, nửa dưới `#FFFFFF`, viền `#2A1410` (viền = 0,11 bán kính, nút = 0,30 bán kính, giống app iOS), nền launcher `#B8401F`; bóng luôn ở giữa; dev / qa / stg có thêm dải đáy `#1B2A41` chữ trắng đè lên phần dưới của bóng.
+
 ### 1.5. Icon (`PokeIcons.kt`)
 
 Dùng `material-icons-core` (`Icons.Filled` / `Icons.Outlined` / `Icons.AutoMirrored.Filled`): Home, Favorite, FavoriteBorder, Person, Search, Clear, Close, ArrowBack, ArrowForward, Delete, Lock, Info. Chỉ khai báo icon đang dùng; cần icon mới thì thêm vào `PokeIcons` (không dùng `Icons.*` trực tiếp ở feature).

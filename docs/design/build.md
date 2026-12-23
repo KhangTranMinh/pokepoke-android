@@ -249,6 +249,8 @@ Cấu hình trong `pokepoke.android.application` (module library **không** có 
 | `versionNameSuffix` | `-dev` | `-qa` | `-stg` | — |
 | `BuildConfig` (vd. `BASE_URL`, `GOOGLE_WEB_CLIENT_ID`) | `configs/env/` §4b | `configs/env/` §4b | `configs/env/` §4b | `configs/env/` §4b |
 | Tên app | `src/dev/res/values/non-translation.xml`: `app_name` = "PokePoke Dev" | `src/qa/...`: "PokePoke QA" | `src/stg/...`: "PokePoke STG" | không override → `app_name` của `:ui:translation` |
+| Icon launcher (T32) | Pokéball + dải đáy "DEV" | Pokéball + dải "QA" | Pokéball + dải "STG" | Pokéball, không nhãn |
+| Màu nhấn notification (`push_notification_accent`) | `#2E7D32` | `#1976D2` | `#9C4DCC` | `#B8401F` (mặc định của `:feature:push:impl`) |
 | `:debugtool` | có | có | có | **không** |
 | Khóa ký | debug | debug | debug | debug (`prodDebug`) / release (`prodRelease`) |
 
@@ -258,6 +260,10 @@ Cấu hình trong `pokepoke.android.application` (module library **không** có 
 - **`stg` (staging, từ T15i)**: môi trường giữa qa và prod. Giống qa ở mọi điểm (khóa debug, có `:debugtool`, phát qua Firebase project của qa, chỉ từ branch `release/*`), khác: applicationId / tên app / deeplink riêng, nhóm tester `stg`, và **chỉ phát tay** (§12.2).
 - `@BaseUrl` trong Hilt module của `:app` = `BuildConfig.BASE_URL`. Giá trị theo môi trường **không** nằm trong `build-logic`: đọc từ `configs/env/config.toml` (§4b). `BASE_URL` khai báo ở từng flavor (từ T25b): `dev` → `https://pokepoke-dev.duckdns.org/`, `qa` và `stg` → `https://pokepoke-qa.duckdns.org/`, `prod` → `https://pokepoke-prod.duckdns.org/` (backend Pokepoke, path API có tiền tố `v1/`; mọi môi trường đều HTTPS).
 - **Override `app_name` theo flavor** (ngoại lệ duy nhất của luật "string chỉ ở `:ui:translation`", CLAUDE.md): file `app/src/<flavor>/res/values/non-translation.xml` chỉ được **override key đã có** trong `:ui:translation` (hiện chỉ `app_name`), không thêm key mới, không có `values-vi`. Resource của `:app` thắng resource của library khi merge nên không lỗi trùng; áp dụng cho launcher và mọi chỗ dùng `R.string.app_name`.
+- **Icon và màu theo flavor (T32)**: ngoài `app_name`, `app/src/<flavor>/res` chỉ được chứa hai thứ sau, và chỉ override resource **đã có**:
+  - `drawable/ic_launcher_foreground.xml` (dev / qa / stg): `layer-list` gồm `@drawable/ic_launcher_ball` (chung, ở `main`) và một vector dải `#1B2A41` + chữ vẽ đè lên. Bóng giống hệt prod (bán kính 24, tâm (54, 54)); dải phủ hết phần đáy, từ y=68 đến y=108 của canvas 108dp, che phần dưới của bóng nhưng không chạm nút. Chữ là path vẽ bằng `stroke` (vector drawable không chứa được text), span y 72,5..83,5, nằm trong safe zone 66dp.
+  - `values/colors.xml` (dev / qa / stg): chỉ key `push_notification_accent` của `:feature:push:impl` (module không biết gì về flavor).
+- Phần chung ở `app/src/main/res`: `ic_pokeball` (hình Pokéball duy nhất, kín viewport), `ic_launcher_ball` (bóng launcher ở giữa canvas) và `ic_splash_pokeball` (hai cái này là `inset` của `ic_pokeball`), `ic_launcher_foreground` (prod: chỉ `ic_launcher_ball`); `ic_launcher_monochrome` (themed icon), `ic_launcher_background` (`#B8401F`), `mipmap-anydpi` (adaptive icon; `minSdk` 30 nên không cần mipmap webp). Splash và themed icon giống nhau ở mọi flavor, không có nhãn.
 
 **Signing** — file ở `configs/signing/`:
 

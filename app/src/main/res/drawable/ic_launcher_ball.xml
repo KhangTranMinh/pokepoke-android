@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher ball of every flavor: radius 24, centre (54, 54) of the 108dp canvas, inside the 66dp safe circle. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_pokeball"
+    android:insetLeft="27.778%"
+    android:insetTop="27.778%"
+    android:insetRight="27.778%"
+    android:insetBottom="27.778%" />

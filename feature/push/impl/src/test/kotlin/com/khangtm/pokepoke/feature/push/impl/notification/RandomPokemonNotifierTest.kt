@@ -80,6 +80,15 @@ class RandomPokemonNotifierTest {
     }
 
     @Test
+    fun `the notification uses the accent colour resource`() = runTest {
+        granted()
+
+        notifier().show(RandomPokemonPush(25, "pikachu", null))
+
+        assertEquals(app.getColor(com.khangtm.pokepoke.feature.push.impl.R.color.push_notification_accent), posted.color)
+    }
+
+    @Test
     fun `a hyphenated name is formatted like Home and a missing name falls back to the number`() = runTest {
         granted()
 

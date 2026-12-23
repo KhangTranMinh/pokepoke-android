@@ -49,7 +49,7 @@ feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
 - Manifest: `MainActivity` `launchMode="singleTask"`, `configChanges="orientation|screenSize|screenLayout|smallestScreenSize"`, theme `Theme.PokePoke.Starting`, intent-filter theo deeplinks.md; `android:enableOnBackInvokedCallback="true"`; service `androidx.appcompat.app.AppLocalesMetadataHolderService` (`enabled=false`, `exported=false`, meta-data `autoStoreLocales=true`).
 - Locale: `res/resources.properties` chứa `unqualifiedResLocale=en`; `androidResources.generateLocaleConfig = true`.
 - `app_name` = "PokePoke" trong `ui/translation/src/main/res/values/non-translation.xml` (không dịch; hiện là "Poke Poke" chuyển từ project gốc ở T07a — T14 đổi). Flavor `dev` / `qa` / `stg` override thành "PokePoke Dev" / "PokePoke QA" / "PokePoke STG" bằng `app/src/<flavor>/res/values/non-translation.xml` (build.md §4a, làm ở T13c).
-- Theme XML: `Theme.PokePoke.Starting` (parent `Theme.SplashScreen`, `windowSplashScreenBackground` = primary light `#B8401F` / dark `#8F2A0B` trong `values-night`, `windowSplashScreenAnimatedIcon` = `@drawable/ic_launcher_foreground`, `postSplashScreenTheme` = `@style/Theme.PokePoke`).
+- Theme XML: `Theme.PokePoke.Starting` (parent `Theme.SplashScreen`, `windowSplashScreenBackground` = primary light `#B8401F` / dark `#8F2A0B` trong `values-night`, `windowSplashScreenAnimatedIcon` = `@drawable/ic_splash_pokeball` (Pokéball không nhãn, T32), `postSplashScreenTheme` = `@style/Theme.PokePoke`).
 
 ### 1.2. `MainShell` (`:feature:main:impl`)
 
@@ -81,7 +81,8 @@ Không phải màn hình; không có screenshot. Dựng từ tin FCM chỉ có `
 | Tiêu đề | `push_random_pokemon_title` (en "Pokémon of the moment" / vi "Pokémon của lúc này") |
 | Nội dung | `push_random_pokemon_text` (en "Meet %1$s! Tap to see its details." / vi "Gặp %1$s nào! Bấm để xem chi tiết."), `%1$s` = `PokemonFormat.displayName(pokemonName)` như Home; thiếu tên thì `PokemonFormat.displayId(id)` (`#0025`) |
 | Ngôn ngữ | Theo ngôn ngữ của app (service không có activity nên áp `AppCompatDelegate.getApplicationLocales()` thủ công; Android 13+ hệ thống tự áp) |
-| Icon nhỏ | `push_ic_notification` (vector đơn sắc, hình Pokéball) |
+| Icon nhỏ | `push_ic_notification` (vector đơn sắc, Pokéball: nửa trên đặc, nửa dưới viền, khe ngang, nút tròn; T32) |
+| Màu nhấn | `setColor(push_notification_accent)`: prod `#B8401F`, dev / qa / stg màu riêng (build.md §4a) |
 | Ảnh | `imageUrl` qua Coil, giới hạn ~5 s; lỗi / quá hạn hoặc placeholder thì không có ảnh. Có ảnh: large icon + `BigPictureStyle` |
 | Hành vi | `autoCancel`, một notification id cố định (tin mới thay tin cũ), hiện cả khi app đang mở; bấm → deeplink `pokemon/{id}` (deeplinks.md §1, §3) |
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon: the launcher tints it, only the alpha matters. Filled top half, outlined bottom half, ring button. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30.08,52a24,24 0 0,1 47.84,0L64.31,52a10.5,10.5 0 0,0 -20.62,0z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30.08,56L34.1,56a20,20 0 0,0 39.8,0L77.92,56a24,24 0 0,1 -47.84,0z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M47,54a7,7 0 1,0 14,0a7,7 0 1,0 -14,0zM51,54a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z" />
+</vector>

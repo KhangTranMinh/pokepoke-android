@@ -367,3 +367,8 @@
 - [x] **T31 — Dọn cấu trúc project (task chèn thêm theo yêu cầu).** Chỉ di chuyển / đổi tên code và thêm luật 13 ở layers.md §5 (`domain` không import `data`), không đổi hành vi. PR này có nhiều commit nhỏ theo yêu cầu (ngoại lệ của luật một task một commit).
   - Repository interface của feature chuyển sang `impl/domain/`; UI của push / main vào `presentation/`; `BackendNetworkModule` giữ binding `HttpErrorCodeParser`; bỏ instrumented test mẫu + espresso; tách / đổi tên vài file theo nội dung.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh; số test chỉ tăng do test Konsist mới; ảnh Roborazzi không đổi.
+
+- [x] **T32 — Icon launcher, splash và màu notification theo môi trường (task chèn thêm theo yêu cầu).** Đọc: build.md §4a, contracts.md §12a.
+  - Adaptive icon Pokéball (vector, cùng thiết kế app iOS) thay robot mẫu; dev / qa / stg có dải đáy DEV / QA / STG đè lên bóng; themed icon và splash là Pokéball không nhãn; xóa mipmap webp.
+  - Notification push có màu nhấn `push_notification_accent`, `:app` override theo flavor.
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh; test accent / adaptive icon chạy trên 4 flavor; ảnh Roborazzi không đổi.
