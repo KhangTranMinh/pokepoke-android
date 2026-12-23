@@ -372,3 +372,8 @@
   - Adaptive icon Pokéball (vector, cùng thiết kế app iOS) thay robot mẫu; dev / qa / stg có dải đáy DEV / QA / STG đè lên bóng; themed icon và splash là Pokéball không nhãn; xóa mipmap webp.
   - Notification push có màu nhấn `push_notification_accent`, `:app` override theo flavor.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh; test accent / adaptive icon chạy trên 4 flavor; ảnh Roborazzi không đổi.
+- [x] **T33 — Sửa test e2e chạy chập chờn (task chèn thêm theo yêu cầu).** Đọc build.md §7.
+  - `BackendServerRule` chỉ ghi request vào `requests` / `calls` sau khi đã tạo response, nên thấy request là thấy luôn tác động của nó trên "server".
+  - Fix T25d: bind `FavouriteRepository` thiếu `@Singleton` (logout không chờ thay đổi / refresh đang chạy); thêm test giữ luật này.
+  - `PushPermissionE2eTest` (Home kẹt loading, server không nhận request): **chưa tái hiện được, chưa rõ nguyên nhân, chưa sửa**; chỉ thêm thread dump + hàng đợi main looper vào thông báo lỗi của `waitFor` để lần sau có dữ liệu.
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh; ảnh Roborazzi không đổi.

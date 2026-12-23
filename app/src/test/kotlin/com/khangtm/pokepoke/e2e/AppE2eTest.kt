@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import com.khangtm.pokepoke.BuildConfig
+import com.khangtm.pokepoke.business.domain.favourite.FavouriteRepository
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
@@ -19,6 +20,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -27,6 +29,7 @@ import org.junit.Test
 class AppE2eTest : E2eTest() {
 
     @Inject lateinit var apiClient: OkHttpClient
+    @Inject lateinit var otherFavourites: FavouriteRepository
 
     private val pikachuDetails = listOf(HomeNavKey, DetailsNavKey(25))
 
@@ -36,6 +39,11 @@ class AppE2eTest : E2eTest() {
         val log = "com.khangtm.pokepoke.debugtool.network.DebugNetworkInterceptor"
 
         if (BuildConfig.FLAVOR == "prod") assertTrue(log !in names) else assertEquals(log, names.last())
+    }
+
+    @Test
+    fun `every injection gets the same favourite repository, so logout waits for a change on its way`() {
+        assertSame(favourites, otherFavourites)
     }
 
     @Test

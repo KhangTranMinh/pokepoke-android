@@ -200,7 +200,10 @@ abstract class E2eTest {
             compose.onAllNodesWithContentDescription(text).fetchSemanticsNodes().isNotEmpty()
         }
 
-    /** Fails with the semantics tree and the requests so far, which is what is needed to see why a screen did not show. */
+    /**
+     * Fails with the semantics tree and the requests so far, which is what is needed to see why a screen did not show,
+     * plus the threads and the main looper queue for a hang that leaves no request (T33).
+     */
     protected fun waitFor(what: String, condition: () -> Boolean) = waitFor(what, TIMEOUT, condition)
 
     private fun waitFor(what: String, timeoutMillis: Long, condition: () -> Boolean) {
@@ -208,9 +211,16 @@ abstract class E2eTest {
             compose.waitUntil(timeoutMillis, condition)
         } catch (e: ComposeTimeoutException) {
             val tree = runCatching { compose.onRoot().printToString(maxDepth = 12) }.getOrDefault("<no root>")
-            throw AssertionError("Waited for $what. Requests: $requests. Back stack: ${backStack()}\n$tree", e)
+            val state = "${threadDump()}\n${mainLooperDump()}" // before backStack(), which runs the main looper
+            throw AssertionError("Waited for $what. Requests: $requests. Back stack: ${backStack()}\n$tree\n$state", e)
         }
     }
+
+    private fun threadDump(): String = Thread.getAllStackTraces().entries.joinToString("\n") { (thread, stack) ->
+        "\"${thread.name}\" ${thread.state}\n" + stack.joinToString("") { "    at $it\n" }
+    }
+
+    private fun mainLooperDump(): String = buildString { Looper.getMainLooper().dump({ appendLine(it) }, "main looper: ") }
 
     /**
      * Scrolls the (only) scrollable list to the row with [text], then returns it. The test screen is tiny (Robolectric's
