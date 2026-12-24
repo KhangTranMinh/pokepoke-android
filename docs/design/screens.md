@@ -93,6 +93,18 @@ Không phải màn hình; không có screenshot. Dựng từ tin FCM chỉ có `
 - `DetailPlaceholder` (trong home và favourite impl, dùng `EmptyState` + icon Pokeball): `home_detail_placeholder` "Select a Pokémon to see details" / "Chọn một Pokémon để xem chi tiết".
 - Mở Details từ list: nếu `backStack.last() is DetailsNavKey` → `ReplaceTop(DetailsNavKey(id))`, ngược lại `Push(DetailsNavKey(id))`.
 
+### 1.4. Cập nhật app (`:feature:appupdate:impl`, T35)
+
+`MainActivity`: `AppUpdateRoute { PokePokeApp(...) }`. `AppUpdateViewModel` (sống theo activity) gọi `GET v1/app-config` một lần khi khởi động, không chặn UI, lỗi thì bỏ qua.
+
+| State (`AppUpdateUiState`) | Hiển thị |
+|---|---|
+| mặc định | chỉ app |
+| `availableVersion` | banner `secondaryContainer` ở trên cùng (dưới status bar): "Đã có phiên bản mới", nút "Cập nhật" (khi có URL), nút đóng (nhớ theo version). Màn bên dưới không pad status bar lần nữa |
+| `isRequired` | **thay toàn bộ app** (không compose nội dung nào, kể cả dialog): icon + tiêu đề + thông báo, nút "Cập nhật" mở store (ẩn khi không có URL). Không đóng được; Back thoát app. Không đăng xuất, không xóa dữ liệu |
+
+Screenshot: `app_update_banner`, `app_update_required`, `app_update_required_no_url` (light / dark).
+
 ---
 
 ## 2. Onboarding (`:feature:onboarding:impl`)

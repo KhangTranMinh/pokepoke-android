@@ -141,6 +141,7 @@ versionCode=200
 :feature:favourite:api / :impl    ← tab Favourite (:business:domain + auth:api: chỉ hiện khi đã đăng nhập, xóa khi logout)
 :feature:profile:api / :impl      ← tab Me: thông tin đăng nhập, phiên bản, đổi ngôn ngữ, logout
 :feature:heartbeat:api / :impl    ← heartbeat gửi backend (T29): POST v1/heartbeat khi vào foreground (≥ 15 phút) và ngay khi đăng nhập / đăng xuất / đổi ngôn ngữ / đổi quyền notification; installationId lưu cục bộ; chỉ :app phụ thuộc impl
+:feature:appupdate:impl           ← phiên bản app tối thiểu (T35): GET v1/app-config, chặn khi 426 update_required, banner có bản mới; không có api; chỉ :app phụ thuộc
 :feature:push:api / :impl         ← push FCM Pokémon ngẫu nhiên (T26): đăng ký topic theo flavor, dựng notification từ tin data-only, xin quyền POST_NOTIFICATIONS một lần (ShellEffect của main:api); chỉ module này biết Firebase Messaging
 
 # Kiểm tra kiến trúc
@@ -150,7 +151,7 @@ versionCode=200
 :debugtool                        ← network log, xem / query local DB, xem local storage (mục 8)
 ```
 
-- **`:impl` của feature**: package `presentation/`, `navigation/`, `di/`; `domain/` chứa use case nội bộ (ghép use case riêng cho màn hình, hoặc cho dữ liệu riêng của feature) và repository interface của dữ liệu riêng; `data/` chỉ ở feature có dữ liệu riêng chưa thuộc `:business:domain` (auth, heartbeat, onboarding, push), chứa cài đặt repository, API, DTO; `data` phụ thuộc `domain`, không ngược lại.
+- **`:impl` của feature**: package `presentation/`, `navigation/`, `di/`; `domain/` chứa use case nội bộ (ghép use case riêng cho màn hình, hoặc cho dữ liệu riêng của feature) và repository interface của dữ liệu riêng; `data/` chỉ ở feature có dữ liệu riêng chưa thuộc `:business:domain` (appupdate, auth, heartbeat, onboarding, push), chứa cài đặt repository, API, DTO; `data` phụ thuộc `domain`, không ngược lại.
 - **`:api`**: chỉ chứa `NavKey`, **use case interface** (chỉ khi module khác cần), model mà use case cần, extension point; fake để trong `testFixtures`. Repository luôn `internal` trong `:impl` (chi tiết: contracts.md "Quy tắc `:feature:*:api`"). Core public interface kiểu capability (`Navigator`, `KeyValueStore`...).
 - **`:business:domain`**: model, repository interface, use case interface public; use case `Impl` + Hilt module internal; fake trong `testFixtures`. **`:business:data`**: mọi thứ internal, chỉ :app phụ thuộc.
 - **Chỉ core business vào `:business:*`** (entity cốt lõi nhiều feature cùng dùng — hiện là Pokémon, Favourite). Không tạo thêm module business khác; dữ liệu chỉ một feature dùng (flag onboarding, token, ngôn ngữ) ở trong feature, feature tự dùng Clean Architecture bên trong `:impl`.
@@ -172,6 +173,7 @@ Phụ thuộc giữa các feature:
 | `feature:favourite` | `:business:domain`, `details:api`, `auth:api` |
 | `feature:profile` | `auth:api` |
 | `feature:heartbeat` | `auth:api` (AuthState), `core:network`, `core:storage:api`, `lifecycle-process` |
+| `feature:appupdate` | `core:network`, `core:storage:api` |
 | `feature:push` | `main:api` (ShellEffect), `:business:domain` (định dạng tên), `core:deeplink`, `core:storage:api` |
 
 - Mỗi tab / màn hình là một feature độc lập, không bị nghẽn qua một module chung.

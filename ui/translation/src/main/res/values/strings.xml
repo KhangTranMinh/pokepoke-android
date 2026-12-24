@@ -155,4 +155,11 @@
     <string name="push_channel_description">A Pokémon picked at random, every few hours.</string>
     <string name="push_random_pokemon_title">Pokémon of the moment</string>
     <string name="push_random_pokemon_text">Meet %1$s! Tap to see its details.</string>
+
+    <!-- app_update_ (backend api.md §12) -->
+    <string name="app_update_required_title">New version required</string>
+    <string name="app_update_required_message">This version of the app is no longer supported. Please update to continue.</string>
+    <string name="app_update_button">Update</string>
+    <string name="app_update_available">A new version is available.</string>
+    <string name="app_update_dismiss">Dismiss</string>
 </resources>

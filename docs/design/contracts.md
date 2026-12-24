@@ -174,7 +174,7 @@ fun interface HttpErrorCodeParser {
 
 Cài đặt (`internal`): OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>` rồi tới `@NetworkObservers Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit với `asConverterFactory("application/json".toMediaType())`, `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
 
-Header chung (T25a): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`). `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
+Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (backend api.md §12.2, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
 
 testFixtures: `createTestApiServiceFactory(baseUrl: String, interceptors: Set<Interceptor> = emptySet()): ApiServiceFactory` — `ApiServiceFactory` thật, cùng cấu hình Json / OkHttp / Retrofit với production, dùng trong test Repository của `:business:data` với `MockWebServer`: `testImplementation(testFixtures(projects.core.network))`.
 
@@ -808,6 +808,19 @@ fun interface HeartbeatStarter { fun start() }
 - Bearer gắn bởi `BearerInterceptor` có sẵn (đăng nhập thì server gắn user). `401` từ `v1/heartbeat` không xóa phiên: `BearerInterceptor` bỏ qua 401 của path này (test ở auth:impl); backend cũng không trả 401 ở đây (api.md §11.1).
 - Hilt: `HeartbeatBindingsModule` (internal; repository, clock, use case) và `HeartbeatProvidesModule` (internal; `HeartbeatApi`, `HeartbeatStarter` với `ProcessLifecycleOwner.get().lifecycle`). `:app` cung cấp `HeartbeatDeviceInfoProvider` ở `HeartbeatInfoModule` (tách khỏi `AppModule` để test e2e vẫn có).
 
+## 12c. `:feature:appupdate:impl` — phiên bản app tối thiểu (T35)
+
+Backend `docs/api.md` §12. Không có module `api`: không module nào khác dùng; chỉ `:app` phụ thuộc impl và gọi `AppUpdateRoute(content)` (public, `presentation/`) bọc ngoài `PokePokeApp` trong `MainActivity`.
+
+| Phần | Nội dung |
+|---|---|
+| `data/` | `AppConfigApi` (`GET v1/app-config?platform=android`, `AppConfigDto`), `AppUpdateMemory` (`@Singleton`, config + lần `426`, chỉ trong RAM), `AppUpdateRepositoryImpl` (store `app_update`, key `dismissed_version`) |
+| `domain/` | `AppVersionNumber` / `parseAppVersion` (`X.Y.Z`, bỏ qua hậu tố `-…` / `+…`, sai định dạng → null), `AppUpdateRepository`, `ObserveAppUpdateStatusUseCase` (`UpToDate` / `Available` / `Required`), `RefreshAppConfigUseCase`, `DismissAppUpdateUseCase` |
+| `network/` | `UpdateRequiredInterceptor` (`@IntoSet @AppInterceptors`): response `426` có `error.code = update_required` → ghi vào `AppUpdateMemory`; trả nguyên response, không retry, không đụng session |
+| `platform/` | `openUpdateUrl` (`ACTION_VIEW`; không app nào mở được → không làm gì) |
+
+Luật: `Required` = đã nhận `426`, hoặc phiên bản đang chạy (`AppInfo`) < `minVersion`; `Available` = < `latestVersion` và version đó chưa bị bỏ qua. Không đọc được gì (lỗi mạng, version sai, lỗi storage) → không chặn. `updateUrl`: của `426`, không có thì của config; chỉ nhận `https://`.
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
@@ -819,7 +832,7 @@ fun interface HeartbeatStarter { fun start() }
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26) |
 | `Set<SessionCleaner>` | favourite |
 | `Set<SessionInitializer>` | favourite (T25d) |
-| `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c) |
+| `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35) |
 | `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |
 
 Mỗi set đều có `@Multibinds` ở module impl của core tương ứng để set rỗng vẫn hợp lệ.

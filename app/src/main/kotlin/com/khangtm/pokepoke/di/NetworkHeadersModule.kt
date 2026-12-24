@@ -1,6 +1,7 @@
 package com.khangtm.pokepoke.di
 
 import android.os.Build
+import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.network.AppInterceptors
 import com.khangtm.pokepoke.network.ClientHeadersInterceptor
 import com.khangtm.pokepoke.network.currentAppLanguage
@@ -17,10 +18,14 @@ import okhttp3.Interceptor
 @InstallIn(SingletonComponent::class)
 internal object NetworkHeadersModule {
 
-    /** `Accept-Language` + `X-Device-Name` on every request (T25a). */
+    /** `Accept-Language` + `X-Device-Name` (T25a) + `X-App-Platform` / `X-App-Version` (T35) on every request. */
     @Provides
     @IntoSet
     @AppInterceptors
     fun provideClientHeadersInterceptor(): Interceptor =
-        ClientHeadersInterceptor(::currentAppLanguage, deviceNameOf(Build.MANUFACTURER, Build.MODEL))
+        ClientHeadersInterceptor(
+            ::currentAppLanguage,
+            deviceNameOf(Build.MANUFACTURER, Build.MODEL),
+            BuildConfig.VERSION_NAME,
+        )
 }

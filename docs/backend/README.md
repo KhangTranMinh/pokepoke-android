@@ -8,6 +8,7 @@ Dành cho app Android:
 |---|---|
 | Hợp đồng REST API, mã lỗi | `docs/api.md` |
 | Gợi ý task tích hợp Android Phase 1 | `docs/api.md` §9 |
+| Phiên bản app tối thiểu (`GET v1/app-config`, header `X-App-Platform` / `X-App-Version`, `426 update_required`) | `docs/api.md` §12; phía app: contracts.md §12c |
 | Base URL theo môi trường | `docs/README.md` §Môi trường: dev `https://dev.pokepoke-khang.duckdns.org/`, qa và stg `https://qa.pokepoke-khang.duckdns.org/`, prod `https://pokepoke-khang.duckdns.org/` |
 | Cấu hình Google Sign-In (Web / Android client ID) | `docs/deploy.md` §6 |
 
