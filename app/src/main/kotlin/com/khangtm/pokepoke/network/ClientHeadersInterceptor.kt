@@ -12,19 +12,23 @@ private const val VIETNAMESE = "vi"
 
 /**
  * Adds the headers every backend request carries (backend `docs/api.md`, top): `Accept-Language` (the language the
- * app is shown in, so server text and e-mails match it) and `X-Device-Name` (shown in the list of signed-in
- * devices). [languageProvider] is read on every request, so a language change takes effect at once.
+ * app is shown in, so server text and e-mails match it), `X-Device-Name` (shown in the list of signed-in
+ * devices), and `X-App-Platform` / `X-App-Version` (the server refuses versions that are too old with `426
+ * update_required`, `docs/api.md` §12). [languageProvider] is read on every request, so a language change takes effect at once.
  * `Authorization` is not added here.
  */
 internal class ClientHeadersInterceptor(
     private val languageProvider: () -> String,
     private val deviceName: String,
+    private val appVersion: String,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request().newBuilder()
             .header(ACCEPT_LANGUAGE, languageProvider())
             .header(DEVICE_NAME, deviceName)
+            .header(APP_PLATFORM, ANDROID_PLATFORM)
+            .header(APP_VERSION, appVersion)
             .build()
         return chain.proceed(request)
     }
@@ -32,6 +36,9 @@ internal class ClientHeadersInterceptor(
     companion object {
         const val ACCEPT_LANGUAGE = "Accept-Language"
         const val DEVICE_NAME = "X-Device-Name"
+        const val APP_PLATFORM = "X-App-Platform"
+        const val APP_VERSION = "X-App-Version"
+        private const val ANDROID_PLATFORM = "android"
     }
 }
 

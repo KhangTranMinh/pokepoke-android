@@ -56,7 +56,7 @@ class ClientHeadersInterceptorTest {
 
     @Test
     fun `every request carries Accept-Language and X-Device-Name but no Authorization`() {
-        call(client(ClientHeadersInterceptor({ "vi" }, "Google Pixel 9")))
+        call(client(ClientHeadersInterceptor({ "vi" }, "Google Pixel 9", "1.6.0-dev")))
 
         val request = server.takeRequest()
         assertEquals("vi", request.headers["Accept-Language"])
@@ -65,9 +65,18 @@ class ClientHeadersInterceptorTest {
     }
 
     @Test
+    fun `every request says which platform and version of the app sent it`() {
+        call(client(ClientHeadersInterceptor({ "en" }, "Google Pixel 9", "1.6.0-dev")))
+
+        val request = server.takeRequest()
+        assertEquals("android", request.headers["X-App-Platform"])
+        assertEquals("1.6.0-dev", request.headers["X-App-Version"])
+    }
+
+    @Test
     fun `changing the language changes the header on the next request`() {
         var language = "en"
-        val client = client(ClientHeadersInterceptor({ language }, "Google Pixel 9"))
+        val client = client(ClientHeadersInterceptor({ language }, "Google Pixel 9", "1.6.0"))
 
         call(client)
         language = "vi"
@@ -80,7 +89,7 @@ class ClientHeadersInterceptorTest {
     @Test
     fun `the provided interceptor follows the app language set with AppCompatDelegate`() {
         val client = client(
-            ClientHeadersInterceptor(::currentAppLanguage, deviceNameOf("Google", "Pixel 9")),
+            ClientHeadersInterceptor(::currentAppLanguage, deviceNameOf("Google", "Pixel 9"), "1.6.0"),
         )
 
         setAppLocales("vi")

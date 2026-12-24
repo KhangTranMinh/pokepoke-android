@@ -36,14 +36,29 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var expireAccessTokenOnce: Boolean = false
 
+    /** `GET v1/app-config` answers with this `minVersion`; null = 404, like a server without the endpoint. */
+    @Volatile
+    var minVersion: String? = null
+
+    /** Every Pokémon request is `426 update_required` (T35). */
+    @Volatile
+    var requireUpdate: Boolean = false
+
+    /** `X-App-Platform X-App-Version` of every request. */
+    val appHeaders: MutableList<String> = CopyOnWriteArrayList()
+
     override fun before() {
         expireAccessTokenOnce = false
+        minVersion = null
+        requireUpdate = false
+        appHeaders.clear()
         requests.clear()
         calls.clear()
         favouriteIds.clear()
         server = MockWebServer().apply {
             dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
+                    appHeaders += "${request.headers["X-App-Platform"]} ${request.headers["X-App-Version"]}"
                     val response = respond(request)
                     requests += request.target
                     calls += "${request.method} ${request.target}"
@@ -63,6 +78,15 @@ class BackendServerRule : ExternalResource() {
         val url = request.url
         val path = url.encodedPath
         if (path == "/v1/me" || path.startsWith("/v1/me/")) return respondMe(request)
+        if (path == "/v1/app-config") {
+            val min = minVersion ?: return MockResponse.Builder().code(404).body("{}").build()
+            return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body("""{"platform":"android","minVersion":"$min","latestVersion":null,"updateUrl":null}""").build()
+        }
+        if (requireUpdate && path.startsWith("/v1/pokemon")) {
+            return MockResponse.Builder().code(426).addHeader("Content-Type", "application/json")
+                .body("""{"error":{"code":"update_required","message":"x","requestId":"r","minVersion":"999.0.0"}}""").build()
+        }
         when (path) {
             "/v1/auth/google" -> return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body(LOGIN_RESULT).build()

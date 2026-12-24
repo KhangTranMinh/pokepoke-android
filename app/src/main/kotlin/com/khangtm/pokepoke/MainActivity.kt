@@ -17,6 +17,7 @@ import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
+import com.khangtm.pokepoke.feature.appupdate.impl.presentation.AppUpdateRoute
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import dagger.hilt.android.AndroidEntryPoint
@@ -53,7 +54,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContent {
-            PokePokeApp(navigator, destinations, shellEffects, installers, onFinish = ::finish)
+            // Outside the app: when an update is required nothing of the app is composed.
+            AppUpdateRoute {
+                PokePokeApp(navigator, destinations, shellEffects, installers, onFinish = ::finish)
+            }
         }
     }
 

@@ -380,3 +380,6 @@
 - [x] **T34 — Đổi host backend sang một domain (task chèn thêm theo yêu cầu).** Backend D22 (2026-12-23): ba domain DuckDNS cũ không còn phân giải được. Đọc build.md §4b.
   - `BASE_URL`: `dev` → `https://dev.pokepoke-khang.duckdns.org/`, `qa` và `stg` → `https://qa.pokepoke-khang.duckdns.org/`, `prod` → `https://pokepoke-khang.duckdns.org/`. Sửa cả dữ liệu test và tài liệu hiện hành; scheme / host deeplink không đổi.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh; không còn host cũ ngoài ghi chép lịch sử; ảnh Roborazzi chỉ đổi ở ảnh hiện URL (`debug_network_detail_long_path_light` / `_dark`).
+- [x] **T35 — Phiên bản app tối thiểu (task chèn thêm theo yêu cầu).** Backend B23. Đọc backend api.md §8, §12; contracts.md §12c; screens.md §1.4.
+  - Header `X-App-Platform` / `X-App-Version` trên mọi request; `GET v1/app-config` lúc khởi động; màn "Vui lòng cập nhật" chặn toàn app (dưới `minVersion` hoặc `426 update_required`); banner "Có bản mới" bỏ qua được. Module mới `:feature:appupdate:impl`.
+  DoD: lệnh "Giống CI" + `-p build-logic check` xanh; ảnh `app_update_*` mới.

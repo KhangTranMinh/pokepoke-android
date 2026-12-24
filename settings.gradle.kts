@@ -68,6 +68,7 @@ include(
     ":feature:push:impl",
     ":feature:heartbeat:api",
     ":feature:heartbeat:impl",
+    ":feature:appupdate:impl",
     ":ui:designsystem",
     ":ui:common",
     ":ui:translation",
