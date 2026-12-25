@@ -17,7 +17,7 @@ import com.khangtm.pokepoke.crash.KEY_LANGUAGE
 import com.khangtm.pokepoke.crash.logBackStackBreadcrumbs
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
-import com.khangtm.pokepoke.feature.appupdate.impl.presentation.update.AppUpdateRoute
+import com.khangtm.pokepoke.feature.appupdate.impl.presentation.AppUpdateRoute
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC

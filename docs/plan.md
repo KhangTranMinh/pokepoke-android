@@ -339,7 +339,7 @@ Dùng **Navigation 3** (đã chốt).
 
 ## 7. Presentation: 1 UiState + 1 UiAction mỗi screen
 
-Mỗi screen gồm 4 phần, đặt trong package `presentation/<screen>/` của `:impl`:
+Mỗi screen gồm 4 phần, đặt trong package `presentation/` của `:impl` (feature có từ hai màn: `presentation/<screen>/`):
 
 ```kotlin
 // HomeUiState.kt — immutable, mô tả toàn bộ những gì screen hiển thị

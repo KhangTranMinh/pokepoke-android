@@ -30,7 +30,7 @@ import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.SetTrackingEna
 import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.TrackEventUseCaseImpl
 import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.TrackScreenUseCase
 import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.TrackScreenUseCaseImpl
-import com.khangtm.pokepoke.feature.analytics.impl.presentation.tracking.ScreenTrackingShellEffect
+import com.khangtm.pokepoke.feature.analytics.impl.presentation.ScreenTrackingShellEffect
 import com.khangtm.pokepoke.feature.analytics.impl.trigger.AnalyticsStarterImpl
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureStateUseCase

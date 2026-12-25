@@ -13,7 +13,7 @@ import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
-import com.khangtm.pokepoke.feature.main.impl.presentation.main.MainShell
+import com.khangtm.pokepoke.feature.main.impl.presentation.MainShell
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 
 /**

@@ -4,6 +4,7 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 
 | Ngày | Task | Quyết định | Lý do |
 |---|---|---|---|
+| 2026-12-25 | T41b | Feature một màn đặt file thẳng trong `presentation/` (+ `components/`); từ hai màn mới chia `presentation/<screen>/` (hiện chỉ `profile`). Thay dòng T41a về `presentation/update`, `gate`, `tracking`. Luật 14 báo cả hai chiều: một màn mà có thư mục, nhiều màn mà có file ở gốc | User yêu cầu: bớt một tầng thư mục thừa |
 | 2026-12-25 | T41a | `:business:domain` / `:business:data` chia theo model trước, loại sau (`pokemon/usecase`, `favourite/local`); `di/`, `network/` giữ ở gốc module | Giữ nhóm Pokémon / Favourite đã có; cùng tên loại với feature |
 | 2026-12-25 | T41a | Thêm thư mục gốc `domain/` cho thứ không phải model / use case / repository (`SessionCleaner`, `UsageRecorder`, extension `userId`, `AppLocaleController`, `PokemonFormat`) | Không ép vào ba thư mục sai nghĩa, không đẻ thêm thư mục một file |
 | 2026-12-25 | T41a | `InstallationIdProviderImpl`, `UsageSessionIdProviderImpl`, `SessionTokenCache`, `AppUpdateMemory` ở `data/local`; `SessionRefresher` ở `data/remote` | Không phải repository; xếp theo nguồn dữ liệu |

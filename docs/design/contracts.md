@@ -822,7 +822,7 @@ fun interface InstallationIdProvider { suspend fun get(): DataResult<String> }
 
 ## 12c. `:feature:appupdate:impl` — phiên bản app tối thiểu (T35)
 
-Backend `docs/api.md` §12. Không có module `api`: không module nào khác dùng; chỉ `:app` phụ thuộc impl và gọi `AppUpdateRoute(content)` (public, `presentation/update/`) bọc ngoài `PokePokeApp` trong `MainActivity`.
+Backend `docs/api.md` §12. Không có module `api`: không module nào khác dùng; chỉ `:app` phụ thuộc impl và gọi `AppUpdateRoute(content)` (public, `presentation/`) bọc ngoài `PokePokeApp` trong `MainActivity`.
 
 | Phần | Nội dung |
 |---|---|
@@ -865,7 +865,7 @@ Màn sau cờ chỉ cần key implement `FeatureGated`; phần còn lại tự c
 | `trigger/` | Trạng thái auth đầu tiên (khởi động) và mỗi lần `userId` đổi → tải ngay; `ProcessLifecycleOwner` `ON_START` → tải nếu cũ |
 | `network/` | `FeatureDisabledInterceptor` (`@IntoSet @AppInterceptors`): `403` + `error.code = feature_disabled` → lưu cờ `error.feature` là tắt **trước khi** trả response, rồi tải lại ở nền. Trả nguyên response |
 | `navigation/` | `FeatureNavigationInterceptor` (priority 150): request có key `FeatureGated` mà cờ tắt → `ResetTo([HomeNavKey])` + thông báo |
-| `presentation/gate/` | `FeatureGateShellEffect` + `FeatureGateViewModel`: key trên cùng `FeatureGated` có cờ tắt → `goBack()` (không lùi được → Home) + toast `featureflag_paused` |
+| `presentation/` | `FeatureGateShellEffect` + `FeatureGateViewModel`: key trên cùng `FeatureGated` có cờ tắt → `goBack()` (không lùi được → Home) + toast `featureflag_paused` |
 
 ## 12e. `:feature:credit` — số dư và lịch sử credit (T37)
 
@@ -894,7 +894,7 @@ fun interface UpdateCreditBalanceUseCase { suspend operator fun invoke(balance: 
 | `data/` | `CreditApi` (`GET v1/me/credit`, `GET v1/me/credit/entries?cursor&limit=20`), `CreditRepositoryImpl` (`@Singleton`): store `credit`, một key `balance` = `<số>\|<userId>` nên user khác không đọc được. Mỗi lần ghi / xóa tăng một số thứ tự; câu trả lời về sau một lần ghi / xóa mới hơn thì bỏ. User được đọc trong cùng khóa với số thứ tự. Dấu stale chỉ ở RAM. Lý do lạ → `OTHER`; cursor gửi lại nguyên văn |
 | `domain/` | `CreditRepository`, ba use case ở trên, `GetCreditEntriesUseCase(cursor)`, `CreditSessionCleaner` (`@IntoSet SessionCleaner`: xóa bản lưu) |
 | `navigation/` | `CreditEntryInstaller`, `CreditDeepLinkHandler` (`me/credit`) |
-| `presentation/history/` | Màn lịch sử (screens.md §7b) |
+| `presentation/` | Màn lịch sử (screens.md §7b) |
 
 ## 12f. `:feature:analytics` — sự kiện sử dụng (T38)
 
@@ -922,7 +922,7 @@ fun interface UsageSessionIdProvider { suspend fun get(): DataResult<String?> }
 |---|---|
 | `domain/` | `UsageSession` (`@Singleton`, id phiên trong RAM); `UsageRecorder` (`@Singleton`, một `Mutex`: `seq`, `app_opened` mở phiên, phiên mới sau 30 phút ở nền / đăng xuất / bật lại công tắc, hàng tối đa 500, mỗi sự kiện nhớ `userId`); `SendEventsUseCase(trigger)` (`@Singleton`, mỗi lúc một lần gửi); `TrackScreenUseCase(key)`; `AnalyticsSessionCleaner` (`@IntoSet SessionCleaner`: phiên mới, **không** xóa hàng chờ); repository interface `EventRepository`, `SharingRepository` |
 | `data/` | `AnalyticsDatabase` (`analytics.db`, bảng `queued_event`, schema ở `feature/analytics/impl/schemas`, không destructive), `EventApi` (`POST v1/events`, `@Header(SKIP_AUTH_HEADER)`), `EventRepositoryImpl` (tối đa 30 sự kiện và 16 KB một request; không log nội dung), `SharingRepositoryImpl` (store `analytics`, key `sharing_disabled`), `UsageSessionIdProviderImpl` |
-| `presentation/tracking/` | `ScreenTrackingShellEffect` + `ScreenTrackingViewModel`: **chỗ duy nhất** ghi `screen_viewed`, theo key trên cùng của back stack |
+| `presentation/` | `ScreenTrackingShellEffect` + `ScreenTrackingViewModel`: **chỗ duy nhất** ghi `screen_viewed`, theo key trên cùng của back stack |
 | `trigger/` | `AnalyticsStarterImpl`: mở phiên; mỗi 30 giây ở foreground; `ON_STOP` gửi ngay; cờ tắt → xóa hàng chờ |
 
 Luật:
@@ -947,7 +947,7 @@ data class CrossPlatformConfig(val demoEnabled: Boolean)
 |---|---|
 | `data/` | `HostRequestApi` (Retrofit, `@Url`; `GET` / `POST` / `PUT` / `DELETE`, trả `Response` nên mã lỗi là câu trả lời thường), `HostRequestRepositoryImpl`: đi qua OkHttp chung (Bearer, refresh, `426`, `403`, mock); `POST` / `PUT` không có body thì gửi body rỗng |
 | `domain/` | `HostRequestRepository`; `SendHostRequestUseCase(method, path, body): AppResult<HostRequestOutcome>` (`Answered(status, body)` / `Refused`). Chỉ cho đúng cặp: `GET v1/rewards`, `GET v1/me/cart`, `PUT` / `DELETE v1/me/cart/items/{id}` (`id` là số nguyên dương, chữ số ASCII, tối đa 18), `POST v1/me/checkout`, `GET v1/me/rewards`, `GET v1/me/credit`, `GET v1/features`. Khớp cả chuỗi nên query, `..`, `%xx`, `/` đầu, URL tuyệt đối đều bị từ chối, không có gì gửi đi |
-| `presentation/demo/` | `PageHostApi(SendHostRequestUseCase) : HostApi` đổi kết quả về đúng thứ trang chờ: `Refused` → `IllegalArgumentException`, `NoConnection` (kể cả timeout và không refresh được) → `HostNetworkException`, lỗi khác → `IllegalStateException`; hủy coroutine giữ là `CancellationException` và hủy call. `CrossPlatformDemoViewModel` giữ `hostApi`; trang gọi nó từ scope composition của mình nên rời màn là hủy request |
+| `presentation/` | `PageHostApi(SendHostRequestUseCase) : HostApi` đổi kết quả về đúng thứ trang chờ: `Refused` → `IllegalArgumentException`, `NoConnection` (kể cả timeout và không refresh được) → `HostNetworkException`, lỗi khác → `IllegalStateException`; hủy coroutine giữ là `CancellationException` và hủy call. `CrossPlatformDemoViewModel` giữ `hostApi`; trang gọi nó từ scope composition của mình nên rời màn là hủy request |
 | `navigation/` | `CrossPlatformEntryInstaller`, `CrossPlatformDeepLinkHandler` (`debug/cross-platform`, không làm gì khi `demoEnabled = false`), tên màn `cross_platform_demo` |
 
 Callback của trang: `onClose` → `goBack()` (chỉ khi màn đang ở trên cùng); `onOpenTopup` → chưa làm gì (chưa có màn nạp); `onCreditChanged` → `UpdateCreditBalanceUseCase`; `onScreenViewed` → ghi `screen_viewed` chỉ khi tên là `rewards` / `cart` và khác lần trước (trang báo lại mỗi lần được vẽ lại).
@@ -984,7 +984,7 @@ data class ExploreCard(
 | `di/` | `@Multibinds Set<ExploreCard>` (rỗng khi chưa feature nào đóng góp) |
 | `domain/` | `ObserveExploreCardsUseCase`: thẻ theo (`order`, `id`), bỏ thẻ có đích `FeatureGated` đang tắt (đọc lỗi = tắt) |
 | `navigation/` | `ExploreTopLevelDestination` (order 1, `isVisible` = còn thẻ); `ExploreNavigationInterceptor` (priority 160): request có key **cuối** là `ExploreNavKey` mà không còn thẻ → `ResetTo([HomeNavKey])` + thông báo tạm dừng; deeplink `explore`; tên màn `explore` |
-| `presentation/explore/` | Màn Explore (screens.md §7d). Không gọi API. Bấm thẻ → `Push(target)`; đang mở thì bỏ qua lần bấm sau |
+| `presentation/` | Màn Explore (screens.md §7d). Không gọi API. Bấm thẻ → `Push(target)`; đang mở thì bỏ qua lần bấm sau |
 
 ## 12i. `:feature:quiz` — màn quiz (T41)
 
@@ -1001,7 +1001,7 @@ data object QuizNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 |---|---|
 | `data/` | `QuizApi` (`GET v1/quizzes/random?limit=10`, `POST v1/quizzes/{id}/answer` trả `Response` để đọc `resetsAt`), `QuizRepositoryImpl`: `pokemon` → `PokemonSummary`; `404`, `409 quiz_already_answered`, `400 invalid_body` / `invalid_parameter` và `result` lạ → `Unavailable`; `409 quiz_daily_limit` → `DailyLimit(resetsAt?)`; lỗi khác là `Failure` (gửi lại cùng lựa chọn được) |
 | `domain/` | `QuizRepository`; `GetQuizBatchUseCase`; `AnswerQuizUseCase` (lưu `creditBalance` bằng `UpdateCreditBalanceUseCase` nếu vẫn là user đã gửi); `ObserveSecondsUntilUseCase(epochMillis)`: số giây còn lại, mỗi giây một lần, hết ở 0 |
-| `presentation/quiz/` | Màn quiz (screens.md §7e) |
+| `presentation/` | Màn quiz (screens.md §7e) |
 | `navigation/` | `QuizEntryInstaller`, `QuizDeepLinkHandler` (`quiz` → `[ExploreNavKey, QuizNavKey]`), tên màn `quiz`, `QuizExploreCard` (`id = "quiz"`, `order = 100`) |
 
 ## 13. Hilt multibinding tổng hợp

@@ -32,7 +32,7 @@ import com.khangtm.pokepoke.feature.featureflag.impl.domain.usecase.RefreshStale
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.usecase.ReportFeaturePausedUseCaseImpl
 import com.khangtm.pokepoke.feature.featureflag.impl.navigation.FeatureNavigationInterceptor
 import com.khangtm.pokepoke.feature.featureflag.impl.network.FeatureDisabledInterceptor
-import com.khangtm.pokepoke.feature.featureflag.impl.presentation.gate.FeatureGateShellEffect
+import com.khangtm.pokepoke.feature.featureflag.impl.presentation.FeatureGateShellEffect
 import com.khangtm.pokepoke.feature.featureflag.impl.trigger.FeatureFlagStarterImpl
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import dagger.Binds

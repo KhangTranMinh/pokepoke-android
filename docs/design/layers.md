@@ -14,7 +14,7 @@ Screen ──UiAction──▶ ViewModel ──▶ UseCase ──▶ Repository 
 | **Data source** | Retrofit `XxxApi`, Room `XxxDao`, `KeyValueStore`, `SecureStorage` (core) | — | DTO / entity / giá trị thô | **được ném** |
 | **Repository** | interface ở `:business:domain`, cài đặt `internal` ở `:business:data`; hoặc, với dữ liệu riêng của feature (auth, heartbeat, onboarding, push): interface `internal` ở `feature:*:impl/domain/repository/`, cài đặt `internal` ở `feature:*:impl/data/repository/` | data source, `NetworkMonitor`, `@IoDispatcher` | `DataResult<T>` / `Flow<DataResult<T>>` | không ném: mọi lời gọi data source bọc `dataResultOf` / `asDataResult` |
 | **UseCase** | `:business:domain` (interface public, `Impl` internal); `feature:*:api` (public) hoặc `feature:*:impl/domain/usecase/` (internal, chỉ ghép use case cho riêng màn hình / dữ liệu riêng của feature) | Repository, UseCase khác, `NetworkMonitor`, `AppInfo`, wrapper platform không ném lỗi (vd. `AppLocaleController`), tiện ích thuần (`Clock`) | `AppResult<T>` / `Flow<AppResult<T>>` | không ném, không `try` |
-| **ViewModel** | `feature:*:impl/presentation/<screen>/` | **chỉ** UseCase, `Navigator`, tham số `@Assisted` — **không** `Context` / `Resources` / `Application` | `StateFlow<UiState>`; text trong UiState là `UiText` / `UiMessage` (designsystem.md §2), resolve ở Compose | không ném, không `try` |
+| **ViewModel** | `feature:*:impl/presentation/` (nhiều màn: `presentation/<screen>/`) | **chỉ** UseCase, `Navigator`, tham số `@Assisted` — **không** `Context` / `Resources` / `Application` | `StateFlow<UiState>`; text trong UiState là `UiText` / `UiMessage` (designsystem.md §2), resolve ở Compose | không ném, không `try` |
 | **Navigation glue** (interceptor, `DeepLinkHandler`, `EntryProviderInstaller`) | `feature:*:impl/navigation/` | UseCase, `Navigator` | theo contract core | không `try` |
 
 - `CancellationException` luôn được ném lại — chỉ helper trong `core:common-kotlin` (`dataResultOf`, `asDataResult`) bắt exception, nên luật này tự đúng.
@@ -70,8 +70,10 @@ feature:*:impl ──▶ :business:domain  ◀── :business:data        (ch�
 Giống nhau ở mọi `:feature:*:impl` (gốc `com.khangtm.pokepoke.feature.<x>.impl`). Chỉ tạo thư mục khi có file; thư mục = package.
 
 ```
-presentation/<screen>/             XxxScreen, XxxRoute, XxxViewModel, XxxUiState, XxxUiAction, XxxPreviews
-presentation/<screen>/components/  composable con của màn đó: mỗi file một composable chính, helper private đi kèm
+presentation/                      feature có MỘT màn: XxxScreen, XxxRoute, XxxViewModel, XxxUiState, XxxUiAction, XxxPreviews
+presentation/components/           composable con của màn: mỗi file một composable chính, helper private đi kèm
+presentation/<screen>/[components/]  feature có TỪ HAI màn (vd. profile: `profile/`, `sessions/`): mỗi màn một thư mục như trên,
+                                   không file nào nằm trực tiếp trong presentation/; composable dùng chung ở presentation/components/
 domain/                            phần domain không phải ba loại dưới: SessionCleaner, SessionInitializer, UsageRecorder,
                                    extension dùng chung, port platform (AppLocaleController)
 domain/model/                      data class / enum / sealed của domain
@@ -91,6 +93,7 @@ business/domain/   di/   pokemon/{model,usecase,repository}/  pokemon/PokemonFor
 business/data/     di/   network/   pokemon/{remote,local,repository}/   favourite/{remote,local,repository}/
 ```
 
+- Thêm màn thứ hai vào một feature: chuyển màn đang có vào thư mục riêng trong cùng PR (luật 14 báo nếu quên).
 - Một file một kiểu chính. DTO của một API gom trong `XxxDtos.kt` (hoặc `XxxDto.kt` nếu chỉ có một).
 - `:feature:*:api` và `:core:*` không theo cấu trúc này (package giữ nguyên).
 - Test nằm cùng package với code nó kiểm; fake / fixture dùng chung nằm ở package của thứ nó giả.
@@ -197,6 +200,6 @@ Không áp dụng cho `:core:*` và `:debugtool` (trừ luật 11, 12). Trước
 | 11 🤖 | Mọi `*ViewModel` (kể cả `:debugtool`): file không import `android.content.Context`, `android.content.res.Resources`, `android.app.Application`; không kế thừa `AndroidViewModel`; không có tham số `@ApplicationContext`. Text cho UI là `UiText` / `UiMessage`. |
 | 12 🤖 | Source production (`src/main`): mỗi file khai báo tối đa một use case (`XxxUseCase` và `XxxUseCaseImpl` tính là một); file tên `XxxUseCase.kt`, hoặc `XxxUseCaseImpl.kt` nếu chỉ chứa impl. Test / testFixtures ngoài phạm vi. |
 | 13 🤖 | Source production (`src/main`): file trong package `domain` (`feature:*:impl`, `:business:domain`) không import package `data` của project (`..impl.data..`, `..business.data..`). Repository interface ở `domain`, cài đặt ở `data`. |
-| 14 🤖 | Source production (`src/main`) của `:feature:*:impl`, `:business:domain`, `:business:data`: mỗi file ở đúng thư mục của loại (§1.3), thư mục khớp package, không có package lạ. `*UseCase(Impl)` → `domain/usecase`; interface `*Repository` → `domain/repository`; `*RepositoryImpl` → `data/repository`; interface `*Api`, `*Dto` → `data/remote`; `@Dao` / `@Database` / `@Entity`, `*Dao` / `*Database` / `*Entity` → `data/local`; `*ViewModel` / `*UiState` / `*UiAction` và file `*Screen` / `*Route` / `*Previews` → `presentation/<screen>`; data class / enum / sealed của domain → `domain/model` (hoặc file use case của nó); trong `data/` và `presentation/` không có file nằm trực tiếp. |
+| 14 🤖 | Source production (`src/main`) của `:feature:*:impl`, `:business:domain`, `:business:data`: mỗi file ở đúng thư mục của loại (§1.3), thư mục khớp package, không có package lạ. `*UseCase(Impl)` → `domain/usecase`; interface `*Repository` → `domain/repository`; `*RepositoryImpl` → `data/repository`; interface `*Api`, `*Dto` → `data/remote`; `@Dao` / `@Database` / `@Entity`, `*Dao` / `*Database` / `*Entity` → `data/local`; `*ViewModel` / `*UiState` / `*UiAction` và file `*Screen` / `*Route` / `*Previews` → `presentation` (feature một màn) hoặc `presentation/<screen>` (từ hai màn; không lẫn hai cách); data class / enum / sealed của domain → `domain/model` (hoặc file use case của nó); trong `data/` không có file nằm trực tiếp. |
 
 Luật chưa có 🤖 có thể chuyển dần sang `:konsist` (thêm hàm test, không đổi thiết kế).
