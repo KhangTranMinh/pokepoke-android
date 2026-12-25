@@ -1,10 +1,10 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain.usecase
 
-import com.khangtm.pokepoke.business.domain.favourite.model.FavouritePokemon
-import com.khangtm.pokepoke.business.domain.favourite.usecase.ObserveFavouritePokemonUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
+import com.khangtm.pokepoke.feature.favourite.impl.domain.model.FavouritePokemon
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.ObserveFavouritePokemonUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

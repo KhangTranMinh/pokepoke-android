@@ -33,11 +33,11 @@ import coil3.SingletonImageLoader
 import coil3.annotation.DelicateCoilApi
 import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.MainActivity
-import com.khangtm.pokepoke.business.domain.favourite.repository.FavouriteRepository
-import com.khangtm.pokepoke.core.common.DataResult
+import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.securestorage.api.SecureStorageFactory
 import com.khangtm.pokepoke.core.storage.api.KeyValueStoreFactory
 import com.khangtm.pokepoke.createImageLoader
+import com.khangtm.pokepoke.feature.favourite.api.ObserveIsFavouriteUseCase
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltTestApplication
@@ -82,7 +82,7 @@ abstract class E2eTest {
 
     @Inject lateinit var keyValueStores: KeyValueStoreFactory
     @Inject lateinit var secureStores: SecureStorageFactory
-    @Inject lateinit var favourites: FavouriteRepository
+    @Inject lateinit var observeIsFavourite: ObserveIsFavouriteUseCase
 
     protected val context: Context get() = ApplicationProvider.getApplicationContext()
     protected var scenario: ActivityScenario<MainActivity>? = null
@@ -235,15 +235,15 @@ abstract class E2eTest {
     /**
      * Logout is more than the screen shows: the session goes first (the tabs already show "signed out"), then the cleaners
      * run, then the Me tab resets its own stack. A test that moves on at the first sign would race with that reset, so wait
-     * until the favourites are gone from the device and the main thread has finished its work.
+     * until the favourite the test added ([pokemonId]) is gone from the device and the main thread has finished its work.
      *
      * The logout runs on `Dispatchers.Main` and continues there after each storage step, and this condition asks only the
-     * repository, so it has to run the main looper itself: nothing else does while it waits.
+     * use case, so it has to run the main looper itself: nothing else does while it waits.
      */
-    protected fun waitForLogoutToFinish() {
+    protected fun waitForLogoutToFinish(pokemonId: Int) {
         waitFor("the favourites to be removed from the device", TIMEOUT) {
             shadowOf(Looper.getMainLooper()).idle()
-            runBlocking { (favourites.observeFavourites().first() as? DataResult.Success)?.value.orEmpty().isEmpty() }
+            runBlocking { (observeIsFavourite(pokemonId).first() as? AppResult.Success)?.value != true }
         }
         compose.waitForIdle()
     }

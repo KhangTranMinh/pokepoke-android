@@ -1,13 +1,12 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain.usecase
 
-import com.khangtm.pokepoke.business.domain.favourite.model.FavouritePokemon
-import com.khangtm.pokepoke.business.domain.favourite.usecase.FakeFavourites
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.Session
+import com.khangtm.pokepoke.feature.favourite.impl.domain.model.FavouritePokemon
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -19,7 +18,7 @@ import org.junit.Test
 class ObserveFavouriteStateUseCaseTest {
 
     private val auth = FakeAuthSession()
-    private val favourites = FakeFavourites().apply {
+    private val favourites = FakeFavouriteUseCases().apply {
         summaries[25] = PokemonFixtures.pikachu
         summaries[1] = PokemonFixtures.bulbasaur
     }

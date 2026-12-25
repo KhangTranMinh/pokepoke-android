@@ -4,6 +4,10 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 
 | Ngày | Task | Quyết định | Lý do |
 |---|---|---|---|
+| 2026-12-26 | T41c | Favourite chuyển trọn vào `:feature:favourite`; `:api` chỉ thêm `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (chỉ Details dùng). `:business:*` chỉ còn Pokémon + `BackendErrorCodeParser`; `:konsist` luật 14 báo thư mục model khác. Thay các dòng trước nói favourite ở `:business:*` | Favourite là một feature; chỉ Pokémon được nhiều feature dùng |
+| 2026-12-26 | T41c | Thêm `PokemonRepository.rememberSummaries`; `FavouriteRepositoryImpl` gọi nó (repository gọi repository, ngoại lệ T25d chuyển từ `PokemonDao` sang đây). Favourite có DTO `FavouritePokemonDto` riêng | DAO, DTO, mapper của `:business:data` là `internal`, feature không phụ thuộc module đó; giữ nguyên thứ tự ghi trong cùng khóa đồng bộ |
+| 2026-12-26 | T41c | `ObserveFavouritePokemonUseCase` vẫn đọc `PokemonRepository` của `:business:domain` | Như trước khi chuyển; thêm use case `observeSummaries` chỉ để bọc là thừa |
+| 2026-12-26 | T41c | Test "một instance `FavouriteRepository`" chuyển từ `:app` (inject hai lần) sang `FavouriteDataModuleTest` kiểm `@Singleton` trên binding; e2e chờ logout bằng `ObserveIsFavouriteUseCase` | Repository giờ `internal`, `:app` không thấy được |
 | 2026-12-25 | T41b | Feature một màn đặt file thẳng trong `presentation/` (+ `components/`); từ hai màn mới chia `presentation/<screen>/` (hiện chỉ `profile`). Thay dòng T41a về `presentation/update`, `gate`, `tracking`. Luật 14 báo cả hai chiều: một màn mà có thư mục, nhiều màn mà có file ở gốc | User yêu cầu: bớt một tầng thư mục thừa |
 | 2026-12-25 | T41a | `:business:domain` / `:business:data` chia theo model trước, loại sau (`pokemon/usecase`, `favourite/local`); `di/`, `network/` giữ ở gốc module | Giữ nhóm Pokémon / Favourite đã có; cùng tên loại với feature |
 | 2026-12-25 | T41a | Thêm thư mục gốc `domain/` cho thứ không phải model / use case / repository (`SessionCleaner`, `UsageRecorder`, extension `userId`, `AppLocaleController`, `PokemonFormat`) | Không ép vào ba thư mục sai nghĩa, không đẻ thêm thư mục một file |

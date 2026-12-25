@@ -37,7 +37,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | `:feature:appearance` | 4 | `AppearanceNavKey`, `ObserveAppearanceUseCase` | |
 | `:feature:inapp` | 5 | – | Tin in-app, tùy chọn nhận tin |
 
-- Dữ liệu các feature này nằm trong `:impl` của chính nó (như auth, heartbeat). `:business:*` chỉ giữ Pokémon / Favourite.
+- Dữ liệu các feature này nằm trong `:impl` của chính nó (như auth, heartbeat). `:business:*` chỉ giữ Pokémon (favourite từ T41c nằm ở `:feature:favourite`).
 - `PokemonItem` trong quiz / chat map về model của `:business:domain`.
 - `:debugtool` **không được phụ thuộc `:feature:*`** (`structure.toml`). Chỗ cần nối thì đi qua `KeyValueStore` hoặc deeplink (§3, §5, §6).
 - Module có `:impl` thêm vào `settings.gradle.kts` và `:app`; Kover áp dụng sẵn cho `:feature:*:impl`.

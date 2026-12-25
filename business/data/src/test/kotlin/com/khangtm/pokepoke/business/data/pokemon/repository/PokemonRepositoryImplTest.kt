@@ -432,4 +432,34 @@ class PokemonRepositoryImplTest {
         }
         assertTrue(updatedAt > 0)
     }
+
+    @Test
+    fun `remembered summaries are stored without a list position`() = runTest {
+        assertEquals(success, repository().rememberSummaries(listOf(PokemonFixtures.pikachu, PokemonFixtures.bulbasaur)))
+
+        val rows = database.pokemonDao().observeByIds(listOf(1, 25)).first()
+        assertEquals(listOf(1, 25), rows.map { it.id }.sorted())
+        assertTrue(rows.all { it.listPosition == null })
+        assertEquals(PokemonFixtures.pikachu.thumbnailUrl, rows.single { it.id == 25 }.thumbnailUrl)
+        assertEquals(emptyList<Int>(), database.pokemonDao().observeList(10).first().map { it.id })
+    }
+
+    @Test
+    fun `a remembered summary keeps the list position of a Pokemon already in the cache`() = runTest {
+        val old = PokemonFixtures.pikachu.copy(name = "old")
+        database.pokemonDao().saveList(listOf(old.toEntity()), offset = 3, totalCount = 10)
+
+        repository().rememberSummaries(listOf(PokemonFixtures.pikachu))
+
+        val row = database.pokemonDao().observeByIds(listOf(25)).first().single()
+        assertEquals(3, row.listPosition)
+        assertEquals("pikachu", row.name)
+    }
+
+    @Test
+    fun `remembering summaries in a closed database is Local Write`() = runTest {
+        database.close()
+        val result = repository().rememberSummaries(listOf(PokemonFixtures.pikachu))
+        assertTrue("was $result", result is DataResult.Failure && result.error is DataError.Local.Write)
+    }
 }

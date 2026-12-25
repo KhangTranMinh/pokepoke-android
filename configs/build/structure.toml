@@ -143,7 +143,7 @@ to = [
 ]
 reason = ":core is shared code: it may depend only on other :core modules, not on :ui / :business / :feature / :app / :debugtool"
 
-# business (Pokémon, Favourite) độc lập với UI: feature dùng business, không có chiều ngược lại.
+# business (Pokémon, nhiều feature cùng dùng) độc lập với UI: feature dùng business, không có chiều ngược lại.
 # Cũng không phụ thuộc :ui:* (kể cả string): business chỉ trả dữ liệu / lỗi, việc hiển thị là của feature.
 [[rules]]
 from = [":business:**"]

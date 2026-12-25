@@ -44,4 +44,7 @@ interface PokemonRepository {
 
     /** Fetches the merged detail (one request) and saves summary + detail in one transaction. */
     suspend fun refreshDetail(id: Int): DataResult<Unit>
+
+    /** Keeps summaries another source already has (e.g. a feature's server list): no list position, detail untouched. */
+    suspend fun rememberSummaries(summaries: List<PokemonSummary>): DataResult<Unit>
 }
