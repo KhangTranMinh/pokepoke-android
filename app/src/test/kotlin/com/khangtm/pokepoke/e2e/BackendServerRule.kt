@@ -56,6 +56,14 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var disabledApi: String? = null
 
+    /** `401` with this error code to the next `GET v1/features`, once. */
+    @Volatile
+    var featuresUnauthorizedOnce: String? = null
+
+    /** Given instead of the flags to every `GET v1/features` while set (an error status, a lost connection, a delay). */
+    @Volatile
+    var featuresAnswer: MockResponse? = null
+
     /** `GET v1/me/credit` of the signed-in user. */
     @Volatile
     var creditBalance: Int = 20
@@ -77,6 +85,8 @@ class BackendServerRule : ExternalResource() {
         minVersion = null
         requireUpdate = false
         features = null
+        featuresUnauthorizedOnce = null
+        featuresAnswer = null
         disabledApi = null
         creditBalance = 20
         eventBatches.clear()
@@ -123,6 +133,11 @@ class BackendServerRule : ExternalResource() {
                 .body("""{"accepted":${events.size},"duplicates":0,"rejected":[]}""").build()
         }
         if (path == "/v1/features") {
+            featuresUnauthorizedOnce?.let { code ->
+                featuresUnauthorizedOnce = null
+                return MockResponse.Builder().code(401).body("""{"error":{"code":"$code","message":"x","requestId":"r"}}""").build()
+            }
+            featuresAnswer?.let { return it }
             val flags = features ?: return MockResponse.Builder().code(404).body("{}").build()
             val body = flags.entries.joinToString(",", """{"features":{""", "}}") { """"${it.key}":${it.value}""" }
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()

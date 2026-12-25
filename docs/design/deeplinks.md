@@ -46,6 +46,7 @@ Manifest `MainActivity`:
 | `me` | profile | `ResetTo([ProfileNavKey])` | Không (tab tự hiện nút đăng nhập) |
 | `me/sessions` | profile | `ResetTo([ProfileNavKey, SessionsNavKey])` | **Có** (`SessionsNavKey` là `RequiresAuth`) |
 | `me/credit` | credit | `ResetTo([ProfileNavKey, CreditHistoryNavKey])` | **Có**; cờ `credit_balance` tắt → Home + "Tính năng tạm dừng" |
+| `debug/cross-platform` | crossplatform | `ResetTo([HomeNavKey, CrossPlatformDemoNavKey])`; flavor prod: handler trả `null` | **Có**; cờ `cross_platform_demo` tắt → Home + "Tính năng tạm dừng" |
 | `pokemon/{id}` (id nguyên dương) | details | `ResetTo([HomeNavKey, DetailsNavKey(id)])` | **Có** (`DetailsNavKey` là `RequiresAuth`) |
 | khác / id không hợp lệ | — | `dispatch` trả `false` | — |
 

@@ -4,6 +4,7 @@ import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 import com.khangtm.pokepoke.core.network.BaseUrl
 import com.khangtm.pokepoke.feature.auth.impl.google.GoogleWebClientId
+import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformConfig
 import com.khangtm.pokepoke.feature.push.api.PushConfig
 import dagger.Module
 import dagger.Provides
@@ -32,4 +33,9 @@ internal object AppModule {
     /** FCM topic of the flavor from `configs/env/config.toml` (backend docs/api.md §10.1). */
     @Provides
     fun providePushConfig(): PushConfig = PushConfig(topic = BuildConfig.PUSH_TOPIC)
+
+    /** The trial page of the cross-platform library is off in prod (configs/env/config.toml). */
+    @Provides
+    fun provideCrossPlatformConfig(): CrossPlatformConfig =
+        CrossPlatformConfig(demoEnabled = BuildConfig.CROSS_PLATFORM_DEMO_ENABLED)
 }

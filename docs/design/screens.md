@@ -430,6 +430,10 @@ sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
 
 ---
 
+## 7c. Màn thử CMP (`:feature:crossplatform`, T39)
+
+`CrossPlatformDemoNavKey` (`FullScreen`), mở bằng `debug/cross-platform` (chip trong Deeplink tester). Cả màn là `RewardsPage` của thư viện: chữ, theme và danh sách 200 dòng là của trang (C01), app chỉ truyền ngôn ngữ app (`en` / `vi`), sáng / tối theo hệ thống, `themeId = null`, `startPath = "rewards"`. Back của hệ thống và nút đóng của trang đều về màn dưới. Không dùng string của `:ui:translation`.
+
 ## 8. Debugtool (`:debugtool`)
 
 Package `com.khangtm.pokepoke.debugtool`. Điều hướng nội bộ bằng back stack riêng (`mutableStateListOf<DebugScreen>()`), **không** dùng Navigator của app. Text vẫn qua `strings.xml` riêng của `:debugtool` (không dùng `:ui:translation`, để không lọt vào release; chỉ cần `values/` English).
@@ -445,7 +449,7 @@ Package `com.khangtm.pokepoke.debugtool`. Điều hướng nội bộ bằng bac
 | `StorageList` / `StorageEntries` | Store từ `KeyValueStoreFactory.storeNames()` → `observeAll()` (key, kiểu, giá trị) |
 | `SecureStorageList` / `SecureEntries` | Store từ `SecureStorageFactory.storeNames()` → `observeKeys()`; giá trị hiện `••••••`, bấm từng dòng để hiện (`get`) |
 | `MockApi` | Công tắc chung "Use mock API" (**mặc định tắt**); mỗi route một dòng `METHOD path` + chip kịch bản (mờ khi công tắc tắt). Lưu store `debug_mock` (`enabled`, `scenario:<METHOD path>`), có tác dụng từ request kế tiếp |
-| `DeeplinkTester` | Ô nhập URI + chip mẫu (deeplinks.md §3, scheme / host lấy từ `DeepLinkConfig` inject, không hardcode); nút "Open" (`Intent(ACTION_VIEW, uri).setPackage(packageName)`), nút "Send notification" (xin `POST_NOTIFICATIONS` nếu cần, channel `debugtool` , `DeepLinkIntentFactory.pendingIntent`) |
+| `DeeplinkTester` | Ô nhập URI + chip mẫu (deeplinks.md §3, thêm `debug/cross-platform`; scheme / host lấy từ `DeepLinkConfig` inject, không hardcode); nút "Open" (`Intent(ACTION_VIEW, uri).setPackage(packageName)`), nút "Send notification" (xin `POST_NOTIFICATIONS` nếu cần, channel `debugtool` , `DeepLinkIntentFactory.pendingIntent`) |
 
 - Network log: `DebugNetworkInterceptor` (`@IntoSet @NetworkObservers`, nằm trong cùng nên thấy cả lần gửi bị `401` và lần gửi lại) ghi vào `NetworkLogStore` (singleton, ring buffer 500, `StateFlow<List<NetworkLogEntry>>`); body tối đa 250 KB (`peekBody`), chỉ body dạng text; header `Authorization`, `Cookie` hiện `••••`; trong body, giá trị chuỗi của key `accessToken`, `refreshToken`, `idToken` cũng thành `••••` (che trước khi vào store nên list, chi tiết và Copy đều không thấy; kể cả JSON bị cắt).
 - Mock API (T36a, phase3.md §1): `MockBackendInterceptor` (`@IntoSet @NetworkMocks`) khớp method + **cả** đường dẫn (`{name}` khớp một đoạn bất kỳ, query bỏ qua) với `MOCK_ROUTES`; bật thì trả JSON trong `assets/mock/` sau 400 ms, header `X-Mock: 1` (network log hiện `MOCK`); tắt, không khớp hoặc đọc store lỗi → `proceed`. Kịch bản đầu là mặc định. Đang có: `GET v1/features` (`ok`, `all_off`, `server_error`), `GET v1/me/credit` (`ok`, `zero`, `server_error`), `GET v1/me/credit/entries` (`ok`, `empty`, `server_error`), `POST v1/events` (`ok`, `rejected`, `feature_disabled`, `server_error`).

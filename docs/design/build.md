@@ -58,6 +58,9 @@ turbine = "1.2.1"
 mockk = "1.14.12"
 robolectric = "4.18.1"
 konsist = "0.18.1"        # test kiến trúc (module :konsist); 1.0.0 mới là beta
+
+# Thư viện nội bộ, lấy từ libs-repo/ (§2)
+rewards = "0.1.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39; libs-repo/README.md)
 ```
 
 ### 1.1. Thư viện (artifact)
@@ -104,6 +107,7 @@ Cột "Alias gợi ý" là alias trong catalog `pokepoke` hoặc `libs` — phâ
 | firebase-crashlytics | `com.google.firebase:firebase-crashlytics` (version từ BoM; catalog `libs`, chỉ `:app`, T28) |
 | junit, androidx-test-junit, turbine, mockk, robolectric | như tên |
 | roborazzi / roborazzi-compose / roborazzi-junit-rule | `io.github.takahirom.roborazzi:*` |
+| pokepoke-rewards | `com.khangtm.pokepoke:rewards` (version `rewards`; catalog `libs`, chỉ `:feature:crossplatform:impl`; từ `libs-repo/`, kéo theo Compose Multiplatform 1.13.0 → trên Android là Jetpack Compose của BOM, và Coil) |
 | konsist | `com.lemonappdev:konsist` — catalog `libs`, chỉ `:konsist` (`testImplementation`) |
 | tomlj | `org.tomlj:tomlj` — chỉ `build-logic/convention` (`implementation`: chạy lúc build, khác các Gradle plugin `compileOnly`) |
 
@@ -145,7 +149,7 @@ Bảng version ở §1 / §1.1 / §1.2 vẫn là nguồn chuẩn cho **giá tr�
 |---|---|---|---|
 | `gradle/pokepoke.versions.toml` | `pokepoke` | Mọi thứ `build-logic` đọc hoặc tự thêm: version SDK / JVM (`compileSdk`, `compileSdkMinor`, `minSdk`, `targetSdk`, `jvm`); artifact Gradle plugin (AGP, KGP, compose compiler, KSP, Hilt, Room, Kover, Roborazzi) + `[plugins]` tương ứng + alias convention plugin `pokepoke-*`; thư viện plugin tự thêm (Compose BOM + ui / foundation / material3 / icons / tooling / test, hilt-android / compiler / testing, room-*, kotlinx-serialization-json, kotlinx-coroutines-core / test, lifecycle-runtime / viewmodel-compose, hilt-lifecycle-viewmodel-compose, navigation3-runtime, material3-adaptive*, junit, mockk, turbine, robolectric, androidx-test-junit, roborazzi*); `tomlj`; cùng họ version với các thư viện trên: `hilt-core`, `kotlinx-coroutines-android`, `androidx-navigation3-ui`, `androidx-lifecycle-viewmodel-navigation3`, `androidx-lifecycle-process` (để một version chỉ khai báo một lần) | `build-logic` (`Catalog.kt`, `build-logic/settings.gradle.kts`); module `:core:*` và module khác dùng trực tiếp khi cần (`pokepoke.junit`, `pokepoke.plugins.pokepoke.android.library`...) |
 | `gradle/core.versions.toml` | `coreLibs` | Thư viện ngoài của module `:core:*` (từ T15d, mục 11): `javax-inject`, `retrofit`, `retrofit-converter-kotlinx-serialization`, `okhttp`, `okhttp-mockwebserver`, `androidx-datastore-preferences`, `tink-android` | `core/**`; module khác khi cần (vd. `coreLibs.retrofit` ở `:business:data`). `build-logic` **không** đọc |
-| `gradle/libs.versions.toml` | `libs` | Thư viện riêng của app mà module tự khai báo: coil, startup, activity-compose, core-ktx, splashscreen, appcompat, credentials, credentials-play-services-auth, googleid, firebase-bom, firebase-messaging, firebase-crashlytics, plugin google-services, plugin firebase-crashlytics, material3-navigation-suite, konsist | Module ngoài `:core:*` (`:ui:*`, `:business:*`, `:feature:*`, `:app`, `:debugtool`); `core/**` không dùng |
+| `gradle/libs.versions.toml` | `libs` | Thư viện riêng của app mà module tự khai báo: coil, startup, activity-compose, core-ktx, splashscreen, appcompat, credentials, credentials-play-services-auth, googleid, firebase-bom, firebase-messaging, firebase-crashlytics, plugin google-services, plugin firebase-crashlytics, material3-navigation-suite, konsist, pokepoke-rewards | Module ngoài `:core:*` (`:ui:*`, `:business:*`, `:feature:*`, `:app`, `:debugtool`); `core/**` không dùng |
 
 - **Mỗi artifact (`group:name`) nằm ở đúng một catalog** (kể cả cùng version): trùng → Gradle âm thầm chọn bản cao hơn, khó phát hiện. Test `CatalogConsistencyTest` trong `build-logic` đọc cả ba file (tomlj), fail nếu trùng `group:name` (library) hoặc trùng plugin id giữa hai file bất kỳ, nếu `version.ref` trỏ ngoài `[versions]` của chính file, hoặc nếu alias / version / plugin id mà convention plugin dùng không có trong `pokepoke.versions.toml`. Version tham chiếu (`version.ref`) chỉ trỏ tới `[versions]` **cùng file**.
 - Root `settings.gradle.kts` khai báo cả `pokepoke` và `coreLibs`: `versionCatalogs { create("pokepoke") { from(files("gradle/pokepoke.versions.toml")) }; create("coreLibs") { from(files("gradle/core.versions.toml")) } }` (`libs` vẫn được Gradle tự tạo từ `gradle/libs.versions.toml`).
@@ -164,7 +168,19 @@ pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }   // giữ content filter của google() như hiện tại
 }
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
-// dependencyResolutionManagement giữ nguyên
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        // libs-repo/: repo Maven dạng file commit cùng app (T39; libs-repo/README.md), nguồn duy nhất của group này.
+        exclusiveContent {
+            forRepository { maven { url = uri("libs-repo") } }
+            filter { includeGroup("com.khangtm.pokepoke") }
+        }
+        google()
+        mavenCentral()
+    }
+    // versionCatalogs: §1.4
+}
 rootProject.name = "PokePoke"     // đổi từ "Poke Poke" (dấu cách gây khó chịu cho một số tool)
 include(":app", ":debugtool", ":core:common-kotlin", ":core:common-android", ...)  // đủ danh sách ở plan.md mục 4
 ```
@@ -333,6 +349,7 @@ Giá trị khác nhau giữa dev / qa / stg / prod (URL, cờ, secret) là **d�
 [common]                 # mọi flavor; flavor ghi đè key trùng tên (hiện để rỗng: BASE_URL khác nhau theo flavor)
 
 # PUSH_TOPIC = topic FCM của flavor (T26; backend api.md §10.1): `random-pokemon-<flavor>`, mỗi flavor một topic dù chung Firebase project.
+# CROSS_PLATFORM_DEMO_ENABLED = màn thử CMP (deeplink `debug/cross-platform`, T39): prod = false.
 # CRASHLYTICS_ENABLED = cờ gửi crash lên Crashlytics (T28): dev = false, qa / stg / prod = true; chỉ có tác dụng ở build release (debug luôn tắt).
 # Deeplink theo môi trường (deeplinks.md §1). Tạm thời: dev / qa / stg gắn tên môi trường vào scheme và host
 # để cài song song không tranh link với nhau; prod giữ giá trị gốc.
@@ -345,6 +362,7 @@ DEEPLINK_SCHEME = "pokepoke-dev"
 DEEPLINK_HOST = "dev.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-dev"
 CRASHLYTICS_ENABLED = false
+CROSS_PLATFORM_DEMO_ENABLED = true
 
 [qa]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
@@ -353,6 +371,7 @@ DEEPLINK_SCHEME = "pokepoke-qa"
 DEEPLINK_HOST = "qa.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-qa"
 CRASHLYTICS_ENABLED = true
+CROSS_PLATFORM_DEMO_ENABLED = true
 
 [stg]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"     # stg dùng chung backend qa
@@ -361,6 +380,7 @@ DEEPLINK_SCHEME = "pokepoke-stg"
 DEEPLINK_HOST = "stg.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-stg"
 CRASHLYTICS_ENABLED = true
+CROSS_PLATFORM_DEMO_ENABLED = true
 
 [prod]
 BASE_URL = "https://pokepoke-khang.duckdns.org/"
@@ -369,6 +389,7 @@ DEEPLINK_SCHEME = "pokepoke"
 DEEPLINK_HOST = "pokepoke.com"
 PUSH_TOPIC = "random-pokemon-prod"
 CRASHLYTICS_ENABLED = true
+CROSS_PLATFORM_DEMO_ENABLED = false
 ```
 
 ```toml

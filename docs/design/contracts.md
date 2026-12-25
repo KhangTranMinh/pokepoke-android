@@ -926,15 +926,39 @@ Luật:
 - Gửi: đủ 20 (bỏ qua nếu đang gửi hoặc lần trước lỗi), 30 giây, `ON_STOP`. Kèm Bearer chỉ cho sự kiện của user đang đăng nhập và sự kiện chưa có user của phiên hiện tại; còn lại gửi với `X-Skip-Auth`. Mỗi request một loại.
 - `200`, `400`, `413` → xóa các sự kiện đã gửi; `403 feature_disabled` → xóa cả hàng; lỗi khác (mạng, `401`, `429`, `5xx`, …) → giữ.
 
+## 12g. `:feature:crossplatform` — trang Compose Multiplatform (T39)
+
+Thư viện `com.khangtm.pokepoke:rewards` (`libs-repo/`), hợp đồng `HostApi` ở `docs/host-api.md` của repo `pokepoke-crossplatform`; đường dẫn: backend `docs/api.md` §18.
+
+```kotlin
+package com.khangtm.pokepoke.feature.crossplatform.api
+data object CrossPlatformDemoNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CROSS_PLATFORM_DEMO; màn thử
+/** `:app` cấp từ `CROSS_PLATFORM_DEMO_ENABLED` (configs/env/config.toml): prod = false. */
+data class CrossPlatformConfig(val demoEnabled: Boolean)
+```
+
+`:feature:crossplatform:impl` (chỉ `:app` phụ thuộc):
+
+| Phần | Nội dung |
+|---|---|
+| `data/` | `HostRequestApi` (Retrofit, `@Url`; `GET` / `POST` / `PUT` / `DELETE`, trả `Response` nên mã lỗi là câu trả lời thường), `HostRequestRepositoryImpl`: đi qua OkHttp chung (Bearer, refresh, `426`, `403`, mock); `POST` / `PUT` không có body thì gửi body rỗng |
+| `domain/` | `HostRequestRepository`; `SendHostRequestUseCase(method, path, body): AppResult<HostRequestOutcome>` (`Answered(status, body)` / `Refused`). Chỉ cho đúng cặp: `GET v1/rewards`, `GET v1/me/cart`, `PUT` / `DELETE v1/me/cart/items/{id}` (`id` là số nguyên dương, chữ số ASCII, tối đa 18), `POST v1/me/checkout`, `GET v1/me/rewards`, `GET v1/me/credit`, `GET v1/features`. Khớp cả chuỗi nên query, `..`, `%xx`, `/` đầu, URL tuyệt đối đều bị từ chối, không có gì gửi đi |
+| `presentation/demo/` | `PageHostApi(SendHostRequestUseCase) : HostApi` đổi kết quả về đúng thứ trang chờ: `Refused` → `IllegalArgumentException`, `NoConnection` (kể cả timeout và không refresh được) → `HostNetworkException`, lỗi khác → `IllegalStateException`; hủy coroutine giữ là `CancellationException` và hủy call. `CrossPlatformDemoViewModel` giữ `hostApi`; trang gọi nó từ scope composition của mình nên rời màn là hủy request |
+| `navigation/` | `CrossPlatformEntryInstaller`, `CrossPlatformDeepLinkHandler` (`debug/cross-platform`, không làm gì khi `demoEnabled = false`), tên màn `cross_platform_demo` |
+
+Callback của trang: `onClose` → `goBack()` (chỉ khi màn đang ở trên cùng); `onOpenTopup` → chưa làm gì (chưa có màn nạp); `onCreditChanged` → `UpdateCreditBalanceUseCase`; `onScreenViewed` → ghi `screen_viewed` chỉ khi tên là `rewards` / `cart` và khác lần trước (trang báo lại mỗi lần được vẽ lại).
+
+Mất phiên (đăng xuất hoặc đổi user) khi màn đang ở trên cùng → `ReplaceTop(LoginNavKey(pending = Push(CrossPlatformDemoNavKey)))`.
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39) |
 | `Set<TopLevelDestination>` | home (order 0), favourite (1), profile (2) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36) |
-| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit |
+| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38) |
 | `Set<SessionInitializer>` | favourite (T25d) |

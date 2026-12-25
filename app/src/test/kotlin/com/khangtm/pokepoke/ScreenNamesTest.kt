@@ -6,6 +6,7 @@ import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.analytics.api.ScreenView
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
@@ -52,6 +53,7 @@ class ScreenNamesTest {
             ProfileNavKey to ScreenView("profile"),
             SessionsNavKey to ScreenView("sessions"),
             CreditHistoryNavKey to ScreenView("credit_history"),
+            CrossPlatformDemoNavKey to ScreenView("cross_platform_demo"),
         )
 
         expected.forEach { (key, view) -> assertEquals("$key", listOf(view), mappers.mapNotNull { it.map(key) }) }
