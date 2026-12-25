@@ -1,0 +1,1 @@
+{ "error": { "code": "feature_disabled", "message": "This feature is disabled", "requestId": "mock", "feature": "event_tracking" } }

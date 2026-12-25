@@ -9,6 +9,9 @@ import com.khangtm.pokepoke.debugtool.database.TableListScreen
 import com.khangtm.pokepoke.debugtool.database.TableRowsScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkUiState
+import com.khangtm.pokepoke.debugtool.mock.MockApiScreen
+import com.khangtm.pokepoke.debugtool.mock.MockConfig
+import com.khangtm.pokepoke.debugtool.mock.toUiState
 import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogEntry
 import com.khangtm.pokepoke.debugtool.network.NetworkLogListScreen
@@ -50,6 +53,18 @@ internal object DebugSamples {
     val networkLog = NetworkLogUiState(entries = listOf(failedCall, notFoundCall, okCall, serverErrorCall))
     val networkLogFiltered = networkLog.copy(filter = "pokemon/25")
     val networkLogEmpty = NetworkLogUiState()
+
+    val mockedCall = okCall.copy(
+        id = 5,
+        url = "https://dev.pokepoke-khang.duckdns.org/v1/me/credit",
+        path = "/v1/me/credit",
+        responseHeaders = listOf("Content-Type" to "application/json", "X-Mock" to "1"),
+        responseBody = """{"balance":20,"updatedAt":"2026-12-28T08:00:00Z"}""",
+    )
+    val networkLogMock = NetworkLogUiState(entries = listOf(mockedCall, okCall))
+
+    val mockOff = MockConfig().toUiState()
+    val mockOn = MockConfig(enabled = true, scenarios = mapOf("POST v1/events" to "feature_disabled")).toUiState()
 
     val tables = DebugLoad.Loaded(listOf(TableInfo("favourite", 3), TableInfo("pokemon", 151)))
 
@@ -122,3 +137,7 @@ private fun SecureEntriesPreview() = PokeTheme { SecureEntriesScreen("auth", Deb
 private fun DeeplinkPreview() = PokeTheme {
     DeeplinkScreen(DebugSamples.deeplink, onAction = {}, onOpen = {}, onSendNotification = {}, onBack = {})
 }
+
+@PreviewLightDark
+@Composable
+private fun MockApiPreview() = PokeTheme { MockApiScreen(DebugSamples.mockOn, onAction = {}, onBack = {}) }

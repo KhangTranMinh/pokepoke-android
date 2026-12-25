@@ -17,12 +17,19 @@ internal fun createJson(): Json = Json {
     coerceInputValues = true
 }
 
-/** [observers] go after [interceptors], so they are innermost. Both are application interceptors. */
-internal fun createOkHttpClient(interceptors: Set<Interceptor>, observers: Set<Interceptor> = emptySet()): OkHttpClient =
+/**
+ * Order, outermost first: [interceptors], [observers], [mocks]. A mock is innermost, so it sees the request as it would be
+ * sent and observers see its response. All are application interceptors.
+ */
+internal fun createOkHttpClient(
+    interceptors: Set<Interceptor>,
+    observers: Set<Interceptor> = emptySet(),
+    mocks: Set<Interceptor> = emptySet(),
+): OkHttpClient =
     OkHttpClient.Builder()
         .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .apply { (interceptors.toList() + observers).forEach { addInterceptor(it) } }
+        .apply { (interceptors.toList() + observers + mocks).forEach { addInterceptor(it) } }
         .build()
 
 internal fun createRetrofit(baseUrl: String, client: OkHttpClient, json: Json): Retrofit =

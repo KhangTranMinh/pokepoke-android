@@ -1,8 +1,10 @@
 package com.khangtm.pokepoke.debugtool.di
 
+import com.khangtm.pokepoke.core.network.NetworkMocks
 import com.khangtm.pokepoke.core.network.NetworkObservers
 import com.khangtm.pokepoke.core.securestorage.api.SecureStorageFactory
 import com.khangtm.pokepoke.core.storage.api.KeyValueStoreFactory
+import com.khangtm.pokepoke.debugtool.mock.MockBackendInterceptor
 import com.khangtm.pokepoke.debugtool.network.DebugNetworkInterceptor
 import dagger.Binds
 import dagger.Module
@@ -20,6 +22,11 @@ internal abstract class DebugToolModule {
     @IntoSet
     @NetworkObservers
     abstract fun bindNetworkInterceptor(impl: DebugNetworkInterceptor): Interceptor
+
+    @Binds
+    @IntoSet
+    @NetworkMocks
+    abstract fun bindMockInterceptor(impl: MockBackendInterceptor): Interceptor
 }
 
 /** For [com.khangtm.pokepoke.debugtool.overlay.DebugToolInitializer], which runs before any Hilt component injects it. */

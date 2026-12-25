@@ -152,6 +152,10 @@ package com.khangtm.pokepoke.core.network
  *  nên thấy từng request đúng như lúc gửi, kể cả lần gửi lại. Cũng có @Multibinds riêng. */
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class NetworkObservers
 
+/** Interceptor tự trả lời thay server (mock của debugtool, T36a). Thêm sau mọi @NetworkObservers (trong cùng nhất), nên header, Bearer và
+ *  network log vẫn chạy như thật; request không trả lời thì phải `proceed`. Cũng có @Multibinds riêng; prod: set rỗng. */
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class NetworkMocks
+
 interface ApiServiceFactory {
     fun <T : Any> create(service: Class<T>): T
 }
@@ -172,7 +176,7 @@ fun interface HttpErrorCodeParser {
 }
 ```
 
-Cài đặt (`internal`): OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>` rồi tới `@NetworkObservers Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit với `asConverterFactory("application/json".toMediaType())`, `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
+Cài đặt (`internal`): OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>`, rồi `@NetworkObservers Set<Interceptor>`, rồi `@NetworkMocks Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit với `asConverterFactory("application/json".toMediaType())`, `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`, `@Multibinds @NetworkMocks abstract fun mocks(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
 
 Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (backend api.md §12.2, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
 
@@ -834,5 +838,6 @@ Luật: `Required` = đã nhận `426`, hoặc phiên bản đang chạy (`AppIn
 | `Set<SessionInitializer>` | favourite (T25d) |
 | `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35) |
 | `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |
+| `@NetworkMocks Set<Interceptor>` | debugtool (mock API, chỉ dev / qa / stg, T36a) |
 
 Mỗi set đều có `@Multibinds` ở module impl của core tương ứng để set rỗng vẫn hợp lệ.

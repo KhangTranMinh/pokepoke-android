@@ -26,6 +26,8 @@ import com.khangtm.pokepoke.debugtool.database.TableRowsScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkUiAction
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkViewModel
+import com.khangtm.pokepoke.debugtool.mock.MockApiScreen
+import com.khangtm.pokepoke.debugtool.mock.MockApiViewModel
 import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogListScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogViewModel
@@ -124,6 +126,11 @@ internal fun DebugToolRoute(onFinish: () -> Unit) {
             SecureEntriesScreen(screen.store, state, viewModel::onAction, onBack = back)
         }
         DebugScreen.DeeplinkTester -> DeeplinkTesterRoute(back)
+        DebugScreen.MockApi -> {
+            val viewModel: MockApiViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            MockApiScreen(state, viewModel::onAction, onBack = back)
+        }
     }
 }
 

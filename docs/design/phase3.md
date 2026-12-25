@@ -19,6 +19,7 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 - JSON trong unit test (`src/test/resources/backend_*.json`) và trong `assets/mock/` chép từ api.md.
 - Request có mock được đánh dấu `MOCK` ở network log (header response `X-Mock: 1`).
 - **Task ghép** xóa route + asset của đợt đó, kiểm trên dev với API thật. Không để lại mock của đợt đã ghép.
+- Đã làm ở T36a; chữ ký: contracts.md §2.1, route và kịch bản hiện có: screens.md §8. Thêm route ở `MockRoutes.kt` (`:debugtool`).
 
 ## 2. Module mới
 
