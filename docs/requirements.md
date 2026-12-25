@@ -61,6 +61,20 @@
   - Bấm vào item trong tab Home sẽ yêu cầu đăng nhập.
   - Tab Favourite / Me hiển thị nút yêu cầu đăng nhập.
 
+### 2.8. Phase 3 (từ 2026-12-25)
+
+Thiết kế: [design/phase3.md](design/phase3.md); lý do: `docs/ideas-261225/` của repo backend. Mỗi tính năng nằm sau một cờ bật / tắt từ server.
+
+- **Tab Explore** (giữa Home và Favourite): giới thiệu quiz, kho quà, bộ sưu tập; xem được khi chưa đăng nhập. Bấm vào mới yêu cầu đăng nhập, xong thì mở thẳng trang đó.
+- **Tab Me:** nạp credit và mua gói, mở trang riêng. Chưa đăng nhập thì không thấy.
+- **Credit:** một số dư, tặng 20 lần đầu; kiếm từ quiz hoặc nạp; tiêu cho chatbot và đổi quà.
+- **Quiz:** đoán tên Pokémon qua bóng đen, tối đa 10 câu mỗi ngày.
+- **Chatbot:** hỏi đáp về Pokémon theo mẫu câu (không AI), mở từ nút nổi, 1 credit mỗi câu được trả lời.
+- **Kho quà:** đổi credit lấy thẻ ảo có số lượng hạn chế; giỏ không giữ chỗ. Trang làm bằng Compose Multiplatform, bộ sưu tập bằng Flutter.
+- **Thanh toán mô phỏng:** nạp credit, gói tháng / năm bằng thẻ ảo trên trang web (Custom Tab, không WebView). Trang web không biết gì về app; app tự hỏi server kết quả.
+- **Quyền lợi gói:** giảm giá đổi thẻ, thử lại quiz, khung avatar, giao diện theo hệ. Đổi icon app: không hỗ trợ trên Android.
+- **Theo dõi hành vi:** user tắt được trong tab Me. **Tin in-app và push theo user:** tắt được tin khuyến khích.
+
 ## 3. Yêu cầu kỹ thuật
 
 ### 3.1. Kiến trúc

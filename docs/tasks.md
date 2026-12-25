@@ -383,3 +383,67 @@
 - [x] **T35 — Phiên bản app tối thiểu (task chèn thêm theo yêu cầu).** Backend B23. Đọc backend api.md §8, §12; contracts.md §12c; screens.md §1.4.
   - Header `X-App-Platform` / `X-App-Version` trên mọi request; `GET v1/app-config` lúc khởi động; màn "Vui lòng cập nhật" chặn toàn app (dưới `minVersion` hoặc `426 update_required`); banner "Có bản mới" bỏ qua được. Module mới `:feature:appupdate:impl`.
   DoD: lệnh "Giống CI" + `-p build-logic check` xanh; ảnh `app_update_*` mới.
+
+## Phase 3 — Quiz, credit, chatbot, kho quà, thanh toán, CRM
+
+Đọc trước mọi task: [design/phase3.md](design/phase3.md) và mục api.md ghi trong task (`../pokepoke-backend/docs/api.md`). Chạy song song với backend (B25 → B43): **không chờ backend**, làm với mock (phase3.md §1), mỗi đợt có một task ghép ở cuối. Task ghép chỉ bắt đầu khi task backend ghi trong ngoặc đã chạy trên dev; đang chờ thì làm tiếp task của đợt sau, nhưng không đi trước backend quá một đợt.
+
+DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + vi; mỗi màn có ảnh Roborazzi sáng / tối; cờ tắt thì app như trước phase này (ảnh cũ không đổi, trừ khi task nói khác); cập nhật `contracts.md`, `deeplinks.md` cho phần vừa làm; `prodRelease` không chứa mock.
+
+## Giai đoạn 12 — Đợt 0: nền
+
+- [ ] **T36a — Mock API trong debug tool.** Đọc phase3.md §1; contracts.md §2.1. `@NetworkMocks` ở `:core:network`; `MockBackendInterceptor` + màn "Mock API" ở `:debugtool`; mock cho `v1/features`, `v1/me/credit`, `v1/me/credit/entries`, `v1/events`.
+  Test: mock nằm trong cùng (header và Bearer đã có, network log thấy); tắt thì đi mạng thật; đổi kịch bản; đường dẫn lạ đi thẳng; set rỗng vẫn chạy.
+- [ ] **T36 — Tính năng bật/tắt.** Đọc phase3.md §3; api.md §13. Module `:feature:featureflag`, header `X-Installation-Id`, `403 feature_disabled`, chặn điều hướng, ép cờ trong debug tool.
+  Test: chưa có bản lưu → tắt hết; mất mạng → dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; `403` tắt cờ và rời màn; deeplink tới màn đang tắt; installation ID của bản cài cũ không đổi.
+- [ ] **T37 — Credit trong màn Me.** Đọc phase3.md §4; api.md §14. Module `:feature:credit`, hàng trong tab Me, màn lịch sử, deeplink `me/credit`.
+  Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.
+- [ ] **T38 — Gửi sự kiện.** Đọc phase3.md §5; api.md §15. Module `:feature:analytics`, `ScreenNameMapper` cho mọi màn hiện có, `X-Session-Id`, công tắc trong tab Me.
+  Test: phiên mới sau 30 phút và sau đăng xuất; sự kiện của user cũ không gửi kèm Bearer của user mới; hàng đầy; mất mạng rồi có lại; `400` xóa, `401` / `5xx` giữ; tắt công tắc xóa hàng chờ và bỏ header; xoay màn hình không tạo sự kiện thừa; migration test cho `analytics.db` có schema xuất ra.
+- [ ] **T39 — Nhúng thử màn CMP.** *(Cần C01 của `pokepoke-crossplatform`; repo do user tạo. Chưa có thì bỏ qua, làm T40 trước; phải xong trước T46.)* Đọc phase3.md §6. Module `:feature:crossplatform`.
+  Test: token hết hạn giữa chừng → app tự refresh, màn CMP nhận kết quả bình thường; đóng màn thì request bị hủy; đường dẫn ngoài danh sách bị từ chối. Ghi `decisions.md`: APK tăng bao nhiêu, thời gian mở lần đầu, xung đột version Compose.
+- [ ] **T40 — Ghép đợt 0.** *(Cần B25–B27 trên dev.)* Xóa mock đợt 0, sửa chỗ lệch, kiểm theo "Nghiệm thu đợt 0" bên dưới.
+
+**Nghiệm thu đợt 0** (user bật cờ ở `/admin/features` của dev): (1) tắt `credit_balance`, mở lại app → dòng credit biến mất, bật lại → hiện. (2) Tỉ lệ 0% + bật riêng tài khoản của bạn → chỉ tài khoản đó thấy. (3) Tài khoản cũ có 20 credit, đúng một dòng "Tặng lần đầu". (4) Cộng 50 ở `/admin/credit` → app hiện 70 và có dòng mới. (5) Mở app, đăng nhập, xem 3 Pokémon → `/admin/events` đủ và đúng thứ tự. (6) Chế độ máy bay, xem vài màn, tắt → gửi bù, không trùng. (7) Tắt chia sẻ dữ liệu → không có sự kiện mới từ app. (8) Màn CMP mở, gọi API, đóng được (sau T39).
+
+## Giai đoạn 13 — Đợt 1: quiz
+
+- [ ] **T40a — Tab Explore.** Đọc phase3.md §6a; screens.md §1.2; api.md §22. Module `:feature:explore`, `TopLevelDestination.isVisible`, đổi thứ tự tab, deeplink `explore`, tên màn `explore`. Lúc này chưa có màn nào để mở nên tab còn ẩn; test dùng thẻ giả.
+  Test: chưa đăng nhập vẫn xem được, không gọi API; bấm thẻ khi chưa đăng nhập → Login → vào thẳng màn đích; bỏ đăng nhập → về Explore; ẩn thẻ / ẩn tab theo cờ; đang ở Explore mà tab bị ẩn → Home; 4 tab ở máy hẹp và máy gập. Mọi cờ tắt thì vẫn 3 tab như cũ.
+- [ ] **T41 — Màn quiz (mock).** Đọc phase3.md §7; api.md §16. Module `:feature:quiz`, thẻ trong tab Explore, deeplink `quiz`, mock đủ kịch bản (`correct`, `wrong_retry`, `wrong`, `daily_limit`, `no_quiz`). Làm luôn phần thử lại: server trả 0 lượt cho tới đợt 4.
+  Test: đủ trạng thái; bấm nhanh hai nút chỉ gửi một; lỗi mạng gửi lại cùng lựa chọn; hết 10 câu tải tiếp; đếm ngược về 0 thì tải lại; số dư cập nhật.
+- [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
+
+## Giai đoạn 14 — Đợt 2: chatbot
+
+- [ ] **T43 — Khung chat + nút nổi (mock).** Đọc phase3.md §8; api.md §17.1, §17.2. `ShellOverlay`, `:feature:chat`, bubble `text` và `Unknown`, gợi ý, nút hành động, hết credit, gửi lại, deeplink `chat`.
+  Test: nút nổi ẩn / hiện đúng chỗ; đăng nhập xong vào thẳng chat; thử lại giữ `messageId`; `context` được gửi tiếp; bubble lạ hiện `fallbackText`; quá 200 ký tự không gửi được.
+- [ ] **T44 — Đủ 7 loại bubble + hiệu ứng gõ.** Đọc api.md §17.3. Mock mỗi loại một câu.
+  Test: giải mã từng loại từ JSON của api.md; bấm thẻ mở Details rồi Back vẫn còn hội thoại; giảm chuyển động thì không có hiệu ứng; ảnh Roborazzi từng bubble ở máy hẹp và máy gập.
+- [ ] **T45 — Ghép chatbot.** *(Cần B30, B31.)* Một câu gõ ở `/admin/chat` và trong app trả cùng loại kết quả; gửi lại khi mất mạng chỉ trừ 1 credit.
+
+## Giai đoạn 15 — Đợt 3: kho quà
+
+- [ ] **T46 — Kho quà trong app (mock).** *(Cần T39, C02, C03.)* Đọc phase3.md §6; api.md §18. Thẻ trong tab Explore, deeplink `rewards`, `rewards/cart`, callback credit và nạp credit, ghi `screen_viewed`.
+  Test: mở đúng trang đầu; đổi quà xong số dư trong Me đổi; mất phiên khi đang ở trang; nút nạp ẩn khi cờ tắt.
+- [ ] **T47 — Ghép kho quà.** *(Cần B32, B33.)* Hai máy cùng checkout món cuối: một máy thành công, máy kia báo hết và không mất credit.
+- [ ] **T48 — Bộ sưu tập Flutter (đợt 3b).** *(Cần F01, B33.)* Nhúng qua cùng `HostApi`, thẻ trong tab Explore, cờ `collection`. Ghi `decisions.md`: so CMP và Flutter về dung lượng, thời gian mở, công sức cầu nối.
+
+## Giai đoạn 16 — Đợt 4: thanh toán và gói
+
+- [ ] **T49 — Nạp credit + Custom Tab (mock).** Đọc phase3.md §9; api.md §19.1, §19.2. Module `:feature:store`, hàng trong tab Me (**chỉ khi đã đăng nhập**), thanh toán đang chờ. Mock `checkoutUrl` trỏ tới một trang bất kỳ, kịch bản cho từng `status`.
+  Test: đóng trang → hỏi server; app bị tắt giữa chừng → mở lại vẫn hỏi; `processing` dừng sau 60 giây; bấm mua hai lần chỉ tạo một; không có trình duyệt.
+- [ ] **T50 — Gói subscription (mock).** Đọc api.md §19.3. Bảng quyền lợi, mua, hủy, nối lại, đổi gói, chế độ test.
+  Test: đủ 4 trạng thái; "Not available"; quyền lợi lạ bị bỏ qua; `409 subscription_exists`.
+- [ ] **T51 — Lịch sử giao dịch (mock).** Đọc api.md §19.4. Test: thất bại, hoàn tiền (số âm), `kind` lạ, phân trang.
+- [ ] **T52 — Avatar + khung (mock).** Đọc phase3.md §10; api.md §20. Test: `effective` khác `selected`; id lạ; `plan_required`; mở app offline vẫn vẽ bản lưu.
+- [ ] **T53 — Giao diện theo hệ (mock).** Đọc phase3.md §10; designsystem.md. Test: tương phản mọi bộ màu; đổi ngay không khởi động lại; đăng xuất về mặc định; truyền `themeId` cho trang CMP. Thêm ảnh một màn đại diện cho mỗi bộ màu, không chụp lại mọi màn.
+- [ ] **T54 — Ghép đợt 4.** *(Cần B34–B38.)* Nạp 100 credit bằng thẻ thành công; thẻ bị từ chối rồi thử thẻ khác; mua gói tháng ở chế độ test, thấy 6 lần gia hạn, không lần nào thu trùng; có gói thì được thử lại quiz và giảm giá quà.
+
+## Giai đoạn 17 — Đợt 5: tin in-app và push
+
+- [ ] **T55 — Tin in-app (mock).** Đọc phase3.md §11; api.md §21.1, §21.2. Module `:feature:inapp`.
+  Test: không hiện ở màn cấm, hiện khi rời đi; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng; nhiều header liên tiếp chỉ tải một lần.
+- [ ] **T56 — Push theo user + tùy chọn nhận tin (mock).** Đọc phase3.md §11; api.md §21.3, §21.4.
+  Test: đổi user cùng máy; đăng xuất gỡ token trước, lỗi vẫn đăng xuất được; `onNewToken`; push khi chưa đăng nhập bị bỏ; push Pokémon ngẫu nhiên không đổi.
+- [ ] **T57 — Ghép đợt 5.** *(Cần B39–B43.)* Bỏ quà vào giỏ rồi rời đi, tài khoản test nhận đúng một tin; đã đổi quà thì không nhận.
