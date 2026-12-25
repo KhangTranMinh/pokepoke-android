@@ -71,6 +71,8 @@ include(
     ":feature:favourite:impl",
     ":feature:profile:api",
     ":feature:profile:impl",
+    ":feature:quiz:api",
+    ":feature:quiz:impl",
     ":feature:push:api",
     ":feature:push:impl",
     ":feature:heartbeat:api",

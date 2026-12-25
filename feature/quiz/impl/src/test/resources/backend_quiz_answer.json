@@ -1,0 +1,10 @@
+{
+  "result": "correct",
+  "attemptsLeft": 0,
+  "correctOptionId": 2,
+  "pokemon": { "id": 25, "name": "pikachu", "imageUrl": "https://dev.pokepoke-khang.duckdns.org/images/artwork/25.png",
+               "thumbnailUrl": "https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png", "types": ["electric"] },
+  "creditEarned": 10,
+  "creditBalance": 30,
+  "daily": { "limit": 10, "used": 4, "resetsAt": "2026-12-28T17:00:00Z" }
+}

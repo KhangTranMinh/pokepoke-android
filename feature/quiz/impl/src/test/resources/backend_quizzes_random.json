@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "id": 101,
+      "imageUrl": "https://dev.pokepoke-khang.duckdns.org/images/quiz/3f9c0a7be21d4c55.png",
+      "options": [
+        { "id": 1, "name": "raichu" }, { "id": 2, "name": "pikachu" },
+        { "id": 3, "name": "eevee" }, { "id": 4, "name": "jolteon" }
+      ],
+      "attemptsLeft": 1,
+      "wrongOptionIds": []
+    }
+  ],
+  "daily": { "limit": 10, "used": 3, "resetsAt": "2026-12-28T17:00:00Z" },
+  "emptyReason": null
+}

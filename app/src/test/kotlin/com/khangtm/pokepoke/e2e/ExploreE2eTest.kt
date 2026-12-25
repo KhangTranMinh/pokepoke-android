@@ -38,8 +38,8 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The Explore tab in the whole app (docs/tasks.md T40a). No feature contributes a card yet, so this test adds a fake
- * one (quiz flag, sign in required) with its screen; nothing of it is in the app. Its texts are borrowed strings.
+ * The Explore tab in the whole app (docs/tasks.md T40a). This test adds a fake card (quiz flag, sign in required, ahead
+ * of the real ones) with its screen; nothing of it is in the app. Its texts are borrowed strings.
  */
 @HiltAndroidTest
 class ExploreE2eTest : E2eTest() {
@@ -103,6 +103,8 @@ class ExploreE2eTest : E2eTest() {
     @Test
     fun `signed out the tab opens with its card and calls no API but the config and the flags`() {
         openExplore()
+        // The session is read after the cards: the sign-in line can come a moment later.
+        waitForText(string(R.string.explore_login_required))
 
         tabNode(R.string.explore_tab).assertExists()
         // Part of the card, which is one node.

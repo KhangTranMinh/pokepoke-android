@@ -13,13 +13,18 @@ import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
 
-/** The app as shipped: no feature contributes an Explore card, so there is no Explore tab whatever the flags say. */
+/** The app as shipped: the Explore tab is there only while a flag turns one of its cards on. */
 @HiltAndroidTest
 class ExploreHiddenE2eTest : E2eTest() {
 
     private fun saveEveryFlag(enabled: Boolean) = runBlocking {
         val store = keyValueStores.create("feature_flags")
         AppFeature.entries.forEach { store.putBoolean(it.key, enabled) }
+    }
+
+    private fun assertFourTabs() {
+        listOf(R.string.home_tab, R.string.explore_tab, R.string.favourite_tab, R.string.profile_tab)
+            .forEach { tab(it).assertExists() }
     }
 
     private fun assertThreeTabs() {
@@ -39,14 +44,14 @@ class ExploreHiddenE2eTest : E2eTest() {
     }
 
     @Test
-    fun `with every flag on there are still the three tabs`() {
+    fun `with every flag on there are four tabs`() {
         markOnboardingSeen()
         saveEveryFlag(true)
 
         launch()
         waitForText("Bulbasaur")
 
-        assertThreeTabs()
+        assertFourTabs()
     }
 
     @Test

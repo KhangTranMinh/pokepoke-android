@@ -147,6 +147,7 @@ class BackendServerRule : ExternalResource() {
             return MockResponse.Builder().code(403).addHeader("Content-Type", "application/json")
                 .body("""{"error":{"code":"feature_disabled","message":"x","requestId":"r","feature":"$disabled"}}""").build()
         }
+        if (path.startsWith("/v1/quizzes/")) return respondQuiz(request)
         if (requireUpdate && path.startsWith("/v1/pokemon")) {
             return MockResponse.Builder().code(426).addHeader("Content-Type", "application/json")
                 .body("""{"error":{"code":"update_required","message":"x","requestId":"r","minVersion":"999.0.0"}}""").build()
@@ -165,6 +166,18 @@ class BackendServerRule : ExternalResource() {
             else -> ROUTES[path]?.let(::sample)
         } ?: return MockResponse.Builder().code(404).body("{}").build()
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
+    }
+
+    /** The quiz of api.md §16, from the samples of `:feature:quiz:impl`; a correct answer changes the balance. */
+    private fun respondQuiz(request: RecordedRequest): MockResponse {
+        if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
+            return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
+        }
+        val answer = request.url.encodedPath.endsWith("/answer")
+        if (answer) creditBalance = 30
+        val name = if (answer) "backend_quiz_answer.json" else "backend_quizzes_random.json"
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+            .body(File("../feature/quiz/impl/src/test/resources/$name").readText()).build()
     }
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */

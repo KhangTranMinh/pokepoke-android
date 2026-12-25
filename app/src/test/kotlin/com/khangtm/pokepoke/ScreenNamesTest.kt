@@ -14,6 +14,7 @@ import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
+import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -51,6 +52,7 @@ class ScreenNamesTest {
             HomeNavKey to ScreenView("home"),
             DetailsNavKey(25) to ScreenView("details", 25),
             ExploreNavKey to ScreenView("explore"),
+            QuizNavKey to ScreenView("quiz"),
             FavouriteNavKey to ScreenView("favourite"),
             ProfileNavKey to ScreenView("profile"),
             SessionsNavKey to ScreenView("sessions"),
