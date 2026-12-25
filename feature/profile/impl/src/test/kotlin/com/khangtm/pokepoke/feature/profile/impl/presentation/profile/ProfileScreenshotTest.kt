@@ -36,6 +36,9 @@ class ProfileScreenshotTest {
     fun loggedIn() = capture("profile_logged_in", ProfileSamples.loggedIn)
 
     @Test
+    fun shareUsageOff() = capture("profile_share_usage_off", ProfileSamples.shareUsageOff)
+
+    @Test
     fun loggedOut() = capture("profile_logged_out", ProfileSamples.loggedOut)
 
     @Test

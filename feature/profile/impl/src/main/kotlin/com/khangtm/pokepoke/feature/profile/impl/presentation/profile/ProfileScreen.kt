@@ -11,18 +11,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import com.khangtm.pokepoke.feature.auth.api.AuthState
@@ -92,6 +95,7 @@ internal fun ProfileScreen(
                         onClick = { onAction(ProfileUiAction.OpenLanguagePicker) },
                     )
                 }
+                item(key = "share_usage") { ShareUsage(state.shareUsage, onAction) }
                 item(key = "version") {
                     PokeListItem(
                         headline = stringResource(R.string.profile_version),
@@ -145,6 +149,20 @@ private fun Credit(row: CreditRow, onAction: (ProfileUiAction) -> Unit) {
         leadingIcon = PokeIcons.Credit,
         trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
         onClick = { onAction(ProfileUiAction.OpenCredit) },
+    )
+}
+
+/** The whole row toggles, so TalkBack reads one switch with its explanation. */
+@Composable
+private fun ShareUsage(enabled: Boolean, onAction: (ProfileUiAction) -> Unit) {
+    PokeListItem(
+        headline = stringResource(R.string.profile_share_usage),
+        modifier = Modifier.toggleable(value = enabled, role = Role.Switch) {
+            onAction(ProfileUiAction.SetShareUsage(it))
+        },
+        supporting = stringResource(R.string.profile_share_usage_description),
+        leadingIcon = PokeIcons.Analytics,
+        trailing = { Switch(checked = enabled, onCheckedChange = null) },
     )
 }
 

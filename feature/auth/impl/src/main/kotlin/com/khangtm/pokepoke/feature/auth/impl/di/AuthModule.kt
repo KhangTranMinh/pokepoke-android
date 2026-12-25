@@ -5,6 +5,7 @@ import com.khangtm.pokepoke.core.navigation.NavigationInterceptor
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.AppInterceptors
 import com.khangtm.pokepoke.core.network.create
+import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.auth.api.GetSessionsUseCase
 import com.khangtm.pokepoke.feature.auth.api.LogoutUseCase
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
@@ -35,6 +36,7 @@ import com.khangtm.pokepoke.feature.auth.impl.google.GoogleIdTokenSource
 import com.khangtm.pokepoke.feature.auth.impl.google.GoogleWebClientId
 import com.khangtm.pokepoke.feature.auth.impl.navigation.AuthEntryInstaller
 import com.khangtm.pokepoke.feature.auth.impl.navigation.AuthInterceptor
+import com.khangtm.pokepoke.feature.auth.impl.navigation.AuthScreenNameMapper
 import com.khangtm.pokepoke.feature.auth.impl.network.BearerInterceptor
 import dagger.Binds
 import dagger.Module
@@ -113,6 +115,10 @@ internal object AuthEntryModule {
     @Provides
     @Singleton
     fun provideAuthApi(factory: ApiServiceFactory): AuthApi = factory.create()
+
+    @Provides
+    @IntoSet
+    fun provideAuthScreenNameMapper(): ScreenNameMapper = AuthScreenNameMapper
 }
 
 /** Public so the end-to-end tests can replace it (`@TestInstallIn`) with a fake that does not open the Google sheet. */

@@ -398,7 +398,7 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Test: chưa có bản lưu → tắt hết; mất mạng → dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; `403` tắt cờ và rời màn; deeplink tới màn đang tắt; installation ID của bản cài cũ không đổi.
 - [x] **T37 — Credit trong màn Me.** Đọc phase3.md §4; api.md §14. Module `:feature:credit`, hàng trong tab Me, màn lịch sử, deeplink `me/credit`.
   Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.
-- [ ] **T38 — Gửi sự kiện.** Đọc phase3.md §5; api.md §15. Module `:feature:analytics`, `ScreenNameMapper` cho mọi màn hiện có, `X-Session-Id`, công tắc trong tab Me.
+- [x] **T38 — Gửi sự kiện.** Đọc phase3.md §5; api.md §15. Module `:feature:analytics`, `ScreenNameMapper` cho mọi màn hiện có, `X-Session-Id`, công tắc trong tab Me.
   Test: phiên mới sau 30 phút và sau đăng xuất; sự kiện của user cũ không gửi kèm Bearer của user mới; hàng đầy; mất mạng rồi có lại; `400` xóa, `401` / `5xx` giữ; tắt công tắc xóa hàng chờ và bỏ header; xoay màn hình không tạo sự kiện thừa; migration test cho `analytics.db` có schema xuất ra.
 - [ ] **T39 — Nhúng thử màn CMP.** *(Cần C01 của `pokepoke-crossplatform`; repo do user tạo. Chưa có thì bỏ qua, làm T40 trước; phải xong trước T46.)* Đọc phase3.md §6. Module `:feature:crossplatform`.
   Test: token hết hạn giữa chừng → app tự refresh, màn CMP nhận kết quả bình thường; đóng màn thì request bị hủy; đường dẫn ngoài danh sách bị từ chối. Ghi `decisions.md`: APK tăng bao nhiêu, thời gian mở lần đầu, xung đột version Compose.

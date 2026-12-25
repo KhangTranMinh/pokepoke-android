@@ -9,6 +9,7 @@ internal sealed interface ProfileUiAction {
     /** The tab came to the front: the balance is loaded again. */
     data object Shown : ProfileUiAction
     data object OpenCredit : ProfileUiAction
+    data class SetShareUsage(val enabled: Boolean) : ProfileUiAction
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
     data object DismissLanguagePicker : ProfileUiAction

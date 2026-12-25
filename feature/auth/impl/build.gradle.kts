@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(projects.feature.auth.api)
+    implementation(projects.feature.analytics.api)
     implementation(projects.core.securestorage.api)
     implementation(projects.core.network)
     implementation(libs.androidx.activity.compose)

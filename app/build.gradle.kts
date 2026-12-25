@@ -67,6 +67,8 @@ dependencies {
     implementation(projects.feature.featureflag.impl)
     implementation(projects.feature.credit.api)
     implementation(projects.feature.credit.impl)
+    implementation(projects.feature.analytics.api)
+    implementation(projects.feature.analytics.impl)
     // The debug tool belongs to the dev / qa / stg environments, never to prod (docs/design/build.md §4a, §5).
     "devImplementation"(projects.debugtool)
     "qaImplementation"(projects.debugtool)
@@ -90,6 +92,7 @@ dependencies {
     testImplementation(pokepoke.androidx.test.junit)
     testImplementation(projects.core.testing)
     testImplementation(coreLibs.okhttp.mockwebserver)
+    testImplementation(pokepoke.kotlinx.serialization.json)
     testImplementation(testFixtures(projects.core.navigation))
     testImplementation(testFixtures(projects.core.commonKotlin))
 }

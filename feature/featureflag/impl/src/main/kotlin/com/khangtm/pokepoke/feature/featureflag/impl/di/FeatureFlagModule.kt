@@ -10,6 +10,7 @@ import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureFlagStarter
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureStateUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.RefreshFeaturesUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.data.FeatureApi
 import com.khangtm.pokepoke.feature.featureflag.impl.data.FeatureFlagRepositoryImpl
@@ -21,6 +22,7 @@ import com.khangtm.pokepoke.feature.featureflag.impl.domain.DisableFeatureUseCas
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.DisableFeatureUseCaseImpl
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.FeatureFlagRepository
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ObserveFeatureEnabledUseCaseImpl
+import com.khangtm.pokepoke.feature.featureflag.impl.domain.ObserveFeatureStateUseCaseImpl
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ObserveFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ObserveFeaturePausedUseCaseImpl
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.RefreshFeaturesUseCaseImpl
@@ -54,6 +56,9 @@ internal abstract class FeatureFlagBindingsModule {
 
     @Binds
     abstract fun bindObserveEnabled(impl: ObserveFeatureEnabledUseCaseImpl): ObserveFeatureEnabledUseCase
+
+    @Binds
+    abstract fun bindObserveState(impl: ObserveFeatureStateUseCaseImpl): ObserveFeatureStateUseCase
 
     @Binds
     abstract fun bindRefresh(impl: RefreshFeaturesUseCaseImpl): RefreshFeaturesUseCase

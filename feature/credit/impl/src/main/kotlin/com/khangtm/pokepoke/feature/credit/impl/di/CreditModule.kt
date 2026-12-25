@@ -4,6 +4,7 @@ import com.khangtm.pokepoke.core.deeplink.DeepLinkHandler
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.create
+import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
@@ -19,6 +20,7 @@ import com.khangtm.pokepoke.feature.credit.impl.domain.RefreshCreditUseCaseImpl
 import com.khangtm.pokepoke.feature.credit.impl.domain.UpdateCreditBalanceUseCaseImpl
 import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditDeepLinkHandler
 import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditEntryInstaller
+import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditScreenNameMapper
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -67,4 +69,8 @@ internal object CreditProvidesModule {
     @Provides
     @IntoSet
     fun provideDeepLinkHandler(): DeepLinkHandler = CreditDeepLinkHandler
+
+    @Provides
+    @IntoSet
+    fun provideCreditScreenNameMapper(): ScreenNameMapper = CreditScreenNameMapper
 }

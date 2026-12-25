@@ -27,7 +27,7 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 |---|---|---|---|
 | `:feature:featureflag` | 0 | `AppFeature`, `ObserveFeatureEnabledUseCase`, `RefreshFeaturesUseCase`, `FeatureGated` | API, bản lưu, trigger, interceptor `403`, interceptor điều hướng |
 | `:feature:credit` | 0 | `CreditHistoryNavKey`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, màn lịch sử |
-| `:feature:analytics` | 0 | `TrackEventUseCase`, `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase`, `ScreenNameMapper`, `AnalyticsStarter`, `UsageSessionIdProvider` | Room `analytics.db`, phiên, gửi |
+| `:feature:analytics` | 0 | `AnalyticsEvent`, `TrackEventUseCase`, `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase`, `ScreenNameMapper`, `AnalyticsStarter`, `UsageSessionIdProvider` | Room `analytics.db`, phiên, gửi |
 | `:feature:crossplatform` | 0 | `RewardsNavKey(startPath)`, `CollectionNavKey` (từ đợt 3) | Cầu nối `HostApi`, màn thử, sau là trang kho quà và bộ sưu tập |
 | `:feature:explore` | 1 | `ExploreNavKey` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
@@ -60,21 +60,7 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 
 ## 5. Sự kiện (T38)
 
-```kotlin
-package com.khangtm.pokepoke.feature.analytics.api
-data class AnalyticsEvent(val name: String, val properties: Map<String, String> = emptyMap())
-data class ScreenView(val screen: String, val pokemonId: Int? = null)
-/** Mỗi feature:impl đóng góp (@IntoSet) tên màn của NavKey mình. Không key nào khớp → không ghi. */
-fun interface ScreenNameMapper { fun map(key: NavKey): ScreenView? }
-```
-
-- Hàng chờ: bảng `queued_event` (id, name, session_id, seq, occurred_at, properties, user_id). Tối đa 500, bỏ cái cũ nhất.
-- `screen_viewed`: một `ShellEffect` theo dõi key trên cùng của back stack. Xoay màn hình / quay lại từ nền không ghi lại; Back về màn trước có ghi.
-- Phiên: `UsageSession` (id + seq) trong RAM; mới khi mở app, sau 30 phút ở nền, sau đăng xuất. Header `X-Session-Id` thêm ở `ClientHeadersInterceptor` qua `UsageSessionIdProvider`; tắt theo dõi → không có header.
-- Gửi: đủ 20, mỗi 30 giây khi ở foreground, `ON_STOP`. Một `Mutex`. Chia nhóm theo user (api.md §15.5); nhóm không thuộc user hiện tại gửi kèm header `X-Skip-Auth` (hằng số chuyển từ `BearerInterceptor` sang `:feature:auth:api`).
-- **Tab Me:** công tắc "Chia sẻ dữ liệu sử dụng" + một dòng giải thích, luôn hiện kể cả chưa đăng nhập, mặc định bật.
-- `push_opened`: `RandomPokemonNotifier` thêm extra vào intent, `MainActivity` đọc và ghi.
-- Xem hàng chờ: màn Database có sẵn của debug tool.
+Đã làm; chữ ký và hành vi: contracts.md §12f, công tắc ở tab Me: screens.md §7. Xem hàng chờ: màn Database có sẵn của debug tool (`analytics.db`).
 
 ## 6. Cầu nối CMP / Flutter (T39, T46, T48)
 

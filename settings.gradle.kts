@@ -73,6 +73,8 @@ include(
     ":feature:featureflag:impl",
     ":feature:credit:api",
     ":feature:credit:impl",
+    ":feature:analytics:api",
+    ":feature:analytics:impl",
     ":ui:designsystem",
     ":ui:common",
     ":ui:translation",

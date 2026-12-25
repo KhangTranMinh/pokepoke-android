@@ -24,6 +24,7 @@ internal object ProfileSamples {
     val loggedOut = base.copy(auth = AuthState.LoggedOut)
     val credit = loggedIn.copy(credit = CreditRow(CreditBalance(70, isStale = false)))
     val creditStale = loggedIn.copy(credit = CreditRow(CreditBalance(70, isStale = true)))
+    val shareUsageOff = loggedOut.copy(shareUsage = false)
     val languageDialog = loggedIn.copy(language = AppLanguage.VIETNAMESE, showLanguagePicker = true)
     val logoutDialog = loggedIn.copy(showLogoutConfirm = true)
 }
@@ -35,6 +36,7 @@ internal class ProfileStateProvider : PreviewParameterProvider<ProfileUiState> {
         ProfileSamples.credit,
         ProfileSamples.creditStale,
         ProfileSamples.loggedOut,
+        ProfileSamples.shareUsageOff,
         ProfileSamples.languageDialog,
         ProfileSamples.logoutDialog,
     )

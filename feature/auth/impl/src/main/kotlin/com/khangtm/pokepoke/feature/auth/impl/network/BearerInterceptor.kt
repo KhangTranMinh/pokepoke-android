@@ -90,7 +90,7 @@ internal class BearerInterceptor @Inject constructor(
         const val BEARER = "Bearer"
 
         /** Set by a request that must not carry the token; removed before the request is sent. */
-        const val SKIP_AUTH_HEADER = "X-Skip-Auth"
+        const val SKIP_AUTH_HEADER = com.khangtm.pokepoke.feature.auth.api.SKIP_AUTH_HEADER
         const val UNAUTHORIZED = 401
         const val TOKEN_EXPIRED = "token_expired"
 

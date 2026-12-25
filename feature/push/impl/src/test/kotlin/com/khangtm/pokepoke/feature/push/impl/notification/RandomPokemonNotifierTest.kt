@@ -11,6 +11,8 @@ import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkIntentFactory
+import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
+import com.khangtm.pokepoke.feature.push.api.PushConfig
 import com.khangtm.pokepoke.feature.push.impl.message.RandomPokemonPush
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.awaitCancellation
@@ -31,9 +33,11 @@ class RandomPokemonNotifierTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val manager = app.getSystemService(NotificationManager::class.java)
     private val requestCodes = mutableListOf<Int>()
+    private val extrasSeen = mutableListOf<Map<String, String>>()
     private val intentFactory = object : DeepLinkIntentFactory {
-        override fun pendingIntent(uri: String, requestCode: Int): PendingIntent {
+        override fun pendingIntent(uri: String, requestCode: Int, extras: Map<String, String>): PendingIntent {
             requestCodes += requestCode
+            extrasSeen += extras
             return PendingIntent.getActivity(
                 app,
                 requestCode,
@@ -53,6 +57,7 @@ class RandomPokemonNotifierTest {
             requestedUrls += url
             imageResult(url)
         },
+        pushConfig = PushConfig("random-pokemon-dev"),
         dispatcher = StandardTestDispatcher(testScheduler),
     )
 
@@ -76,6 +81,7 @@ class RandomPokemonNotifierTest {
         assertTrue(notification.flags and android.app.Notification.FLAG_AUTO_CANCEL != 0)
         assertEquals("pokepoke-dev://pokemon/25", shadowOf(notification.contentIntent).savedIntent.data.toString())
         assertEquals(listOf(25), requestCodes)
+        assertEquals(listOf(mapOf(EXTRA_PUSH_TOPIC to "random-pokemon-dev")), extrasSeen)
         assertEquals(RandomPokemonNotifier.CHANNEL_ID, manager.getNotificationChannel(RandomPokemonNotifier.CHANNEL_ID).id)
     }
 

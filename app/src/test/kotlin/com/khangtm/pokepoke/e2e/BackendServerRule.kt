@@ -2,6 +2,10 @@ package com.khangtm.pokepoke.e2e
 
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -59,6 +63,12 @@ class BackendServerRule : ExternalResource() {
     /** `X-Installation-Id` of every request. */
     val installationIds: MutableList<String?> = CopyOnWriteArrayList()
 
+    /** Every `POST v1/events`: whether it carried a Bearer, and its events. */
+    val eventBatches: MutableList<Pair<Boolean, List<JsonObject>>> = CopyOnWriteArrayList()
+
+    /** `method path` to `X-Session-Id` of every request. */
+    val sessionIds: MutableList<Pair<String, String?>> = CopyOnWriteArrayList()
+
     /** `X-App-Platform X-App-Version` of every request. */
     val appHeaders: MutableList<String> = CopyOnWriteArrayList()
 
@@ -69,6 +79,8 @@ class BackendServerRule : ExternalResource() {
         features = null
         disabledApi = null
         creditBalance = 20
+        eventBatches.clear()
+        sessionIds.clear()
         installationIds.clear()
         appHeaders.clear()
         requests.clear()
@@ -79,6 +91,7 @@ class BackendServerRule : ExternalResource() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     appHeaders += "${request.headers["X-App-Platform"]} ${request.headers["X-App-Version"]}"
                     installationIds += request.headers["X-Installation-Id"]
+                    sessionIds += "${request.method} ${request.url.encodedPath}" to request.headers["X-Session-Id"]
                     val response = respond(request)
                     requests += request.target
                     calls += "${request.method} ${request.target}"
@@ -102,6 +115,12 @@ class BackendServerRule : ExternalResource() {
             val min = minVersion ?: return MockResponse.Builder().code(404).body("{}").build()
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body("""{"platform":"android","minVersion":"$min","latestVersion":null,"updateUrl":null}""").build()
+        }
+        if (path == "/v1/events") {
+            val events = Json.parseToJsonElement(request.body!!.utf8()).jsonObject.getValue("events").jsonArray
+            eventBatches += (request.headers["Authorization"] != null) to events.map { it.jsonObject }
+            return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body("""{"accepted":${events.size},"duplicates":0,"rejected":[]}""").build()
         }
         if (path == "/v1/features") {
             val flags = features ?: return MockResponse.Builder().code(404).body("{}").build()

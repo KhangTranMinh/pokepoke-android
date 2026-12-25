@@ -72,6 +72,9 @@
     <string name="profile_language_en">English</string>
     <string name="profile_language_vi">Tiếng Việt</string>
     <string name="profile_language_error">Couldn\'t change language.</string>
+    <string name="profile_share_usage">Share usage data</string>
+    <string name="profile_share_usage_description">Which screens you open, to help improve the app.</string>
+    <string name="profile_share_usage_error">Couldn\'t change this setting.</string>
     <string name="profile_version">Version</string>
     <string name="profile_logout">Sign out</string>
     <string name="profile_logout_confirm_title">Sign out?</string>

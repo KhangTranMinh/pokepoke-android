@@ -17,6 +17,8 @@ import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.core.common.IoDispatcher
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkIntentFactory
+import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
+import com.khangtm.pokepoke.feature.push.api.PushConfig
 import com.khangtm.pokepoke.feature.push.impl.R
 import com.khangtm.pokepoke.feature.push.impl.message.RandomPokemonPush
 import com.khangtm.pokepoke.feature.push.impl.message.deepLinkUri
@@ -42,6 +44,7 @@ internal class RandomPokemonNotifier @Inject constructor(
     private val deepLinkConfig: DeepLinkConfig,
     private val intentFactory: DeepLinkIntentFactory,
     private val imageLoader: NotificationImageLoader,
+    private val pushConfig: PushConfig,
     @IoDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
 
@@ -59,7 +62,13 @@ internal class RandomPokemonNotifier @Inject constructor(
             .setColor(ContextCompat.getColor(context, R.color.push_notification_accent))
             .setContentTitle(texts.getString(Strings.string.push_random_pokemon_title))
             .setContentText(text)
-            .setContentIntent(intentFactory.pendingIntent(push.deepLinkUri(deepLinkConfig), push.pokemonId))
+            .setContentIntent(
+                intentFactory.pendingIntent(
+                    push.deepLinkUri(deepLinkConfig),
+                    push.pokemonId,
+                    extras = mapOf(EXTRA_PUSH_TOPIC to pushConfig.topic),
+                ),
+            )
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

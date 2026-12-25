@@ -3,8 +3,10 @@ package com.khangtm.pokepoke.feature.home.impl.di
 import com.khangtm.pokepoke.core.deeplink.DeepLinkHandler
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
+import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.home.impl.navigation.HomeDeepLinkHandler
 import com.khangtm.pokepoke.feature.home.impl.navigation.HomeEntryInstaller
+import com.khangtm.pokepoke.feature.home.impl.navigation.HomeScreenNameMapper
 import com.khangtm.pokepoke.feature.home.impl.navigation.HomeTopLevelDestination
 import dagger.Module
 import dagger.Provides
@@ -27,4 +29,8 @@ internal object HomeModule {
     @Provides
     @IntoSet
     fun provideDeepLinkHandler(): DeepLinkHandler = HomeDeepLinkHandler
+
+    @Provides
+    @IntoSet
+    fun provideHomeScreenNameMapper(): ScreenNameMapper = HomeScreenNameMapper
 }

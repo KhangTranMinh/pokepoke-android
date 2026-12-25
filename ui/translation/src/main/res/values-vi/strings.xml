@@ -72,6 +72,9 @@
     <string name="profile_language_en">English</string>
     <string name="profile_language_vi">Tiếng Việt</string>
     <string name="profile_language_error">Không đổi được ngôn ngữ.</string>
+    <string name="profile_share_usage">Chia sẻ dữ liệu sử dụng</string>
+    <string name="profile_share_usage_description">Các màn bạn mở, để giúp cải thiện app.</string>
+    <string name="profile_share_usage_error">Không đổi được cài đặt này.</string>
     <string name="profile_version">Phiên bản</string>
     <string name="profile_logout">Đăng xuất</string>
     <string name="profile_logout_confirm_title">Đăng xuất?</string>

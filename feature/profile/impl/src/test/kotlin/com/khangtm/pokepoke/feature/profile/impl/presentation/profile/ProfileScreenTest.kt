@@ -4,6 +4,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -171,7 +173,27 @@ class ProfileScreenTest {
     }
 
     @Test
+    fun `the share usage row is there signed out too and toggles`() = runComposeUiTest {
+        val actions = mutableListOf<ProfileUiAction>()
+        show(ProfileSamples.loggedOut, actions)
+
+        onNodeWithText(string(R.string.profile_share_usage)).assertIsOn().performClick()
+
+        assertEquals(listOf<ProfileUiAction>(ProfileUiAction.SetShareUsage(false)), actions)
+    }
+
+    @Test
+    fun `with sharing off the switch turns it on`() = runComposeUiTest {
+        val actions = mutableListOf<ProfileUiAction>()
+        show(ProfileSamples.shareUsageOff, actions)
+
+        onNodeWithText(string(R.string.profile_share_usage)).assertIsOff().performClick()
+
+        assertEquals(listOf<ProfileUiAction>(ProfileUiAction.SetShareUsage(true)), actions)
+    }
+
+    @Test
     fun `previews provide every sample state`() {
-        assertEquals(7, ProfileStateProvider().values.toList().size)
+        assertEquals(8, ProfileStateProvider().values.toList().size)
     }
 }
