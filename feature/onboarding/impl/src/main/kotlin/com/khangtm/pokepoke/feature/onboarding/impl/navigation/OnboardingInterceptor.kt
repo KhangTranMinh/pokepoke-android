@@ -6,7 +6,7 @@ import com.khangtm.pokepoke.core.navigation.InterceptResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.NavigationInterceptor
 import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
-import com.khangtm.pokepoke.feature.onboarding.impl.domain.IsOnboardingCompletedUseCase
+import com.khangtm.pokepoke.feature.onboarding.impl.domain.usecase.IsOnboardingCompletedUseCase
 import javax.inject.Inject
 
 /**

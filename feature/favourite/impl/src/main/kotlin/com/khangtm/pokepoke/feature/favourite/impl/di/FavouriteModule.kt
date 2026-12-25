@@ -8,8 +8,8 @@ import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.auth.api.SessionInitializer
 import com.khangtm.pokepoke.feature.favourite.impl.domain.FavouriteSessionCleaner
 import com.khangtm.pokepoke.feature.favourite.impl.domain.FavouriteSessionInitializer
-import com.khangtm.pokepoke.feature.favourite.impl.domain.ObserveFavouriteStateUseCase
-import com.khangtm.pokepoke.feature.favourite.impl.domain.ObserveFavouriteStateUseCaseImpl
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.ObserveFavouriteStateUseCase
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.ObserveFavouriteStateUseCaseImpl
 import com.khangtm.pokepoke.feature.favourite.impl.navigation.FavouriteDeepLinkHandler
 import com.khangtm.pokepoke.feature.favourite.impl.navigation.FavouriteEntryInstaller
 import com.khangtm.pokepoke.feature.favourite.impl.navigation.FavouriteScreenNameMapper

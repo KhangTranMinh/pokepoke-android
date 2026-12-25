@@ -3,8 +3,8 @@ package com.khangtm.pokepoke.feature.details.impl.presentation.details
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -16,9 +16,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.test.core.app.ApplicationProvider
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonType
-import com.khangtm.pokepoke.business.domain.pokemon.StatType
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
+import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
+import com.khangtm.pokepoke.feature.details.impl.presentation.details.components.color
+import com.khangtm.pokepoke.feature.details.impl.presentation.details.components.contentColor
+import com.khangtm.pokepoke.feature.details.impl.presentation.details.components.labelRes
+import com.khangtm.pokepoke.feature.details.impl.presentation.details.components.text
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R

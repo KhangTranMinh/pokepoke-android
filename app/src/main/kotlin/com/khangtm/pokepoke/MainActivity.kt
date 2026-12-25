@@ -8,24 +8,24 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.khangtm.pokepoke.core.common.CrashReporter
-import com.khangtm.pokepoke.crash.KEY_LANGUAGE
-import com.khangtm.pokepoke.crash.logBackStackBreadcrumbs
-import com.khangtm.pokepoke.network.currentAppLanguage
-import kotlinx.coroutines.launch
 import com.khangtm.pokepoke.core.deeplink.DeepLinkDispatcher
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
+import com.khangtm.pokepoke.crash.KEY_LANGUAGE
+import com.khangtm.pokepoke.crash.logBackStackBreadcrumbs
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
-import com.khangtm.pokepoke.feature.appupdate.impl.presentation.AppUpdateRoute
+import com.khangtm.pokepoke.feature.appupdate.impl.presentation.update.AppUpdateRoute
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
 import com.khangtm.pokepoke.feature.push.api.PushConfig
+import com.khangtm.pokepoke.network.currentAppLanguage
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** AppCompatActivity: needed to change the app language on Android 11-12 (docs/design/screens.md §1.1). */
 @AndroidEntryPoint

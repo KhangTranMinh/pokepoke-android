@@ -2,8 +2,8 @@ package com.khangtm.pokepoke.feature.profile.impl.locale
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.AppLocaleController
+import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import javax.inject.Inject
 
 /** Stores the language with `AppCompatDelegate` (persisted by the AppCompat auto-store service). Call on the main thread. */

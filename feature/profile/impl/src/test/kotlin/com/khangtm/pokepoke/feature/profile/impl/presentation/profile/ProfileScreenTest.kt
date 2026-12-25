@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
-import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
+import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R

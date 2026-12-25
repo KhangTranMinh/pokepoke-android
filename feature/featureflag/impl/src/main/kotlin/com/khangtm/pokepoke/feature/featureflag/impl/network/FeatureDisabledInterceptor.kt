@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.featureflag.impl.network
 import com.khangtm.pokepoke.core.common.ApplicationScope
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.RefreshFeaturesUseCase
-import com.khangtm.pokepoke.feature.featureflag.impl.domain.DisableFeatureUseCase
+import com.khangtm.pokepoke.feature.featureflag.impl.domain.usecase.DisableFeatureUseCase
 import dagger.Lazy
 import java.io.IOException
 import javax.inject.Inject

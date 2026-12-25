@@ -8,7 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import com.khangtm.pokepoke.BuildConfig
-import com.khangtm.pokepoke.business.domain.favourite.FavouriteRepository
+import com.khangtm.pokepoke.business.domain.favourite.repository.FavouriteRepository
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey

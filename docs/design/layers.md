@@ -12,9 +12,9 @@ Screen ──UiAction──▶ ViewModel ──▶ UseCase ──▶ Repository 
 | Layer | Đặt ở | Được inject | Trả về | Exception |
 |---|---|---|---|---|
 | **Data source** | Retrofit `XxxApi`, Room `XxxDao`, `KeyValueStore`, `SecureStorage` (core) | — | DTO / entity / giá trị thô | **được ném** |
-| **Repository** | interface ở `:business:domain`, cài đặt `internal` ở `:business:data`; hoặc, với dữ liệu riêng của feature (auth, heartbeat, onboarding, push): interface `internal` ở `feature:*:impl/domain/`, cài đặt `internal` ở `feature:*:impl/data/` | data source, `NetworkMonitor`, `@IoDispatcher` | `DataResult<T>` / `Flow<DataResult<T>>` | không ném: mọi lời gọi data source bọc `dataResultOf` / `asDataResult` |
-| **UseCase** | `:business:domain` (interface public, `Impl` internal); `feature:*:api` (public) hoặc `feature:*:impl/domain/` (internal, chỉ ghép use case cho riêng màn hình / dữ liệu riêng của feature) | Repository, UseCase khác, `NetworkMonitor`, `AppInfo`, wrapper platform không ném lỗi (vd. `AppLocaleController`), tiện ích thuần (`Clock`) | `AppResult<T>` / `Flow<AppResult<T>>` | không ném, không `try` |
-| **ViewModel** | `feature:*:impl/presentation/` | **chỉ** UseCase, `Navigator`, tham số `@Assisted` — **không** `Context` / `Resources` / `Application` | `StateFlow<UiState>`; text trong UiState là `UiText` / `UiMessage` (designsystem.md §2), resolve ở Compose | không ném, không `try` |
+| **Repository** | interface ở `:business:domain`, cài đặt `internal` ở `:business:data`; hoặc, với dữ liệu riêng của feature (auth, heartbeat, onboarding, push): interface `internal` ở `feature:*:impl/domain/repository/`, cài đặt `internal` ở `feature:*:impl/data/repository/` | data source, `NetworkMonitor`, `@IoDispatcher` | `DataResult<T>` / `Flow<DataResult<T>>` | không ném: mọi lời gọi data source bọc `dataResultOf` / `asDataResult` |
+| **UseCase** | `:business:domain` (interface public, `Impl` internal); `feature:*:api` (public) hoặc `feature:*:impl/domain/usecase/` (internal, chỉ ghép use case cho riêng màn hình / dữ liệu riêng của feature) | Repository, UseCase khác, `NetworkMonitor`, `AppInfo`, wrapper platform không ném lỗi (vd. `AppLocaleController`), tiện ích thuần (`Clock`) | `AppResult<T>` / `Flow<AppResult<T>>` | không ném, không `try` |
+| **ViewModel** | `feature:*:impl/presentation/<screen>/` | **chỉ** UseCase, `Navigator`, tham số `@Assisted` — **không** `Context` / `Resources` / `Application` | `StateFlow<UiState>`; text trong UiState là `UiText` / `UiMessage` (designsystem.md §2), resolve ở Compose | không ném, không `try` |
 | **Navigation glue** (interceptor, `DeepLinkHandler`, `EntryProviderInstaller`) | `feature:*:impl/navigation/` | UseCase, `Navigator` | theo contract core | không `try` |
 
 - `CancellationException` luôn được ném lại — chỉ helper trong `core:common-kotlin` (`dataResultOf`, `asDataResult`) bắt exception, nên luật này tự đúng.
@@ -35,7 +35,7 @@ feature:*:impl ──▶ :business:domain  ◀── :business:data        (ch�
 | Hạ tầng dùng chung | `core:*` | gắn token qua `@AppInterceptors`, timeout, `toNetworkDataError`, `NetworkMonitor` |
 | **Làm thế nào** lấy / lưu dữ liệu | `:business:data` | kiểm tra offline trước khi gọi API (`NetworkMonitor` → `Network.NoConnection`), endpoint, DTO, mapper, Room, luật merge, chuỗi gọi API chỉ để lấy được dữ liệu (nếu có) |
 | **Khi nào / có được không** — quyết định nghiệp vụ | `:business:domain` (use case) | network-first (thứ tự fetch → đọc cache), offline + `NotFound` → `NoConnection`, 404 khi search là kết quả "không tìm thấy" |
-| Ghép riêng cho một màn hình | `feature:*:impl/domain/` | favourite chỉ hiện khi đã đăng nhập (ghép `auth:api` + `:business:domain`) |
+| Ghép riêng cho một màn hình | `feature:*:impl/domain/usecase/` | favourite chỉ hiện khi đã đăng nhập (ghép `auth:api` + `:business:domain`) |
 | Hiển thị | `feature:*:impl/presentation/` | UiState, ViewModel, UI |
 
 - **Data chỉ trả sự thật** (lấy được hay không, lỗi gì) qua `DataResult`; không biết đăng nhập, ngữ cảnh màn hình, không inject use case. Mọi quyết định dựa trên kết quả đó thuộc về use case.
@@ -44,7 +44,7 @@ feature:*:impl ──▶ :business:domain  ◀── :business:data        (ch�
   - A chỉ phục vụ việc gọi B, nơi khác không dùng (config, id trung gian, session key...) → repository trong `data` tự gọi tuần tự, có thể cache A.
   - A áp dụng cho mọi request (token, handshake, refresh token) → interceptor / authenticator đóng góp vào `core:network`.
   - A có nghĩa nghiệp vụ, UI hiển thị, hoặc domain khác cũng dùng (vùng, gói subscription, điều khoản) → use case gọi repository A rồi truyền kết quả làm tham số cho repository B (`refreshPage(offset, limit, region)`).
-- **Chỉ core business vào `:business:*`** (Pokémon, Favourite). Không thêm module business khác; dữ liệu riêng của một feature (flag onboarding / push, token, heartbeat, ngôn ngữ) nằm trong `feature:*:impl` theo cùng luật layer: `domain/` chứa repository interface (`XxxRepository.kt`) và use case, `data/` chứa cài đặt (`XxxRepositoryImpl.kt`), API, DTO (hiện auth, heartbeat, onboarding, push có `data/`). Chiều phụ thuộc luôn là `data` → `domain` (§5 luật 13).
+- **Chỉ core business vào `:business:*`** (Pokémon, Favourite). Không thêm module business khác; dữ liệu riêng của một feature (flag onboarding / push, token, heartbeat, ngôn ngữ) nằm trong `feature:*:impl` theo cùng luật layer: `domain/repository/` chứa repository interface (`XxxRepository.kt`), `domain/usecase/` chứa use case, `data/repository/` chứa cài đặt (`XxxRepositoryImpl.kt`), `data/remote/` chứa API, DTO (hiện auth, heartbeat, onboarding, push có `data/`). Chiều phụ thuộc luôn là `data` → `domain` (§5 luật 13).
 - Trong `:business:data`, repository của phần này không gọi repository của phần khác; ghép nhiều nguồn chỉ diễn ra ở use case (vd. `ObserveFavouritePokemonUseCase` ghép favourite + pokemon). Ngoại lệ có chủ đích (T25d): `FavouriteRepositoryImpl.refresh()` ghi summary Pokémon của favourite vào cache Pokémon qua `PokemonDao` (data source, không phải `PokemonRepository`) để danh sách favourite hiện được ngay.
 
 ### 1.2. Hai dạng hàm: observe (Flow) và one-shot (suspend)
@@ -64,6 +64,37 @@ feature:*:impl ──▶ :business:domain  ◀── :business:data        (ch�
 - **Đọc một lần từ luồng**: `observeX().first()` lấy phần tử đầu tiên, có thể là `Failure`, và không chờ lần subscribe lại. Dùng trong interceptor và use case one-shot (vd. `IsOnboardingCompletedUseCase`, `SearchPokemonUseCase` đọc lại kết quả).
 - **Kết hợp**: `networkFirst` = fetch one-shot rồi observe. Nhánh `Failed` là lỗi của phần one-shot → phát `Failure` và không phát thêm; tải lại bằng cách gọi lại use case (Retry). Khi đã vào phần observe thì theo luật observe.
 - ViewModel xử lý từng phần tử của Flow như nhau (`Success` / `Failure`), không cần subscribe lại.
+
+### 1.3. Cấu trúc package (từ T41a)
+
+Giống nhau ở mọi `:feature:*:impl` (gốc `com.khangtm.pokepoke.feature.<x>.impl`). Chỉ tạo thư mục khi có file; thư mục = package.
+
+```
+presentation/<screen>/             XxxScreen, XxxRoute, XxxViewModel, XxxUiState, XxxUiAction, XxxPreviews
+presentation/<screen>/components/  composable con của màn đó: mỗi file một composable chính, helper private đi kèm
+domain/                            phần domain không phải ba loại dưới: SessionCleaner, SessionInitializer, UsageRecorder,
+                                   extension dùng chung, port platform (AppLocaleController)
+domain/model/                      data class / enum / sealed của domain
+domain/usecase/                    use case (interface + Impl) và kiểu là tham số / kết quả của riêng nó
+domain/repository/                 interface repository
+data/remote/                       Retrofit Api, DTO, data source mạng (SessionRefresher)
+data/local/                        Room, DataStore, cache trong RAM, mapper entity
+data/repository/                   cài đặt repository
+di/  navigation/                   như cũ
+google/ network/ trigger/ notification/ message/ topic/ platform/ locale/   package platform, như cũ
+```
+
+`:business:domain` và `:business:data` chia **theo model trước, loại sau** (`com.khangtm.pokepoke.business.<domain|data>.<model>.<loại>`):
+
+```
+business/domain/   di/   pokemon/{model,usecase,repository}/  pokemon/PokemonFormat.kt   favourite/{model,usecase,repository}/
+business/data/     di/   network/   pokemon/{remote,local,repository}/   favourite/{remote,local,repository}/
+```
+
+- Một file một kiểu chính. DTO của một API gom trong `XxxDtos.kt` (hoặc `XxxDto.kt` nếu chỉ có một).
+- `:feature:*:api` và `:core:*` không theo cấu trúc này (package giữ nguyên).
+- Test nằm cùng package với code nó kiểm; fake / fixture dùng chung nằm ở package của thứ nó giả.
+- **Đổi tên / chuyển class có tên bị lưu trên máy** (Room database / bảng, key DataStore, service trong manifest, `NavKey`) phải giữ dữ liệu của bản đã cài. Tên class của `@Database` chỉ quyết định thư mục `schemas/` (chuyển bằng `git mv`), không ảnh hưởng file database.
 
 ## 2. Bảng dịch lỗi
 
@@ -123,7 +154,7 @@ internal fun interface SearchPokemonUseCase { suspend operator fun invoke(query:
 internal class SearchPokemonUseCaseImpl @Inject constructor(...) : SearchPokemonUseCase { ... }
 // Hilt: @Binds trong di/ của module.
 
-// Repository: interface (ở :business:domain, hoặc feature:*:impl/domain/) + Impl (internal, ở :business:data hoặc feature:*:impl/data/).
+// Repository: interface (ở :business:domain, hoặc feature:*:impl/domain/repository/) + Impl (internal, ở :business:data hoặc feature:*:impl/data/repository/).
 // Mọi hàm không private trả DataResult; không có property public.
 interface PokemonRepository {                                    // :business:domain
     suspend fun refreshPage(offset: Int, limit: Int): DataResult<Unit>
@@ -166,5 +197,6 @@ Không áp dụng cho `:core:*` và `:debugtool` (trừ luật 11, 12). Trước
 | 11 🤖 | Mọi `*ViewModel` (kể cả `:debugtool`): file không import `android.content.Context`, `android.content.res.Resources`, `android.app.Application`; không kế thừa `AndroidViewModel`; không có tham số `@ApplicationContext`. Text cho UI là `UiText` / `UiMessage`. |
 | 12 🤖 | Source production (`src/main`): mỗi file khai báo tối đa một use case (`XxxUseCase` và `XxxUseCaseImpl` tính là một); file tên `XxxUseCase.kt`, hoặc `XxxUseCaseImpl.kt` nếu chỉ chứa impl. Test / testFixtures ngoài phạm vi. |
 | 13 🤖 | Source production (`src/main`): file trong package `domain` (`feature:*:impl`, `:business:domain`) không import package `data` của project (`..impl.data..`, `..business.data..`). Repository interface ở `domain`, cài đặt ở `data`. |
+| 14 🤖 | Source production (`src/main`) của `:feature:*:impl`, `:business:domain`, `:business:data`: mỗi file ở đúng thư mục của loại (§1.3), thư mục khớp package, không có package lạ. `*UseCase(Impl)` → `domain/usecase`; interface `*Repository` → `domain/repository`; `*RepositoryImpl` → `data/repository`; interface `*Api`, `*Dto` → `data/remote`; `@Dao` / `@Database` / `@Entity`, `*Dao` / `*Database` / `*Entity` → `data/local`; `*ViewModel` / `*UiState` / `*UiAction` và file `*Screen` / `*Route` / `*Previews` → `presentation/<screen>`; data class / enum / sealed của domain → `domain/model` (hoặc file use case của nó); trong `data/` và `presentation/` không có file nằm trực tiếp. |
 
 Luật chưa có 🤖 có thể chuyển dần sang `:konsist` (thêm hàm test, không đổi thiết kế).

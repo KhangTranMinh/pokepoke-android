@@ -415,6 +415,9 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T41 — Màn quiz.** Đọc phase3.md §1, §7; api.md §16. Module `:feature:quiz`, thẻ trong tab Explore, deeplink `quiz`, đủ kết quả (`correct`, `wrong_retry`, `wrong`, `daily_limit`, `no_quiz`), test bằng `MockWebServer`. Làm luôn phần thử lại: server trả 0 lượt cho tới đợt 4.
   Test: đủ trạng thái; bấm nhanh hai nút chỉ gửi một; lỗi mạng gửi lại cùng lựa chọn; hết 10 câu tải tiếp; đếm ngược về 0 thì tải lại; số dư cập nhật.
   Đã làm: viết thẳng theo api.md §16, test bằng `MockWebServer`; **chưa chạy với API thật** (T42), chưa thử trên emulator / máy thật.
+- [x] **T41a — Sắp xếp lại cấu trúc package (refactor, không đổi hành vi).** Đọc layers.md §1.3, §5 luật 14.
+  Test: luật Konsist mới; toàn bộ test cũ còn đủ; ảnh Roborazzi không ghi lại.
+  Đã làm: chưa thử trên emulator / máy thật. **Các task sau** (T42–T57, kể cả module mới): đặt file theo layers.md §1.3.
 - [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
 
 ## Giai đoạn 14 — Đợt 2: chatbot

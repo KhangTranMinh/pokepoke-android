@@ -2,11 +2,11 @@ package com.khangtm.pokepoke.feature.featureflag.impl.trigger
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureFlagStarter
 import com.khangtm.pokepoke.feature.featureflag.api.RefreshFeaturesUseCase
-import com.khangtm.pokepoke.feature.featureflag.impl.domain.RefreshStaleFeaturesUseCase
+import com.khangtm.pokepoke.feature.featureflag.impl.domain.usecase.RefreshStaleFeaturesUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.userId
-import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged

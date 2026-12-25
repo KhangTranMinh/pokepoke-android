@@ -2,17 +2,17 @@ package com.khangtm.pokepoke.feature.details.impl.presentation.details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.khangtm.pokepoke.business.domain.favourite.ObserveIsFavouriteUseCase
-import com.khangtm.pokepoke.business.domain.favourite.ToggleFavouriteUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonDetailUseCase
+import com.khangtm.pokepoke.business.domain.favourite.usecase.ObserveIsFavouriteUseCase
+import com.khangtm.pokepoke.business.domain.favourite.usecase.ToggleFavouriteUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonDetailUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.ui.common.LoadState
 import com.khangtm.pokepoke.ui.common.UiMessage
-import com.khangtm.pokepoke.ui.common.toUiMessage
 import com.khangtm.pokepoke.ui.common.toLoadState
+import com.khangtm.pokepoke.ui.common.toUiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory

@@ -1,6 +1,7 @@
 package com.khangtm.pokepoke.feature.credit.impl.domain
 
 import com.khangtm.pokepoke.core.common.AppResult
+import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.FakeCreditRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

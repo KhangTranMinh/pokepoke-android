@@ -1,9 +1,11 @@
 package com.khangtm.pokepoke.feature.quiz.impl.presentation.quiz
 
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonSummary
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.feature.quiz.impl.domain.Quiz
-import com.khangtm.pokepoke.feature.quiz.impl.domain.QuizDaily
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.Quiz
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizDaily
+import com.khangtm.pokepoke.feature.quiz.impl.presentation.quiz.components.DailyLimit
+import com.khangtm.pokepoke.feature.quiz.impl.presentation.quiz.components.Question
 
 /** [balance] is null while unknown or while the `credit_balance` flag is off. */
 internal data class QuizUiState(

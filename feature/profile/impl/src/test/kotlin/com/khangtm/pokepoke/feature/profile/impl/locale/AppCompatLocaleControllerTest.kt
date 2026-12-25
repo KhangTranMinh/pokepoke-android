@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.profile.impl.locale
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
+import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain
 
-import com.khangtm.pokepoke.business.domain.favourite.ClearFavouritesUseCase
+import com.khangtm.pokepoke.business.domain.favourite.usecase.ClearFavouritesUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import javax.inject.Inject

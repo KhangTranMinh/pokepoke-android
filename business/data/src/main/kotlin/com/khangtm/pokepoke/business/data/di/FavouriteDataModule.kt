@@ -1,12 +1,12 @@
 package com.khangtm.pokepoke.business.data.di
 
 import android.content.Context
-import com.khangtm.pokepoke.business.data.favourite.FavouriteApi
-import com.khangtm.pokepoke.business.data.favourite.FavouriteRepositoryImpl
-import com.khangtm.pokepoke.business.data.favourite.db.FavouriteDao
-import com.khangtm.pokepoke.business.data.favourite.db.FavouriteDatabase
-import com.khangtm.pokepoke.business.data.favourite.db.buildFavouriteDatabase
-import com.khangtm.pokepoke.business.domain.favourite.FavouriteRepository
+import com.khangtm.pokepoke.business.data.favourite.local.FavouriteDao
+import com.khangtm.pokepoke.business.data.favourite.local.FavouriteDatabase
+import com.khangtm.pokepoke.business.data.favourite.local.buildFavouriteDatabase
+import com.khangtm.pokepoke.business.data.favourite.remote.FavouriteApi
+import com.khangtm.pokepoke.business.data.favourite.repository.FavouriteRepositoryImpl
+import com.khangtm.pokepoke.business.domain.favourite.repository.FavouriteRepository
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.create
 import dagger.Binds

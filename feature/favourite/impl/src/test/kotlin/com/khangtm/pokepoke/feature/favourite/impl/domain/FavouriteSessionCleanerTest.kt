@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain
 
-import com.khangtm.pokepoke.business.domain.favourite.FakeFavourites
+import com.khangtm.pokepoke.business.domain.favourite.usecase.FakeFavourites
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import kotlinx.coroutines.test.runTest

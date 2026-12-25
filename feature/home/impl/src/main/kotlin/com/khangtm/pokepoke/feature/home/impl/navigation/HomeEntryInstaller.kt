@@ -4,8 +4,8 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.home.impl.presentation.home.DetailPlaceholder
 import com.khangtm.pokepoke.feature.home.impl.presentation.home.HomeRoute
+import com.khangtm.pokepoke.feature.home.impl.presentation.home.components.DetailPlaceholder
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal val HomeEntryInstaller = EntryProviderInstaller { scope ->

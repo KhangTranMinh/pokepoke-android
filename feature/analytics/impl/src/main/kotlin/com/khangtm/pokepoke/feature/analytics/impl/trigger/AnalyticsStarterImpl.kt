@@ -4,9 +4,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsStarter
-import com.khangtm.pokepoke.feature.analytics.impl.domain.SendEventsUseCase
-import com.khangtm.pokepoke.feature.analytics.impl.domain.SendTrigger
 import com.khangtm.pokepoke.feature.analytics.impl.domain.UsageRecorder
+import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.SendEventsUseCase
+import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.SendTrigger
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureStateUseCase
 import kotlinx.coroutines.CoroutineDispatcher

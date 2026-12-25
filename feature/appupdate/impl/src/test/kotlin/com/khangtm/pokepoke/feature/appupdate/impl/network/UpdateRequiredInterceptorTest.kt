@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.appupdate.impl.network
 
-import com.khangtm.pokepoke.feature.appupdate.impl.data.AppUpdateMemory
-import com.khangtm.pokepoke.feature.appupdate.impl.domain.UpdateRejection
+import com.khangtm.pokepoke.feature.appupdate.impl.data.local.AppUpdateMemory
+import com.khangtm.pokepoke.feature.appupdate.impl.domain.model.UpdateRejection
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.OkHttpClient

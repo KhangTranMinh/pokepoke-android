@@ -2,11 +2,11 @@ package com.khangtm.pokepoke.feature.home.impl.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.khangtm.pokepoke.business.domain.pokemon.LoadPokemonPageUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonListUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.PageResult
-import com.khangtm.pokepoke.business.domain.pokemon.SearchOutcome
-import com.khangtm.pokepoke.business.domain.pokemon.SearchPokemonUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.LoadPokemonPageUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonListUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.PageResult
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchOutcome
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
@@ -17,8 +17,8 @@ import com.khangtm.pokepoke.ui.common.toUiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
