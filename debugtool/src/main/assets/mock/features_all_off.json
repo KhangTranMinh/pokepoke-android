@@ -1,0 +1,15 @@
+{
+  "features": {
+    "credit_balance": false,
+    "event_tracking": false,
+    "cross_platform_demo": false,
+    "quiz": false,
+    "chatbot": false,
+    "rewards": false,
+    "collection": false,
+    "topup": false,
+    "subscription": false,
+    "appearance": false,
+    "inapp": false
+  }
+}

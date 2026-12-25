@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.core.network.di
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.AppInterceptors
 import com.khangtm.pokepoke.core.network.BaseUrl
+import com.khangtm.pokepoke.core.network.NetworkMocks
 import com.khangtm.pokepoke.core.network.NetworkObservers
 import com.khangtm.pokepoke.core.network.ApiServiceFactoryImpl
 import com.khangtm.pokepoke.core.network.createJson
@@ -37,6 +38,11 @@ internal abstract class NetworkModule {
     @NetworkObservers
     abstract fun observers(): Set<Interceptor>
 
+    /** Empty by default (always in prod); `:debugtool` contributes the mock API with `@IntoSet`. */
+    @Multibinds
+    @NetworkMocks
+    abstract fun mocks(): Set<Interceptor>
+
     companion object {
         @Provides
         @Singleton
@@ -47,7 +53,8 @@ internal abstract class NetworkModule {
         fun provideOkHttpClient(
             @AppInterceptors interceptors: Set<@JvmSuppressWildcards Interceptor>,
             @NetworkObservers observers: Set<@JvmSuppressWildcards Interceptor>,
-        ): OkHttpClient = createOkHttpClient(interceptors, observers)
+            @NetworkMocks mocks: Set<@JvmSuppressWildcards Interceptor>,
+        ): OkHttpClient = createOkHttpClient(interceptors, observers, mocks)
 
         @Provides
         @Singleton

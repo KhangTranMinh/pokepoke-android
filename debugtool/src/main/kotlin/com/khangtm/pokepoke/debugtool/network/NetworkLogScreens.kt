@@ -85,6 +85,9 @@ private fun NetworkLogRow(entry: NetworkLogEntry, onClick: () -> Unit) {
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(PokeSpacing.sm)) {
             Text(entry.method, fontWeight = FontWeight.Bold)
+            if (entry.isMock) {
+                Text(stringResource(R.string.debugtool_network_mock), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            }
             Text(
                 entry.responseCode?.toString() ?: stringResource(R.string.debugtool_network_failed),
                 color = entry.statusClass.color(),

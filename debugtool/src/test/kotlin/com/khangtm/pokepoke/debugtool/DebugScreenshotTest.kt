@@ -15,6 +15,7 @@ import com.khangtm.pokepoke.core.testing.RoborazziCapturer
 import com.khangtm.pokepoke.debugtool.database.TableListScreen
 import com.khangtm.pokepoke.debugtool.database.TableRowsScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkScreen
+import com.khangtm.pokepoke.debugtool.mock.MockApiScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogListScreen
 import com.khangtm.pokepoke.debugtool.storage.SecureEntriesScreen
@@ -135,5 +136,18 @@ class DebugScreenshot6Test : DebugScreenshotBase() {
     @Test
     fun networkLogDetailMissing() = capture("debug_network_detail_missing") {
         NetworkLogDetailScreen(null, onCopy = {}, onBack = {})
+    }
+}
+
+class DebugScreenshot7Test : DebugScreenshotBase() {
+    @Test
+    fun mockApiOff() = capture("debug_mock_off") { MockApiScreen(DebugSamples.mockOff, onAction = {}, onBack = {}) }
+
+    @Test
+    fun mockApiOn() = capture("debug_mock_on") { MockApiScreen(DebugSamples.mockOn, onAction = {}, onBack = {}) }
+
+    @Test
+    fun networkLogMock() = capture("debug_network_log_mock") {
+        NetworkLogListScreen(DebugSamples.networkLogMock, onAction = {}, onOpen = {}, onBack = {})
     }
 }

@@ -22,3 +22,13 @@ annotation class AppInterceptors
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class NetworkObservers
+
+/**
+ * Interceptors that answer a request themselves instead of the server (mock API of the debug tool), added after every
+ * [NetworkObservers] one. They are innermost, so headers, auth and the network log behave as with a real server, and
+ * they must call `proceed` for every request they do not answer. `:core:network` declares an empty
+ * `@Multibinds Set<Interceptor>`; builds without `:debugtool` (prod) contribute nothing.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class NetworkMocks

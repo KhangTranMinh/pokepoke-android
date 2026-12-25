@@ -34,11 +34,18 @@ class AppE2eTest : E2eTest() {
     private val pikachuDetails = listOf(HomeNavKey, DetailsNavKey(25))
 
     @Test
-    fun `the debug network log is the innermost interceptor of the API client, and absent from prod`() {
+    fun `the mock API is the innermost interceptor of the API client, just inside the network log, and both are absent from prod`() {
         val names = apiClient.interceptors.map { it.javaClass.name }
-        val log = "com.khangtm.pokepoke.debugtool.network.DebugNetworkInterceptor"
+        val debugTool = listOf(
+            "com.khangtm.pokepoke.debugtool.network.DebugNetworkInterceptor",
+            "com.khangtm.pokepoke.debugtool.mock.MockBackendInterceptor",
+        )
 
-        if (BuildConfig.FLAVOR == "prod") assertTrue(log !in names) else assertEquals(log, names.last())
+        if (BuildConfig.FLAVOR == "prod") {
+            assertTrue(debugTool.none { it in names })
+        } else {
+            assertEquals(debugTool, names.takeLast(2))
+        }
     }
 
     @Test

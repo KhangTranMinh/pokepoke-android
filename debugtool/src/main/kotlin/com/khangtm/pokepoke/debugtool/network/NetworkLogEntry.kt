@@ -1,5 +1,7 @@
 package com.khangtm.pokepoke.debugtool.network
 
+import com.khangtm.pokepoke.debugtool.mock.MockBackendInterceptor
+
 /** One recorded HTTP call. [responseCode] is null and [error] is set when the call failed before a response. */
 internal data class NetworkLogEntry(
     val id: Long,
@@ -15,6 +17,10 @@ internal data class NetworkLogEntry(
     val durationMs: Long,
     val timestampMs: Long,
 ) {
+    /** True when the answer came from the mock API, not from the server. */
+    val isMock: Boolean
+        get() = responseHeaders.any { (name, _) -> name.equals(MockBackendInterceptor.MOCK_HEADER, ignoreCase = true) }
+
     val statusClass: StatusClass
         get() = when (responseCode) {
             null -> StatusClass.ERROR

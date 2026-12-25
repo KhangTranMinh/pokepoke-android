@@ -14,8 +14,13 @@
     <string name="debugtool_home_storage">Storage</string>
     <string name="debugtool_home_secure_storage">Secure storage</string>
     <string name="debugtool_home_deeplink">Deeplink tester</string>
+    <string name="debugtool_home_mock">Mock API</string>
     <string name="debugtool_home_crash_test">Crash test</string>
 
+    <string name="debugtool_mock_switch">Use mock API</string>
+    <string name="debugtool_mock_switch_help">Answers the routes below on the device. Every other request still goes to the server.</string>
+
+    <string name="debugtool_network_mock">MOCK</string>
     <string name="debugtool_network_filter">Filter by URL</string>
     <string name="debugtool_network_request">Request</string>
     <string name="debugtool_network_response">Response</string>

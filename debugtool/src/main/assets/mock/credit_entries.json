@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "id": 42, "amount": 50, "balanceAfter": 70, "reason": "admin_adjust", "createdAt": "2026-12-28T09:00:00Z" },
+    { "id": 17, "amount": 20, "balanceAfter": 20, "reason": "welcome", "createdAt": "2026-12-28T08:00:00Z" }
+  ],
+  "nextCursor": null
+}
