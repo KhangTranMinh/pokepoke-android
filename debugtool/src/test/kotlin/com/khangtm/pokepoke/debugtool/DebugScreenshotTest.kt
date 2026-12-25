@@ -157,7 +157,10 @@ class DebugScreenshot7Test : DebugScreenshotBase() {
 class DebugScreenshot8Test : DebugScreenshotBase() {
     @Test
     fun featureFlags() = capture("debug_flags") { FeatureFlagsScreen(DebugSamples.flags, onAction = {}, onBack = {}) }
+}
 
+/** Alone in its class: as the 2nd test of a JVM its first capture came out blank (T23). */
+class DebugScreenshot9Test : DebugScreenshotBase() {
     @Test
     fun featureFlagsEmpty() = capture("debug_flags_empty") {
         FeatureFlagsScreen(FeatureFlagsUiState(), onAction = {}, onBack = {})

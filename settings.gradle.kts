@@ -71,6 +71,8 @@ include(
     ":feature:appupdate:impl",
     ":feature:featureflag:api",
     ":feature:featureflag:impl",
+    ":feature:credit:api",
+    ":feature:credit:impl",
     ":ui:designsystem",
     ":ui:common",
     ":ui:translation",

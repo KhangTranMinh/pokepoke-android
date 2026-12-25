@@ -9,6 +9,7 @@ android {
 dependencies {
     implementation(projects.feature.profile.api)
     implementation(projects.feature.auth.api)
+    implementation(projects.feature.credit.api)
     implementation(projects.core.deeplink)
     implementation(libs.androidx.appcompat)
     testImplementation(testFixtures(projects.feature.auth.api))

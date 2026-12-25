@@ -8,6 +8,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.Session
+import com.khangtm.pokepoke.feature.credit.api.CreditBalance
 import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 
@@ -21,6 +22,8 @@ internal object ProfileSamples {
     val loading = base
     val loggedIn = base.copy(auth = AuthState.LoggedIn(Session("0190d0f2-1", "ash@example.com", "Ash Ketchum", LOGGED_IN_AT)))
     val loggedOut = base.copy(auth = AuthState.LoggedOut)
+    val credit = loggedIn.copy(credit = CreditRow(CreditBalance(70, isStale = false)))
+    val creditStale = loggedIn.copy(credit = CreditRow(CreditBalance(70, isStale = true)))
     val languageDialog = loggedIn.copy(language = AppLanguage.VIETNAMESE, showLanguagePicker = true)
     val logoutDialog = loggedIn.copy(showLogoutConfirm = true)
 }
@@ -29,6 +32,8 @@ internal class ProfileStateProvider : PreviewParameterProvider<ProfileUiState> {
     override val values = sequenceOf(
         ProfileSamples.loading,
         ProfileSamples.loggedIn,
+        ProfileSamples.credit,
+        ProfileSamples.creditStale,
         ProfileSamples.loggedOut,
         ProfileSamples.languageDialog,
         ProfileSamples.logoutDialog,

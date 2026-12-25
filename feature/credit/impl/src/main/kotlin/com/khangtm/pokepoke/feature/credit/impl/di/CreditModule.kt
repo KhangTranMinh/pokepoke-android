@@ -1,0 +1,70 @@
+package com.khangtm.pokepoke.feature.credit.impl.di
+
+import com.khangtm.pokepoke.core.deeplink.DeepLinkHandler
+import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
+import com.khangtm.pokepoke.core.network.ApiServiceFactory
+import com.khangtm.pokepoke.core.network.create
+import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
+import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
+import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
+import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
+import com.khangtm.pokepoke.feature.credit.impl.data.CreditApi
+import com.khangtm.pokepoke.feature.credit.impl.data.CreditRepositoryImpl
+import com.khangtm.pokepoke.feature.credit.impl.domain.CreditRepository
+import com.khangtm.pokepoke.feature.credit.impl.domain.CreditSessionCleaner
+import com.khangtm.pokepoke.feature.credit.impl.domain.GetCreditEntriesUseCase
+import com.khangtm.pokepoke.feature.credit.impl.domain.GetCreditEntriesUseCaseImpl
+import com.khangtm.pokepoke.feature.credit.impl.domain.ObserveCreditBalanceUseCaseImpl
+import com.khangtm.pokepoke.feature.credit.impl.domain.RefreshCreditUseCaseImpl
+import com.khangtm.pokepoke.feature.credit.impl.domain.UpdateCreditBalanceUseCaseImpl
+import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditDeepLinkHandler
+import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditEntryInstaller
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class CreditBindingsModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindRepository(impl: CreditRepositoryImpl): CreditRepository
+
+    @Binds
+    abstract fun bindObserveBalance(impl: ObserveCreditBalanceUseCaseImpl): ObserveCreditBalanceUseCase
+
+    @Binds
+    abstract fun bindRefresh(impl: RefreshCreditUseCaseImpl): RefreshCreditUseCase
+
+    @Binds
+    abstract fun bindUpdate(impl: UpdateCreditBalanceUseCaseImpl): UpdateCreditBalanceUseCase
+
+    @Binds
+    abstract fun bindGetEntries(impl: GetCreditEntriesUseCaseImpl): GetCreditEntriesUseCase
+
+    @Binds
+    @IntoSet
+    abstract fun bindSessionCleaner(impl: CreditSessionCleaner): SessionCleaner
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal object CreditProvidesModule {
+
+    @Provides
+    @Singleton
+    fun provideApi(factory: ApiServiceFactory): CreditApi = factory.create()
+
+    @Provides
+    @IntoSet
+    fun provideEntryInstaller(): EntryProviderInstaller = CreditEntryInstaller
+
+    @Provides
+    @IntoSet
+    fun provideDeepLinkHandler(): DeepLinkHandler = CreditDeepLinkHandler
+}

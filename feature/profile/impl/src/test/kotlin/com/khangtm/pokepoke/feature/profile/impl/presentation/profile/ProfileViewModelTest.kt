@@ -17,6 +17,13 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.GetAppVersionUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.SetAppLanguageUseCase
+import com.khangtm.pokepoke.feature.credit.api.CreditBalance
+import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
+import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
+import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -41,6 +48,9 @@ class ProfileViewModelTest {
     private val navigator = FakeNavigator(initialStack = listOf(ProfileNavKey))
     private var refreshResult: AppResult<Unit> = AppResult.Success(Unit)
     private var refreshCount = 0
+    private val creditEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
+    private val creditBalance = MutableStateFlow<AppResult<CreditBalance?>>(AppResult.Success(null))
+    private var creditRefreshCount = 0
     private val user = Session("u1", "ash@example.com", "Ash Ketchum", 1_000L)
 
     private fun viewModel() = ProfileViewModel(
@@ -56,6 +66,15 @@ class ProfileViewModelTest {
             setResult
         },
         getAppVersion = GetAppVersionUseCase { version },
+        observeFeatureEnabled = ObserveFeatureEnabledUseCase { feature ->
+            assertEquals(AppFeature.CREDIT_BALANCE, feature)
+            creditEnabled
+        },
+        observeCreditBalance = ObserveCreditBalanceUseCase { creditBalance },
+        refreshCredit = RefreshCreditUseCase {
+            creditRefreshCount++
+            AppResult.Success(Unit)
+        },
         navigator = navigator,
     )
 
@@ -270,5 +289,73 @@ class ProfileViewModelTest {
         vm.onAction(ProfileUiAction.MessageShown)
 
         assertNull(vm.uiState.value.message)
+    }
+
+    private fun signedIn() {
+        session.state.value = AppResult.Success(AuthState.LoggedIn(user))
+    }
+
+    @Test
+    fun `no credit row while the flag is off, and nothing is loaded`() = runTest {
+        signedIn()
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+
+        assertNull(vm.uiState.value.credit)
+        assertEquals(0, creditRefreshCount)
+    }
+
+    @Test
+    fun `no credit row when signed out, and nothing is loaded`() = runTest {
+        creditEnabled.value = AppResult.Success(true)
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+
+        assertNull(vm.uiState.value.credit)
+        assertEquals(0, creditRefreshCount)
+    }
+
+    @Test
+    fun `the row follows the saved balance and goes away with the flag`() = runTest {
+        signedIn()
+        creditEnabled.value = AppResult.Success(true)
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(CreditRow(null), vm.uiState.value.credit)
+
+        creditBalance.value = AppResult.Success(CreditBalance(70, isStale = true))
+        advanceUntilIdle()
+        assertEquals(CreditRow(CreditBalance(70, isStale = true)), vm.uiState.value.credit)
+
+        creditEnabled.value = AppResult.Success(false)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.credit)
+    }
+
+    @Test
+    fun `the balance is loaded every time the tab is shown, and after sign in`() = runTest {
+        creditEnabled.value = AppResult.Success(true)
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+
+        signedIn()
+        advanceUntilIdle()
+        assertEquals(1, creditRefreshCount)
+
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+        assertEquals(2, creditRefreshCount)
+    }
+
+    @Test
+    fun `OpenCredit pushes the history`() = runTest {
+        val vm = viewModel()
+
+        vm.onAction(ProfileUiAction.OpenCredit)
+
+        assertEquals(NavRequest.Push(CreditHistoryNavKey), navigator.requests.last())
     }
 }

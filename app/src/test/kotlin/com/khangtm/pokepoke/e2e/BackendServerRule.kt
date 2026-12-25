@@ -52,6 +52,10 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var disabledApi: String? = null
 
+    /** `GET v1/me/credit` of the signed-in user. */
+    @Volatile
+    var creditBalance: Int = 20
+
     /** `X-Installation-Id` of every request. */
     val installationIds: MutableList<String?> = CopyOnWriteArrayList()
 
@@ -64,6 +68,7 @@ class BackendServerRule : ExternalResource() {
         requireUpdate = false
         features = null
         disabledApi = null
+        creditBalance = 20
         installationIds.clear()
         appHeaders.clear()
         requests.clear()
@@ -141,6 +146,17 @@ class BackendServerRule : ExternalResource() {
         if (path == "/v1/me") {
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body("""{"id":"0190d0f2-aaaa","email":"ash@example.com","displayName":"Ash","emailVerified":true}""").build()
+        }
+        if (path == "/v1/me/credit") {
+            return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body("""{"balance":$creditBalance,"updatedAt":"2026-12-28T08:00:00Z"}""").build()
+        }
+        if (path == "/v1/me/credit/entries") {
+            return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body(
+                    """{"items":[{"id":17,"amount":20,"balanceAfter":20,"reason":"welcome",""" +
+                        """"createdAt":"2026-12-28T08:00:00Z"}],"nextCursor":null}""",
+                ).build()
         }
         if (path == "/v1/me/favourites") {
             val items = favouriteIds.joinToString(",") { id ->

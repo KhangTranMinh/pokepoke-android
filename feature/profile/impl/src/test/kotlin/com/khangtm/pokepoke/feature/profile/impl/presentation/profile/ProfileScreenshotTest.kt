@@ -43,4 +43,10 @@ class ProfileScreenshotTest {
 
     @Test
     fun logoutDialog() = capture("profile_logout_dialog", ProfileSamples.logoutDialog)
+
+    @Test
+    fun loggedInCredit() = capture("profile_logged_in_credit", ProfileSamples.credit)
+
+    @Test
+    fun loggedInCreditStale() = capture("profile_logged_in_credit_stale", ProfileSamples.creditStale)
 }

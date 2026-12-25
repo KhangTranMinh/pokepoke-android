@@ -165,4 +165,22 @@
 
     <!-- featureflag_ (backend api.md §13) -->
     <string name="featureflag_paused">This feature is paused.</string>
+
+    <!-- credit_ (backend api.md §14) -->
+    <string name="credit_title">Credit</string>
+    <string name="credit_history_title">Credit history</string>
+    <string name="credit_your_balance">Your balance</string>
+    <string name="credit_not_updated">Not updated</string>
+    <string name="credit_balance_stale">%1$d · Not updated</string>
+    <string name="credit_balance_after">Balance: %1$d</string>
+    <string name="credit_empty">No credit activity yet</string>
+    <string name="credit_reason_welcome">Welcome gift</string>
+    <string name="credit_reason_admin_adjust">Adjustment</string>
+    <string name="credit_reason_quiz_correct">Correct quiz answer</string>
+    <string name="credit_reason_quiz_retry_correct">Correct on second try</string>
+    <string name="credit_reason_chat_question">Chatbot question</string>
+    <string name="credit_reason_reward_redeem">Reward redeemed</string>
+    <string name="credit_reason_topup">Top-up</string>
+    <string name="credit_reason_refund">Refund</string>
+    <string name="credit_reason_other">Other</string>
 </resources>

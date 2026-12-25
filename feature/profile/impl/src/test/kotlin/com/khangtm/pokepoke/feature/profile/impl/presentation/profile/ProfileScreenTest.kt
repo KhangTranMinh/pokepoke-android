@@ -153,7 +153,25 @@ class ProfileScreenTest {
     }
 
     @Test
+    fun `the credit row shows the balance and opens the history`() = runComposeUiTest {
+        val actions = mutableListOf<ProfileUiAction>()
+        show(ProfileSamples.creditStale, actions)
+
+        onNodeWithText(string(R.string.credit_balance_stale, 70)).assertExists()
+        onNodeWithText(string(R.string.credit_title)).performClick()
+
+        assertEquals(listOf<ProfileUiAction>(ProfileUiAction.OpenCredit), actions)
+    }
+
+    @Test
+    fun `without a credit row nothing about credit is shown`() = runComposeUiTest {
+        show(ProfileSamples.loggedIn)
+
+        onNodeWithText(string(R.string.credit_title)).assertDoesNotExist()
+    }
+
+    @Test
     fun `previews provide every sample state`() {
-        assertEquals(5, ProfileStateProvider().values.toList().size)
+        assertEquals(7, ProfileStateProvider().values.toList().size)
     }
 }
