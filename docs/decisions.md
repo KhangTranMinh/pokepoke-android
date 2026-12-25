@@ -4,6 +4,15 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 
 | Ngày | Task | Quyết định | Lý do |
 |---|---|---|---|
+| 2026-12-25 | T40a | Extension point là `data class ExploreCard` ở `:feature:explore:api`, đóng góp `@IntoSet`; thẻ ẩn theo `FeatureGated` của `target`, không có field cờ riêng | Feature chỉ phụ thuộc `api`; một nguồn duy nhất cho cờ nên thẻ và màn không lệch nhau (giống iOS) |
+| 2026-12-25 | T40a | Thẻ có thêm `actionLabel`; `illustration` là drawable một màu tô theo theme. String của thẻ thật do task thêm thẻ đặt (`quiz_*`…); test / preview dùng chữ `UiText.Raw` theo lời của iOS | Không để string chưa dùng và thẻ giả trong bản phát hành |
+| 2026-12-25 | T40a | Cả thẻ là một nút, phần trông như nút không bấm riêng; hai cột khi đủ rộng cho hai thẻ 320 dp | Một điểm dừng TalkBack; giống iOS |
+| 2026-12-25 | T40a | `MainShell` chưa vẽ tab nào cho tới khi mọi `isVisible` đã trả lời; chỉ chuyển đi khi back stack còn đúng gốc là tab bị ẩn, về tab hiện đầu tiên (Home) | Tab không xê dịch khi mở app; không giật màn đang mở phía trên; `:feature:main:impl` không phải biết Home |
+| 2026-12-25 | T40a | Deeplink `explore` khi tab ẩn → Home + "Tính năng tạm dừng" (interceptor của explore, priority 160, chỉ xét key cuối). `ReportFeaturePausedUseCase` chuyển sang `featureflag:api` | Giống iOS; `quiz` sau này dựng `[Explore, Quiz]` vẫn do cờ của Quiz quyết, kể cả khi chưa đăng nhập |
+| 2026-12-25 | T40a | Chống bấm đúp ở `ExploreViewModel`: đã `Push` thì bỏ qua tới khi đỉnh back stack đổi | Interceptor đăng nhập / cờ chạy bất đồng bộ nên back stack chưa đổi ngay; không sửa `Navigator` |
+| 2026-12-25 | T40a | Icon la bàn là `ImageVector` dựng từ path trong `PokeIcons` | `material-icons-extended` không có trong app; `TopLevelDestination.icon` cần `ImageVector`, không dùng được `vectorResource` |
+| 2026-12-25 | T40a | Debug tool thêm mẫu `explore`; `structure.toml` không sửa (module mới khớp sẵn pattern) | — |
+| 2026-12-25 | T40a | Back stack không lưu qua process death (như cũ): mở lại ở Home, deeplink cũ không chạy lại; có test | contracts.md §5 |
 | 2026-12-25 | T40 | Backend đi trước app ở đợt 1–3: T41, T43, T44, T46 viết thẳng theo api.md với test `MockWebServer`, **không** thêm route mock; mock của debug tool chỉ cho API chưa có trên dev; T42, T45, T47 chỉ kiểm với API thật | API thật đã có, mock chỉ thêm một bản sao phải giữ đồng bộ rồi xóa |
 | 2026-12-25 | T40 | Đối chiếu `:feature:featureflag`, `:feature:credit`, `:feature:analytics` với api.md §13–§15 (backend `7e2a634`): **không lệch**, không đổi code production của ba module. Dev ẩn danh: `GET v1/features` trả đủ 11 key, `me/credit*` trả `401` đúng dạng lỗi; `POST v1/events` chỉ đọc code backend, không gửi thử | — |
 | 2026-12-25 | T40 | Ví dụ JSON của api.md §13.1, §14.1, §14.2, §15.1 (request và hai response) nằm trong `src/test/resources/backend_*.json` của từng `:impl`; request sự kiện app gửi được so bằng nhau với ví dụ | Hợp đồng đổi thì chép lại là test chỉ ra chỗ lệch |

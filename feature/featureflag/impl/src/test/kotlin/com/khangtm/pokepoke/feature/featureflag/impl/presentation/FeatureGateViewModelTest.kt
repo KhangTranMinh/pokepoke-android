@@ -11,7 +11,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.FeatureGated
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ConsumeFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ObserveFeaturePausedUseCase
-import com.khangtm.pokepoke.feature.featureflag.impl.domain.ReportFeaturePausedUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.ReportFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R

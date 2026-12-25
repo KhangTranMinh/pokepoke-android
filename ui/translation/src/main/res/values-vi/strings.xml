@@ -186,4 +186,9 @@
     <string name="credit_reason_topup">Nạp credit</string>
     <string name="credit_reason_refund">Hoàn tiền</string>
     <string name="credit_reason_other">Khác</string>
+
+    <string name="explore_tab">Khám phá</string>
+    <string name="explore_title">Khám phá</string>
+    <string name="explore_login_required">Cần đăng nhập</string>
+    <string name="explore_empty">Chưa có gì để khám phá.</string>
 </resources>

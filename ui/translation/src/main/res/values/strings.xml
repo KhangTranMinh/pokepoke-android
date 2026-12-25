@@ -186,4 +186,9 @@
     <string name="credit_reason_topup">Top-up</string>
     <string name="credit_reason_refund">Refund</string>
     <string name="credit_reason_other">Other</string>
+
+    <string name="explore_tab">Explore</string>
+    <string name="explore_title">Explore</string>
+    <string name="explore_login_required">Login required</string>
+    <string name="explore_empty">Nothing to explore yet.</string>
 </resources>

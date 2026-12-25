@@ -7,7 +7,7 @@ import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ConsumeFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ObserveFeaturePausedUseCase
-import com.khangtm.pokepoke.feature.featureflag.impl.domain.ReportFeaturePausedUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.ReportFeaturePausedUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import org.junit.Assert.assertEquals
