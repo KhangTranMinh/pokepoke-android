@@ -28,7 +28,7 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 | `:feature:featureflag` | 0 | `AppFeature`, `ObserveFeatureEnabledUseCase`, `RefreshFeaturesUseCase`, `FeatureGated` | API, bản lưu, trigger, interceptor `403`, interceptor điều hướng |
 | `:feature:credit` | 0 | `CreditHistoryNavKey`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, màn lịch sử |
 | `:feature:analytics` | 0 | `AnalyticsEvent`, `TrackEventUseCase`, `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase`, `ScreenNameMapper`, `AnalyticsStarter`, `UsageSessionIdProvider` | Room `analytics.db`, phiên, gửi |
-| `:feature:crossplatform` | 0 | `RewardsNavKey(startPath)`, `CollectionNavKey` (từ đợt 3) | Cầu nối `HostApi`, màn thử, sau là trang kho quà và bộ sưu tập |
+| `:feature:crossplatform` | 0 | `CrossPlatformDemoNavKey`, `CrossPlatformConfig`; từ đợt 3 thêm `RewardsNavKey(startPath)`, `CollectionNavKey` | Cầu nối `HostApi`, màn thử, sau là trang kho quà và bộ sưu tập |
 | `:feature:explore` | 1 | `ExploreNavKey` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
 | `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
@@ -64,10 +64,9 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 
 ## 6. Cầu nối CMP / Flutter (T39, T46, T48)
 
-- `HostApi`, `HostConfig`, `HostCallbacks`: `../pokepoke-backend/docs/ideas-261225/crossplatform-tasks.md` (chuyển sang repo `pokepoke-crossplatform` khi có).
-- `:feature:crossplatform:impl` cài đặt `HostApi` bằng một Retrofit service nhận đường dẫn động, chỉ cho các đường dẫn trong danh sách. Vì đi qua OkHttp chung nên có đủ Bearer, refresh, `426`, `403`, mock.
-- Hủy coroutine thì request bị hủy. Mất phiên → đóng trang, `Push(LoginNavKey(pending))`.
-- Màn thử mở bằng deeplink `debug/cross-platform` (chip trong debug tool), cờ `cross_platform_demo`.
+Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, màn thử: screens.md §7c, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
+
+Còn lại cho T46 / T48: `RewardsNavKey(startPath)` và `CollectionNavKey` (đều `RequiresAuth`, `FeatureGated`, `FullScreen`), dùng lại cầu nối `HostApi` và cách đóng trang khi mất phiên; thêm mock §18; nút nạp (`onOpenTopup`) mở `StoreNavKey`; ghi `screen_viewed` từ callback (tên màn của key không được trùng với tên trang báo lên, để một màn không ghi hai lần).
 
 ## 6a. Tab Explore và bản đồ điều hướng (T40a)
 

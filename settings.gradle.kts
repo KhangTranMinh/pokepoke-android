@@ -19,6 +19,11 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // libs-repo/: file Maven repository committed with the app (libs-repo/README.md); the only source of that group.
+        exclusiveContent {
+            forRepository { maven { url = uri("libs-repo") } }
+            filter { includeGroup("com.khangtm.pokepoke") }
+        }
         google()
         mavenCentral()
     }
@@ -75,6 +80,8 @@ include(
     ":feature:credit:impl",
     ":feature:analytics:api",
     ":feature:analytics:impl",
+    ":feature:crossplatform:api",
+    ":feature:crossplatform:impl",
     ":ui:designsystem",
     ":ui:common",
     ":ui:translation",

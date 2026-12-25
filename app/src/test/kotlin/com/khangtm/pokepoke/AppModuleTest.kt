@@ -25,6 +25,11 @@ class AppModuleTest {
     }
 
     @Test
+    fun `the cross-platform trial page is off only in prod`() {
+        assertEquals(BuildConfig.FLAVOR != "prod", AppModule.provideCrossPlatformConfig().demoEnabled)
+    }
+
+    @Test
     fun `deep link config is the flavor scheme and host from BuildConfig`() {
         val config = AppModule.provideDeepLinkConfig()
 

@@ -69,6 +69,8 @@ dependencies {
     implementation(projects.feature.credit.impl)
     implementation(projects.feature.analytics.api)
     implementation(projects.feature.analytics.impl)
+    implementation(projects.feature.crossplatform.api)
+    implementation(projects.feature.crossplatform.impl)
     // The debug tool belongs to the dev / qa / stg environments, never to prod (docs/design/build.md §4a, §5).
     "devImplementation"(projects.debugtool)
     "qaImplementation"(projects.debugtool)

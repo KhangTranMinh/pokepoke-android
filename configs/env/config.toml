@@ -9,6 +9,7 @@
 # Là `serverClientId` của đăng nhập Google; phải có trong `GOOGLE_CLIENT_IDS` của backend.
 # PUSH_TOPIC = topic FCM của flavor (backend api.md §10.1; topic là của cả Firebase project nên mỗi flavor một hậu tố).
 # CRASHLYTICS_ENABLED = cờ gửi crash lên Firebase Crashlytics (T28): chỉ có tác dụng ở build release (debug luôn tắt); dev = false.
+# CROSS_PLATFORM_DEMO_ENABLED = màn thử CMP (deeplink `debug/cross-platform`, T39); prod = false nên không mở được.
 # Deeplink theo môi trường (docs/design/deeplinks.md §1). Tạm thời dev / qa / stg gắn tên môi trường vào scheme và host
 # để các bản cài song song không tranh link với nhau; prod giữ giá trị gốc.
 [dev]
@@ -18,6 +19,7 @@ DEEPLINK_SCHEME = "pokepoke-dev"
 DEEPLINK_HOST = "dev.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-dev"
 CRASHLYTICS_ENABLED = false
+CROSS_PLATFORM_DEMO_ENABLED = true
 
 [qa]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
@@ -26,6 +28,7 @@ DEEPLINK_SCHEME = "pokepoke-qa"
 DEEPLINK_HOST = "qa.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-qa"
 CRASHLYTICS_ENABLED = true
+CROSS_PLATFORM_DEMO_ENABLED = true
 
 [stg]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
@@ -34,6 +37,7 @@ DEEPLINK_SCHEME = "pokepoke-stg"
 DEEPLINK_HOST = "stg.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-stg"
 CRASHLYTICS_ENABLED = true
+CROSS_PLATFORM_DEMO_ENABLED = true
 
 [prod]
 BASE_URL = "https://pokepoke-khang.duckdns.org/"
@@ -42,3 +46,4 @@ DEEPLINK_SCHEME = "pokepoke"
 DEEPLINK_HOST = "pokepoke.com"
 PUSH_TOPIC = "random-pokemon-prod"
 CRASHLYTICS_ENABLED = true
+CROSS_PLATFORM_DEMO_ENABLED = false

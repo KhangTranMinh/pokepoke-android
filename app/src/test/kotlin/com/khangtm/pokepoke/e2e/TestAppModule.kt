@@ -4,6 +4,7 @@ import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 import com.khangtm.pokepoke.core.network.BaseUrl
 import com.khangtm.pokepoke.di.AppModule
+import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformConfig
 import com.khangtm.pokepoke.feature.push.api.PushConfig
 import dagger.Module
 import dagger.Provides
@@ -25,6 +26,10 @@ internal object TestAppModule {
 
     @Provides
     fun providePushConfig(): PushConfig = PushConfig(topic = BuildConfig.PUSH_TOPIC)
+
+    /** On in every variant so the same tests run everywhere; the real value is covered by `AppModuleTest`. */
+    @Provides
+    fun provideCrossPlatformConfig(): CrossPlatformConfig = CrossPlatformConfig(demoEnabled = true)
 
     @Provides
     fun provideDeepLinkConfig(): DeepLinkConfig =

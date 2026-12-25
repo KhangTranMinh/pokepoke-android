@@ -23,6 +23,9 @@ firebaseBom = "35.2.0"
 googleServices = "4.6.0"
 firebaseCrashlyticsPlugin = "3.0.8"
 
+# Trang Compose Multiplatform của repo pokepoke-crossplatform, lấy từ libs-repo/ (libs-repo/README.md)
+rewards = "0.1.0"
+
 # Test
 konsist = "0.18.1"
 
@@ -46,6 +49,9 @@ coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp"
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" } # version từ Firebase BoM
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" } # version từ Firebase BoM
+
+# Cross-platform (libs-repo/)
+pokepoke-rewards = { group = "com.khangtm.pokepoke", name = "rewards", version.ref = "rewards" }
 
 # Test
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
