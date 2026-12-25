@@ -6,8 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.khangtm.pokepoke.core.common.AppResult
-import com.khangtm.pokepoke.feature.push.impl.domain.MarkNotificationPermissionAskedUseCase
-import com.khangtm.pokepoke.feature.push.impl.domain.ShouldRequestNotificationPermissionUseCase
+import com.khangtm.pokepoke.feature.push.impl.domain.usecase.MarkNotificationPermissionAskedUseCase
+import com.khangtm.pokepoke.feature.push.impl.domain.usecase.ShouldRequestNotificationPermissionUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

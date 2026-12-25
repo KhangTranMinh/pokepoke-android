@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonSummary
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme

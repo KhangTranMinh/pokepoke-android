@@ -2,8 +2,8 @@ package com.khangtm.pokepoke.feature.favourite.impl.presentation.favourite
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.khangtm.pokepoke.business.domain.favourite.RefreshFavouritesUseCase
-import com.khangtm.pokepoke.business.domain.favourite.RemoveFavouriteUseCase
+import com.khangtm.pokepoke.business.domain.favourite.usecase.RefreshFavouritesUseCase
+import com.khangtm.pokepoke.business.domain.favourite.usecase.RemoveFavouriteUseCase
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
@@ -11,8 +11,8 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
-import com.khangtm.pokepoke.feature.favourite.impl.domain.FavouriteState
-import com.khangtm.pokepoke.feature.favourite.impl.domain.ObserveFavouriteStateUseCase
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.FavouriteState
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.ObserveFavouriteStateUseCase
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.common.toUiMessage
 import com.khangtm.pokepoke.ui.translation.R

@@ -4,6 +4,13 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 
 | Ngày | Task | Quyết định | Lý do |
 |---|---|---|---|
+| 2026-12-25 | T41a | `:business:domain` / `:business:data` chia theo model trước, loại sau (`pokemon/usecase`, `favourite/local`); `di/`, `network/` giữ ở gốc module | Giữ nhóm Pokémon / Favourite đã có; cùng tên loại với feature |
+| 2026-12-25 | T41a | Thêm thư mục gốc `domain/` cho thứ không phải model / use case / repository (`SessionCleaner`, `UsageRecorder`, extension `userId`, `AppLocaleController`, `PokemonFormat`) | Không ép vào ba thư mục sai nghĩa, không đẻ thêm thư mục một file |
+| 2026-12-25 | T41a | `InstallationIdProviderImpl`, `UsageSessionIdProviderImpl`, `SessionTokenCache`, `AppUpdateMemory` ở `data/local`; `SessionRefresher` ở `data/remote` | Không phải repository; xếp theo nguồn dữ liệu |
+| 2026-12-25 | T41a | Màn / effect trước nằm thẳng trong `presentation/` chuyển vào `presentation/update` (appupdate), `presentation/gate` (featureflag), `presentation/tracking` (analytics) | Luật: không file nào nằm thẳng trong `presentation/` |
+| 2026-12-25 | T41a | Tên bị lưu không đổi: file `pokemon.db` / `favourite.db` / `analytics.db`, tên bảng, store / key DataStore, `NavKey` (`:api`), `RandomPokemonMessagingService` (ở `message/`), component trong manifest. Chỉ thư mục `schemas/<tên class DB>` đổi theo package (`git mv`, nội dung giữ nguyên) | Bản đã cài giữ nguyên dữ liệu; tên class database không được Room ghi xuống máy |
+| 2026-12-25 | T41a | Test `RoomMigrationTest` giữ ở `business/data/db` | Kiểm cả hai database, không thuộc riêng model nào |
+| 2026-12-25 | T41a | Luật 14 chỉ quét `src/main` của `:feature:*:impl` và `:business:*`; `:feature:*:api` để use case ở gốc như cũ; package platform mới phải thêm vào danh sách trong test | Yêu cầu giữ nguyên package của `:api` / `:core`; danh sách tường minh để không có ngoại lệ ngầm |
 | 2026-12-25 | T41 | Số dư lưu trong `AnswerQuizUseCase` (domain của quiz) bằng `UpdateCreditBalanceUseCase`, chỉ khi user đang đăng nhập vẫn là user đã gửi; màn đọc `ObserveCreditBalanceUseCase`, ẩn khi cờ `credit_balance` tắt | Tab Me thấy ngay; quiz chỉ phụ thuộc `:feature:credit:api` |
 | 2026-12-25 | T41 | `404`, `409 quiz_already_answered`, `400 invalid_body` / `invalid_parameter` và `result` lạ → bỏ câu; mọi lỗi khác (mạng, `429`, `5xx`, …) → chỉ còn Thử lại với cùng `optionId`. `409 quiz_daily_limit` thiếu `resetsAt` → hỏi lại danh sách | Theo api.md §16.2; câu trả lời đầu có thể đã được ghi |
 | 2026-12-25 | T41 | Đếm ngược là use case `ObserveSecondsUntilUseCase` đọc `Clock` mỗi giây; tự tải lại một lần cho mỗi `resetsAt`, sau đó chỉ còn nút "Tải lại" | ViewModel chỉ inject use case; đồng hồ máy lệch không lặp (như iOS) |

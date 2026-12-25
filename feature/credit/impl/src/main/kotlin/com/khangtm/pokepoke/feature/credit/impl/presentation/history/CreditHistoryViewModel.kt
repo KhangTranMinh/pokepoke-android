@@ -9,8 +9,8 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
-import com.khangtm.pokepoke.feature.credit.impl.domain.CreditPage
-import com.khangtm.pokepoke.feature.credit.impl.domain.GetCreditEntriesUseCase
+import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditPage
+import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.GetCreditEntriesUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 import dagger.hilt.android.lifecycle.HiltViewModel

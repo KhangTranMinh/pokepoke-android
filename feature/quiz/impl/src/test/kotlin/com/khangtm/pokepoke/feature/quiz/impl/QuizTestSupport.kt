@@ -1,12 +1,12 @@
 package com.khangtm.pokepoke.feature.quiz.impl
 
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonSummary
-import com.khangtm.pokepoke.feature.quiz.impl.domain.AnswerOutcome
-import com.khangtm.pokepoke.feature.quiz.impl.domain.Quiz
-import com.khangtm.pokepoke.feature.quiz.impl.domain.QuizBatch
-import com.khangtm.pokepoke.feature.quiz.impl.domain.QuizDaily
-import com.khangtm.pokepoke.feature.quiz.impl.domain.QuizEmptyReason
-import com.khangtm.pokepoke.feature.quiz.impl.domain.QuizOption
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.AnswerOutcome
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.Quiz
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizBatch
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizDaily
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizEmptyReason
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizOption
 
 internal val pikachu = PokemonSummary(25, "pikachu", "https://example.invalid/25.png", "https://example.invalid/t25.png")
 

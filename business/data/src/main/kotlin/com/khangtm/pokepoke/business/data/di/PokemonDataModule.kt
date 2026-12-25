@@ -1,12 +1,12 @@
 package com.khangtm.pokepoke.business.data.di
 
 import android.content.Context
-import com.khangtm.pokepoke.business.data.pokemon.PokemonApi
-import com.khangtm.pokepoke.business.data.pokemon.PokemonRepositoryImpl
-import com.khangtm.pokepoke.business.data.pokemon.db.PokemonDao
-import com.khangtm.pokepoke.business.data.pokemon.db.PokemonDatabase
-import com.khangtm.pokepoke.business.data.pokemon.db.buildPokemonDatabase
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonRepository
+import com.khangtm.pokepoke.business.data.pokemon.local.PokemonDao
+import com.khangtm.pokepoke.business.data.pokemon.local.PokemonDatabase
+import com.khangtm.pokepoke.business.data.pokemon.local.buildPokemonDatabase
+import com.khangtm.pokepoke.business.data.pokemon.remote.PokemonApi
+import com.khangtm.pokepoke.business.data.pokemon.repository.PokemonRepositoryImpl
+import com.khangtm.pokepoke.business.domain.pokemon.repository.PokemonRepository
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.create
 import dagger.Binds

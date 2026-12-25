@@ -3,8 +3,8 @@ package com.khangtm.pokepoke.feature.crossplatform.impl.presentation.demo
 import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.core.network.createTestApiServiceFactory
-import com.khangtm.pokepoke.feature.crossplatform.impl.data.HostRequestRepositoryImpl
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.SendHostRequestUseCaseImpl
+import com.khangtm.pokepoke.feature.crossplatform.impl.data.repository.HostRequestRepositoryImpl
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCaseImpl
 import com.khangtm.pokepoke.rewards.HostNetworkException
 import com.khangtm.pokepoke.rewards.HostResponse
 import java.util.concurrent.CopyOnWriteArrayList

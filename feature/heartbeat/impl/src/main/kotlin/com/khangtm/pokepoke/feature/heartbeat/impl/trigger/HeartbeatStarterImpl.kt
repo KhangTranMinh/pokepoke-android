@@ -5,11 +5,11 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
-import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.heartbeat.api.HeartbeatStarter
-import com.khangtm.pokepoke.feature.heartbeat.impl.domain.SendHeartbeatUseCase
+import com.khangtm.pokepoke.feature.heartbeat.impl.domain.usecase.SendHeartbeatUseCase
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview

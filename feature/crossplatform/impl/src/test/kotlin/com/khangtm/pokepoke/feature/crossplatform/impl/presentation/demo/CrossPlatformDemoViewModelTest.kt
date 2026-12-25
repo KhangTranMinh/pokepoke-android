@@ -13,8 +13,8 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.HostRequestOutcome
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.SendHostRequestUseCase
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostRequestOutcome
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

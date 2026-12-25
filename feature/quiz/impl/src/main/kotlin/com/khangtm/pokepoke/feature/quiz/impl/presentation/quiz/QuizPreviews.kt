@@ -2,11 +2,11 @@ package com.khangtm.pokepoke.feature.quiz.impl.presentation.quiz
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonSummary
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.feature.quiz.impl.domain.Quiz
-import com.khangtm.pokepoke.feature.quiz.impl.domain.QuizDaily
-import com.khangtm.pokepoke.feature.quiz.impl.domain.QuizOption
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.Quiz
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizDaily
+import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizOption
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 
 /** Sample states, for the previews and the screenshot tests. */

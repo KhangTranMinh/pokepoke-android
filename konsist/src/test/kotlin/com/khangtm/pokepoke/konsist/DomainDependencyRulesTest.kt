@@ -41,11 +41,11 @@ class DomainDependencyRulesTest {
 
     @Test
     fun `rule 13 matches only the data packages of the project`() {
-        assertEquals(true, isDataImport("com.khangtm.pokepoke.feature.auth.impl.data.AuthApi"))
-        assertEquals(true, isDataImport("com.khangtm.pokepoke.business.data.pokemon.PokemonApi"))
+        assertEquals(true, isDataImport("com.khangtm.pokepoke.feature.auth.impl.data.remote.AuthApi"))
+        assertEquals(true, isDataImport("com.khangtm.pokepoke.business.data.pokemon.remote.PokemonApi"))
         assertEquals(true, isDataImport("com.khangtm.pokepoke.business.data.*"))
-        assertEquals(false, isDataImport("com.khangtm.pokepoke.feature.auth.impl.domain.AuthRepository"))
-        assertEquals(false, isDataImport("com.khangtm.pokepoke.business.domain.pokemon.PokemonRepository"))
+        assertEquals(false, isDataImport("com.khangtm.pokepoke.feature.auth.impl.domain.repository.AuthRepository"))
+        assertEquals(false, isDataImport("com.khangtm.pokepoke.business.domain.pokemon.repository.PokemonRepository"))
         assertEquals(false, isDataImport("com.example.impl.data.Thing"))
     }
 

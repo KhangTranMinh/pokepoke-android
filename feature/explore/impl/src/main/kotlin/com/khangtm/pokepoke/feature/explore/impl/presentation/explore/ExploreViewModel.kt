@@ -10,7 +10,7 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.explore.api.ExploreCard
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
-import com.khangtm.pokepoke.feature.explore.impl.domain.ObserveExploreCardsUseCase
+import com.khangtm.pokepoke.feature.explore.impl.domain.usecase.ObserveExploreCardsUseCase
 import com.khangtm.pokepoke.ui.common.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

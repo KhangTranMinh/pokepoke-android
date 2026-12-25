@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.credit.impl.presentation.history
 
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.credit.api.CreditBalance
-import com.khangtm.pokepoke.feature.credit.impl.domain.CreditEntry
+import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditEntry
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 
 internal sealed interface CreditHistoryContent {

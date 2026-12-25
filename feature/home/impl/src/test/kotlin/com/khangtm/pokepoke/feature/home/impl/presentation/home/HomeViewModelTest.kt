@@ -1,11 +1,11 @@
 package com.khangtm.pokepoke.feature.home.impl.presentation.home
 
-import com.khangtm.pokepoke.business.domain.pokemon.LoadPokemonPageUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonListUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.PageResult
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFixtures
-import com.khangtm.pokepoke.business.domain.pokemon.SearchOutcome
-import com.khangtm.pokepoke.business.domain.pokemon.SearchPokemonUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.LoadPokemonPageUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonListUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.PageResult
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchOutcome
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCase
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.FakeNavigator
@@ -34,7 +34,7 @@ class HomeViewModelTest {
     @get:Rule
     val mainDispatcher = MainDispatcherRule()
 
-    private val list = MutableStateFlow<AppResult<List<com.khangtm.pokepoke.business.domain.pokemon.PokemonSummary>>>(
+    private val list = MutableStateFlow<AppResult<List<com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary>>>(
         AppResult.Success(emptyList()),
     )
     private val observedLimits = mutableListOf<Int>()

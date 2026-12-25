@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
-import com.khangtm.pokepoke.feature.onboarding.impl.domain.CompleteOnboardingUseCase
+import com.khangtm.pokepoke.feature.onboarding.impl.domain.usecase.CompleteOnboardingUseCase
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject

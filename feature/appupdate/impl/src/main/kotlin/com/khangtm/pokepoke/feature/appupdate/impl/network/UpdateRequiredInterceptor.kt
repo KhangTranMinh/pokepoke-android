@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.appupdate.impl.network
 
-import com.khangtm.pokepoke.feature.appupdate.impl.data.AppUpdateMemory
-import com.khangtm.pokepoke.feature.appupdate.impl.domain.UpdateRejection
+import com.khangtm.pokepoke.feature.appupdate.impl.data.local.AppUpdateMemory
+import com.khangtm.pokepoke.feature.appupdate.impl.domain.model.UpdateRejection
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.serialization.Serializable

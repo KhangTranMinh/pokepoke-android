@@ -6,8 +6,8 @@ import com.khangtm.pokepoke.core.navigation.NavigationInterceptor
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.explore.api.ExploreCard
-import com.khangtm.pokepoke.feature.explore.impl.domain.ObserveExploreCardsUseCase
-import com.khangtm.pokepoke.feature.explore.impl.domain.ObserveExploreCardsUseCaseImpl
+import com.khangtm.pokepoke.feature.explore.impl.domain.usecase.ObserveExploreCardsUseCase
+import com.khangtm.pokepoke.feature.explore.impl.domain.usecase.ObserveExploreCardsUseCaseImpl
 import com.khangtm.pokepoke.feature.explore.impl.navigation.ExploreDeepLinkHandler
 import com.khangtm.pokepoke.feature.explore.impl.navigation.ExploreEntryInstaller
 import com.khangtm.pokepoke.feature.explore.impl.navigation.ExploreNavigationInterceptor

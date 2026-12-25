@@ -13,12 +13,12 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
-import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.explore.impl.FakeFlags
 import com.khangtm.pokepoke.feature.explore.impl.FakeQuizKey
-import com.khangtm.pokepoke.feature.explore.impl.domain.ObserveExploreCardsUseCaseImpl
+import com.khangtm.pokepoke.feature.explore.impl.domain.usecase.ObserveExploreCardsUseCaseImpl
 import com.khangtm.pokepoke.feature.explore.impl.quizCard
 import com.khangtm.pokepoke.feature.explore.impl.rewardsCard
+import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

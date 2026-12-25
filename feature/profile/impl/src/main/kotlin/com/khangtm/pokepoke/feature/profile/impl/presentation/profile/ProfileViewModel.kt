@@ -19,10 +19,10 @@ import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
-import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
-import com.khangtm.pokepoke.feature.profile.impl.domain.GetAppLanguageUseCase
-import com.khangtm.pokepoke.feature.profile.impl.domain.GetAppVersionUseCase
-import com.khangtm.pokepoke.feature.profile.impl.domain.SetAppLanguageUseCase
+import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
+import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
+import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
+import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.SetAppLanguageUseCase
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel

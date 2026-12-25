@@ -1,11 +1,11 @@
 package com.khangtm.pokepoke.feature.auth.impl.network
 
 import com.khangtm.pokepoke.core.common.ApplicationScope
-import com.khangtm.pokepoke.feature.auth.impl.data.RefreshOutcome
-import com.khangtm.pokepoke.feature.auth.impl.data.SessionRefresher
-import com.khangtm.pokepoke.feature.auth.impl.data.SessionTokenCache
-import com.khangtm.pokepoke.feature.auth.impl.data.TokenSnapshot
-import com.khangtm.pokepoke.feature.auth.impl.domain.ClearExpiredSessionUseCase
+import com.khangtm.pokepoke.feature.auth.impl.data.local.SessionTokenCache
+import com.khangtm.pokepoke.feature.auth.impl.data.local.TokenSnapshot
+import com.khangtm.pokepoke.feature.auth.impl.data.remote.RefreshOutcome
+import com.khangtm.pokepoke.feature.auth.impl.data.remote.SessionRefresher
+import com.khangtm.pokepoke.feature.auth.impl.domain.usecase.ClearExpiredSessionUseCase
 import dagger.Lazy
 import java.io.IOException
 import javax.inject.Inject

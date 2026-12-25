@@ -6,16 +6,17 @@
 
 ```
 feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
-  data/            ← CHỈ feature có dữ liệu riêng (auth, heartbeat, onboarding, push): data source, XxxRepositoryImpl
-  domain/          ← Repository interface của dữ liệu riêng (XxxRepository.kt); UseCase nội bộ (fun interface + Impl):
-                     dữ liệu riêng của feature, hoặc ghép use case của :business:domain cho màn hình
+  data/{remote,local,repository}/   ← CHỈ feature có dữ liệu riêng: API + DTO, cache / Room / DataStore, XxxRepositoryImpl
+  domain/{model,usecase,repository}/ ← model, UseCase nội bộ (fun interface + Impl: dữ liệu riêng của feature, hoặc ghép
+                     use case của :business:domain cho màn hình), repository interface của dữ liệu riêng (layers.md §1.3)
                      (Pokémon / Favourite: model + use case ở :business:domain, API / Room ở :business:data — contracts.md §8, §8b)
   presentation/<screen>/
     <Screen>UiState.kt
     <Screen>UiAction.kt
     <Screen>ViewModel.kt
     <Screen>Route.kt       ← chỉ chứa @Composable <Screen>Route(...) (excluded khỏi coverage)
-    <Screen>Screen.kt      ← @Composable <Screen>Screen(state, onAction, modifier) + các composable con
+    <Screen>Screen.kt      ← @Composable <Screen>Screen(state, onAction, modifier)
+    components/            ← composable con của màn, mỗi file một composable chính
     <Screen>Previews.kt    ← PreviewParameterProvider + @Preview
   navigation/      ← EntryProviderInstaller, TopLevelDestination, DeepLinkHandler, interceptor
   di/              ← Hilt module
@@ -284,7 +285,7 @@ ViewModel inject: `ObservePokemonDetailUseCase` (`:business:domain`), `ObserveIs
 - Điều kiện tiến hóa: LEVEL_UP + minLevel → `details_evo_level` "Lv. %1$d"; USE_ITEM + item → `details_evo_item` "Use %1$s" / "Dùng %1$s" (item qua `displayName`); TRADE → `details_evo_trade` Trade/Trao đổi; còn lại → `details_evo_other` Special/Đặc biệt.
 - Màn rộng (≥ 600.dp): About / Abilities / Stats chia 2 cột dưới header.
 
-Bảng màu type (`TypeColors.kt` trong details:impl): normal `#A8A77A`, fire `#EE8130`, water `#6390F0`, electric `#F7D02C`, grass `#7AC74C`, ice `#96D9D6`, fighting `#C22E28`, poison `#A33EA1`, ground `#E2BF65`, flying `#A98FF3`, psychic `#F95587`, bug `#A6B91A`, rock `#B6A136`, ghost `#735797`, dragon `#6F35FC`, dark `#705746`, steel `#B7B7CE`, fairy `#D685AD`, unknown `#68A090`.
+Bảng màu type (`presentation/details/components/TypeColors.kt` trong details:impl): normal `#A8A77A`, fire `#EE8130`, water `#6390F0`, electric `#F7D02C`, grass `#7AC74C`, ice `#96D9D6`, fighting `#C22E28`, poison `#A33EA1`, ground `#E2BF65`, flying `#A98FF3`, psychic `#F95587`, bug `#A6B91A`, rock `#B6A136`, ghost `#735797`, dragon `#6F35FC`, dark `#705746`, steel `#B7B7CE`, fairy `#D685AD`, unknown `#68A090`.
 
 ### 5.4. Deeplink
 

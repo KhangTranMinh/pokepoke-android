@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain
 
-import com.khangtm.pokepoke.business.domain.favourite.RefreshFavouritesUseCase
+import com.khangtm.pokepoke.business.domain.favourite.usecase.RefreshFavouritesUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.SessionInitializer
 import javax.inject.Inject

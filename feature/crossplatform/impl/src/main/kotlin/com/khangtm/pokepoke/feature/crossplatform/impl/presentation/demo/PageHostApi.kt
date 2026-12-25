@@ -2,8 +2,8 @@ package com.khangtm.pokepoke.feature.crossplatform.impl.presentation.demo
 
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.HostRequestOutcome
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.SendHostRequestUseCase
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostRequestOutcome
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.rewards.HostApi
 import com.khangtm.pokepoke.rewards.HostNetworkException
 import com.khangtm.pokepoke.rewards.HostResponse

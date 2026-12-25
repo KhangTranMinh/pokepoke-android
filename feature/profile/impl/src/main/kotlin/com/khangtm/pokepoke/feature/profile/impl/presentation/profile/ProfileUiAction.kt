@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 
-import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
+import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 
 internal sealed interface ProfileUiAction {
     data object Login : ProfileUiAction

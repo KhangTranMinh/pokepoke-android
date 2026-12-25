@@ -3,8 +3,8 @@ package com.khangtm.pokepoke.feature.push.impl.presentation.permission
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
-import com.khangtm.pokepoke.feature.push.impl.domain.MarkNotificationPermissionAskedUseCase
-import com.khangtm.pokepoke.feature.push.impl.domain.ShouldRequestNotificationPermissionUseCase
+import com.khangtm.pokepoke.feature.push.impl.domain.usecase.MarkNotificationPermissionAskedUseCase
+import com.khangtm.pokepoke.feature.push.impl.domain.usecase.ShouldRequestNotificationPermissionUseCase
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

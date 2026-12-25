@@ -4,9 +4,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import com.khangtm.pokepoke.core.common.AppResult
-import com.khangtm.pokepoke.feature.analytics.impl.domain.AnalyticsFixture
-import com.khangtm.pokepoke.feature.analytics.impl.domain.EVENT_SCREEN_VIEWED
+import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.AnalyticsFixture
+import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.EVENT_SCREEN_VIEWED
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -15,8 +17,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AnalyticsStarterImplTest {

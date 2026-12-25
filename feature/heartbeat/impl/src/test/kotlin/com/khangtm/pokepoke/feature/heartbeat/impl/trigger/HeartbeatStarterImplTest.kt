@@ -10,7 +10,7 @@ import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.Session
-import com.khangtm.pokepoke.feature.heartbeat.impl.domain.SendHeartbeatUseCase
+import com.khangtm.pokepoke.feature.heartbeat.impl.domain.usecase.SendHeartbeatUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope

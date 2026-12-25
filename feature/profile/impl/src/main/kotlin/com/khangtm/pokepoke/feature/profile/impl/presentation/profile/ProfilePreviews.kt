@@ -9,7 +9,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.credit.api.CreditBalance
-import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
+import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 
 /** Sample states shared by the previews and the screenshot tests. */

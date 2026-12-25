@@ -1,9 +1,9 @@
 package com.khangtm.pokepoke.feature.details.impl.presentation.details
 
-import com.khangtm.pokepoke.business.domain.favourite.FakeFavourites
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonDetailUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonDetail
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFixtures
+import com.khangtm.pokepoke.business.domain.favourite.usecase.FakeFavourites
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonDetailUseCase
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.DataSnapshot
@@ -11,6 +11,7 @@ import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
+import com.khangtm.pokepoke.feature.details.impl.presentation.details.components.text
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.ui.common.LoadState
 import com.khangtm.pokepoke.ui.common.UiText

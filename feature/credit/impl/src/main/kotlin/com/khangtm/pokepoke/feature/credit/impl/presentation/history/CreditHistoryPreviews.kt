@@ -6,8 +6,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.credit.api.CreditBalance
-import com.khangtm.pokepoke.feature.credit.impl.domain.CreditEntry
-import com.khangtm.pokepoke.feature.credit.impl.domain.CreditReason
+import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditEntry
+import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditReason
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 

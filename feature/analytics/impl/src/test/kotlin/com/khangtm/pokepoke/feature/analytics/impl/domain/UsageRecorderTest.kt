@@ -2,6 +2,8 @@ package com.khangtm.pokepoke.feature.analytics.impl.domain
 
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
+import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.AnalyticsFixture
+import com.khangtm.pokepoke.feature.analytics.impl.domain.usecase.EVENT_SCREEN_VIEWED
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

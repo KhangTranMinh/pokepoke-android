@@ -12,7 +12,7 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.SendHostRequestUseCase
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.rewards.HostApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

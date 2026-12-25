@@ -3,8 +3,8 @@ package com.khangtm.pokepoke.feature.push.impl.presentation.permission
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khangtm.pokepoke.core.common.AppResult
-import com.khangtm.pokepoke.feature.push.impl.domain.MarkNotificationPermissionAskedUseCase
-import com.khangtm.pokepoke.feature.push.impl.domain.ShouldRequestNotificationPermissionUseCase
+import com.khangtm.pokepoke.feature.push.impl.domain.usecase.MarkNotificationPermissionAskedUseCase
+import com.khangtm.pokepoke.feature.push.impl.domain.usecase.ShouldRequestNotificationPermissionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

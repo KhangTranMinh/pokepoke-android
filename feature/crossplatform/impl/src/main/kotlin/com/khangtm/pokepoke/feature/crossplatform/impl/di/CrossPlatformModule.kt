@@ -5,11 +5,11 @@ import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
-import com.khangtm.pokepoke.feature.crossplatform.impl.data.HostRequestApi
-import com.khangtm.pokepoke.feature.crossplatform.impl.data.HostRequestRepositoryImpl
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.HostRequestRepository
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.SendHostRequestUseCase
-import com.khangtm.pokepoke.feature.crossplatform.impl.domain.SendHostRequestUseCaseImpl
+import com.khangtm.pokepoke.feature.crossplatform.impl.data.remote.HostRequestApi
+import com.khangtm.pokepoke.feature.crossplatform.impl.data.repository.HostRequestRepositoryImpl
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.repository.HostRequestRepository
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCaseImpl
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformDeepLinkHandler
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformEntryInstaller
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformScreenNameMapper

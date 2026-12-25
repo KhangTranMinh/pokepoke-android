@@ -6,7 +6,7 @@ import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.TestNavKey
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
-import com.khangtm.pokepoke.feature.onboarding.impl.domain.CompleteOnboardingUseCase
+import com.khangtm.pokepoke.feature.onboarding.impl.domain.usecase.CompleteOnboardingUseCase
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

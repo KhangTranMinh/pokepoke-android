@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
-import com.khangtm.pokepoke.feature.auth.impl.domain.LoginOutcome
-import com.khangtm.pokepoke.feature.auth.impl.domain.LoginUseCase
+import com.khangtm.pokepoke.feature.auth.impl.domain.usecase.LoginOutcome
+import com.khangtm.pokepoke.feature.auth.impl.domain.usecase.LoginUseCase
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.common.toUiMessage
 import com.khangtm.pokepoke.ui.translation.R

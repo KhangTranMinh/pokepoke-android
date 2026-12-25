@@ -1,13 +1,13 @@
 package com.khangtm.pokepoke.business.domain.di
 
-import com.khangtm.pokepoke.business.domain.pokemon.LoadPokemonPageUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.LoadPokemonPageUseCaseImpl
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonDetailUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonDetailUseCaseImpl
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonListUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.ObservePokemonListUseCaseImpl
-import com.khangtm.pokepoke.business.domain.pokemon.SearchPokemonUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.SearchPokemonUseCaseImpl
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.LoadPokemonPageUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.LoadPokemonPageUseCaseImpl
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonDetailUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonDetailUseCaseImpl
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonListUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonListUseCaseImpl
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCase
+import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCaseImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

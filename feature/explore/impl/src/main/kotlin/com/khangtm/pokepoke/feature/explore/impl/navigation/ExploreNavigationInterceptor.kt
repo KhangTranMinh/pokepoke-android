@@ -6,7 +6,7 @@ import com.khangtm.pokepoke.core.navigation.InterceptResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.NavigationInterceptor
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
-import com.khangtm.pokepoke.feature.explore.impl.domain.ObserveExploreCardsUseCase
+import com.khangtm.pokepoke.feature.explore.impl.domain.usecase.ObserveExploreCardsUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.ReportFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import javax.inject.Inject
