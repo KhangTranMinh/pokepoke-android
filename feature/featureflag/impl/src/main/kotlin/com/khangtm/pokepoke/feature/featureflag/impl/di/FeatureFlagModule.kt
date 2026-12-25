@@ -28,7 +28,7 @@ import com.khangtm.pokepoke.feature.featureflag.impl.domain.ObserveFeaturePaused
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.RefreshFeaturesUseCaseImpl
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.RefreshStaleFeaturesUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.RefreshStaleFeaturesUseCaseImpl
-import com.khangtm.pokepoke.feature.featureflag.impl.domain.ReportFeaturePausedUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.ReportFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.ReportFeaturePausedUseCaseImpl
 import com.khangtm.pokepoke.feature.featureflag.impl.navigation.FeatureNavigationInterceptor
 import com.khangtm.pokepoke.feature.featureflag.impl.network.FeatureDisabledInterceptor

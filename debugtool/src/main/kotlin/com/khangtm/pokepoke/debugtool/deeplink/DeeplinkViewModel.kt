@@ -51,6 +51,7 @@ internal class DeeplinkViewModel @Inject constructor(
             val host = config.hosts.first()
             return listOf(
                 "$scheme://home",
+                "$scheme://explore",
                 "$scheme://favourite",
                 "$scheme://me",
                 "$scheme://debug/cross-platform",

@@ -9,6 +9,7 @@
 - **Home**: danh sách Pokémon phân trang (20 item mỗi lần), tìm kiếm gần đúng (fuzzy).
 - **Details**: thông tin, hình ảnh, kỹ năng, chuỗi tiến hóa; nút add / remove favourite.
 - **Favourite**: danh sách đã thích, có nút remove. Lưu trên server theo tài khoản (đăng nhập máy khác / cài lại vẫn thấy), máy giữ bản cache để xem offline.
+- **Explore** (giữa Home và Favourite): thẻ giới thiệu các tính năng, xem được khi chưa đăng nhập; chỉ hiện khi có ít nhất một thẻ (hiện chưa có).
 - **Me**: tên + email tài khoản, phiên bản app, Log out, đổi ngôn ngữ Anh / Việt.
 - Deeplink / app link, công cụ debug (`:debugtool`, chỉ có ở bản debug).
 

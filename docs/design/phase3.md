@@ -30,7 +30,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | `:feature:credit` | 0 | `CreditHistoryNavKey`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, màn lịch sử |
 | `:feature:analytics` | 0 | `AnalyticsEvent`, `TrackEventUseCase`, `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase`, `ScreenNameMapper`, `AnalyticsStarter`, `UsageSessionIdProvider` | Room `analytics.db`, phiên, gửi |
 | `:feature:crossplatform` | 0 | `CrossPlatformDemoNavKey`, `CrossPlatformConfig`; từ đợt 3 thêm `RewardsNavKey(startPath)`, `CollectionNavKey` | Cầu nối `HostApi`, màn thử, sau là trang kho quà và bộ sưu tập |
-| `:feature:explore` | 1 | `ExploreNavKey` | Tab Explore: giới thiệu + lối vào |
+| `:feature:explore` | 1 | `ExploreNavKey`, `ExploreCard` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
 | `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
 | `:feature:store` | 4 | `StoreNavKey(tab)`, `TransactionsNavKey` | Nạp credit, gói, thanh toán |
@@ -70,6 +70,8 @@ Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, màn t
 Còn lại cho T46 / T48: `RewardsNavKey(startPath)` và `CollectionNavKey` (đều `RequiresAuth`, `FeatureGated`, `FullScreen`), dùng lại cầu nối `HostApi` và cách đóng trang khi mất phiên; nút nạp (`onOpenTopup`) mở `StoreNavKey`; ghi `screen_viewed` từ callback (tên màn của key không được trùng với tên trang báo lên, để một màn không ghi hai lần).
 
 ## 6a. Tab Explore và bản đồ điều hướng (T40a)
+
+Phần tab Explore đã làm; chữ ký, hành vi và cách thêm thẻ: contracts.md §12h, màn: screens.md §7d.
 
 Bốn tab: **Home (0) · Explore (1) · Favourite (2) · Me (3)**. Explore là chỗ chơi và tiêu credit; Me là chỗ quản lý tài khoản và tiền.
 

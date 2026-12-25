@@ -309,6 +309,8 @@ interface TopLevelDestination {
     @get:StringRes val label: Int
     val icon: ImageVector
     val selectedIcon: ImageVector
+    /** T40a. false thì ẩn tab. Phải phát ngay: shell chưa vẽ tab nào khi còn destination chưa trả lời. */
+    val isVisible: Flow<Boolean> get() = flowOf(true)
 }
 ```
 
@@ -846,6 +848,8 @@ fun interface ObserveFeatureEnabledUseCase { operator fun invoke(feature: AppFea
 fun interface RefreshFeaturesUseCase { suspend operator fun invoke(): AppResult<Unit> }
 /** T38. Như trên nhưng phân biệt "tắt" (false) với "chưa tải được bao giờ" (null; đọc lỗi cũng là null). */
 fun interface ObserveFeatureStateUseCase { operator fun invoke(feature: AppFeature): Flow<AppResult<Boolean?>> }
+/** T40a. Xin hiện "Tính năng tạm dừng" cho màn không có cờ riêng mà vẫn không mở được (tab Explore không còn thẻ). */
+fun interface ReportFeaturePausedUseCase { suspend operator fun invoke(): AppResult<Unit> }
 /** NavKey của màn nằm sau cờ. */
 interface FeatureGated { val feature: AppFeature }
 /** `:app` gọi một lần trong `PokePokeApplication.onCreate()` (main thread). */
@@ -950,14 +954,47 @@ Callback của trang: `onClose` → `goBack()` (chỉ khi màn đang ở trên c
 
 Mất phiên (đăng xuất hoặc đổi user) khi màn đang ở trên cùng → `ReplaceTop(LoginNavKey(pending = Push(CrossPlatformDemoNavKey)))`.
 
+## 12h. `:feature:explore` — tab Explore (T40a)
+
+```kotlin
+package com.khangtm.pokepoke.feature.explore.api
+data object ExploreNavKey : NavKey                 // tab thứ hai; xem được khi chưa đăng nhập
+/** Extension point: feature đóng góp thẻ của mình bằng Hilt `@IntoSet`. */
+data class ExploreCard(
+    val id: String,                                // duy nhất; phá hòa khi `order` trùng
+    val order: Int,                                // nhỏ đứng trước: quiz 100, kho quà 200, bộ sưu tập 300
+    @param:StringRes val title: Int,
+    @param:StringRes val description: Int,
+    @param:StringRes val actionLabel: Int,         // chữ trên nút
+    @param:DrawableRes val illustration: Int,      // vector một màu, tab tô theo theme
+    val target: NavKey,                            // `FeatureGated` → ẩn thẻ khi cờ tắt; `RequiresAuth` → đăng nhập trước
+)
+```
+
+**Thêm một thẻ** (vd. quiz, T41; không sửa `:feature:explore`):
+1. `:feature:quiz:api`: `QuizNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen`.
+2. `:feature:quiz:impl` thêm `implementation(projects.feature.explore.api)`; string `quiz_*` (en + vi) ở `:ui:translation`; một vector một màu trong `res/drawable`.
+3. Trong Hilt module của nó: `@Provides @IntoSet fun quizCard(): ExploreCard = ExploreCard("quiz", 100, …, target = QuizNavKey)`, cùng `EntryProviderInstaller` và `ScreenNameMapper` như mọi màn.
+4. Deeplink dựng `ResetTo([ExploreNavKey, QuizNavKey])`; test e2e theo `ExploreE2eTest`.
+
+`:feature:explore:impl` (chỉ `:app` phụ thuộc):
+
+| Phần | Nội dung |
+|---|---|
+| `di/` | `@Multibinds Set<ExploreCard>` (rỗng khi chưa feature nào đóng góp) |
+| `domain/` | `ObserveExploreCardsUseCase`: thẻ theo (`order`, `id`), bỏ thẻ có đích `FeatureGated` đang tắt (đọc lỗi = tắt) |
+| `navigation/` | `ExploreTopLevelDestination` (order 1, `isVisible` = còn thẻ); `ExploreNavigationInterceptor` (priority 160): request có key **cuối** là `ExploreNavKey` mà không còn thẻ → `ResetTo([HomeNavKey])` + thông báo tạm dừng; deeplink `explore`; tên màn `explore` |
+| `presentation/explore/` | Màn Explore (screens.md §7d). Không gọi API. Bấm thẻ → `Push(target)`; đang mở thì bỏ qua lần bấm sau |
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39) |
-| `Set<TopLevelDestination>` | home (order 0), favourite (1), profile (2) |
-| `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a) |
+| `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), profile (3) |
+| `Set<ExploreCard>` | chưa có (quiz T41, kho quà T46, bộ sưu tập T48) |
+| `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
 | `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38) |

@@ -4,6 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -17,6 +18,9 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -125,5 +129,76 @@ class MainShellTest {
         runOnIdle { navigator.execute(NavRequest.ResetTo(listOf(HomeKey))) }
 
         runOnIdle { assertEquals(true, seen.last()) }
+    }
+
+    private val fourTabs = listOf(R.string.home_tab, R.string.explore_tab, R.string.favourite_tab, R.string.profile_tab)
+
+    @Test
+    fun `shows a tab that is visible, between Home and Favourites`() = runComposeUiTest {
+        setContent {
+            PokeTheme { ShellWithContent(FakeNavigator(listOf(HomeKey)), destinations = destinationsWithExplore()) }
+        }
+
+        val positions = fourTabs.map { onNodeWithText(string(it)).assertIsDisplayed().getUnclippedBoundsInRoot().left }
+        assertEquals(positions.sortedBy { it.value }, positions)
+    }
+
+    @Test
+    fun `a hidden tab is not shown and appears when it becomes visible`() = runComposeUiTest {
+        val visible = MutableStateFlow(false)
+        setContent {
+            PokeTheme {
+                ShellWithContent(FakeNavigator(listOf(HomeKey)), destinations = destinationsWithExplore(visible))
+            }
+        }
+        onAllNodesWithText(string(R.string.explore_tab)).assertCountEquals(0)
+        onNodeWithText(string(R.string.home_tab)).assertIsSelected()
+
+        runOnIdle { visible.value = true }
+
+        onNodeWithText(string(R.string.explore_tab)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `no tab is drawn until every destination has answered`() = runComposeUiTest {
+        val visible = MutableSharedFlow<Boolean>(replay = 1)
+        val navigator = FakeNavigator(listOf(ExploreKey))
+        setContent { PokeTheme { ShellWithContent(navigator, destinations = destinationsWithExplore(visible)) } }
+
+        fourTabs.forEach { onAllNodesWithText(string(it)).assertCountEquals(0) }
+        onNodeWithText(CONTENT_TEXT).assertIsDisplayed()
+        assertEquals(emptyList<NavRequest>(), navigator.requests)
+
+        runOnIdle { visible.tryEmit(true) }
+
+        onNodeWithText(string(R.string.explore_tab)).assertIsSelected()
+        assertEquals(emptyList<NavRequest>(), navigator.requests)
+    }
+
+    @Test
+    fun `standing on a tab that hides goes to Home`() = runComposeUiTest {
+        val visible = MutableStateFlow(true)
+        val navigator = FakeNavigator(listOf(ExploreKey))
+        setContent { PokeTheme { ShellWithContent(navigator, destinations = destinationsWithExplore(visible)) } }
+        onNodeWithText(string(R.string.explore_tab)).assertIsSelected()
+
+        runOnIdle { visible.value = false }
+
+        runOnIdle { assertEquals(listOf<NavRequest>(NavRequest.ResetTo(listOf(HomeKey))), navigator.requests) }
+        onNodeWithText(string(R.string.home_tab)).assertIsSelected()
+        onAllNodesWithText(string(R.string.explore_tab)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a screen above a hidden tab stays until the user goes back to the tab`() = runComposeUiTest {
+        val navigator = FakeNavigator(listOf(ExploreKey, FullScreenKey))
+        setContent {
+            PokeTheme { ShellWithContent(navigator, destinations = destinationsWithExplore(flowOf(false))) }
+        }
+        runOnIdle { assertEquals(emptyList<NavRequest>(), navigator.requests) }
+
+        runOnIdle { navigator.goBack() }
+
+        runOnIdle { assertEquals(listOf<NavRequest>(NavRequest.ResetTo(listOf(HomeKey))), navigator.requests) }
     }
 }

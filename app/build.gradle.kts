@@ -54,6 +54,8 @@ dependencies {
     implementation(projects.feature.home.impl)
     implementation(projects.feature.details.api)
     implementation(projects.feature.details.impl)
+    implementation(projects.feature.explore.api)
+    implementation(projects.feature.explore.impl)
     implementation(projects.feature.favourite.api)
     implementation(projects.feature.favourite.impl)
     implementation(projects.feature.profile.api)

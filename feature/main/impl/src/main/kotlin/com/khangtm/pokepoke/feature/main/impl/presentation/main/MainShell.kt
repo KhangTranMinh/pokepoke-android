@@ -8,6 +8,9 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -17,11 +20,17 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * App shell (docs/design/screens.md §1.2): a bottom bar on phones, a navigation rail on wide windows
  * (`NavigationSuiteScaffold` picks by window size), around [content] (the `NavDisplay`).
  *
+ * - Only destinations whose [TopLevelDestination.isVisible] is true are shown; no tab is drawn before all have answered,
+ *   so tabs never shift at start. Standing on the root of a hidden one goes to the first visible one.
  * - The selected tab is the destination whose key is the first key of the back stack.
  * - Clicking a tab resets the stack to that tab's root (also when it is already selected).
  * - The bar is hidden while the top key is [FullScreen], or when the root key is no destination (e.g. onboarding).
@@ -36,6 +45,9 @@ fun MainShell(
     content: @Composable () -> Unit,
 ) {
     val sorted = remember(destinations) { destinations.sortedBy { it.order } }
+    val visibility = remember(sorted) { visibleDestinations(sorted) }
+    // Null until every destination has answered.
+    val visible by visibility.collectAsState(initial = null)
     val backStack = navigator.backStack
     val selected = sorted.firstOrNull { it.key == backStack.firstOrNull() }
     val showNavigation = selected != null && backStack.lastOrNull() !is FullScreen
@@ -45,11 +57,18 @@ fun MainShell(
         NavigationSuiteType.None
     }
 
+    // Only when standing on it: a screen above the hidden tab stays until the user goes back.
+    val isOnHiddenTab = selected != null && backStack.size == 1 && visible?.contains(selected) == false
+    LaunchedEffect(isOnHiddenTab) {
+        val fallback = if (isOnHiddenTab) sorted.firstOrNull { visible?.contains(it) == true } else null
+        if (fallback != null) navigator.execute(NavRequest.ResetTo(listOf(fallback.key)))
+    }
+
     effects.forEach { effect -> key(effect) { effect.Content(isNavigationBarVisible = showNavigation) } }
 
     NavigationSuiteScaffold(
         navigationItems = {
-            sorted.forEach { destination ->
+            sorted.filter { visible?.contains(it) == true }.forEach { destination ->
                 val isSelected = destination == selected
                 NavigationSuiteItem(
                     selected = isSelected,
@@ -70,3 +89,12 @@ fun MainShell(
         content = content,
     )
 }
+
+private fun visibleDestinations(destinations: List<TopLevelDestination>): Flow<Set<TopLevelDestination>> =
+    if (destinations.isEmpty()) {
+        flowOf(emptySet())
+    } else {
+        combine(destinations.map { destination -> destination.isVisible.map { destination to it } }) { answers ->
+            answers.filter { it.second }.map { it.first }.toSet()
+        }
+    }

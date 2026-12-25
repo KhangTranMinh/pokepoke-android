@@ -14,6 +14,8 @@ import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
 import com.khangtm.pokepoke.ui.translation.R
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 data object HomeKey : NavKey
 data object FavouriteKey : NavKey
@@ -31,6 +33,7 @@ class TestDestination(
     @StringRes override val label: Int,
     override val icon: ImageVector,
     override val selectedIcon: ImageVector,
+    override val isVisible: Flow<Boolean> = flowOf(true),
 ) : TopLevelDestination
 
 val testDestinations: Set<TopLevelDestination> = setOf(
@@ -40,11 +43,27 @@ val testDestinations: Set<TopLevelDestination> = setOf(
     TestDestination(FavouriteKey, 1, R.string.favourite_tab, PokeIcons.Favourite, PokeIcons.FavouriteSelected),
 )
 
+data object ExploreKey : NavKey
+
+/** The four tabs of the app; [exploreVisible] plays the flags behind the Explore cards. */
+fun destinationsWithExplore(exploreVisible: Flow<Boolean> = flowOf(true)): Set<TopLevelDestination> = setOf(
+    TestDestination(HomeKey, 0, R.string.home_tab, PokeIcons.Home, PokeIcons.HomeSelected),
+    TestDestination(
+        ExploreKey, 1, R.string.explore_tab, PokeIcons.Explore, PokeIcons.ExploreSelected, exploreVisible,
+    ),
+    TestDestination(FavouriteKey, 2, R.string.favourite_tab, PokeIcons.Favourite, PokeIcons.FavouriteSelected),
+    TestDestination(ProfileKey, 3, R.string.profile_tab, PokeIcons.Profile, PokeIcons.ProfileSelected),
+)
+
 const val CONTENT_TEXT = "content"
 
 @Composable
-fun ShellWithContent(navigator: Navigator, modifier: Modifier = Modifier) {
-    MainShell(navigator, testDestinations, modifier = modifier) {
+fun ShellWithContent(
+    navigator: Navigator,
+    modifier: Modifier = Modifier,
+    destinations: Set<TopLevelDestination> = testDestinations,
+) {
+    MainShell(navigator, destinations, modifier = modifier) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(CONTENT_TEXT) }
     }
 }

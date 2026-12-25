@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /** Key that needs a signed-in user. The auth interceptor (`:feature:auth`) handles it. */
 interface RequiresAuth
@@ -58,4 +60,10 @@ interface TopLevelDestination {
     val label: Int
     val icon: ImageVector
     val selectedIcon: ImageVector
+
+    /**
+     * False hides the tab. Must emit at once: the shell draws no tab before every destination has answered. Standing on
+     * a tab that hides goes to the first visible one.
+     */
+    val isVisible: Flow<Boolean> get() = flowOf(true)
 }

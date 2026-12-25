@@ -65,6 +65,7 @@ fun MainShell(
 )
 ```
 
+- Tab hiện có (T40a): Home (0), Explore (1), Favourite (2), Me (3). Chỉ hiện destination có `isVisible = true`; chưa destination nào trả lời xong thì chưa vẽ tab nào (lúc đó splash còn giữ), nên tab không xê dịch khi mở app. Đang **đứng ở gốc** một tab bị ẩn (back stack một key) → `ResetTo` tab hiện đầu tiên (Home); có màn đè lên trên thì đợi tới khi Back về.
 - `NavigationSuiteScaffold`: item từ `destinations.sortedBy { it.order }`; label `stringResource(label)`; icon `selectedIcon` khi chọn.
 - Tab được chọn = destination có `key == navigator.backStack.firstOrNull()`.
 - Click tab: `navigator.execute(ResetTo(listOf(dest.key)))` (click lại tab đang chọn cũng reset về gốc tab).
@@ -433,6 +434,22 @@ sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
 ## 7c. Màn thử CMP (`:feature:crossplatform`, T39)
 
 `CrossPlatformDemoNavKey` (`FullScreen`), mở bằng `debug/cross-platform` (chip trong Deeplink tester). Cả màn là `RewardsPage` của thư viện: chữ, theme và danh sách 200 dòng là của trang (C01), app chỉ truyền ngôn ngữ app (`en` / `vi`), sáng / tối theo hệ thống, `themeId = null`, `startPath = "rewards"`. Back của hệ thống và nút đóng của trang đều về màn dưới. Không dùng string của `:ui:translation`.
+
+## 7d. Explore (`:feature:explore:impl`, T40a)
+
+Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); **chưa feature nào đóng góp nên bản hiện tại không có tab này**.
+
+| State (`ExploreUiState`) | Hiển thị |
+|---|---|
+| `cards = null` | `LoadingState` (đang đọc cờ) |
+| `cards` rỗng | `EmptyState` `explore_empty` (chỉ thoáng qua: shell ẩn tab và về Home) |
+| có thẻ | `LazyVerticalGrid` (cột tối thiểu 320 dp: điện thoại một cột, máy gập / tablet hai cột; rộng tối đa 900 dp) |
+
+- Thanh trên: `explore_title`.
+- Thẻ: hình minh họa (vector tô theo theme, không có mô tả), tên, giới thiệu, nút, và `explore_login_required` khi chưa đăng nhập. **Cả thẻ là một nút** (TalkBack đọc một lần); phần trông như nút chỉ để nhìn.
+- Bấm thẻ → `Push(target)`; đăng nhập do auth interceptor lo.
+
+Screenshot: `explore_cards` (+ `_vi_narrow`, `_wide`), `explore_loading`, `explore_empty`, `main_shell_four_tabs_{narrow,narrow_vi,wide_vi}` (light / dark), bằng thẻ giả.
 
 ## 8. Debugtool (`:debugtool`)
 

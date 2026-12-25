@@ -8,6 +8,7 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
+import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
@@ -49,6 +50,7 @@ class ScreenNamesTest {
             LoginNavKey(pending = null) to ScreenView("login"),
             HomeNavKey to ScreenView("home"),
             DetailsNavKey(25) to ScreenView("details", 25),
+            ExploreNavKey to ScreenView("explore"),
             FavouriteNavKey to ScreenView("favourite"),
             ProfileNavKey to ScreenView("profile"),
             SessionsNavKey to ScreenView("sessions"),

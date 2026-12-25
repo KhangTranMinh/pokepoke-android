@@ -65,6 +65,8 @@ include(
     ":feature:home:impl",
     ":feature:details:api",
     ":feature:details:impl",
+    ":feature:explore:api",
+    ":feature:explore:impl",
     ":feature:favourite:api",
     ":feature:favourite:impl",
     ":feature:profile:api",

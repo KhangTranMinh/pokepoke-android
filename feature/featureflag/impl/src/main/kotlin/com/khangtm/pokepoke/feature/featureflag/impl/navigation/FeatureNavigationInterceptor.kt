@@ -7,7 +7,7 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.NavigationInterceptor
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureGated
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.CheckFeatureAccessUseCase
-import com.khangtm.pokepoke.feature.featureflag.impl.domain.ReportFeaturePausedUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.ReportFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import javax.inject.Inject
 
