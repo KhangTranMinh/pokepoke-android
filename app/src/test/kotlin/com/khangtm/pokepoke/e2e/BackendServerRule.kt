@@ -44,6 +44,17 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var requireUpdate: Boolean = false
 
+    /** The flags of `GET v1/features`; null = 404, like a server without the endpoint (every feature stays off). */
+    @Volatile
+    var features: Map<String, Boolean>? = null
+
+    /** Features whose API answers `403 feature_disabled` (only `v1/quizzes/...` has one here). */
+    @Volatile
+    var disabledApi: String? = null
+
+    /** `X-Installation-Id` of every request. */
+    val installationIds: MutableList<String?> = CopyOnWriteArrayList()
+
     /** `X-App-Platform X-App-Version` of every request. */
     val appHeaders: MutableList<String> = CopyOnWriteArrayList()
 
@@ -51,6 +62,9 @@ class BackendServerRule : ExternalResource() {
         expireAccessTokenOnce = false
         minVersion = null
         requireUpdate = false
+        features = null
+        disabledApi = null
+        installationIds.clear()
         appHeaders.clear()
         requests.clear()
         calls.clear()
@@ -59,6 +73,7 @@ class BackendServerRule : ExternalResource() {
             dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     appHeaders += "${request.headers["X-App-Platform"]} ${request.headers["X-App-Version"]}"
+                    installationIds += request.headers["X-Installation-Id"]
                     val response = respond(request)
                     requests += request.target
                     calls += "${request.method} ${request.target}"
@@ -82,6 +97,16 @@ class BackendServerRule : ExternalResource() {
             val min = minVersion ?: return MockResponse.Builder().code(404).body("{}").build()
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body("""{"platform":"android","minVersion":"$min","latestVersion":null,"updateUrl":null}""").build()
+        }
+        if (path == "/v1/features") {
+            val flags = features ?: return MockResponse.Builder().code(404).body("{}").build()
+            val body = flags.entries.joinToString(",", """{"features":{""", "}}") { """"${it.key}":${it.value}""" }
+            return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
+        }
+        val disabled = disabledApi
+        if (disabled != null && path.startsWith("/v1/quizzes/")) {
+            return MockResponse.Builder().code(403).addHeader("Content-Type", "application/json")
+                .body("""{"error":{"code":"feature_disabled","message":"x","requestId":"r","feature":"$disabled"}}""").build()
         }
         if (requireUpdate && path.startsWith("/v1/pokemon")) {
             return MockResponse.Builder().code(426).addHeader("Content-Type", "application/json")

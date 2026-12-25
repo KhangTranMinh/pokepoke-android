@@ -50,4 +50,14 @@
     <string name="debugtool_deeplink_notification_denied">Notification permission is needed to send a notification</string>
     <string name="debugtool_notification_channel">Debug tool</string>
     <string name="debugtool_notification_title">Debug deeplink</string>
+
+    <string name="debugtool_home_flags">Feature flags</string>
+    <string name="debugtool_flags_help">A forced value wins over the server value on this device only. The server still refuses a feature that is off for you.</string>
+    <string name="debugtool_flags_empty">No flags yet: the app has not loaded them. Open the app while the server (or the Mock API) answers v1/features.</string>
+    <string name="debugtool_flags_server_on">Server: on</string>
+    <string name="debugtool_flags_server_off">Server: off</string>
+    <string name="debugtool_flags_server_none">Server: not loaded</string>
+    <string name="debugtool_flags_use_server">Server</string>
+    <string name="debugtool_flags_force_on">On</string>
+    <string name="debugtool_flags_force_off">Off</string>
 </resources>

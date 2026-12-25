@@ -31,6 +31,7 @@ internal fun DebugHomeScreen(
             HomeEntry(R.string.debugtool_home_secure_storage, PokeIcons.Lock) { onOpen(DebugScreen.SecureStorageList) }
             HomeEntry(R.string.debugtool_home_deeplink, PokeIcons.Forward) { onOpen(DebugScreen.DeeplinkTester) }
             HomeEntry(R.string.debugtool_home_mock, PokeIcons.Info) { onOpen(DebugScreen.MockApi) }
+            HomeEntry(R.string.debugtool_home_flags, PokeIcons.Info) { onOpen(DebugScreen.FeatureFlags) }
             HomeEntry(R.string.debugtool_home_crash_test, PokeIcons.Info, onCrashTest)
             Text(
                 stringResource(R.string.debugtool_app_version, versionName, versionCode),

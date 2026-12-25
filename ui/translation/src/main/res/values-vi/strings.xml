@@ -162,4 +162,7 @@
     <string name="app_update_button">Cập nhật</string>
     <string name="app_update_available">Đã có phiên bản mới.</string>
     <string name="app_update_dismiss">Bỏ qua</string>
+
+    <!-- featureflag_ (backend api.md §13) -->
+    <string name="featureflag_paused">Tính năng tạm dừng.</string>
 </resources>
