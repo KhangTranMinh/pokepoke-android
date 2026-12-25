@@ -54,6 +54,13 @@ internal fun MockApiScreen(
                 Switch(checked = state.enabled, onCheckedChange = null)
             }
             HorizontalDivider()
+            if (state.routes.isEmpty()) {
+                Text(
+                    stringResource(R.string.debugtool_mock_empty),
+                    modifier = Modifier.padding(PokeSpacing.lg),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             state.routes.forEach { route ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = PokeSpacing.lg, vertical = PokeSpacing.sm)) {
                     Text(route.id, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace)

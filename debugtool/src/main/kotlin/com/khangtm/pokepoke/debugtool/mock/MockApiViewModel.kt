@@ -27,10 +27,13 @@ internal fun MockConfig.toUiState(routes: List<MockRoute> = MOCK_ROUTES) = MockA
 )
 
 @HiltViewModel
-internal class MockApiViewModel @Inject constructor(private val settings: MockSettings) : ViewModel() {
+internal class MockApiViewModel(private val settings: MockSettings, routes: List<MockRoute>) : ViewModel() {
+
+    @Inject
+    constructor(settings: MockSettings) : this(settings, MOCK_ROUTES)
 
     val uiState: StateFlow<MockApiUiState> = settings.config
-        .map { it.toUiState() }
+        .map { it.toUiState(routes) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), MockApiUiState())
 
     fun onAction(action: MockApiUiAction) {

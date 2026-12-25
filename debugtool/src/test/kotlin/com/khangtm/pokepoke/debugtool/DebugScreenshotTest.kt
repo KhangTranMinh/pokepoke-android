@@ -166,3 +166,8 @@ class DebugScreenshot9Test : DebugScreenshotBase() {
         FeatureFlagsScreen(FeatureFlagsUiState(), onAction = {}, onBack = {})
     }
 }
+
+class DebugScreenshot10Test : DebugScreenshotBase() {
+    @Test
+    fun mockApiEmpty() = capture("debug_mock_empty") { MockApiScreen(DebugSamples.mockEmpty, onAction = {}, onBack = {}) }
+}

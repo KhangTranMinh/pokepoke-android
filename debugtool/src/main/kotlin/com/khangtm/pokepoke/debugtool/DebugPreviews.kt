@@ -13,6 +13,8 @@ import com.khangtm.pokepoke.debugtool.mock.MockApiScreen
 import com.khangtm.pokepoke.debugtool.featureflag.FeatureFlagsUiState
 import com.khangtm.pokepoke.debugtool.featureflag.FlagState
 import com.khangtm.pokepoke.debugtool.mock.MockConfig
+import com.khangtm.pokepoke.debugtool.mock.MockRoute
+import com.khangtm.pokepoke.debugtool.mock.MockScenario
 import com.khangtm.pokepoke.debugtool.mock.toUiState
 import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogEntry
@@ -72,8 +74,15 @@ internal object DebugSamples {
             FlagState("quiz", server = true, forced = false),
         ),
     )
-    val mockOff = MockConfig().toUiState()
-    val mockOn = MockConfig(enabled = true, scenarios = mapOf("POST v1/events" to "feature_disabled")).toUiState()
+    /** Made up: the real list (`MOCK_ROUTES`) is empty between phases. */
+    private val mockRoutes = listOf(
+        MockRoute("GET", "v1/examples", listOf(MockScenario("ok", ""), MockScenario("empty", ""))),
+        MockRoute("POST", "v1/examples/{id}", listOf(MockScenario("ok", ""), MockScenario("server_error", "", 500))),
+    )
+    val mockOff = MockConfig().toUiState(mockRoutes)
+    val mockOn = MockConfig(enabled = true, scenarios = mapOf("POST v1/examples/{id}" to "server_error"))
+        .toUiState(mockRoutes)
+    val mockEmpty = MockConfig(enabled = true).toUiState(emptyList())
 
     val tables = DebugLoad.Loaded(listOf(TableInfo("favourite", 3), TableInfo("pokemon", 151)))
 

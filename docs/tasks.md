@@ -386,7 +386,7 @@
 
 ## Phase 3 — Quiz, credit, chatbot, kho quà, thanh toán, CRM
 
-Đọc trước mọi task: [design/phase3.md](design/phase3.md) và mục api.md ghi trong task (`../pokepoke-backend/docs/api.md`). Chạy song song với backend (B25 → B43): **không chờ backend**, làm với mock (phase3.md §1), mỗi đợt có một task ghép ở cuối. Task ghép chỉ bắt đầu khi task backend ghi trong ngoặc đã chạy trên dev; đang chờ thì làm tiếp task của đợt sau, nhưng không đi trước backend quá một đợt.
+Đọc trước mọi task: [design/phase3.md](design/phase3.md) và mục api.md ghi trong task (`../pokepoke-backend/docs/api.md`). Chạy song song với backend (B25 → B43): **không chờ backend**. API đã có trên dev thì viết thẳng theo api.md, test bằng `MockWebServer`; chỉ API chưa có mới mock trong debug tool (phase3.md §1). Mỗi đợt có một task ghép ở cuối, chỉ bắt đầu khi task backend ghi trong ngoặc đã chạy trên dev; đang chờ thì làm tiếp task của đợt sau, nhưng không đi trước backend quá một đợt.
 
 DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + vi; mỗi màn có ảnh Roborazzi sáng / tối; cờ tắt thì app như trước phase này (ảnh cũ không đổi, trừ khi task nói khác); cập nhật `contracts.md`, `deeplinks.md` cho phần vừa làm; `prodRelease` không chứa mock.
 
@@ -402,7 +402,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Test: phiên mới sau 30 phút và sau đăng xuất; sự kiện của user cũ không gửi kèm Bearer của user mới; hàng đầy; mất mạng rồi có lại; `400` xóa, `401` / `5xx` giữ; tắt công tắc xóa hàng chờ và bỏ header; xoay màn hình không tạo sự kiện thừa; migration test cho `analytics.db` có schema xuất ra.
 - [x] **T39 — Nhúng thử màn CMP.** *(Cần C01 của `pokepoke-crossplatform`; repo do user tạo. Chưa có thì bỏ qua, làm T40 trước; phải xong trước T46.)* Đọc phase3.md §6. Module `:feature:crossplatform`.
   Test: token hết hạn giữa chừng → app tự refresh, màn CMP nhận kết quả bình thường; đóng màn thì request bị hủy; đường dẫn ngoài danh sách bị từ chối. Ghi `decisions.md`: APK tăng bao nhiêu, thời gian mở lần đầu, xung đột version Compose.
-- [ ] **T40 — Ghép đợt 0.** *(Cần B25–B27 trên dev.)* Xóa mock đợt 0, sửa chỗ lệch, kiểm theo "Nghiệm thu đợt 0" bên dưới.
+- [x] **T40 — Ghép đợt 0.** *(Cần B25–B27 trên dev.)* Xóa mock đợt 0, sửa chỗ lệch, kiểm theo "Nghiệm thu đợt 0" bên dưới.
+  Đã làm: xóa mock, đối chiếu code với api.md §13–§15 và câu trả lời ẩn danh của dev, test giải mã ví dụ của api.md. **Chạy nghiệm thu là việc của user** (cần tài khoản và `/admin` của họ), chưa chạy.
 
 **Nghiệm thu đợt 0** (user bật cờ ở `/admin/features` của dev): (1) tắt `credit_balance`, mở lại app → dòng credit biến mất, bật lại → hiện. (2) Tỉ lệ 0% + bật riêng tài khoản của bạn → chỉ tài khoản đó thấy. (3) Tài khoản cũ có 20 credit, đúng một dòng "Tặng lần đầu". (4) Cộng 50 ở `/admin/credit` → app hiện 70 và có dòng mới. (5) Mở app, đăng nhập, xem 3 Pokémon → `/admin/events` đủ và đúng thứ tự. (6) Chế độ máy bay, xem vài màn, tắt → gửi bù, không trùng. (7) Tắt chia sẻ dữ liệu → không có sự kiện mới từ app. (8) Màn CMP mở, gọi API, đóng được (sau T39).
 
@@ -410,23 +411,23 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 - [ ] **T40a — Tab Explore.** Đọc phase3.md §6a; screens.md §1.2; api.md §22. Module `:feature:explore`, `TopLevelDestination.isVisible`, đổi thứ tự tab, deeplink `explore`, tên màn `explore`. Lúc này chưa có màn nào để mở nên tab còn ẩn; test dùng thẻ giả.
   Test: chưa đăng nhập vẫn xem được, không gọi API; bấm thẻ khi chưa đăng nhập → Login → vào thẳng màn đích; bỏ đăng nhập → về Explore; ẩn thẻ / ẩn tab theo cờ; đang ở Explore mà tab bị ẩn → Home; 4 tab ở máy hẹp và máy gập. Mọi cờ tắt thì vẫn 3 tab như cũ.
-- [ ] **T41 — Màn quiz (mock).** Đọc phase3.md §7; api.md §16. Module `:feature:quiz`, thẻ trong tab Explore, deeplink `quiz`, mock đủ kịch bản (`correct`, `wrong_retry`, `wrong`, `daily_limit`, `no_quiz`). Làm luôn phần thử lại: server trả 0 lượt cho tới đợt 4.
+- [ ] **T41 — Màn quiz.** Đọc phase3.md §1, §7; api.md §16. Module `:feature:quiz`, thẻ trong tab Explore, deeplink `quiz`, đủ kết quả (`correct`, `wrong_retry`, `wrong`, `daily_limit`, `no_quiz`), test bằng `MockWebServer`. Làm luôn phần thử lại: server trả 0 lượt cho tới đợt 4.
   Test: đủ trạng thái; bấm nhanh hai nút chỉ gửi một; lỗi mạng gửi lại cùng lựa chọn; hết 10 câu tải tiếp; đếm ngược về 0 thì tải lại; số dư cập nhật.
-- [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
+- [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
 
 ## Giai đoạn 14 — Đợt 2: chatbot
 
-- [ ] **T43 — Khung chat + nút nổi (mock).** Đọc phase3.md §8; api.md §17.1, §17.2. `ShellOverlay`, `:feature:chat`, bubble `text` và `Unknown`, gợi ý, nút hành động, hết credit, gửi lại, deeplink `chat`.
+- [ ] **T43 — Khung chat + nút nổi.** Đọc phase3.md §1, §8; api.md §17.1, §17.2. `ShellOverlay`, `:feature:chat`, bubble `text` và `Unknown`, gợi ý, nút hành động, hết credit, gửi lại, deeplink `chat`; test bằng `MockWebServer`.
   Test: nút nổi ẩn / hiện đúng chỗ; đăng nhập xong vào thẳng chat; thử lại giữ `messageId`; `context` được gửi tiếp; bubble lạ hiện `fallbackText`; quá 200 ký tự không gửi được.
-- [ ] **T44 — Đủ 7 loại bubble + hiệu ứng gõ.** Đọc api.md §17.3. Mock mỗi loại một câu.
+- [ ] **T44 — Đủ 7 loại bubble + hiệu ứng gõ.** Đọc api.md §17.3. Mỗi loại một JSON mẫu trong test resources.
   Test: giải mã từng loại từ JSON của api.md; bấm thẻ mở Details rồi Back vẫn còn hội thoại; giảm chuyển động thì không có hiệu ứng; ảnh Roborazzi từng bubble ở máy hẹp và máy gập.
-- [ ] **T45 — Ghép chatbot.** *(Cần B30, B31.)* Một câu gõ ở `/admin/chat` và trong app trả cùng loại kết quả; gửi lại khi mất mạng chỉ trừ 1 credit.
+- [ ] **T45 — Ghép chatbot.** *(Cần B30, B31.)* Chỉ kiểm với API thật: một câu gõ ở `/admin/chat` và trong app trả cùng loại kết quả; gửi lại khi mất mạng chỉ trừ 1 credit.
 
 ## Giai đoạn 15 — Đợt 3: kho quà
 
-- [ ] **T46 — Kho quà trong app (mock).** *(Cần T39, C02, C03.)* Đọc phase3.md §6; api.md §18. Thẻ trong tab Explore, deeplink `rewards`, `rewards/cart`, callback credit và nạp credit, ghi `screen_viewed`.
+- [ ] **T46 — Kho quà trong app.** *(Cần T39, C02, C03.)* Đọc phase3.md §1, §6; api.md §18. Thẻ trong tab Explore, deeplink `rewards`, `rewards/cart`, callback credit và nạp credit, ghi `screen_viewed`; test bằng `MockWebServer`.
   Test: mở đúng trang đầu; đổi quà xong số dư trong Me đổi; mất phiên khi đang ở trang; nút nạp ẩn khi cờ tắt.
-- [ ] **T47 — Ghép kho quà.** *(Cần B32, B33.)* Hai máy cùng checkout món cuối: một máy thành công, máy kia báo hết và không mất credit.
+- [ ] **T47 — Ghép kho quà.** *(Cần B32, B33.)* Chỉ kiểm với API thật: hai máy cùng checkout món cuối, một máy thành công, máy kia báo hết và không mất credit.
 - [ ] **T48 — Bộ sưu tập Flutter (đợt 3b).** *(Cần F01, B33.)* Nhúng qua cùng `HostApi`, thẻ trong tab Explore, cờ `collection`. Ghi `decisions.md`: so CMP và Flutter về dung lượng, thời gian mở, công sức cầu nối.
 
 ## Giai đoạn 16 — Đợt 4: thanh toán và gói

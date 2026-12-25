@@ -4,22 +4,23 @@
 >
 > Khi làm xong một module, chép chữ ký cuối cùng vào `contracts.md` (và route vào `deeplinks.md`), sửa mục tương ứng ở đây thành một dòng trỏ sang.
 
-## 1. Mock trước, ghép sau
+## 1. Viết thẳng theo hợp đồng; mock chỉ khi API chưa có trên dev
 
-Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp nên khi ghép không phải sửa feature.
+Feature **luôn** gọi Retrofit thật. Từ T40 backend đi trước app (quiz, chatbot, kho quà đã chạy trên dev), nên:
+
+- **T41, T43, T44, T46 viết thẳng theo api.md**, test bằng `MockWebServer`, **không** thêm route mock vào debug tool. Task ghép T42, T45, T47 chỉ còn kiểm với API thật.
+- Ví dụ JSON của api.md chép vào `src/test/resources/backend_*.json` của **module có DTO** (đã làm cho §13–§15), không để trong debug tool; api.md đổi thì chép lại.
+- **Mock của debug tool chỉ dùng cho API chưa có trên dev.** Khi đó task thêm route vào `MOCK_ROUTES` (`MockRoutes.kt`, `:debugtool`) cùng JSON trong `debugtool/src/main/assets/mock/`, và task ghép xóa cả route lẫn asset. Không để lại mock của đợt đã ghép.
+
+Khung mock (T36a; chữ ký: contracts.md §2.1, màn: screens.md §8) giữ nguyên, hiện **không có route nào** (mock đợt 0 xóa ở T40):
 
 | Phần | Ở đâu | Nội dung |
 |---|---|---|
-| `@NetworkMocks Set<Interceptor>` | `:core:network` | Qualifier mới + `@Multibinds`. Thêm **sau** `@NetworkObservers`, nên header, Bearer và network log vẫn chạy như thật. Prod: set rỗng |
-| `MockBackendInterceptor` | `:debugtool` (`@IntoSet @NetworkMocks`) | Khớp method + mẫu đường dẫn → trả JSON trong `debugtool/src/main/assets/mock/`, trễ 400 ms. Không khớp hoặc mock tắt → `proceed` |
-| Màn "Mock API" | `:debugtool` | Công tắc chung (**mặc định tắt**, lưu store `debug_mock`) và kịch bản cho từng route: vd. checkout `ok` / `reward_out_of_stock` / `insufficient_credit` |
+| `@NetworkMocks Set<Interceptor>` | `:core:network` | Qualifier + `@Multibinds`. Thêm **sau** `@NetworkObservers`, nên header, Bearer và network log vẫn chạy như thật. Prod: set rỗng |
+| `MockBackendInterceptor` | `:debugtool` (`@IntoSet @NetworkMocks`) | Khớp method + mẫu đường dẫn → trả JSON trong `assets/mock/`, trễ 400 ms, header `X-Mock: 1` (network log hiện `MOCK`). Không khớp hoặc mock tắt → `proceed` |
+| Màn "Mock API" | `:debugtool` | Công tắc chung (**mặc định tắt**, lưu store `debug_mock`) và kịch bản cho từng route |
 
-- Route khai báo trong một danh sách `MockRoute(method, pathPattern, scenarios)`. Mock không có trạng thái; muốn thấy số dư đổi thì chọn kịch bản khác.
-- Bật công tắc thì `GET v1/features` cũng là mock, mọi cờ bật.
-- JSON trong unit test (`src/test/resources/backend_*.json`) và trong `assets/mock/` chép từ api.md.
-- Request có mock được đánh dấu `MOCK` ở network log (header response `X-Mock: 1`).
-- **Task ghép** xóa route + asset của đợt đó, kiểm trên dev với API thật. Không để lại mock của đợt đã ghép.
-- Đã làm ở T36a; chữ ký: contracts.md §2.1, route và kịch bản hiện có: screens.md §8. Thêm route ở `MockRoutes.kt` (`:debugtool`).
+Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng thái. Lựa chọn đã lưu của route không còn thì bỏ qua: máy từng bật mock không còn câu trả lời giả nào.
 
 ## 2. Module mới
 
@@ -66,7 +67,7 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 
 Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, màn thử: screens.md §7c, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
 
-Còn lại cho T46 / T48: `RewardsNavKey(startPath)` và `CollectionNavKey` (đều `RequiresAuth`, `FeatureGated`, `FullScreen`), dùng lại cầu nối `HostApi` và cách đóng trang khi mất phiên; thêm mock §18; nút nạp (`onOpenTopup`) mở `StoreNavKey`; ghi `screen_viewed` từ callback (tên màn của key không được trùng với tên trang báo lên, để một màn không ghi hai lần).
+Còn lại cho T46 / T48: `RewardsNavKey(startPath)` và `CollectionNavKey` (đều `RequiresAuth`, `FeatureGated`, `FullScreen`), dùng lại cầu nối `HostApi` và cách đóng trang khi mất phiên; nút nạp (`onOpenTopup`) mở `StoreNavKey`; ghi `screen_viewed` từ callback (tên màn của key không được trùng với tên trang báo lên, để một màn không ghi hai lần).
 
 ## 6a. Tab Explore và bản đồ điều hướng (T40a)
 

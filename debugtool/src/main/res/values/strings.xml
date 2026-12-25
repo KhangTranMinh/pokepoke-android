@@ -19,6 +19,7 @@
 
     <string name="debugtool_mock_switch">Use mock API</string>
     <string name="debugtool_mock_switch_help">Answers the routes below on the device. Every other request still goes to the server.</string>
+    <string name="debugtool_mock_empty">No mocked routes: every request goes to the server.</string>
 
     <string name="debugtool_network_mock">MOCK</string>
     <string name="debugtool_network_filter">Filter by URL</string>
@@ -53,7 +54,7 @@
 
     <string name="debugtool_home_flags">Feature flags</string>
     <string name="debugtool_flags_help">A forced value wins over the server value on this device only. The server still refuses a feature that is off for you.</string>
-    <string name="debugtool_flags_empty">No flags yet: the app has not loaded them. Open the app while the server (or the Mock API) answers v1/features.</string>
+    <string name="debugtool_flags_empty">No flags yet: the app has not loaded them. Open the app while the server answers v1/features.</string>
     <string name="debugtool_flags_server_on">Server: on</string>
     <string name="debugtool_flags_server_off">Server: off</string>
     <string name="debugtool_flags_server_none">Server: not loaded</string>

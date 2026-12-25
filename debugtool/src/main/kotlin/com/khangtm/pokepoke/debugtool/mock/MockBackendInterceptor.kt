@@ -18,24 +18,30 @@ import okhttp3.ResponseBody.Companion.toResponseBody
  * [MOCK_HEADER]. Every other request, and every request while the switch is off, goes to the network.
  */
 internal class MockBackendInterceptor(
-    private val context: Context,
     private val settings: MockSettings,
     private val delayMillis: Long,
+    private val routes: List<MockRoute>,
+    private val readAsset: (String) -> ByteArray,
 ) : Interceptor {
 
     @Inject
-    constructor(@ApplicationContext context: Context, settings: MockSettings) : this(context, settings, DELAY_MILLIS)
+    constructor(@ApplicationContext context: Context, settings: MockSettings) : this(
+        settings,
+        DELAY_MILLIS,
+        MOCK_ROUTES,
+        { asset -> context.assets.open("$ASSET_FOLDER/$asset").use { it.readBytes() } },
+    )
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val path = request.url.pathSegments
-        val route = MOCK_ROUTES.firstOrNull { it.matches(request.method, path) } ?: return chain.proceed(request)
+        val route = routes.firstOrNull { it.matches(request.method, path) } ?: return chain.proceed(request)
         // OkHttp calls interceptors on a thread that may block. Settings that cannot be read count as "off".
         val config = runBlocking { settings.config.catch { emit(MockConfig()) }.first() }
         if (!config.enabled) return chain.proceed(request)
 
         val scenario = route.scenario(config.scenarios[route.id])
-        val body = context.assets.open("$ASSET_FOLDER/${scenario.asset}").use { it.readBytes() }
+        val body = readAsset(scenario.asset)
         Thread.sleep(delayMillis)
         if (chain.call().isCanceled()) throw IOException("Canceled")
         return Response.Builder()
