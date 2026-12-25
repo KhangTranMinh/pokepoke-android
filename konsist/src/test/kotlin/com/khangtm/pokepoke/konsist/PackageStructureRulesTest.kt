@@ -35,7 +35,9 @@ class PackageStructureRulesTest {
 
     @Test
     fun `rule 14 - every file is in the folder of its kind`() {
-        val violations = files.flatMap { file -> violations(file).map { "${file.path}: $it" } }
+        val violations = files.flatMap { file -> violations(file).map { "${file.path}: $it" } } +
+            files.groupBy { it.path.substringBefore("/src/") }
+                .flatMap { (module, files) -> screenFolderViolations(files).map { "$module: $it" } }
         if (violations.isNotEmpty()) {
             fail("layers.md §5 rule 14: package structure\n" + violations.joinToString("\n") { "  - $it" })
         }
@@ -53,8 +55,10 @@ class PackageStructureRulesTest {
             feature("data/local", "Row", annotations = listOf("Entity")),
             feature("domain/model", "Quiz", Kind.MODEL),
             feature("domain", "UsageRecorder"),
+            feature("presentation", "LoginViewModel"),
+            feature("presentation", "LoginScreen", Kind.NONE),
+            feature("presentation/components", "Logo", Kind.NONE),
             feature("presentation/login", "LoginViewModel"),
-            feature("presentation/login", "LoginScreen", Kind.NONE),
             feature("presentation/login/components", "Logo", Kind.NONE),
             feature("navigation", "AuthInterceptor"),
             business("domain", "pokemon/usecase", "SearchPokemonUseCase", Kind.INTERFACE),
@@ -78,7 +82,7 @@ class PackageStructureRulesTest {
             feature("domain", "Quiz", Kind.MODEL),
             feature("domain/repository", "Refresh", Kind.MODEL),
             feature("domain/helpers", "Helper"),
-            feature("presentation", "LoginViewModel"),
+            feature("presentation/components", "LoginUiState", Kind.MODEL),
             feature("presentation/login/components", "LoginUiState", Kind.MODEL),
             feature("navigation", "LoginScreen", Kind.NONE),
             feature("presentation/login/widgets", "Logo", Kind.NONE),
@@ -96,12 +100,40 @@ class PackageStructureRulesTest {
         assertEquals(listOf("folder does not match package ${file.packageName}"), violations(moved))
     }
 
+    @Test
+    fun `rule 14 - screen folders only in a feature with several screens`() {
+        val root = feature("presentation", "LoginScreen", Kind.NONE)
+        val rootComponent = feature("presentation/components", "Logo", Kind.NONE)
+        val login = feature("presentation/login", "LoginScreen", Kind.NONE)
+        val loginComponent = feature("presentation/login/components", "Logo", Kind.NONE)
+        val signUp = feature("presentation/signup", "SignUpScreen", Kind.NONE)
+
+        assertEquals(emptyList<String>(), screenFolderViolations(listOf(root, rootComponent)))
+        assertEquals(emptyList<String>(), screenFolderViolations(listOf(login, loginComponent, signUp, rootComponent)))
+        assertEquals(1, screenFolderViolations(listOf(login, loginComponent)).size)
+        assertEquals(1, screenFolderViolations(listOf(root, login, signUp)).size)
+    }
+
     private enum class Kind { CLASS, INTERFACE, MODEL, NONE }
 
     private data class Declaration(val name: String, val isInterface: Boolean, val isModel: Boolean, val annotations: List<String>)
 
     /** [path] is relative to the repo, [name] has no `.kt`. */
     private data class SourceFile(val path: String, val name: String, val packageName: String, val declarations: List<Declaration>)
+
+    /** One screen: its files are directly in `presentation/`. Several: one folder each, only shared `components/` beside them. */
+    private fun screenFolderViolations(module: List<SourceFile>): List<String> {
+        val folders = module.mapNotNull { file ->
+            val rest = PACKAGE.matchEntire(file.packageName)?.groups?.get("rest")?.value.orEmpty().split('.')
+            if (rest.first() == "presentation") rest.getOrNull(1).orEmpty() else null
+        }.toSet()
+        val screens = folders - setOf("", COMPONENTS)
+        return when {
+            screens.size == 1 -> listOf("only one screen: put presentation/${screens.single()} directly in presentation")
+            screens.isNotEmpty() && "" in folders -> listOf("several screens: files directly in presentation belong in a screen folder")
+            else -> emptyList()
+        }
+    }
 
     private fun violations(file: SourceFile): List<String> = buildList {
         if (!file.path.endsWith("/" + file.packageName.replace('.', '/') + "/" + file.name + ".kt")) {
@@ -125,14 +157,16 @@ class PackageStructureRulesTest {
         when (layer) {
             "domain" -> if (folder !in DOMAIN_FOLDERS) add("unknown folder $location")
             "data" -> if (folder !in DATA_FOLDERS) add("must be in data/remote, data/local or data/repository, not $location")
-            "presentation" -> if (!SCREEN_FOLDER.matches(folder)) add("must be in presentation/<screen>[/components], not $location")
+            "presentation" -> if (!SCREEN_FOLDER.matches(folder)) add("must be in presentation[/<screen>][/components], not $location")
             else -> if (layer !in PLATFORM) add("unknown folder $location")
         }
         fun require(expected: String, what: String) {
             if (location != expected) add("$what belongs in $expected, not $location")
         }
         fun requireScreen(what: String) {
-            if (layer != "presentation" || folders.size != 1) add("$what belongs in presentation/<screen>, not $location")
+            if (layer != "presentation" || folders.size > 1 || folder == COMPONENTS) {
+                add("$what belongs in presentation[/<screen>], not $location")
+            }
         }
         file.declarations.forEach { declaration ->
             val name = declaration.name
@@ -211,7 +245,8 @@ class PackageStructureRulesTest {
         val DOMAIN_FOLDERS = setOf("", "model", "usecase", "repository")
         val MODEL_FOLDERS = setOf("model", "usecase")
         val DATA_FOLDERS = setOf("remote", "local", "repository")
-        val SCREEN_FOLDER = Regex("""[a-z]+(/components)?""")
+        const val COMPONENTS = "components"
+        val SCREEN_FOLDER = Regex("""([a-z]+(/components)?)?""")
 
         /** Folders of a feature that are not a layer. A new one is added here and to layers.md §1.3. */
         val PLATFORM = setOf(
