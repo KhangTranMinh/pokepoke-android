@@ -986,16 +986,34 @@ data class ExploreCard(
 | `navigation/` | `ExploreTopLevelDestination` (order 1, `isVisible` = còn thẻ); `ExploreNavigationInterceptor` (priority 160): request có key **cuối** là `ExploreNavKey` mà không còn thẻ → `ResetTo([HomeNavKey])` + thông báo tạm dừng; deeplink `explore`; tên màn `explore` |
 | `presentation/explore/` | Màn Explore (screens.md §7d). Không gọi API. Bấm thẻ → `Push(target)`; đang mở thì bỏ qua lần bấm sau |
 
+## 12i. `:feature:quiz` — màn quiz (T41)
+
+Backend `docs/api.md` §16.
+
+```kotlin
+package com.khangtm.pokepoke.feature.quiz.api
+data object QuizNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ QUIZ
+```
+
+`:feature:quiz:impl` (chỉ `:app` phụ thuộc):
+
+| Phần | Nội dung |
+|---|---|
+| `data/` | `QuizApi` (`GET v1/quizzes/random?limit=10`, `POST v1/quizzes/{id}/answer` trả `Response` để đọc `resetsAt`), `QuizRepositoryImpl`: `pokemon` → `PokemonSummary`; `404`, `409 quiz_already_answered`, `400 invalid_body` / `invalid_parameter` và `result` lạ → `Unavailable`; `409 quiz_daily_limit` → `DailyLimit(resetsAt?)`; lỗi khác là `Failure` (gửi lại cùng lựa chọn được) |
+| `domain/` | `QuizRepository`; `GetQuizBatchUseCase`; `AnswerQuizUseCase` (lưu `creditBalance` bằng `UpdateCreditBalanceUseCase` nếu vẫn là user đã gửi); `ObserveSecondsUntilUseCase(epochMillis)`: số giây còn lại, mỗi giây một lần, hết ở 0 |
+| `presentation/quiz/` | Màn quiz (screens.md §7e) |
+| `navigation/` | `QuizEntryInstaller`, `QuizDeepLinkHandler` (`quiz` → `[ExploreNavKey, QuizNavKey]`), tên màn `quiz`, `QuizExploreCard` (`id = "quiz"`, `order = 100`) |
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41) |
 | `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), profile (3) |
-| `Set<ExploreCard>` | chưa có (quiz T41, kho quà T46, bộ sưu tập T48) |
+| `Set<ExploreCard>` | quiz (order 100, T41); kho quà T46, bộ sưu tập T48 |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
-| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39) |
+| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38) |
 | `Set<SessionInitializer>` | favourite (T25d) |

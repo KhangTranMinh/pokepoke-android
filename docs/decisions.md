@@ -4,6 +4,13 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 
 | Ngày | Task | Quyết định | Lý do |
 |---|---|---|---|
+| 2026-12-25 | T41 | Số dư lưu trong `AnswerQuizUseCase` (domain của quiz) bằng `UpdateCreditBalanceUseCase`, chỉ khi user đang đăng nhập vẫn là user đã gửi; màn đọc `ObserveCreditBalanceUseCase`, ẩn khi cờ `credit_balance` tắt | Tab Me thấy ngay; quiz chỉ phụ thuộc `:feature:credit:api` |
+| 2026-12-25 | T41 | `404`, `409 quiz_already_answered`, `400 invalid_body` / `invalid_parameter` và `result` lạ → bỏ câu; mọi lỗi khác (mạng, `429`, `5xx`, …) → chỉ còn Thử lại với cùng `optionId`. `409 quiz_daily_limit` thiếu `resetsAt` → hỏi lại danh sách | Theo api.md §16.2; câu trả lời đầu có thể đã được ghi |
+| 2026-12-25 | T41 | Đếm ngược là use case `ObserveSecondsUntilUseCase` đọc `Clock` mỗi giây; tự tải lại một lần cho mỗi `resetsAt`, sau đó chỉ còn nút "Tải lại" | ViewModel chỉ inject use case; đồng hồ máy lệch không lặp (như iOS) |
+| 2026-12-25 | T41 | Ảnh màu chỉ có URL sau khi trả lời: vẽ đè và mờ dần khi tải xong, tới lúc đó giữ bóng đen và mô tả TalkBack của bóng đen; tải trước bóng đen câu sau; ảnh được `key` theo id câu; ảnh màu tải lỗi → nút Thử lại trên ảnh | Không lộ đáp án, không lóe ảnh của câu trước |
+| 2026-12-25 | T41 | Mất phiên khi đang ở quiz → `ReplaceTop(Login(pending = Push(Quiz)))`, bỏ request đang gửi; mất phiên lúc đang ở Details thì làm khi quiz trở lại trên cùng | Như màn CMP (T39); quiz của user cũ không ở lại |
+| 2026-12-25 | T41 | Thêm `PokeIcons.Check`; màu xanh của đáp án đúng khai báo trong màn quiz (theme không có vai trò màu xanh) | Phase3 §7 yêu cầu tô xanh; đúng / sai còn phân biệt bằng icon, viền, gạch chữ |
+| 2026-12-25 | T41 | Lời theo bản iOS (I27); hình thẻ Explore là vector tự vẽ (`quiz_illustration`) | Hai app cùng chữ; không dùng hình của người khác |
 | 2026-12-25 | T40a | Extension point là `data class ExploreCard` ở `:feature:explore:api`, đóng góp `@IntoSet`; thẻ ẩn theo `FeatureGated` của `target`, không có field cờ riêng | Feature chỉ phụ thuộc `api`; một nguồn duy nhất cho cờ nên thẻ và màn không lệch nhau (giống iOS) |
 | 2026-12-25 | T40a | Thẻ có thêm `actionLabel`; `illustration` là drawable một màu tô theo theme. String của thẻ thật do task thêm thẻ đặt (`quiz_*`…); test / preview dùng chữ `UiText.Raw` theo lời của iOS | Không để string chưa dùng và thẻ giả trong bản phát hành |
 | 2026-12-25 | T40a | Cả thẻ là một nút, phần trông như nút không bấm riêng; hai cột khi đủ rộng cho hai thẻ 320 dp | Một điểm dừng TalkBack; giống iOS |

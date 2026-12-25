@@ -94,19 +94,7 @@ Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đă
 
 ## 7. Quiz (T41)
 
-`QuizNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`). Tải 10 quiz một lần, làm lần lượt.
-
-| Trạng thái | Hiển thị |
-|---|---|
-| Đang chơi | Lượt hôm nay `4/10`, số dư, bóng đen, 4 nút tên. Lựa chọn sai bị khóa; "Còn 1 lượt thử" |
-| Đang gửi | Khóa cả 4 nút, spinner ở nút đã bấm |
-| `correct` / `wrong` | Lộ ảnh màu (chuyển mờ dần), tên đúng tô xanh, `+10` khi đúng, nút "Câu tiếp" và "Xem Pokémon" |
-| `daily_limit` | "Mai quay lại nhé", đếm ngược tới `resetsAt` |
-| `no_quiz` | "Chưa có quiz mới" |
-
-- Lỗi mạng khi gửi: giữ nguyên lựa chọn, nút Thử lại gửi **cùng** `optionId`.
-- `409 quiz_already_answered`, `404` → bỏ câu đó, sang câu sau.
-- Mô tả ảnh cho TalkBack là "Bóng đen của một Pokémon", không lộ tên.
+Đã làm; chữ ký và hành vi: contracts.md §12i, màn: screens.md §7e. Còn lại: T42 kiểm với API thật.
 
 ## 8. Chatbot (T43, T44)
 

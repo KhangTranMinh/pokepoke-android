@@ -437,7 +437,7 @@ sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
 
 ## 7d. Explore (`:feature:explore:impl`, T40a)
 
-Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); **chưa feature nào đóng góp nên bản hiện tại không có tab này**.
+Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); hiện có thẻ quiz (§7e), nên tab hiện khi cờ `quiz` bật.
 
 | State (`ExploreUiState`) | Hiển thị |
 |---|---|
@@ -450,6 +450,27 @@ Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Th�
 - Bấm thẻ → `Push(target)`; đăng nhập do auth interceptor lo.
 
 Screenshot: `explore_cards` (+ `_vi_narrow`, `_wide`), `explore_loading`, `explore_empty`, `main_shell_four_tabs_{narrow,narrow_vi,wide_vi}` (light / dark), bằng thẻ giả.
+
+## 7e. Quiz (`:feature:quiz:impl`, T41)
+
+`QuizNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`): mở từ thẻ ở Explore hoặc deeplink `quiz`. Thanh trên `quiz_title`, có Back. Tải 10 câu một lần; hết đợt tải tiếp.
+
+| State (`QuizContent`) | Hiển thị |
+|---|---|
+| `Loading` | `LoadingState` |
+| `Error` | `ErrorState`, Thử lại tải lại |
+| `Question` + `Choosing` | `quiz_today` (số của server), `quiz_balance` (ẩn khi cờ `credit_balance` tắt), câu hỏi, bóng đen, 4 tên theo thứ tự server (2 cột; 1 cột khi cỡ chữ ≥ 1,5). Lựa chọn đã sai: khóa, gạch ngang, icon X; còn lượt thì `quiz_attempts_left` |
+| `Sending` | Khóa cả 4, spinner ở nút đã bấm |
+| `SendFailed` | Khóa cả 4, thông báo lỗi, **Thử lại** gửi cùng lựa chọn |
+| `Revealed` | Ảnh màu mờ dần lên khi tải xong, `quiz_correct` / `quiz_wrong`, `quiz_answer_is`, `quiz_earned` nếu > 0, tên đúng tô xanh, **Câu tiếp**, **Xem Pokémon** (`Push(DetailsNavKey)`, Back về đúng trạng thái) |
+| `DailyLimit` | "Mai quay lại nhé", đếm ngược `HH:mm:ss` tới `resetsAt`; về 0 tự tải lại **một lần** cho mỗi `resetsAt`, vẫn hết lượt thì có nút **Tải lại** |
+| `NoQuiz` | "Chưa có quiz mới" |
+
+- Ảnh: nền luôn sáng (bóng đen thấy được ở dark mode). TalkBack đọc "Bóng đen của một Pokémon" cho tới khi ảnh màu hiện. Bóng đen hoặc ảnh màu tải lỗi → nút Thử lại trên ảnh (vẫn giữ bóng đen). Bóng đen của câu sau được tải trước; ảnh màu chỉ biết sau khi trả lời.
+- TalkBack: nút tên có `stateDescription` (đúng / sai / đang gửi); kết quả, "còn N lượt" và lỗi gửi là live region.
+- Mất phiên (hoặc đổi user) → `ReplaceTop(LoginNavKey(pending = Push(QuizNavKey)))`, ngay nếu quiz đang ở trên cùng; đang ở Details thì làm khi quay lại (đã đăng nhập lại đúng user thì giữ nguyên).
+
+Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,playing_large_text,correct_wide,playing_foldable}`, `quiz_{playing,wrong}_vi_narrow` (light / dark).
 
 ## 8. Debugtool (`:debugtool`)
 

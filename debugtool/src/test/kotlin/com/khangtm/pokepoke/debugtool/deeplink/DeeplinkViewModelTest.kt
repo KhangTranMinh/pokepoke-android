@@ -22,6 +22,7 @@ class DeeplinkViewModelTest {
             listOf(
                 "pokepoke-dev://home",
                 "pokepoke-dev://explore",
+                "pokepoke-dev://quiz",
                 "pokepoke-dev://favourite",
                 "pokepoke-dev://me",
                 "pokepoke-dev://debug/cross-platform",

@@ -191,4 +191,30 @@
     <string name="explore_title">Explore</string>
     <string name="explore_login_required">Login required</string>
     <string name="explore_empty">Nothing to explore yet.</string>
+
+    <!-- quiz_ (backend api.md §16) -->
+    <string name="quiz_card_title">Who\'s that Pokémon?</string>
+    <string name="quiz_card_description">Look at the silhouette, guess the name and earn credits.</string>
+    <string name="quiz_card_action">Play quiz</string>
+    <string name="quiz_title">Quiz</string>
+    <string name="quiz_question">Who\'s that Pokémon?</string>
+    <string name="quiz_silhouette">Silhouette of a Pokémon</string>
+    <string name="quiz_today">Today %1$d/%2$d</string>
+    <string name="quiz_balance">Credits: %1$d</string>
+    <string name="quiz_attempts_left">Tries left: %1$d</string>
+    <string name="quiz_correct">Correct!</string>
+    <string name="quiz_wrong">Not quite</string>
+    <string name="quiz_answer_is">It\'s %1$s</string>
+    <string name="quiz_earned">+%1$d credits</string>
+    <string name="quiz_next">Next question</string>
+    <string name="quiz_view_pokemon">View Pokémon</string>
+    <string name="quiz_daily_limit_title">Come back tomorrow</string>
+    <string name="quiz_daily_limit_text">You\'ve played all of today\'s quizzes.</string>
+    <string name="quiz_countdown">New quizzes in %1$s</string>
+    <string name="quiz_no_quiz_title">No new quizzes yet</string>
+    <string name="quiz_no_quiz_text">Please check back later.</string>
+    <string name="quiz_reload">Check again</string>
+    <string name="quiz_option_correct">Correct answer</string>
+    <string name="quiz_option_wrong">Wrong answer</string>
+    <string name="quiz_option_sending">Sending</string>
 </resources>

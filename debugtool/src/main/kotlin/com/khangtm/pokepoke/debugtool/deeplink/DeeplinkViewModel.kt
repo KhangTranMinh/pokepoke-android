@@ -52,6 +52,7 @@ internal class DeeplinkViewModel @Inject constructor(
             return listOf(
                 "$scheme://home",
                 "$scheme://explore",
+                "$scheme://quiz",
                 "$scheme://favourite",
                 "$scheme://me",
                 "$scheme://debug/cross-platform",

@@ -412,8 +412,9 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T40a — Tab Explore.** Đọc phase3.md §6a; screens.md §1.2; api.md §22. Module `:feature:explore`, `TopLevelDestination.isVisible`, đổi thứ tự tab, deeplink `explore`, tên màn `explore`. Lúc này chưa có màn nào để mở nên tab còn ẩn; test dùng thẻ giả.
   Test: chưa đăng nhập vẫn xem được, không gọi API; bấm thẻ khi chưa đăng nhập → Login → vào thẳng màn đích; bỏ đăng nhập → về Explore; ẩn thẻ / ẩn tab theo cờ; đang ở Explore mà tab bị ẩn → Home; 4 tab ở máy hẹp và máy gập. Mọi cờ tắt thì vẫn 3 tab như cũ.
   Đã làm: chưa feature nào đóng góp thẻ nên bản build vẫn 3 tab; chưa thử trên emulator / máy thật.
-- [ ] **T41 — Màn quiz.** Đọc phase3.md §1, §7; api.md §16. Module `:feature:quiz`, thẻ trong tab Explore, deeplink `quiz`, đủ kết quả (`correct`, `wrong_retry`, `wrong`, `daily_limit`, `no_quiz`), test bằng `MockWebServer`. Làm luôn phần thử lại: server trả 0 lượt cho tới đợt 4.
+- [x] **T41 — Màn quiz.** Đọc phase3.md §1, §7; api.md §16. Module `:feature:quiz`, thẻ trong tab Explore, deeplink `quiz`, đủ kết quả (`correct`, `wrong_retry`, `wrong`, `daily_limit`, `no_quiz`), test bằng `MockWebServer`. Làm luôn phần thử lại: server trả 0 lượt cho tới đợt 4.
   Test: đủ trạng thái; bấm nhanh hai nút chỉ gửi một; lỗi mạng gửi lại cùng lựa chọn; hết 10 câu tải tiếp; đếm ngược về 0 thì tải lại; số dư cập nhật.
+  Đã làm: viết thẳng theo api.md §16, test bằng `MockWebServer`; **chưa chạy với API thật** (T42), chưa thử trên emulator / máy thật.
 - [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
 
 ## Giai đoạn 14 — Đợt 2: chatbot

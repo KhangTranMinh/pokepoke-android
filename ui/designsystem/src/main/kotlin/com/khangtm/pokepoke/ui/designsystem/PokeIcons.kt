@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
@@ -33,6 +34,7 @@ object PokeIcons {
     val Search: ImageVector = Icons.Filled.Search
     val Clear: ImageVector = Icons.Filled.Clear
     val Close: ImageVector = Icons.Filled.Close
+    val Check: ImageVector = Icons.Filled.Check
     val Back: ImageVector = Icons.AutoMirrored.Filled.ArrowBack
     val Forward: ImageVector = Icons.AutoMirrored.Filled.ArrowForward
     val Delete: ImageVector = Icons.Outlined.Delete

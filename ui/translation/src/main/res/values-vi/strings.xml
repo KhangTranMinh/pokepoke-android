@@ -191,4 +191,30 @@
     <string name="explore_title">Khám phá</string>
     <string name="explore_login_required">Cần đăng nhập</string>
     <string name="explore_empty">Chưa có gì để khám phá.</string>
+
+    <!-- quiz_ (backend api.md §16) -->
+    <string name="quiz_card_title">Đố bạn Pokémon nào?</string>
+    <string name="quiz_card_description">Nhìn bóng đen, đoán tên, nhận credit.</string>
+    <string name="quiz_card_action">Chơi quiz</string>
+    <string name="quiz_title">Quiz</string>
+    <string name="quiz_question">Pokémon nào đây?</string>
+    <string name="quiz_silhouette">Bóng đen của một Pokémon</string>
+    <string name="quiz_today">Lượt hôm nay %1$d/%2$d</string>
+    <string name="quiz_balance">Credit: %1$d</string>
+    <string name="quiz_attempts_left">Còn %1$d lượt thử</string>
+    <string name="quiz_correct">Chính xác!</string>
+    <string name="quiz_wrong">Chưa đúng</string>
+    <string name="quiz_answer_is">Đó là %1$s</string>
+    <string name="quiz_earned">+%1$d credit</string>
+    <string name="quiz_next">Câu tiếp</string>
+    <string name="quiz_view_pokemon">Xem Pokémon</string>
+    <string name="quiz_daily_limit_title">Mai quay lại nhé</string>
+    <string name="quiz_daily_limit_text">Bạn đã hết lượt quiz hôm nay.</string>
+    <string name="quiz_countdown">Có lượt mới sau %1$s</string>
+    <string name="quiz_no_quiz_title">Chưa có quiz mới</string>
+    <string name="quiz_no_quiz_text">Bạn quay lại sau nhé.</string>
+    <string name="quiz_reload">Tải lại</string>
+    <string name="quiz_option_correct">Đáp án đúng</string>
+    <string name="quiz_option_wrong">Đáp án sai</string>
+    <string name="quiz_option_sending">Đang gửi</string>
 </resources>
