@@ -2,6 +2,7 @@ package com.khangtm.pokepoke.feature.onboarding.impl.di
 
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.NavigationInterceptor
+import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.onboarding.impl.data.OnboardingRepositoryImpl
 import com.khangtm.pokepoke.feature.onboarding.impl.domain.CompleteOnboardingUseCase
 import com.khangtm.pokepoke.feature.onboarding.impl.domain.CompleteOnboardingUseCaseImpl
@@ -10,6 +11,7 @@ import com.khangtm.pokepoke.feature.onboarding.impl.domain.IsOnboardingCompleted
 import com.khangtm.pokepoke.feature.onboarding.impl.domain.OnboardingRepository
 import com.khangtm.pokepoke.feature.onboarding.impl.navigation.OnboardingEntryInstaller
 import com.khangtm.pokepoke.feature.onboarding.impl.navigation.OnboardingInterceptor
+import com.khangtm.pokepoke.feature.onboarding.impl.navigation.OnboardingScreenNameMapper
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -42,4 +44,8 @@ internal object OnboardingEntryModule {
     @Provides
     @IntoSet
     fun provideEntryInstaller(): EntryProviderInstaller = OnboardingEntryInstaller
+
+    @Provides
+    @IntoSet
+    fun provideOnboardingScreenNameMapper(): ScreenNameMapper = OnboardingScreenNameMapper
 }

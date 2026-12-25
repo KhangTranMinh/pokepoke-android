@@ -8,6 +8,7 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.khangtm.pokepoke.core.common.CrashReporter
 import com.khangtm.pokepoke.crash.setAppKeys
+import com.khangtm.pokepoke.feature.analytics.api.AnalyticsStarter
 import com.khangtm.pokepoke.feature.auth.api.SessionStartup
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureFlagStarter
 import com.khangtm.pokepoke.network.currentAppLanguage
@@ -26,6 +27,7 @@ class PokePokeApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var heartbeatStarter: HeartbeatStarter
     @Inject lateinit var sessionStartup: SessionStartup
     @Inject lateinit var featureFlagStarter: FeatureFlagStarter
+    @Inject lateinit var analyticsStarter: AnalyticsStarter
 
     override fun onCreate() {
         super.onCreate() // Hilt injects here
@@ -39,6 +41,8 @@ class PokePokeApplication : Application(), SingletonImageLoader.Factory {
         heartbeatStarter.start()
         // Loads which features are on; screens use the saved copy meanwhile (docs/design/contracts.md §12d).
         featureFlagStarter.start()
+        // Opens the usage session and sends the queued events (docs/design/contracts.md §12f).
+        analyticsStarter.start()
     }
 
     // A separate client from the API one (:core:network): images go through no debug interceptor.

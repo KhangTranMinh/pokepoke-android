@@ -5,3 +5,6 @@ package com.khangtm.pokepoke.feature.push.api
  * listens to, e.g. `random-pokemon-dev` (backend docs/api.md §10.1).
  */
 data class PushConfig(val topic: String)
+
+/** Extra of the intent a tap on a push notification sends: the FCM topic of that push (`push_opened`, T38). */
+const val EXTRA_PUSH_TOPIC = "com.khangtm.pokepoke.extra.PUSH_TOPIC"

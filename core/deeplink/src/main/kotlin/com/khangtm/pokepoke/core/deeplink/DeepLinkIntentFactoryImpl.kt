@@ -11,12 +11,13 @@ internal class DeepLinkIntentFactoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : DeepLinkIntentFactory {
 
-    override fun pendingIntent(uri: String, requestCode: Int): PendingIntent {
+    override fun pendingIntent(uri: String, requestCode: Int, extras: Map<String, String>): PendingIntent {
         val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent().setPackage(context.packageName))
             .apply {
                 action = Intent.ACTION_VIEW
                 data = uri.toUri()
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                extras.forEach { (name, value) -> putExtra(name, value) }
             }
         return PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }

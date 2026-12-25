@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
+import com.khangtm.pokepoke.feature.analytics.api.ObserveTrackingEnabledUseCase
+import com.khangtm.pokepoke.feature.analytics.api.SetTrackingEnabledUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.LogoutUseCase
@@ -49,6 +51,8 @@ internal class ProfileViewModel @Inject constructor(
     observeFeatureEnabled: ObserveFeatureEnabledUseCase,
     observeCreditBalance: ObserveCreditBalanceUseCase,
     private val refreshCredit: RefreshCreditUseCase,
+    observeTrackingEnabled: ObserveTrackingEnabledUseCase,
+    private val setTrackingEnabled: SetTrackingEnabledUseCase,
     private val navigator: Navigator,
 ) : ViewModel() {
 
@@ -73,6 +77,13 @@ internal class ProfileViewModel @Inject constructor(
     private val shown = MutableStateFlow(0)
 
     init {
+        viewModelScope.launch {
+            observeTrackingEnabled().collect { result ->
+                // Unreadable counts as off: nothing is sent then.
+                val enabled = (result as? AppResult.Success)?.value == true
+                _uiState.update { it.copy(shareUsage = enabled) }
+            }
+        }
         viewModelScope.launch {
             observeAuthState().collect { result ->
                 val auth = when (result) {
@@ -122,6 +133,7 @@ internal class ProfileViewModel @Inject constructor(
             ProfileUiAction.OpenSessions -> navigator.execute(NavRequest.Push(SessionsNavKey))
             ProfileUiAction.Shown -> shown.update { it + 1 }
             ProfileUiAction.OpenCredit -> navigator.execute(NavRequest.Push(CreditHistoryNavKey))
+            is ProfileUiAction.SetShareUsage -> setShareUsage(action.enabled)
             ProfileUiAction.OpenLanguagePicker -> _uiState.update { it.copy(showLanguagePicker = true) }
             is ProfileUiAction.SelectLanguage -> selectLanguage(action.language)
             ProfileUiAction.DismissLanguagePicker -> _uiState.update { it.copy(showLanguagePicker = false) }
@@ -129,6 +141,14 @@ internal class ProfileViewModel @Inject constructor(
             ProfileUiAction.ConfirmLogout -> confirmLogout()
             ProfileUiAction.DismissLogout -> _uiState.update { it.copy(showLogoutConfirm = false) }
             ProfileUiAction.MessageShown -> _uiState.update { it.copy(message = null) }
+        }
+    }
+
+    private fun setShareUsage(enabled: Boolean) {
+        viewModelScope.launch {
+            if (setTrackingEnabled(enabled) is AppResult.Failure) {
+                _uiState.update { it.copy(message = UiMessage(R.string.profile_share_usage_error)) }
+            }
         }
     }
 

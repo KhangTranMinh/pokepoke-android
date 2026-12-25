@@ -8,6 +8,7 @@ android {
 
 dependencies {
     implementation(projects.feature.details.api)
+    implementation(projects.feature.analytics.api)
     implementation(projects.feature.home.api)
     implementation(projects.business.domain)
     implementation(projects.core.deeplink)

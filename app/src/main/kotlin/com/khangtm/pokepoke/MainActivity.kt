@@ -17,9 +17,13 @@ import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
+import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
+import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
 import com.khangtm.pokepoke.feature.appupdate.impl.presentation.AppUpdateRoute
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
+import com.khangtm.pokepoke.feature.push.api.PushConfig
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -33,6 +37,8 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var destinations: Set<@JvmSuppressWildcards TopLevelDestination>
     @Inject lateinit var shellEffects: Set<@JvmSuppressWildcards ShellEffect>
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryProviderInstaller>
+    @Inject lateinit var trackEvent: TrackEventUseCase
+    @Inject lateinit var pushConfig: PushConfig
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
@@ -43,6 +49,12 @@ class MainActivity : AppCompatActivity() {
         // A language change recreates the activity, so the key is refreshed here; breadcrumb = top NavKey name.
         crashReporter.setKey(KEY_LANGUAGE, currentAppLanguage())
         lifecycleScope.launch { logBackStackBreadcrumbs(navigator, crashReporter) }
+
+        // Before the deeplink, so the event comes before the screen it opens. A restored activity, or one brought back
+        // from Recents, still has the old intent: that was not another tap.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            trackPushOpened(intent)
+        }
 
         // The stack lives in the activity-retained component: it is empty on a cold start and after process death.
         // The deep link is only read from the launch intent, never again when the activity is restored.
@@ -63,7 +75,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        trackPushOpened(intent)
         // App already running: an unknown link leaves the current screen as it is.
         intent.data?.let { deepLinkDispatcher.dispatch(it.toString()) }
+    }
+
+    /** `push_opened` (backend `docs/api.md` §15.3). Only the topic this build listens to: any app can send the extra. */
+    private fun trackPushOpened(intent: Intent) {
+        val topic = intent.getStringExtra(EXTRA_PUSH_TOPIC)?.takeIf { it == pushConfig.topic } ?: return
+        lifecycleScope.launch { trackEvent(AnalyticsEvent("push_opened", mapOf("topic" to topic))) }
     }
 }

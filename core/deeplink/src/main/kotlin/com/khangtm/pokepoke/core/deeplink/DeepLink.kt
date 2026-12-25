@@ -43,5 +43,6 @@ class DeepLinkPattern(pattern: String) {
 
 /** PendingIntent that opens the app with a URI (push notification / debugtool). */
 interface DeepLinkIntentFactory {
-    fun pendingIntent(uri: String, requestCode: Int): PendingIntent
+    /** [extras] are added to the intent; they do not change which pending intent it is (same [requestCode] = replaced). */
+    fun pendingIntent(uri: String, requestCode: Int, extras: Map<String, String> = emptyMap()): PendingIntent
 }

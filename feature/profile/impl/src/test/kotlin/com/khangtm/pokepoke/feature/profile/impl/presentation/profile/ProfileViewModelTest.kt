@@ -6,6 +6,8 @@ import com.khangtm.pokepoke.core.common.AppVersion
 import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
+import com.khangtm.pokepoke.feature.analytics.api.ObserveTrackingEnabledUseCase
+import com.khangtm.pokepoke.feature.analytics.api.SetTrackingEnabledUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
@@ -51,6 +53,9 @@ class ProfileViewModelTest {
     private val creditEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private val creditBalance = MutableStateFlow<AppResult<CreditBalance?>>(AppResult.Success(null))
     private var creditRefreshCount = 0
+    private val tracking = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(true))
+    private var setTrackingResult: AppResult<Unit> = AppResult.Success(Unit)
+    private val setTrackingCalls = mutableListOf<Boolean>()
     private val user = Session("u1", "ash@example.com", "Ash Ketchum", 1_000L)
 
     private fun viewModel() = ProfileViewModel(
@@ -75,8 +80,47 @@ class ProfileViewModelTest {
             creditRefreshCount++
             AppResult.Success(Unit)
         },
+        observeTrackingEnabled = ObserveTrackingEnabledUseCase { tracking },
+        setTrackingEnabled = SetTrackingEnabledUseCase {
+            setTrackingCalls += it
+            setTrackingResult
+        },
         navigator = navigator,
     )
+
+    @Test
+    fun `the share usage switch follows the saved choice, signed out too`() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.shareUsage)
+
+        tracking.value = AppResult.Success(false)
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.shareUsage)
+    }
+
+    @Test
+    fun `an unreadable choice shows the switch off`() = runTest {
+        tracking.value = AppResult.Failure(AppError.Unknown())
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.shareUsage)
+    }
+
+    @Test
+    fun `toggling the switch saves the choice and reports a failure`() = runTest {
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.SetShareUsage(false))
+        advanceUntilIdle()
+        assertEquals(listOf(false), setTrackingCalls)
+        assertNull(vm.uiState.value.message)
+
+        setTrackingResult = AppResult.Failure(AppError.Unknown())
+        vm.onAction(ProfileUiAction.SetShareUsage(true))
+        advanceUntilIdle()
+        assertEquals(UiText.Res(R.string.profile_share_usage_error), vm.uiState.value.message?.text)
+    }
 
     @Test
     fun `auth is null until the first emission`() = runTest {

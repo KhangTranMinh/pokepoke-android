@@ -40,6 +40,7 @@ feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
   - `installSplashScreen().setKeepOnScreenCondition { navigator.backStack.isEmpty() }`, `enableEdgeToEdge()`.
   - `savedInstanceState == null && navigator.backStack.isEmpty()`: nếu `intent.data != null` → `deepLinkDispatcher.dispatch(uri)`; nếu không có hoặc dispatch trả `false` → `navigator.execute(ResetTo(listOf(HomeNavKey)))`.
   - `onNewIntent`: `intent.data?.let { deepLinkDispatcher.dispatch(it.toString()) }`.
+  - `push_opened` (T38): ở `onCreate` (chỉ khi `savedInstanceState == null` và không mở lại từ Recents) và `onNewIntent`, nếu extra `EXTRA_PUSH_TOPIC` = topic của bản build → `TrackEventUseCase`, **trước** khi dispatch deeplink.
   - `setContent { PokeTheme { MainShell(navigator, destinations) { NavDisplay(...) } } }`.
 - `NavDisplay`:
   - `backStack = navigator.backStack`, `onBack = { if (!navigator.goBack()) finish() }`.
@@ -342,6 +343,7 @@ enum class AppLanguage { SYSTEM, ENGLISH, VIETNAMESE }   // trong profile:impl
 data class ProfileUiState(
     val auth: AuthState? = null,          // null = đang tải
     val credit: CreditRow? = null,        // null = không có hàng; CreditRow(balance: CreditBalance?) (T37)
+    val shareUsage: Boolean = true,       // công tắc chia sẻ dữ liệu (T38)
     val language: AppLanguage = AppLanguage.SYSTEM,
     val appVersion: String = "",          // "1.0.0 (1)"
     val showLanguagePicker: Boolean = false,
@@ -353,6 +355,7 @@ sealed interface ProfileUiAction {
     data object OpenSessions : ProfileUiAction          // Push(SessionsNavKey) (T25e)
     data object Shown : ProfileUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
     data object OpenCredit : ProfileUiAction            // Push(CreditHistoryNavKey) (T37)
+    data class SetShareUsage(val enabled: Boolean) : ProfileUiAction   // SetTrackingEnabledUseCase; lỗi → message (T38)
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
     data object DismissLanguagePicker : ProfileUiAction
@@ -363,7 +366,7 @@ sealed interface ProfileUiAction {
 }
 ```
 
-- ViewModel inject: `ObserveAuthStateUseCase`, `LogoutUseCase`, `RefreshAccountUseCase` (từ `auth:api`), `GetAppLanguageUseCase`, `SetAppLanguageUseCase`, `GetAppVersionUseCase` (internal), `Navigator`, `ObserveFeatureEnabledUseCase` (`featureflag:api`), `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase` (`credit:api`).
+- ViewModel inject: `ObserveAuthStateUseCase`, `LogoutUseCase`, `RefreshAccountUseCase` (từ `auth:api`), `GetAppLanguageUseCase`, `SetAppLanguageUseCase`, `GetAppVersionUseCase` (internal), `Navigator`, `ObserveFeatureEnabledUseCase` (`featureflag:api`), `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase` (`credit:api`), `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase` (`analytics:api`, T38).
 - Hàng credit (T37): chỉ khi `LoggedIn` **và** cờ `credit_balance` bật. Số dư tải lại mỗi `Shown` và khi vừa đủ điều kiện sau đó (vd. vừa đăng nhập). Lỗi tải không có thông báo, chỉ có dấu "chưa cập nhật".
 - Domain (internal): `GetAppLanguageUseCase(): AppResult<AppLanguage>`, `SetAppLanguageUseCase(language): AppResult<Unit>`, `GetAppVersionUseCase(): AppResult<AppVersion>` (từ `AppInfo`). Các use case này dùng thẳng `AppLocaleController` / `AppInfo` (không ném lỗi, layers.md §1) và trả `Success`.
 - Mỗi lần `auth` chuyển sang `LoggedIn` (cờ `accountRefreshed`, đặt lại khi `LoggedOut`; session đổi vì chính lần refresh không gọi lại) ViewModel gọi `refreshAccount()` ở nền, bỏ qua kết quả: lỗi thì vẫn hiện tên / email đã lưu (T25e).
@@ -377,6 +380,7 @@ sealed interface ProfileUiAction {
   - Hàng credit, ngay dưới phần tài khoản: `PokeListItem(leadingIcon Credit, headline credit_title, supporting = số dư, hoặc credit_balance_stale "%1$d · Not updated" / "%1$d · Chưa cập nhật", hoặc không có khi chưa lưu số nào, trailing Forward, onClick OpenCredit)`.
   - LoggedIn: `PokeListItem(leadingIcon Lock, headline profile_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
   - `PokeListItem(leadingIcon Language, headline profile_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `profile_language_system` "System default"/"Theo hệ thống", `profile_language_en` "English" (cả 2 ngôn ngữ), `profile_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
+  - Công tắc (T38), luôn hiện kể cả chưa đăng nhập: `PokeListItem(leadingIcon Analytics, headline profile_share_usage "Share usage data" / "Chia sẻ dữ liệu sử dụng", supporting profile_share_usage_description "Which screens you open, to help improve the app." / "Các màn bạn mở, để giúp cải thiện app.", trailing `Switch`)`; cả hàng `toggleable` (`Role.Switch`). Không đọc được lựa chọn → tắt. Lỗi lưu → `profile_share_usage_error`.
   - `PokeListItem(leadingIcon Info, headline profile_version Version/Phiên bản, supporting = appVersion)`.
   - LoggedIn: `PokeSecondaryButton(profile_logout "Sign out"/"Đăng xuất")` màu error.
   - Dialog: `PokeRadioDialog` chọn ngôn ngữ; `PokeDialog(profile_logout_confirm_title "Sign out?"/"Đăng xuất?", profile_logout_confirm_message "Your favourites will be removed from this device." / "Danh sách yêu thích sẽ bị xóa khỏi thiết bị.")`.

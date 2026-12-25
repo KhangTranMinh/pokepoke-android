@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.di.NetworkHeadersModule
+import com.khangtm.pokepoke.feature.analytics.api.UsageSessionIdProvider
 import com.khangtm.pokepoke.feature.heartbeat.api.InstallationIdProvider
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -51,6 +52,8 @@ class ClientHeadersInterceptorTest {
         }
     }
 
+    private val noSession = UsageSessionIdProvider { DataResult.Success(null) }
+
     private fun client(interceptor: ClientHeadersInterceptor) = OkHttpClient.Builder().addInterceptor(interceptor).build()
 
     private fun call(client: OkHttpClient) {
@@ -59,7 +62,7 @@ class ClientHeadersInterceptorTest {
 
     @Test
     fun `every request carries Accept-Language and X-Device-Name but no Authorization`() {
-        call(client(ClientHeadersInterceptor({ "vi" }, "Google Pixel 9", "1.6.0-dev") { null }))
+        call(client(ClientHeadersInterceptor({ "vi" }, "Google Pixel 9", "1.6.0-dev", { null }, { null })))
 
         val request = server.takeRequest()
         assertEquals("vi", request.headers["Accept-Language"])
@@ -69,7 +72,7 @@ class ClientHeadersInterceptorTest {
 
     @Test
     fun `every request says which platform and version of the app sent it`() {
-        call(client(ClientHeadersInterceptor({ "en" }, "Google Pixel 9", "1.6.0-dev") { null }))
+        call(client(ClientHeadersInterceptor({ "en" }, "Google Pixel 9", "1.6.0-dev", { null }, { null })))
 
         val request = server.takeRequest()
         assertEquals("android", request.headers["X-App-Platform"])
@@ -79,7 +82,7 @@ class ClientHeadersInterceptorTest {
     @Test
     fun `sends the installation id, and no header when there is none`() {
         var id: String? = "0b7f3c1e-1111-4222-8333-444455556666"
-        val client = client(ClientHeadersInterceptor({ "en" }, "Google Pixel 9", "1.6.0") { id })
+        val client = client(ClientHeadersInterceptor({ "en" }, "Google Pixel 9", "1.6.0", { id }, { null }))
 
         call(client)
         id = null
@@ -93,15 +96,28 @@ class ClientHeadersInterceptorTest {
     fun `an installation id that cannot be read leaves the header out`() {
         val ids = InstallationIdProvider { DataResult.Failure(DataError.Local.Read(IllegalStateException("disk"))) }
 
-        call(OkHttpClient.Builder().addInterceptor(NetworkHeadersModule.provideClientHeadersInterceptor(ids)).build())
+        call(OkHttpClient.Builder().addInterceptor(NetworkHeadersModule.provideClientHeadersInterceptor(ids, noSession)).build())
 
         assertNull(server.takeRequest().headers["X-Installation-Id"])
     }
 
     @Test
+    fun `sends the usage session id, and no header while there is none`() {
+        var session: String? = "c1a5f0c2-6a52-4c39-9a7a-4f1d2b8e7f33"
+        val client = client(ClientHeadersInterceptor({ "en" }, "Google Pixel 9", "1.6.0", { null }, { session }))
+
+        call(client)
+        session = null
+        call(client)
+
+        assertEquals("c1a5f0c2-6a52-4c39-9a7a-4f1d2b8e7f33", server.takeRequest().headers["X-Session-Id"])
+        assertNull(server.takeRequest().headers["X-Session-Id"])
+    }
+
+    @Test
     fun `changing the language changes the header on the next request`() {
         var language = "en"
-        val client = client(ClientHeadersInterceptor({ language }, "Google Pixel 9", "1.6.0") { null })
+        val client = client(ClientHeadersInterceptor({ language }, "Google Pixel 9", "1.6.0", { null }, { null }))
 
         call(client)
         language = "vi"
@@ -114,7 +130,7 @@ class ClientHeadersInterceptorTest {
     @Test
     fun `the provided interceptor follows the app language set with AppCompatDelegate`() {
         val client = client(
-            ClientHeadersInterceptor(::currentAppLanguage, deviceNameOf("Google", "Pixel 9"), "1.6.0") { null },
+            ClientHeadersInterceptor(::currentAppLanguage, deviceNameOf("Google", "Pixel 9"), "1.6.0", { null }, { null }),
         )
 
         setAppLocales("vi")
@@ -129,7 +145,7 @@ class ClientHeadersInterceptorTest {
     @Test
     fun `module provides the interceptor`() {
         val ids = InstallationIdProvider { DataResult.Success("id-1") }
-        call(OkHttpClient.Builder().addInterceptor(NetworkHeadersModule.provideClientHeadersInterceptor(ids)).build())
+        call(OkHttpClient.Builder().addInterceptor(NetworkHeadersModule.provideClientHeadersInterceptor(ids, noSession)).build())
 
         assertEquals("id-1", server.takeRequest().headers["X-Installation-Id"])
     }

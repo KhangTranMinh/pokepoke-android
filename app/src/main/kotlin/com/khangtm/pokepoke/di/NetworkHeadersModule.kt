@@ -4,6 +4,7 @@ import android.os.Build
 import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.network.AppInterceptors
+import com.khangtm.pokepoke.feature.analytics.api.UsageSessionIdProvider
 import com.khangtm.pokepoke.feature.heartbeat.api.InstallationIdProvider
 import com.khangtm.pokepoke.network.ClientHeadersInterceptor
 import com.khangtm.pokepoke.network.currentAppLanguage
@@ -23,15 +24,20 @@ internal object NetworkHeadersModule {
 
     /**
      * `Accept-Language` + `X-Device-Name` (T25a) + `X-App-Platform` / `X-App-Version` (T35) + `X-Installation-Id` (T36)
-     * on every request. `runBlocking` is fine on an OkHttp thread; only the first request reads the disk.
+     * + `X-Session-Id` (T38) on every request. `runBlocking` is fine on an OkHttp thread.
      */
     @Provides
     @IntoSet
     @AppInterceptors
-    fun provideClientHeadersInterceptor(installationIds: InstallationIdProvider): Interceptor =
+    fun provideClientHeadersInterceptor(
+        installationIds: InstallationIdProvider,
+        sessionIds: UsageSessionIdProvider,
+    ): Interceptor =
         ClientHeadersInterceptor(
             ::currentAppLanguage,
             deviceNameOf(Build.MANUFACTURER, Build.MODEL),
             BuildConfig.VERSION_NAME,
-        ) { runBlocking { (installationIds.get() as? DataResult.Success)?.value } }
+            installationId = { runBlocking { (installationIds.get() as? DataResult.Success)?.value } },
+            sessionId = { runBlocking { (sessionIds.get() as? DataResult.Success)?.value } },
+        )
 }

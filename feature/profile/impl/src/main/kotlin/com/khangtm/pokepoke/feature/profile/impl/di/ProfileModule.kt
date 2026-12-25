@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.feature.profile.impl.di
 import com.khangtm.pokepoke.core.deeplink.DeepLinkHandler
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
+import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.profile.impl.domain.AppLocaleController
 import com.khangtm.pokepoke.feature.profile.impl.domain.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.GetAppLanguageUseCaseImpl
@@ -13,6 +14,7 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.SetAppLanguageUseCaseImp
 import com.khangtm.pokepoke.feature.profile.impl.locale.AppCompatLocaleController
 import com.khangtm.pokepoke.feature.profile.impl.navigation.ProfileDeepLinkHandler
 import com.khangtm.pokepoke.feature.profile.impl.navigation.ProfileEntryInstaller
+import com.khangtm.pokepoke.feature.profile.impl.navigation.ProfileScreenNameMapper
 import com.khangtm.pokepoke.feature.profile.impl.navigation.ProfileTopLevelDestination
 import dagger.Binds
 import dagger.Module
@@ -53,4 +55,8 @@ internal object ProfileNavigationModule {
     @Provides
     @IntoSet
     fun provideDeepLinkHandler(): DeepLinkHandler = ProfileDeepLinkHandler
+
+    @Provides
+    @IntoSet
+    fun provideProfileScreenNameMapper(): ScreenNameMapper = ProfileScreenNameMapper
 }
