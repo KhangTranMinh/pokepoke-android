@@ -26,6 +26,8 @@ import com.khangtm.pokepoke.debugtool.database.TableRowsScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkUiAction
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkViewModel
+import com.khangtm.pokepoke.debugtool.featureflag.FeatureFlagsScreen
+import com.khangtm.pokepoke.debugtool.featureflag.FeatureFlagsViewModel
 import com.khangtm.pokepoke.debugtool.mock.MockApiScreen
 import com.khangtm.pokepoke.debugtool.mock.MockApiViewModel
 import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
@@ -130,6 +132,11 @@ internal fun DebugToolRoute(onFinish: () -> Unit) {
             val viewModel: MockApiViewModel = hiltViewModel()
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             MockApiScreen(state, viewModel::onAction, onBack = back)
+        }
+        DebugScreen.FeatureFlags -> {
+            val viewModel: FeatureFlagsViewModel = hiltViewModel()
+            val state by viewModel.uiState.collectAsStateWithLifecycle()
+            FeatureFlagsScreen(state, viewModel::onAction, onBack = back)
         }
     }
 }

@@ -43,24 +43,7 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 
 ## 3. Cờ tính năng (T36)
 
-```kotlin
-package com.khangtm.pokepoke.feature.featureflag.api
-enum class AppFeature(val key: String) { CREDIT_BALANCE("credit_balance"), EVENT_TRACKING("event_tracking"), CROSS_PLATFORM_DEMO("cross_platform_demo"),
-    QUIZ("quiz"), CHATBOT("chatbot"), REWARDS("rewards"), COLLECTION("collection"), TOPUP("topup"), SUBSCRIPTION("subscription"),
-    APPEARANCE("appearance"), INAPP("inapp") }
-/** Phát giá trị đã lưu ngay, rồi mỗi thay đổi. Chưa có bản nào / lỗi đọc → Success(false). */
-fun interface ObserveFeatureEnabledUseCase { operator fun invoke(feature: AppFeature): Flow<AppResult<Boolean>> }
-fun interface RefreshFeaturesUseCase { suspend operator fun invoke(): AppResult<Unit> }
-/** NavKey của màn nằm sau cờ. */
-interface FeatureGated { val feature: AppFeature }
-```
-
-- **Installation ID:** tách khỏi `HeartbeatRepositoryImpl` thành `InstallationIdProvider` (`:feature:heartbeat:api`), **giữ nguyên** store `heartbeat` / key `installation_id` để ID cũ không đổi. `ClientHeadersInterceptor` (`:app`) thêm `X-Installation-Id`; đọc từ bộ nhớ, lần đầu chờ đọc đĩa; đọc lỗi thì bỏ header.
-- **Trigger** (api.md §13.3): khởi động, `userId` đổi, `ON_START` khi lần thành công cách ≥ 5 phút. Mẫu: `HeartbeatStarterImpl`.
-- **`FeatureDisabledInterceptor`** (`@AppInterceptors`, mẫu `UpdateRequiredInterceptor`): `403` + `feature_disabled` → tắt cờ đó trong bản lưu và tải lại.
-- **`FeatureNavigationInterceptor`** (priority **150**, sau auth): key `FeatureGated` có cờ tắt → `ResetTo([HomeNavKey])` + thông báo. Vừa đăng nhập xong thì chờ lần tải cờ đang chạy, tối đa 3 giây, vì cờ xét theo user.
-- **Rời màn khi cờ tắt:** một `ShellEffect` theo dõi key trên cùng; `FeatureGated` có cờ chuyển sang tắt → `goBack()` + `featureflag_paused` "This feature is paused." / "Tính năng tạm dừng.".
-- **Ép cờ trên máy:** debug tool ghi store `feature_flag_overrides` (key = tên cờ, Boolean); impl đọc store này đè lên giá trị server. Danh sách cờ để hiện lấy từ store `feature_flags`. Prod không có debug tool nên store luôn trống; server vẫn tự kiểm.
+Đã làm; chữ ký và hành vi: contracts.md §12d, `InstallationIdProvider` ở §12b, màn ép cờ ở screens.md §8.
 
 ## 4. Credit (T37)
 

@@ -13,7 +13,7 @@ private const val VIETNAMESE = "vi"
 /**
  * Adds the headers every backend request carries (backend `docs/api.md`, top): `Accept-Language` (the language the
  * app is shown in, so server text and e-mails match it), `X-Device-Name` (shown in the list of signed-in
- * devices), and `X-App-Platform` / `X-App-Version` (the server refuses versions that are too old with `426
+ * devices), `X-Installation-Id` (`docs/api.md` §13; left out when [installationId] cannot give one), and `X-App-Platform` / `X-App-Version` (the server refuses versions that are too old with `426
  * update_required`, `docs/api.md` §12). [languageProvider] is read on every request, so a language change takes effect at once.
  * `Authorization` is not added here.
  */
@@ -21,6 +21,7 @@ internal class ClientHeadersInterceptor(
     private val languageProvider: () -> String,
     private val deviceName: String,
     private val appVersion: String,
+    private val installationId: () -> String?,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -29,8 +30,8 @@ internal class ClientHeadersInterceptor(
             .header(DEVICE_NAME, deviceName)
             .header(APP_PLATFORM, ANDROID_PLATFORM)
             .header(APP_VERSION, appVersion)
-            .build()
-        return chain.proceed(request)
+        installationId()?.let { request.header(INSTALLATION_ID, it) }
+        return chain.proceed(request.build())
     }
 
     companion object {
@@ -38,6 +39,7 @@ internal class ClientHeadersInterceptor(
         const val DEVICE_NAME = "X-Device-Name"
         const val APP_PLATFORM = "X-App-Platform"
         const val APP_VERSION = "X-App-Version"
+        const val INSTALLATION_ID = "X-Installation-Id"
         private const val ANDROID_PLATFORM = "android"
     }
 }

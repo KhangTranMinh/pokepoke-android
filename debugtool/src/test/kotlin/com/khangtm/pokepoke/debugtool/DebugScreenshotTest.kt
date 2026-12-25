@@ -15,6 +15,8 @@ import com.khangtm.pokepoke.core.testing.RoborazziCapturer
 import com.khangtm.pokepoke.debugtool.database.TableListScreen
 import com.khangtm.pokepoke.debugtool.database.TableRowsScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkScreen
+import com.khangtm.pokepoke.debugtool.featureflag.FeatureFlagsScreen
+import com.khangtm.pokepoke.debugtool.featureflag.FeatureFlagsUiState
 import com.khangtm.pokepoke.debugtool.mock.MockApiScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogListScreen
@@ -149,5 +151,15 @@ class DebugScreenshot7Test : DebugScreenshotBase() {
     @Test
     fun networkLogMock() = capture("debug_network_log_mock") {
         NetworkLogListScreen(DebugSamples.networkLogMock, onAction = {}, onOpen = {}, onBack = {})
+    }
+}
+
+class DebugScreenshot8Test : DebugScreenshotBase() {
+    @Test
+    fun featureFlags() = capture("debug_flags") { FeatureFlagsScreen(DebugSamples.flags, onAction = {}, onBack = {}) }
+
+    @Test
+    fun featureFlagsEmpty() = capture("debug_flags_empty") {
+        FeatureFlagsScreen(FeatureFlagsUiState(), onAction = {}, onBack = {})
     }
 }

@@ -134,7 +134,7 @@ Strings chung khác: `ui_retry` Retry/Thử lại, `ui_loading` Loading/Đang t�
 ## 3. Quy tắc UI
 
 - Mọi text hiển thị và `contentDescription` lấy từ `strings.xml` trong `:ui:translation` (`import com.khangtm.pokepoke.ui.translation.R`) (`values/` English và `values-vi/` Tiếng Việt, key có tiền tố module); chuỗi không cần dịch ở `non-translation.xml`. Ngoại lệ duy nhất: dữ liệu (tên Pokémon, tên ability, số id) — format qua `PokemonFormat`.
-- Key string trong `:ui:translation` có tiền tố module: `designsystem_`, `ui_` (của `:ui:common`, giữ nguyên tên key), `error_` (text theo `errorCode` của server), `home_`, `details_`, `favourite_`, `profile_`, `auth_`, `onboarding_`, `main_`, `app_` (test của `:ui:translation` kiểm tra). `:debugtool` có strings riêng trong module của nó, tiền tố `debugtool_`.
+- Key string trong `:ui:translation` có tiền tố module: `designsystem_`, `ui_` (của `:ui:common`, giữ nguyên tên key), `error_` (text theo `errorCode` của server), `home_`, `details_`, `favourite_`, `profile_`, `auth_`, `onboarding_`, `main_`, `app_`, `featureflag_` (test của `:ui:translation` kiểm tra). `:debugtool` có strings riêng trong module của nó, tiền tố `debugtool_`.
 - Mỗi screen có màu nền `surface`; nội dung dạng form (login, profile) giới hạn `maxContentWidth` và căn giữa trên màn rộng.
 - Edge-to-edge: `Scaffold` xử lý insets; không hardcode padding status bar.
 - Không dùng `Color(...)` trực tiếp trong feature, trừ bảng màu type ở `details:impl` (screens.md).

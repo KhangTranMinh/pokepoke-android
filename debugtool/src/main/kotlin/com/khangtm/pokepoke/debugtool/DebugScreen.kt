@@ -14,4 +14,5 @@ internal sealed interface DebugScreen {
     data class SecureEntries(val store: String) : DebugScreen
     data object DeeplinkTester : DebugScreen
     data object MockApi : DebugScreen
+    data object FeatureFlags : DebugScreen
 }

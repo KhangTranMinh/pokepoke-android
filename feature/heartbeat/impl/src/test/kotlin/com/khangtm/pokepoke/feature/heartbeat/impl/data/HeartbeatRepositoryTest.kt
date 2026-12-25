@@ -44,6 +44,7 @@ class HeartbeatRepositoryTest {
         storeFactory,
         createTestApiServiceFactory(server.url("/").toString()).create<HeartbeatApi>(),
         HttpErrorCodeParser.None,
+        InstallationIdProviderImpl(storeFactory),
     )
 
     @After
@@ -91,7 +92,7 @@ class HeartbeatRepositoryTest {
         val first = takeBody().getValue("installationId").jsonPrimitive.content
         val second = takeBody().getValue("installationId").jsonPrimitive.content
         assertEquals(first, second)
-        assertEquals(first, store.observeStringNow(HeartbeatRepositoryImpl.KEY_INSTALLATION_ID))
+        assertEquals(first, store.observeStringNow(InstallationIdProviderImpl.KEY_INSTALLATION_ID))
         assertEquals(4, UUID.fromString(first).version())
     }
 
@@ -101,10 +102,12 @@ class HeartbeatRepositoryTest {
 
         repository.send(deviceInfo())
         // Reinstall: storage is empty again.
+        val otherStores = FakeKeyValueStoreFactory()
         val other = HeartbeatRepositoryImpl(
-            FakeKeyValueStoreFactory(),
+            otherStores,
             createTestApiServiceFactory(server.url("/").toString()).create<HeartbeatApi>(),
             HttpErrorCodeParser.None,
+            InstallationIdProviderImpl(otherStores),
         )
         other.send(deviceInfo())
 

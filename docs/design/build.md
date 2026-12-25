@@ -476,7 +476,7 @@ Lý do (T30c): model lint của các phân tích này không có source set main
 ## 10. CI (GitHub Actions) & bảo vệ `main`
 
 **Workflow `.github/workflows/ci.yml`** (tên hiển thị *CI · Build & Test*; tên workflow đổi thoải mái, chỉ tên **job** `build` là check bắt buộc) — job `build` (tên check bắt buộc trong ruleset):
-- Chạy khi: **chỉ** `pull_request` (mở / cập nhật) vào `main` hoặc `release/**`; merge PR **không** chạy lại CI (bỏ trigger `push` từ 2026-11-30, theo yêu cầu: ruleset bắt PR cập nhật theo base nên commit merge đúng bằng code đã test). `concurrency` theo ref, hủy run cũ (`cancel-in-progress`).
+- Chạy khi: **chỉ** `pull_request` (mở / cập nhật) vào `main` hoặc `release/**`; merge PR **không** chạy lại CI (bỏ trigger `push` từ 2026-11-30, theo yêu cầu; từ 2026-12-25 ruleset không còn bắt cập nhật theo base nên commit merge có thể khác code đã test, chấp nhận). `concurrency` theo ref, hủy run cũ (`cancel-in-progress`).
 - Runner **`macos-latest`** khi CI chạy thật: ảnh Roborazzi được ghi trên macOS; Robolectric render font trên Linux khác → `verifyRoborazziDebug` sẽ fail giả trên Ubuntu. Repo public nên runner macOS miễn phí. **Trong lúc `CI_SKIP` = `"true"` (2026-12-01): tạm dùng `ubuntu-latest`**, vì job chỉ `echo` mà runner macOS có thể xếp hàng nhiều phút, làm PR không merge được (`runs-on` không đọc được `env` nên không tự chọn theo `CI_SKIP`).
 - Bước: `actions/checkout` → `actions/setup-java` (Temurin 21) → `gradle/actions/setup-gradle` (`cache-read-only: false`: mỗi PR tự ghi cache, chỉ PR đó dùng lại; PR mới chạy lần đầu không có cache — chậm hơn khoảng 5–10 phút. Khi bật lại CI mà thấy chậm: thêm `schedule` chạy mỗi đêm trên `main` để làm mới cache dùng chung) → lệnh "Giống CI" ở mục 9 → khi fail: upload artifact `**/build/reports/**`, `**/build/test-results/**`, ảnh diff Roborazzi (`**/build/outputs/roborazzi/**`).
 - **Chỉ build `qaDebug` + `qaRelease`** (không cần khóa release; `qaRelease` kiểm tra R8 / minify). `check` vẫn chạy unit test mọi variant của `:app` và mọi module, `verifyReleaseHasNoDebugTool`, `verifyModuleDependencies`, lint.
@@ -496,10 +496,10 @@ Lý do (T30c): model lint của các phân tích này không có source set main
 
 **Ruleset `protect-main`** (đã tạo 2026-11-26 bằng GitHub API; từ 2026-11-27 áp dụng cho `main` **và `release/**`** (§12.5), `do_not_enforce_on_create` của check `build` = true để tạo được branch release):
 - Bắt buộc PR, **0 approval** (PR do agent tạo bằng token của user → tác giả là user, GitHub không cho tự approve; "review" = user bấm merge).
-- Bắt buộc status check `build` xanh, branch phải cập nhật theo `main` (strict).
+- Bắt buộc status check `build` xanh. **Không** bắt branch cập nhật theo `main` (strict tắt từ 2026-12-25).
 - Cấm force push, cấm xóa branch; **không có bypass** (kể cả admin — token của agent mang quyền admin).
 - Repo chỉ bật **Create a merge commit** (tắt squash, rebase); ruleset cho phép duy nhất cách `merge`, **không** bật *Require linear history*. Mỗi PR trên `main` = commit `Txx: …` (nguyên vẹn, giữ `Co-Authored-By`) + commit `Merge pull request #N from <branch>` → cây git thấy rõ từng task rẽ ra / nhập vào; `git log --first-parent main` chỉ hiện các commit merge (mỗi dòng một PR); gỡ cả task: `git revert -m 1 <merge>`.
-- Branch phải cập nhật theo `main` trước khi merge (strict): agent `git rebase main` trên branch chưa merge rồi `--force-with-lease` (giữ branch 1 commit, bong bóng gọn).
+- Không cần *Update branch* trước khi merge. PR bị conflict: agent `git rebase main` trên branch chưa merge rồi `--force-with-lease` (giữ branch 1 commit, bong bóng gọn).
 
 ## 11. Module dùng chung (`:core:*`) & publish
 
@@ -719,10 +719,10 @@ Luồng của user:
   - Không bump version trên `main`. `main` nhận version mới qua lần merge release về, và release sau cắt từ `main` thì bump tiếp.
   - Hai branch không cùng sửa `version.properties` nên khi merge về hầu như không conflict ở file này.
 - **Không mở PR thẳng `release/vX.Y.Z` → `main`, phải đi qua branch `merge/...`.**
-  - Ruleset bắt PR phải cập nhật theo base (strict). Sau khi cắt release, `main` thường đã có commit mới, nên PR thẳng sẽ báo *out-of-date*.
-  - Muốn hết báo thì phải merge `main` vào `release/vX.Y.Z`: bằng nút *Update branch*, hoặc giải conflict trên web. Làm vậy là đẩy code chưa test vào release, và ruleset cũng cấm push thẳng vào `release/**`, nên bị kẹt.
+  - Sau khi cắt release, `main` thường đã có commit mới, nên PR thẳng dễ bị conflict. Ruleset không còn bắt cập nhật theo base (strict tắt), nhưng conflict vẫn phải giải ở một nơi.
+  - Giải conflict trên web là merge `main` vào `release/vX.Y.Z`: đẩy code chưa test vào release, và ruleset cũng cấm push thẳng vào `release/**`, nên bị kẹt.
   - Branch `merge/...` nhận `main` thay cho release: release giữ nguyên, conflict được giải ở đó.
-  - Chỉ khi `main` chưa có commit mới kể từ lần đồng bộ trước thì PR thẳng mới merge được; trường hợp này hiếm nên không dùng.
+  - Dùng branch `merge/...` cho mọi lần, kể cả khi PR thẳng merge được.
 - **PR merge về `main` chứa nhiều commit**, gồm các fix và bump. Đây là ngoại lệ duy nhất của luật "mỗi PR một commit" (CLAUDE.md). Commit merge vẫn tạo một bong bóng trên `main`.
 - **Ruleset `protect-main` áp dụng cho cả `release/**`** (§10): bắt buộc PR, check `build` xanh, cấm push thẳng, force push và xoá branch.
 

@@ -394,7 +394,7 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 - [x] **T36a — Mock API trong debug tool.** Đọc phase3.md §1; contracts.md §2.1. `@NetworkMocks` ở `:core:network`; `MockBackendInterceptor` + màn "Mock API" ở `:debugtool`; mock cho `v1/features`, `v1/me/credit`, `v1/me/credit/entries`, `v1/events`.
   Test: mock nằm trong cùng (header và Bearer đã có, network log thấy); tắt thì đi mạng thật; đổi kịch bản; đường dẫn lạ đi thẳng; set rỗng vẫn chạy.
-- [ ] **T36 — Tính năng bật/tắt.** Đọc phase3.md §3; api.md §13. Module `:feature:featureflag`, header `X-Installation-Id`, `403 feature_disabled`, chặn điều hướng, ép cờ trong debug tool.
+- [x] **T36 — Tính năng bật/tắt.** Đọc phase3.md §3; api.md §13. Module `:feature:featureflag`, header `X-Installation-Id`, `403 feature_disabled`, chặn điều hướng, ép cờ trong debug tool.
   Test: chưa có bản lưu → tắt hết; mất mạng → dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; `403` tắt cờ và rời màn; deeplink tới màn đang tắt; installation ID của bản cài cũ không đổi.
 - [ ] **T37 — Credit trong màn Me.** Đọc phase3.md §4; api.md §14. Module `:feature:credit`, hàng trong tab Me, màn lịch sử, deeplink `me/credit`.
   Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.

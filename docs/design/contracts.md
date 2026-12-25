@@ -178,7 +178,7 @@ fun interface HttpErrorCodeParser {
 
 Cài đặt (`internal`): OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>`, rồi `@NetworkObservers Set<Interceptor>`, rồi `@NetworkMocks Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit với `asConverterFactory("application/json".toMediaType())`, `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`, `@Multibinds @NetworkMocks abstract fun mocks(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
 
-Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (backend api.md §12.2, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
+Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (backend api.md §12.2, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `X-Installation-Id` (T36, backend api.md §13) = `InstallationIdProvider` (§12b), `runBlocking` trên thread OkHttp, chỉ request đầu đọc đĩa; đọc lỗi → không có header. `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
 
 testFixtures: `createTestApiServiceFactory(baseUrl: String, interceptors: Set<Interceptor> = emptySet()): ApiServiceFactory` — `ApiServiceFactory` thật, cùng cấu hình Json / OkHttp / Retrofit với production, dùng trong test Repository của `:business:data` với `MockWebServer`: `testImplementation(testFixtures(projects.core.network))`.
 
@@ -802,11 +802,14 @@ data class HeartbeatDeviceInfo(flavor: String, appVersion: String, buildNumber: 
 fun interface HeartbeatDeviceInfoProvider { fun read(): HeartbeatDeviceInfo }
 /** `:app` gọi một lần trong `PokePokeApplication.onCreate()` (main thread). */
 fun interface HeartbeatStarter { fun start() }
+/** T36. Id của bản cài (UUID v4 sinh một lần), dùng cho heartbeat và header `X-Installation-Id`. Lần đầu đọc đĩa,
+ *  sau đó trả từ bộ nhớ; lỗi storage → Failure, lần sau đọc lại. Cài đặt `InstallationIdProviderImpl` (@Singleton, impl/data). */
+fun interface InstallationIdProvider { suspend fun get(): DataResult<String> }
 ```
 
 `:feature:heartbeat:impl` (không có UI; phụ thuộc `auth:api`, `core:network`, `core:storage:api`, `lifecycle-process`; chỉ `:app` phụ thuộc impl):
 - `HeartbeatApi` (`POST v1/heartbeat`, `204` không body) + `HeartbeatRequestDto` (đúng tên field api.md §11.1; `platform` luôn `android`) — internal.
-- `HeartbeatRepository` (internal; interface + `HeartbeatRecord` ở `domain/`, `HeartbeatRepositoryImpl` ở `data/`; `DataResult`, `dataResultOf`): `getLastSent()`, `send(info)`, `saveLastSent(record)`. Store `KeyValueStoreFactory.create("heartbeat")`: `installation_id` (UUID v4 `UUID.randomUUID()`, sinh lần đầu cần, một `Mutex`; không dùng ANDROID_ID), `last_sent_at` (Long, epoch ms), `last_sent_signature` (String). Lỗi mạng / 4xx / 5xx / lưu trữ đều thành `Failure`, không ném.
+- `HeartbeatRepository` (internal; interface + `HeartbeatRecord` ở `domain/`, `HeartbeatRepositoryImpl` ở `data/`; `DataResult`, `dataResultOf`): `getLastSent()`, `send(info)`, `saveLastSent(record)`. Store `KeyValueStoreFactory.create("heartbeat")`: `installation_id` (do `InstallationIdProviderImpl` giữ từ T36, cùng store và key như T29 nên ID cũ không đổi: UUID v4 `UUID.randomUUID()`, sinh lần đầu cần, một `Mutex`; không dùng ANDROID_ID), `last_sent_at` (Long, epoch ms), `last_sent_signature` (String). Lỗi mạng / 4xx / 5xx / lưu trữ đều thành `Failure`, không ném.
 - `SendHeartbeatUseCase` (internal, `AppResult<Unit>`): tính `signature = "<userId|null>|<locale>|<pushEnabled>"` từ `ObserveAuthStateUseCase` + `HeartbeatDeviceInfoProvider`; **không gửi** (trả `Success`) khi bản ghi gần nhất có cùng signature và cách `Clock` hiện tại `[0, 15 phút)`; ngược lại gửi, thành công mới ghi `last_sent_*`. Đổi signature (đăng nhập / đăng xuất / đổi tài khoản / đổi ngôn ngữ / đổi quyền notification) = gửi ngay, nên mọi trigger chỉ cần gọi use case. `Clock` là `fun interface` của `:core:common-kotlin` (dùng chung với auth; `CommonModule` của `:core:common-android` cung cấp bản `System.currentTimeMillis()`, test dùng lambda). Không đọc được bản ghi = coi như chưa gửi.
 - `HeartbeatStarterImpl`: gom trigger thành một luồng rồi `debounce(500 ms)` và gọi use case tuần tự trên `@ApplicationScope` + `@IoDispatcher` (UI không chờ; kết quả bỏ qua; không retry, lần trigger sau tự thử lại). Trigger: `ProcessLifecycleOwner` `ON_START` và `ON_RESUME` (resume bắt cả việc quay lại sau hộp thoại quyền / màn cài đặt notification), `ComponentCallbacks.onConfigurationChanged` của Application (đổi ngôn ngữ app trên Android 13+), và `userId` của `ObserveAuthStateUseCase` đổi (đăng nhập / đăng xuất).
 - Bearer gắn bởi `BearerInterceptor` có sẵn (đăng nhập thì server gắn user). `401` từ `v1/heartbeat` không xóa phiên: `BearerInterceptor` bỏ qua 401 của path này (test ở auth:impl); backend cũng không trả 401 ở đây (api.md §11.1).
@@ -825,18 +828,48 @@ Backend `docs/api.md` §12. Không có module `api`: không module nào khác d�
 
 Luật: `Required` = đã nhận `426`, hoặc phiên bản đang chạy (`AppInfo`) < `minVersion`; `Available` = < `latestVersion` và version đó chưa bị bỏ qua. Không đọc được gì (lỗi mạng, version sai, lỗi storage) → không chặn. `updateUrl`: của `426`, không có thì của config; chỉ nhận `https://`.
 
+## 12d. `:feature:featureflag` — tính năng bật/tắt (T36)
+
+Backend `docs/api.md` §13.
+
+```kotlin
+package com.khangtm.pokepoke.feature.featureflag.api
+enum class AppFeature(val key: String) { CREDIT_BALANCE("credit_balance"), EVENT_TRACKING("event_tracking"), CROSS_PLATFORM_DEMO("cross_platform_demo"),
+    QUIZ("quiz"), CHATBOT("chatbot"), REWARDS("rewards"), COLLECTION("collection"), TOPUP("topup"), SUBSCRIPTION("subscription"),
+    APPEARANCE("appearance"), INAPP("inapp") }
+/** Phát giá trị đã lưu ngay, rồi mỗi thay đổi. Chưa có bản nào / lỗi đọc → Success(false). */
+fun interface ObserveFeatureEnabledUseCase { operator fun invoke(feature: AppFeature): Flow<AppResult<Boolean>> }
+/** Tải cờ của user hiện tại và lưu; lỗi thì giữ bản đã lưu. */
+fun interface RefreshFeaturesUseCase { suspend operator fun invoke(): AppResult<Unit> }
+/** NavKey của màn nằm sau cờ. */
+interface FeatureGated { val feature: AppFeature }
+/** `:app` gọi một lần trong `PokePokeApplication.onCreate()` (main thread). */
+fun interface FeatureFlagStarter { fun start() }
+```
+
+Màn sau cờ chỉ cần key implement `FeatureGated`; phần còn lại tự chạy. `:feature:featureflag:impl` (chỉ `:app` phụ thuộc):
+
+| Phần | Nội dung |
+|---|---|
+| `data/` | `FeatureApi` (`GET v1/features`), `FeatureFlagRepositoryImpl` (`@Singleton`): store `feature_flags` (mỗi key của `AppFeature` một Boolean; thiếu key = `false`, key lạ bỏ qua; response không có `features` = lỗi, giữ bản cũ), store `feature_flag_overrides` (debug tool ghi). Người gọi cùng user dùng chung một lần tải (chạy trên `@ApplicationScope`); câu trả lời về sau khi đã có lần tải mới hơn hoặc sau `403` thì bỏ. "Lần thành công gần nhất" (user + giờ) và thông báo chờ hiện chỉ ở RAM |
+| `domain/` | Cờ = giá trị ép, không có thì giá trị server, không có nữa thì tắt. `RefreshStaleFeaturesUseCase`: bỏ qua khi đã tải thành công cho đúng user này dưới 5 phút. `CheckFeatureAccessUseCase`: đã đăng nhập mà chưa có lần tải nào của user này **kết thúc** (thành công hay lỗi) thì chờ lần tải đang chạy (chưa có thì bắt đầu) tối đa 3 giây, rồi quyết bằng bản đã lưu; đã có lần kết thúc thì quyết ngay. "Lần đã kết thúc" ghi riêng, không tính lần tải bị bỏ; không đổi nghĩa "lần thành công gần nhất" của mốc 5 phút |
+| `trigger/` | Trạng thái auth đầu tiên (khởi động) và mỗi lần `userId` đổi → tải ngay; `ProcessLifecycleOwner` `ON_START` → tải nếu cũ |
+| `network/` | `FeatureDisabledInterceptor` (`@IntoSet @AppInterceptors`): `403` + `error.code = feature_disabled` → lưu cờ `error.feature` là tắt **trước khi** trả response, rồi tải lại ở nền. Trả nguyên response |
+| `navigation/` | `FeatureNavigationInterceptor` (priority 150): request có key `FeatureGated` mà cờ tắt → `ResetTo([HomeNavKey])` + thông báo |
+| `presentation/` | `FeatureGateShellEffect` + `FeatureGateViewModel`: key trên cùng `FeatureGated` có cờ tắt → `goBack()` (không lùi được → Home) + toast `featureflag_paused` |
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
 |---|---|
 | `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile (impl) |
 | `Set<TopLevelDestination>` | home (order 0), favourite (1), profile (2) |
-| `Set<NavigationInterceptor>` | onboarding (0), auth (100) |
+| `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36) |
 | `Set<DeepLinkHandler>` | home, favourite, profile, details |
-| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26) |
+| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36) |
 | `Set<SessionCleaner>` | favourite |
 | `Set<SessionInitializer>` | favourite (T25d) |
-| `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35) |
+| `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35), featureflag (`403 feature_disabled`, T36) |
 | `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |
 | `@NetworkMocks Set<Interceptor>` | debugtool (mock API, chỉ dev / qa / stg, T36a) |
 

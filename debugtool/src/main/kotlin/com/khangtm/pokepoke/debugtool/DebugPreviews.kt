@@ -10,6 +10,8 @@ import com.khangtm.pokepoke.debugtool.database.TableRowsScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkScreen
 import com.khangtm.pokepoke.debugtool.deeplink.DeeplinkUiState
 import com.khangtm.pokepoke.debugtool.mock.MockApiScreen
+import com.khangtm.pokepoke.debugtool.featureflag.FeatureFlagsUiState
+import com.khangtm.pokepoke.debugtool.featureflag.FlagState
 import com.khangtm.pokepoke.debugtool.mock.MockConfig
 import com.khangtm.pokepoke.debugtool.mock.toUiState
 import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
@@ -63,6 +65,13 @@ internal object DebugSamples {
     )
     val networkLogMock = NetworkLogUiState(entries = listOf(mockedCall, okCall))
 
+    val flags = FeatureFlagsUiState(
+        listOf(
+            FlagState("chatbot", server = false, forced = true),
+            FlagState("credit_balance", server = true, forced = null),
+            FlagState("quiz", server = true, forced = false),
+        ),
+    )
     val mockOff = MockConfig().toUiState()
     val mockOn = MockConfig(enabled = true, scenarios = mapOf("POST v1/events" to "feature_disabled")).toUiState()
 
