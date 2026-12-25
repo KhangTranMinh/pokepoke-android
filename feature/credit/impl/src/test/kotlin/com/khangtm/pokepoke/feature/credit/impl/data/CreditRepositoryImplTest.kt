@@ -68,6 +68,30 @@ class CreditRepositoryImplTest {
     }
 
     @Test
+    fun `decodes the examples of api md`() = runTest {
+        respond(example("backend_credit.json"))
+        respond(example("backend_credit_entries.json"))
+        val repository = httpRepository()
+
+        repository.refreshBalance { "u1" }
+        val page = (repository.getEntries(null) as DataResult.Success).value
+
+        assertEquals(success(20), repository.balance())
+        fun entry(id: Long, amount: Int, after: Int, reason: CreditReason, at: String) =
+            CreditEntry(id, amount, after, reason, Instant.parse(at).toEpochMilli())
+        assertEquals(
+            listOf(
+                entry(42, 50, 70, CreditReason.ADMIN_ADJUST, "2026-12-28T09:00:00Z"),
+                entry(17, 20, 20, CreditReason.WELCOME, "2026-12-28T08:00:00Z"),
+            ),
+            page.entries,
+        )
+        assertNull(page.nextCursor)
+    }
+
+    private fun example(name: String) = requireNotNull(javaClass.classLoader?.getResource(name)).readText()
+
+    @Test
     fun `the saved balance is never shown to another user`() = runTest {
         val repository = httpRepository()
         repository.updateBalance(70) { "u1" }

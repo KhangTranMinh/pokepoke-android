@@ -9,6 +9,7 @@ import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.core.network.createTestApiServiceFactory
 import com.khangtm.pokepoke.feature.analytics.impl.domain.QueuedEvent
+import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
@@ -140,6 +141,32 @@ class EventRepositoryImplTest {
         assertTrue("userId never leaves the device", "userId" !in first)
         assertTrue(events[1].jsonObject.getValue("properties").jsonObject.isEmpty())
     }
+
+    @Test
+    fun `sends the request example of api md and takes both example answers as sent`() = runTest {
+        val session = "c1a5f0c2-6a52-4c39-9a7a-4f1d2b8e7f33"
+        val events = listOf(
+            QueuedEvent(
+                "7d0b6c1e-2f7e-4a0b-8a53-0c5b1f3f9a10", "app_opened", session, 1,
+                Instant.parse("2026-12-28T08:00:00.120Z").toEpochMilli(), emptyMap(), null,
+            ),
+            QueuedEvent(
+                "0e9f4b57-9a0c-4b39-b0f7-6d2f7d1c5e21", "screen_viewed", session, 2,
+                Instant.parse("2026-12-28T08:00:00.480Z").toEpochMilli(), mapOf("screen" to "home"), "a",
+            ),
+        )
+
+        listOf("backend_events_response.json", "backend_events_response_rejected.json").forEach { answerFile ->
+            answer(200, example(answerFile))
+
+            assertEquals(DataResult.Success(Unit), repository.send(events, authorized = true))
+
+            val sent = server.takeRequest().body!!.utf8()
+            assertEquals(Json.parseToJsonElement(example("backend_events_request.json")), Json.parseToJsonElement(sent))
+        }
+    }
+
+    private fun example(name: String) = requireNotNull(javaClass.classLoader?.getResource(name)).readText()
 
     @Test
     fun `without Bearer the request asks the auth interceptor to stay away`() = runTest {

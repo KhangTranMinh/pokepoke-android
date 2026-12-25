@@ -1,0 +1,20 @@
+{
+  "events": [
+    {
+      "id": "7d0b6c1e-2f7e-4a0b-8a53-0c5b1f3f9a10",
+      "name": "app_opened",
+      "sessionId": "c1a5f0c2-6a52-4c39-9a7a-4f1d2b8e7f33",
+      "seq": 1,
+      "occurredAt": "2026-12-28T08:00:00.120Z",
+      "properties": {}
+    },
+    {
+      "id": "0e9f4b57-9a0c-4b39-b0f7-6d2f7d1c5e21",
+      "name": "screen_viewed",
+      "sessionId": "c1a5f0c2-6a52-4c39-9a7a-4f1d2b8e7f33",
+      "seq": 2,
+      "occurredAt": "2026-12-28T08:00:00.480Z",
+      "properties": { "screen": "home" }
+    }
+  ]
+}

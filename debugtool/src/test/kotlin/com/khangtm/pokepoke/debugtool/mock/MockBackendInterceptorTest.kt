@@ -1,5 +1,6 @@
 package com.khangtm.pokepoke.debugtool.mock
 
+import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.storage.api.FakeKeyValueStoreFactory
 import com.khangtm.pokepoke.debugtool.network.DebugNetworkInterceptor
@@ -33,7 +34,29 @@ class MockBackendInterceptorTest {
     private val factory = FakeKeyValueStoreFactory()
     private val settings = MockSettings(factory)
     private val log = NetworkLogStore()
-    private val mock = MockBackendInterceptor(ApplicationProvider.getApplicationContext(), settings, delayMillis = 0)
+    /** Fixtures: the real list is empty between phases. */
+    private val routes = listOf(
+        MockRoute(
+            "GET",
+            "v1/things",
+            listOf(
+                MockScenario("ok", "things.json"),
+                MockScenario("zero", "things_zero.json"),
+                MockScenario("server_error", "error.json", status = 500),
+            ),
+        ),
+        MockRoute("POST", "v1/things", listOf(MockScenario("ok", "things.json"))),
+        MockRoute("GET", "v1/things/{id}", listOf(MockScenario("ok", "things.json"))),
+    )
+    private val assets = mapOf(
+        "things.json" to """{"count":20}""",
+        "things_zero.json" to """{"count":0}""",
+        "error.json" to """{"error":{"code":"internal_error"}}""",
+    )
+    private val mock = interceptor(routes)
+
+    private fun interceptor(routes: List<MockRoute>) =
+        MockBackendInterceptor(settings, delayMillis = 0, routes) { assets.getValue(it).encodeToByteArray() }
 
     /** Like the app: the header and auth interceptors, then the network log, then the mock (innermost). */
     private val client = OkHttpClient.Builder()
@@ -78,8 +101,8 @@ class MockBackendInterceptorTest {
 
     @Test
     fun `is off by default so requests go to the network`() {
-        assertGoesToTheServer("/v1/features")
-        assertGoesToTheServer("/v1/events", post = true)
+        assertGoesToTheServer("/v1/things")
+        assertGoesToTheServer("/v1/things", post = true)
         assertEquals(2, server.requestCount)
     }
 
@@ -88,18 +111,18 @@ class MockBackendInterceptorTest {
         enable()
         runBlocking { settings.setEnabled(false) }
 
-        assertGoesToTheServer("/v1/features")
+        assertGoesToTheServer("/v1/things")
     }
 
     @Test
     fun `answers a mocked route without the network and marks the response`() {
         enable()
 
-        val (response, body) = call("/v1/me/credit")
+        val (response, body) = call("/v1/things")
 
         assertEquals(200, response.code)
         assertEquals("1", response.header("X-Mock"))
-        assertEquals(20, JSONObject(body).getInt("balance"))
+        assertEquals(20, JSONObject(body).getInt("count"))
         assertEquals(0, server.requestCount)
     }
 
@@ -107,7 +130,7 @@ class MockBackendInterceptorTest {
     fun `is innermost so the network log sees headers, bearer and the mocked answer`() {
         enable()
 
-        call("/v1/features")
+        call("/v1/things")
 
         val entry = log.entries.value.single()
         val headers = entry.requestHeaders.toMap()
@@ -120,7 +143,7 @@ class MockBackendInterceptorTest {
 
     @Test
     fun `a real answer is not marked as mock in the log`() {
-        assertGoesToTheServer("/v1/features")
+        assertGoesToTheServer("/v1/things")
 
         assertFalse(log.entries.value.single().isMock)
     }
@@ -129,24 +152,21 @@ class MockBackendInterceptorTest {
     fun `answers with the picked scenario and switches between scenarios`() {
         enable()
 
-        pick("GET v1/me/credit", "zero")
-        assertEquals(0, JSONObject(call("/v1/me/credit").second).getInt("balance"))
+        pick("GET v1/things", "zero")
+        assertEquals(0, JSONObject(call("/v1/things").second).getInt("count"))
 
-        pick("GET v1/me/credit", "server_error")
-        val (response, body) = call("/v1/me/credit")
+        pick("GET v1/things", "server_error")
+        val (response, body) = call("/v1/things")
         assertEquals(500, response.code)
         assertEquals("internal_error", JSONObject(body).getJSONObject("error").getString("code"))
-
-        pick("POST v1/events", "feature_disabled")
-        assertEquals(403, call("/v1/events", post = true).first.code)
     }
 
     @Test
     fun `an unknown saved scenario falls back to the first one`() {
         enable()
-        pick("GET v1/me/credit", "removed_scenario")
+        pick("GET v1/things", "removed_scenario")
 
-        assertEquals(20, JSONObject(call("/v1/me/credit").second).getInt("balance"))
+        assertEquals(20, JSONObject(call("/v1/things").second).getInt("count"))
     }
 
     @Test
@@ -154,18 +174,18 @@ class MockBackendInterceptorTest {
         enable()
 
         assertGoesToTheServer("/v1/pokemon")
-        assertGoesToTheServer("/v1/me/credit/entries/1")
-        assertGoesToTheServer("/api/v1/features")
-        assertGoesToTheServer("/v1/features", post = true)
+        assertGoesToTheServer("/v1/things/1/more")
+        assertGoesToTheServer("/api/v1/things")
+        assertGoesToTheServer("/v1/things/1", post = true)
     }
 
     @Test
     fun `a query string does not change the route`() {
         enable()
 
-        val (_, body) = call("/v1/me/credit/entries?cursor=abc&limit=20")
+        val (response, _) = call("/v1/things?cursor=abc&limit=20")
 
-        assertEquals(2, JSONObject(body).getJSONArray("items").length())
+        assertEquals("1", response.header("X-Mock"))
     }
 
     @Test
@@ -173,35 +193,34 @@ class MockBackendInterceptorTest {
         enable()
         factory.create("debug_mock").failWith = IOException("disk")
 
-        assertGoesToTheServer("/v1/features")
+        assertGoesToTheServer("/v1/things")
     }
 
     @Test
-    fun `every scenario of every route has a JSON asset`() {
+    fun `the app's own interceptor mocks nothing, also with the switch left on and old choices saved`() {
         enable()
-        MOCK_ROUTES.forEach { route ->
-            route.scenarios.forEach { scenario ->
-                pick(route.id, scenario.id)
+        pick("GET v1/features", "all_off")
+        pick("GET v1/me/credit", "zero")
+        val app = OkHttpClient.Builder()
+            .addInterceptor(MockBackendInterceptor(ApplicationProvider.getApplicationContext(), settings))
+            .build()
 
-                val (response, body) = call("/${route.pathPattern}", post = route.method == "POST")
-
-                assertEquals("${route.id} ${scenario.id}", scenario.status, response.code)
-                JSONObject(body)
+        listOf("/v1/features", "/v1/me/credit", "/v1/me/credit/entries").forEach { path ->
+            server.enqueue(MockResponse.Builder().body("real").build())
+            app.newCall(Request.Builder().url(server.url(path)).build()).execute().use {
+                assertEquals("real", it.body.string())
+                assertNull(it.header("X-Mock"))
             }
         }
-        assertEquals(0, server.requestCount)
     }
 
     @Test
-    fun `features ok turns every flag on and all_off turns every flag off`() {
-        enable()
-        fun flags(): List<Boolean> {
-            val features = JSONObject(call("/v1/features").second).getJSONObject("features")
-            return features.keys().asSequence().map { features.getBoolean(it) }.toList()
+    fun `every scenario of every app route has a JSON asset`() {
+        val assetManager = ApplicationProvider.getApplicationContext<Context>().assets
+        MOCK_ROUTES.flatMap { it.scenarios }.forEach { scenario ->
+            assetManager.open("${MockBackendInterceptor.ASSET_FOLDER}/${scenario.asset}").use {
+                JSONObject(it.readBytes().decodeToString())
+            }
         }
-
-        assertEquals(List(11) { true }, flags())
-        pick("GET v1/features", "all_off")
-        assertEquals(List(11) { false }, flags())
     }
 }

@@ -17,6 +17,8 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
@@ -71,6 +73,20 @@ class FeatureFlagRepositoryImplTest {
         assertEquals(DataResult.Success(FeatureRefresh("u1", 42L)), repository.getLastRefresh())
         assertEquals(DataResult.Success(true), repository.observeSaved(AppFeature.QUIZ).first())
     }
+
+    @Test
+    fun `decodes the example of api md, which lists every flag of this version`() = scope.runTest {
+        respond(example("backend_features.json"))
+
+        assertEquals(DataResult.Success(Unit), httpRepository().refresh(null))
+
+        val on = setOf(AppFeature.CREDIT_BALANCE, AppFeature.EVENT_TRACKING)
+        assertEquals(AppFeature.entries.associate { it.key to (it in on) }, savedValues())
+        val keys = Json.parseToJsonElement(example("backend_features.json")).jsonObject.getValue("features").jsonObject.keys
+        assertEquals(AppFeature.entries.map { it.key }.toSet(), keys)
+    }
+
+    private fun example(name: String) = requireNotNull(javaClass.classLoader?.getResource(name)).readText()
 
     @Test
     fun `a failed load keeps the saved copy and records nothing`() = scope.runTest {
