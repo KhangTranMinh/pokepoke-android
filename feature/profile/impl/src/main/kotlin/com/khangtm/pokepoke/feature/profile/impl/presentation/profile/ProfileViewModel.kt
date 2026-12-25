@@ -10,6 +10,11 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.LogoutUseCase
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.auth.api.RefreshAccountUseCase
+import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
+import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
+import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
@@ -20,12 +25,19 @@ import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 internal class ProfileViewModel @Inject constructor(
     observeAuthState: ObserveAuthStateUseCase,
@@ -34,6 +46,9 @@ internal class ProfileViewModel @Inject constructor(
     getAppLanguage: GetAppLanguageUseCase,
     private val setAppLanguage: SetAppLanguageUseCase,
     getAppVersion: GetAppVersionUseCase,
+    observeFeatureEnabled: ObserveFeatureEnabledUseCase,
+    observeCreditBalance: ObserveCreditBalanceUseCase,
+    private val refreshCredit: RefreshCreditUseCase,
     private val navigator: Navigator,
 ) : ViewModel() {
 
@@ -54,6 +69,9 @@ internal class ProfileViewModel @Inject constructor(
     /** The account was refreshed since the tab turned "signed in": the stored data changing must not refresh again. */
     private var accountRefreshed = false
 
+    /** How many times the tab came to the front; each one loads the balance again. */
+    private val shown = MutableStateFlow(0)
+
     init {
         viewModelScope.launch {
             observeAuthState().collect { result ->
@@ -70,6 +88,27 @@ internal class ProfileViewModel @Inject constructor(
                 }
             }
         }
+        // The user who has a credit row: signed in and the flag on.
+        val creditUser = combine(
+            observeAuthState().map { ((it as? AppResult.Success)?.value as? AuthState.LoggedIn)?.session?.userId },
+            observeFeatureEnabled(AppFeature.CREDIT_BALANCE).map { (it as? AppResult.Success)?.value == true },
+        ) { userId, enabled -> userId.takeIf { enabled } }.distinctUntilChanged()
+        viewModelScope.launch {
+            creditUser
+                .flatMapLatest { userId ->
+                    if (userId == null) {
+                        flowOf(null)
+                    } else {
+                        observeCreditBalance().map { CreditRow((it as? AppResult.Success)?.value) }
+                    }
+                }
+                .collect { row -> _uiState.update { it.copy(credit = row) } }
+        }
+        viewModelScope.launch {
+            combine(creditUser, shown) { userId, times -> userId to times }
+                // A failure shows as the stale mark of the saved balance.
+                .collect { (userId, times) -> if (userId != null && times > 0) refreshCredit() }
+        }
     }
 
     /** The stored name / email are shown meanwhile and kept on failure, so the result is not needed. */
@@ -81,6 +120,8 @@ internal class ProfileViewModel @Inject constructor(
         when (action) {
             ProfileUiAction.Login -> navigator.execute(NavRequest.Push(LoginNavKey(pending = null)))
             ProfileUiAction.OpenSessions -> navigator.execute(NavRequest.Push(SessionsNavKey))
+            ProfileUiAction.Shown -> shown.update { it + 1 }
+            ProfileUiAction.OpenCredit -> navigator.execute(NavRequest.Push(CreditHistoryNavKey))
             ProfileUiAction.OpenLanguagePicker -> _uiState.update { it.copy(showLanguagePicker = true) }
             is ProfileUiAction.SelectLanguage -> selectLanguage(action.language)
             ProfileUiAction.DismissLanguagePicker -> _uiState.update { it.copy(showLanguagePicker = false) }

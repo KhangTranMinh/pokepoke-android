@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
@@ -15,6 +16,11 @@ internal fun ProfileRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    // Every time the tab comes to the front, also back from a screen above it or from the background.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onAction(ProfileUiAction.Shown)
+        onPauseOrDispose {}
+    }
     ProfileScreen(
         state = state,
         onAction = viewModel::onAction,

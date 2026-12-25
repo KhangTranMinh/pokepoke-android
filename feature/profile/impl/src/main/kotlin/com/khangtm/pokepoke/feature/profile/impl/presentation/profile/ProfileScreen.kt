@@ -71,6 +71,9 @@ internal fun ProfileScreen(
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.xs),
             ) {
                 item(key = "account") { Account(state.auth, onAction) }
+                if (state.auth is AuthState.LoggedIn && state.credit != null) {
+                    item(key = "credit") { Credit(state.credit, onAction) }
+                }
                 if (state.auth is AuthState.LoggedIn) {
                     item(key = "sessions") {
                         PokeListItem(
@@ -130,6 +133,19 @@ internal fun ProfileScreen(
             onDismiss = { onAction(ProfileUiAction.DismissLogout) },
         )
     }
+}
+
+@Composable
+private fun Credit(row: CreditRow, onAction: (ProfileUiAction) -> Unit) {
+    PokeListItem(
+        headline = stringResource(R.string.credit_title),
+        supporting = row.balance?.let {
+            if (it.isStale) stringResource(R.string.credit_balance_stale, it.balance) else it.balance.toString()
+        },
+        leadingIcon = PokeIcons.Credit,
+        trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
+        onClick = { onAction(ProfileUiAction.OpenCredit) },
+    )
 }
 
 @Composable

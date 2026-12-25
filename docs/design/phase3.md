@@ -47,19 +47,16 @@ Feature **luôn** gọi Retrofit thật. Mock nằm dưới cùng của OkHttp n
 
 ## 4. Credit (T37)
 
-`CreditBalance(balance: Int, isStale: Boolean)`. `UpdateCreditBalanceUseCase(balance)` để quiz / chat / kho quà / nạp ghi số mới từ response. Store `credit`, xóa bằng `SessionCleaner`.
+Đã làm; chữ ký và hành vi: contracts.md §12e, hàng trong tab Me và màn lịch sử: screens.md §7, §7b.
 
-**Tab Me** (`screens.md` §7), dưới phần tài khoản, chỉ khi đăng nhập. Mỗi hàng một `PokeListItem`, ẩn khi cờ tắt:
+**Tab Me**, dưới phần tài khoản, chỉ khi đăng nhập. Mỗi hàng một `PokeListItem`, ẩn khi cờ tắt. Các hàng còn lại của phase này:
 
 | Hàng | Mở | Cờ |
 |---|---|---|
-| Credit, supporting = số dư (kèm "chưa cập nhật" khi `isStale`) | `CreditHistoryNavKey` | `credit_balance` |
 | Nạp credit và gói | `StoreNavKey` | `topup` hoặc `subscription` |
 | Avatar và giao diện | `AppearanceNavKey` | `appearance` |
 
-**Chưa đăng nhập: không thấy hàng nào trong bảng**, kể cả nạp và mua gói. Hàng nào chưa có màn thì chưa thêm. Quiz và kho quà không nằm ở Me mà ở tab Explore (§6a). ViewModel của Profile chỉ thêm use case từ các `api`.
-
-**Màn lịch sử** (`CreditHistoryNavKey`, `RequiresAuth`, `FeatureGated`): số dư ở đầu, danh sách phân trang theo cursor, mỗi dòng: lý do, giờ, `+10` / `-1`, số dư sau. Trạng thái tải / trống / lỗi / lỗi trang sau (Retry). Lý do lạ → "Khác". Cursor-paging đơn giản như Home (`plan.md` §5.4), không thư viện Paging.
+**Chưa đăng nhập: không thấy hàng nào** (credit và hai hàng trên), kể cả nạp và mua gói. Hàng nào chưa có màn thì chưa thêm. Quiz và kho quà không nằm ở Me mà ở tab Explore (§6a). ViewModel của Profile chỉ thêm use case từ các `api`.
 
 ## 5. Sự kiện (T38)
 

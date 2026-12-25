@@ -858,16 +858,45 @@ Màn sau cờ chỉ cần key implement `FeatureGated`; phần còn lại tự c
 | `navigation/` | `FeatureNavigationInterceptor` (priority 150): request có key `FeatureGated` mà cờ tắt → `ResetTo([HomeNavKey])` + thông báo |
 | `presentation/` | `FeatureGateShellEffect` + `FeatureGateViewModel`: key trên cùng `FeatureGated` có cờ tắt → `goBack()` (không lùi được → Home) + toast `featureflag_paused` |
 
+## 12e. `:feature:credit` — số dư và lịch sử credit (T37)
+
+Backend `docs/api.md` §14.
+
+```kotlin
+package com.khangtm.pokepoke.feature.credit.api
+data object CreditHistoryNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CREDIT_BALANCE
+/** Số của server, app không tự cộng trừ. [isStale]: lần tải gần nhất lỗi, đây là số đã lưu. */
+data class CreditBalance(val balance: Int, val isStale: Boolean)
+/** Bản lưu của user đang đăng nhập rồi mỗi thay đổi; `null` khi chưa đăng nhập hoặc chưa có bản của user này. */
+fun interface ObserveCreditBalanceUseCase { operator fun invoke(): Flow<AppResult<CreditBalance?>> }
+/** Tải `GET v1/me/credit` và lưu; lỗi thì giữ số cũ và đánh dấu stale. Chưa đăng nhập: không làm gì. */
+fun interface RefreshCreditUseCase { suspend operator fun invoke(): AppResult<Unit> }
+/**
+ * Lưu `creditBalance` trong response của API khác (quiz, chat, kho quà, nạp) cho user đang đăng nhập **lúc gọi**;
+ * gọi từ scope của màn đã gửi request (hết cùng màn), không gọi từ application scope.
+ */
+fun interface UpdateCreditBalanceUseCase { suspend operator fun invoke(balance: Int): AppResult<Unit> }
+```
+
+`:feature:credit:impl` (chỉ `:app` phụ thuộc):
+
+| Phần | Nội dung |
+|---|---|
+| `data/` | `CreditApi` (`GET v1/me/credit`, `GET v1/me/credit/entries?cursor&limit=20`), `CreditRepositoryImpl` (`@Singleton`): store `credit`, một key `balance` = `<số>\|<userId>` nên user khác không đọc được. Mỗi lần ghi / xóa tăng một số thứ tự; câu trả lời về sau một lần ghi / xóa mới hơn thì bỏ. User được đọc trong cùng khóa với số thứ tự. Dấu stale chỉ ở RAM. Lý do lạ → `OTHER`; cursor gửi lại nguyên văn |
+| `domain/` | `CreditRepository`, ba use case ở trên, `GetCreditEntriesUseCase(cursor)`, `CreditSessionCleaner` (`@IntoSet SessionCleaner`: xóa bản lưu) |
+| `navigation/` | `CreditEntryInstaller`, `CreditDeepLinkHandler` (`me/credit`) |
+| `presentation/history/` | Màn lịch sử (screens.md §7b) |
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile (impl) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit (impl) |
 | `Set<TopLevelDestination>` | home (order 0), favourite (1), profile (2) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36) |
-| `Set<DeepLinkHandler>` | home, favourite, profile, details |
+| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36) |
-| `Set<SessionCleaner>` | favourite |
+| `Set<SessionCleaner>` | favourite, credit (T37) |
 | `Set<SessionInitializer>` | favourite (T25d) |
 | `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35), featureflag (`403 feature_disabled`, T36) |
 | `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |

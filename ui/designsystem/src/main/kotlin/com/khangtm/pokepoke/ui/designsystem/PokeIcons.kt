@@ -37,6 +37,8 @@ object PokeIcons {
 
     val Language: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_language)
+    val Credit: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.ic_toll)
     val CloudOff: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ic_cloud_off)
     val Visibility: ImageVector

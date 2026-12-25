@@ -396,7 +396,7 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Test: mock nằm trong cùng (header và Bearer đã có, network log thấy); tắt thì đi mạng thật; đổi kịch bản; đường dẫn lạ đi thẳng; set rỗng vẫn chạy.
 - [x] **T36 — Tính năng bật/tắt.** Đọc phase3.md §3; api.md §13. Module `:feature:featureflag`, header `X-Installation-Id`, `403 feature_disabled`, chặn điều hướng, ép cờ trong debug tool.
   Test: chưa có bản lưu → tắt hết; mất mạng → dùng bản lưu; đăng nhập / đăng xuất tải lại; key lạ; không gọi lại trong 5 phút; `403` tắt cờ và rời màn; deeplink tới màn đang tắt; installation ID của bản cài cũ không đổi.
-- [ ] **T37 — Credit trong màn Me.** Đọc phase3.md §4; api.md §14. Module `:feature:credit`, hàng trong tab Me, màn lịch sử, deeplink `me/credit`.
+- [x] **T37 — Credit trong màn Me.** Đọc phase3.md §4; api.md §14. Module `:feature:credit`, hàng trong tab Me, màn lịch sử, deeplink `me/credit`.
   Test: đủ trạng thái, phân trang, `isStale`, lý do lạ, đăng xuất xóa bản lưu, cờ tắt thì ẩn.
 - [ ] **T38 — Gửi sự kiện.** Đọc phase3.md §5; api.md §15. Module `:feature:analytics`, `ScreenNameMapper` cho mọi màn hiện có, `X-Session-Id`, công tắc trong tab Me.
   Test: phiên mới sau 30 phút và sau đăng xuất; sự kiện của user cũ không gửi kèm Bearer của user mới; hàng đầy; mất mạng rồi có lại; `400` xóa, `401` / `5xx` giữ; tắt công tắc xóa hàng chờ và bỏ header; xoay màn hình không tạo sự kiện thừa; migration test cho `analytics.db` có schema xuất ra.

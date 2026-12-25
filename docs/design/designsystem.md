@@ -63,7 +63,7 @@ Icon launcher / splash (T32, resource của `:app`, build.md §4a): Pokéball n�
 ### 1.5. Icon (`PokeIcons.kt`)
 
 Dùng `material-icons-core` (`Icons.Filled` / `Icons.Outlined` / `Icons.AutoMirrored.Filled`): Home, Favorite, FavoriteBorder, Person, Search, Clear, Close, ArrowBack, ArrowForward, Delete, Lock, Info. Chỉ khai báo icon đang dùng; cần icon mới thì thêm vào `PokeIcons` (không dùng `Icons.*` trực tiếp ở feature).
-Icon không có trong core → **vector drawable** copy từ Material Symbols (Apache 2.0) trong `res/drawable` của designsystem: `ic_language`, `ic_cloud_off`, `ic_visibility`, `ic_visibility_off`, `ic_catching_pokemon` (icon minh họa onboarding / placeholder). `ic_bug_report` đặt trong `:debugtool`.
+Icon không có trong core → **vector drawable** copy từ Material Symbols (Apache 2.0) trong `res/drawable` của designsystem: `ic_language`, `ic_cloud_off`, `ic_toll` (`PokeIcons.Credit`, T37), `ic_visibility`, `ic_visibility_off`, `ic_catching_pokemon` (icon minh họa onboarding / placeholder). `ic_bug_report` đặt trong `:debugtool`.
 
 ```kotlin
 object PokeIcons {
@@ -74,6 +74,7 @@ object PokeIcons {
     val Back = Icons.AutoMirrored.Filled.ArrowBack; val Forward = Icons.AutoMirrored.Filled.ArrowForward  // Forward: mũi tên cây tiến hóa (T19)
     val Delete = Icons.Outlined.Delete; val Lock = Icons.Outlined.Lock; val Info = Icons.Outlined.Info
     val Language: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_language)
+    val Credit: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_toll)  // hàng credit (T37)
     val CloudOff: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_cloud_off)
     val Visibility / VisibilityOff / Pokeball  // tương tự
 }

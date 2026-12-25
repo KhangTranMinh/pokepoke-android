@@ -5,6 +5,10 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.AppLanguage
 internal sealed interface ProfileUiAction {
     data object Login : ProfileUiAction
     data object OpenSessions : ProfileUiAction
+
+    /** The tab came to the front: the balance is loaded again. */
+    data object Shown : ProfileUiAction
+    data object OpenCredit : ProfileUiAction
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
     data object DismissLanguagePicker : ProfileUiAction

@@ -341,6 +341,7 @@ Key: `ProfileNavKey` (tab order 2, label `profile_tab` Me/Tôi, icon Profile).
 enum class AppLanguage { SYSTEM, ENGLISH, VIETNAMESE }   // trong profile:impl
 data class ProfileUiState(
     val auth: AuthState? = null,          // null = đang tải
+    val credit: CreditRow? = null,        // null = không có hàng; CreditRow(balance: CreditBalance?) (T37)
     val language: AppLanguage = AppLanguage.SYSTEM,
     val appVersion: String = "",          // "1.0.0 (1)"
     val showLanguagePicker: Boolean = false,
@@ -350,6 +351,8 @@ data class ProfileUiState(
 sealed interface ProfileUiAction {
     data object Login : ProfileUiAction                 // Push(LoginNavKey(null))
     data object OpenSessions : ProfileUiAction          // Push(SessionsNavKey) (T25e)
+    data object Shown : ProfileUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
+    data object OpenCredit : ProfileUiAction            // Push(CreditHistoryNavKey) (T37)
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
     data object DismissLanguagePicker : ProfileUiAction
@@ -360,7 +363,8 @@ sealed interface ProfileUiAction {
 }
 ```
 
-- ViewModel inject: `ObserveAuthStateUseCase`, `LogoutUseCase`, `RefreshAccountUseCase` (từ `auth:api`), `GetAppLanguageUseCase`, `SetAppLanguageUseCase`, `GetAppVersionUseCase` (internal), `Navigator`.
+- ViewModel inject: `ObserveAuthStateUseCase`, `LogoutUseCase`, `RefreshAccountUseCase` (từ `auth:api`), `GetAppLanguageUseCase`, `SetAppLanguageUseCase`, `GetAppVersionUseCase` (internal), `Navigator`, `ObserveFeatureEnabledUseCase` (`featureflag:api`), `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase` (`credit:api`).
+- Hàng credit (T37): chỉ khi `LoggedIn` **và** cờ `credit_balance` bật. Số dư tải lại mỗi `Shown` và khi vừa đủ điều kiện sau đó (vd. vừa đăng nhập). Lỗi tải không có thông báo, chỉ có dấu "chưa cập nhật".
 - Domain (internal): `GetAppLanguageUseCase(): AppResult<AppLanguage>`, `SetAppLanguageUseCase(language): AppResult<Unit>`, `GetAppVersionUseCase(): AppResult<AppVersion>` (từ `AppInfo`). Các use case này dùng thẳng `AppLocaleController` / `AppInfo` (không ném lỗi, layers.md §1) và trả `Success`.
 - Mỗi lần `auth` chuyển sang `LoggedIn` (cờ `accountRefreshed`, đặt lại khi `LoggedOut`; session đổi vì chính lần refresh không gọi lại) ViewModel gọi `refreshAccount()` ở nền, bỏ qua kết quả: lỗi thì vẫn hiện tên / email đã lưu (T25e).
 - `auth` = `observeAuthState()`: `Success(s)` → `s`; `Failure` → `LoggedOut`. `language` = `getAppLanguage()` (Failure → SYSTEM). `appVersion` = `"${name} (${code})"` (Failure → "").
@@ -370,6 +374,7 @@ sealed interface ProfileUiAction {
 - Layout: `PokeTopAppBar(profile_title "Me"/"Tôi")`, nội dung `LazyColumn` rộng tối đa `maxContentWidth`:
   - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa; `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `profile_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
   - LoggedOut: `EmptyState(icon Person, profile_login_title "You're not signed in" / "Bạn chưa đăng nhập", actionText profile_login_action Sign in/Đăng nhập)` (không chiếm hết màn).
+  - Hàng credit, ngay dưới phần tài khoản: `PokeListItem(leadingIcon Credit, headline credit_title, supporting = số dư, hoặc credit_balance_stale "%1$d · Not updated" / "%1$d · Chưa cập nhật", hoặc không có khi chưa lưu số nào, trailing Forward, onClick OpenCredit)`.
   - LoggedIn: `PokeListItem(leadingIcon Lock, headline profile_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
   - `PokeListItem(leadingIcon Language, headline profile_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `profile_language_system` "System default"/"Theo hệ thống", `profile_language_en` "English" (cả 2 ngôn ngữ), `profile_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
   - `PokeListItem(leadingIcon Info, headline profile_version Version/Phiên bản, supporting = appVersion)`.
@@ -402,6 +407,22 @@ sealed interface SessionsUiAction {
 - Layout: `PokeTopAppBar(profile_sessions_title, onBack)`; `LazyColumn` rộng tối đa `maxContentWidth`, mỗi phiên một `PokeListItem`: headline `deviceName` (rỗng → `profile_sessions_unknown_device` "Unknown device" / "Thiết bị không rõ"), supporting `profile_sessions_last_active` "Last active %1$s" / "Hoạt động lần cuối %1$s" (`DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)` của `lastUsedAt`, như "Signed in …"); trailing: phiên hiện tại = chữ `profile_sessions_this_device` "This device" / "Thiết bị này" (primary, không có nút); phiên khác = `PokeTextButton(profile_logout "Sign out" / "Đăng xuất")`, hoặc spinner khi `revokingId`. `Loading` = `LoadingState`; `Error` = `ErrorState` + Retry; `Empty` = `EmptyState(profile_sessions_empty "No signed-in devices" / "Chưa có thiết bị nào đăng nhập")`.
 - Dialog `PokeDialog`: title `profile_sessions_revoke_title` "Sign out %1$s?" / "Đăng xuất %1$s?", message `profile_sessions_revoke_message` "%1$s will need to sign in again." / "%1$s sẽ cần đăng nhập lại." (`%1$s` = tên thiết bị), confirm `profile_logout`, cancel `designsystem_cancel`.
 - Deeplink: `["me","sessions"]` (deeplinks.md §2).
+
+### 7b. Lịch sử credit (`:feature:credit:impl`, T37)
+
+Key: `CreditHistoryNavKey` (`credit:api`; `RequiresAuth`, `FeatureGated(CREDIT_BALANCE)`, `FullScreen`). Package `presentation/history`.
+
+```kotlin
+sealed interface CreditHistoryContent { Loading; Error(error: AppError); Empty; Items(entries: List<CreditEntry>, loadMore: LoadMoreState) }
+data class CreditHistoryUiState(val balance: CreditBalance? = null, val content: CreditHistoryContent = Loading)
+sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
+```
+
+- ViewModel inject: `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `GetCreditEntriesUseCase`, `ObserveAuthStateUseCase`, `Navigator`. Tạo màn (và `Retry` khi đang `Error`): tải số dư và trang đầu.
+- Phân trang: `ReachEnd` (còn 5 hàng tới cuối) tải trang sau với `nextCursor` nguyên văn; mỗi lúc một trang; `nextCursor = null` → hết; lỗi → footer Retry (`ReachEnd` không tự gọi lại). Hàng trùng `id` bị bỏ.
+- `LoggedOut` → `ResetTo(listOf(ProfileNavKey))`.
+- Layout: `PokeTopAppBar(credit_history_title, onBack)`, rộng tối đa `maxContentWidth`. Đầu màn (khi có bản lưu): `credit_your_balance`, số dư, `credit_not_updated` khi stale. Mỗi dòng `PokeListItem`: headline = lý do (`credit_reason_*`, lạ → "Other" / "Khác"), supporting = giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`, trailing `+10` (primary) / `-1` (error). `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
+- Deeplink: `["me","credit"]` → `ResetTo(listOf(ProfileNavKey, CreditHistoryNavKey))`.
 
 ---
 
