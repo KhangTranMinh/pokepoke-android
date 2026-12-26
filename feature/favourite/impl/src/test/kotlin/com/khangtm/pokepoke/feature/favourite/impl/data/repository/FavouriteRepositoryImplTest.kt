@@ -74,7 +74,7 @@ class FavouriteRepositoryImplTest {
         server.close()
     }
 
-    /** Stands for the app's parser (`:business:data`): `error.code` of the backend's error body. */
+    /** Stands for the parser `:app` binds: `error.code` of the backend's error body. */
     private val errorCodes = HttpErrorCodeParser { body ->
         runCatching { Json.parseToJsonElement(body).jsonObject["error"]?.jsonObject?.get("code")?.jsonPrimitive?.content }.getOrNull()
     }

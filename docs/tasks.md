@@ -423,6 +423,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T41c — Favourite về `:feature:favourite` (refactor, không đổi hành vi).** Đọc layers.md §1.1, contracts.md §8b. `:business:*` chỉ còn Pokémon (và parser mã lỗi backend).
   Test: toàn bộ test cũ còn đủ; luật Konsist mới cho thư mục model của `:business:*`; ảnh Roborazzi không ghi lại.
   Đã làm: chưa thử trên emulator / máy thật.
+- [x] **T41d — Parser mã lỗi backend về `:app` (refactor, không đổi hành vi).** Đọc contracts.md §2, layers.md §1.1. `BackendErrorCodeParser`, `BackendNetworkModule` từ `:business:data` sang `:app` (`network/`, `di/`), cạnh `ClientHeadersInterceptor`; `:business:*` chỉ còn Pokémon.
+  Test: toàn bộ test cũ còn đủ; luật Konsist 14 báo thư mục `network` trong `:business:*`.
 - [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
 
 ## Giai đoạn 14 — Đợt 2: chatbot

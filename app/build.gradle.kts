@@ -4,6 +4,7 @@ plugins {
     alias(pokepoke.plugins.pokepoke.android.application)
     alias(pokepoke.plugins.pokepoke.android.compose)
     alias(pokepoke.plugins.pokepoke.hilt)
+    alias(pokepoke.plugins.pokepoke.kotlin.serialization)
     // Đọc google-services.json theo flavor (app/src/prod/ trước, rồi app/) cho FCM (build.md §12.1).
     alias(libs.plugins.google.services)
     // Crashlytics (T28): chỉ nối mapping R8 với báo cáo crash; upload mapping tắt mặc định (build.md §12.6).

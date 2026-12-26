@@ -1,6 +1,5 @@
 package com.khangtm.pokepoke.business.data.pokemon.repository
 
-import com.khangtm.pokepoke.business.data.network.BackendErrorCodeParser
 import com.khangtm.pokepoke.business.data.pokemon.local.PokemonDatabase
 import com.khangtm.pokepoke.business.data.pokemon.local.PokemonJsonCodec
 import com.khangtm.pokepoke.business.data.pokemon.local.PokemonJsonSamples
@@ -13,6 +12,7 @@ import com.khangtm.pokepoke.business.domain.pokemon.repository.PokemonRepository
 import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.connectivity.FakeNetworkMonitor
+import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.core.network.createTestApiServiceFactory
 import java.net.SocketTimeoutException
@@ -58,6 +58,9 @@ private class RouteDispatcher : Dispatcher() {
 @RunWith(RobolectricTestRunner::class)
 class PokemonRepositoryImplTest {
 
+    /** Stands for the parser `:app` binds: only the code matters here. */
+    private val errorCodes = HttpErrorCodeParser { body -> Regex("\"code\":\"(\\w+)\"").find(body)?.groupValues?.get(1) }
+
     private lateinit var server: MockWebServer
     private lateinit var routes: RouteDispatcher
     private lateinit var database: PokemonDatabase
@@ -84,7 +87,7 @@ class PokemonRepositoryImplTest {
 
     private fun repository(): PokemonRepositoryImpl {
         val factory = createTestApiServiceFactory(server.url("/").toString(), interceptors)
-        return PokemonRepositoryImpl(factory.create<PokemonApi>(), database.pokemonDao(), monitor, BackendErrorCodeParser(), UnconfinedTestDispatcher())
+        return PokemonRepositoryImpl(factory.create<PokemonApi>(), database.pokemonDao(), monitor, errorCodes, UnconfinedTestDispatcher())
     }
 
     private fun <T> DataResult<T>.value(): T = when (this) {

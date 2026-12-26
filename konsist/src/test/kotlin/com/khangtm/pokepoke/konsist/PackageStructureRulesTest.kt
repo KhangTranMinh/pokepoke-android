@@ -101,6 +101,7 @@ class PackageStructureRulesTest {
             business("domain", "favourite/model", "FavouriteEntry", Kind.MODEL),
             business("data", "favourite/local", "FavouriteDao", Kind.INTERFACE),
             business("data", "credit/repository", "CreditRepositoryImpl"),
+            business("data", "network", "BackendErrorCodeParser"),
         ).forEach { file ->
             assertTrue("not reported: ${file.path}", violations(file).any { it.startsWith(":business:* holds only") })
         }
@@ -268,7 +269,7 @@ class PackageStructureRulesTest {
         val PLATFORM = setOf(
             "di", "navigation", "google", "network", "trigger", "message", "notification", "topic", "platform", "locale",
         )
-        val BUSINESS_PLATFORM = setOf("di", "network")
+        val BUSINESS_PLATFORM = setOf("di")
         /** Models many features use (layers.md §1.1). Anything else lives in the feature that owns it. */
         val BUSINESS_MODELS = setOf("pokemon")
         val ROOM_ANNOTATIONS = setOf("Dao", "Database", "Entity")
