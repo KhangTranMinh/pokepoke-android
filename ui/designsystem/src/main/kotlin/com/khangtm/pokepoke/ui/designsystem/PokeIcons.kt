@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.ui.designsystem
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -40,6 +41,14 @@ object PokeIcons {
     val Delete: ImageVector = Icons.Outlined.Delete
     val Lock: ImageVector = Icons.Outlined.Lock
     val Info: ImageVector = Icons.Outlined.Info
+    val Send: ImageVector = Icons.AutoMirrored.Filled.Send
+
+    // Material "chat" (speech bubble with lines): only in material-icons-extended.
+    val Chat: ImageVector = materialVector(
+        "Chat",
+        "M20,2H4c-1.1,0 -1.99,0.9 -1.99,2L2,22l4,-4h14c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zM6,9h12v2H6V9z" +
+            "M14,14H6v-2h8v2zM18,8H6V6h12v2z",
+    )
 
     // Material "explore" (compass): only in material-icons-extended, which the app does not ship.
     val Explore: ImageVector = materialVector(

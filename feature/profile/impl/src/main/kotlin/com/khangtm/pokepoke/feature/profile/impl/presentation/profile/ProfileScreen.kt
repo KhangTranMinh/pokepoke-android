@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Account
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Credit
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.ShareUsage
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.common.MessageEffect
 import com.khangtm.pokepoke.ui.designsystem.PokeDialog
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
@@ -50,11 +52,14 @@ internal fun ProfileScreen(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { PokeTopAppBar(title = stringResource(R.string.profile_title)) },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState, Modifier.padding(bottom = LocalShellOverlayPadding.current))
+        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.widthIn(max = PokeSizes.maxContentWidth).fillMaxWidth(),
+                contentPadding = PaddingValues(bottom = LocalShellOverlayPadding.current),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.xs),
             ) {
                 item(key = "account") { Account(state.auth, onAction) }

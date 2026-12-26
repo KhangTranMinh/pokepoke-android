@@ -20,6 +20,7 @@ import com.khangtm.pokepoke.feature.favourite.impl.presentation.components.Favou
 import com.khangtm.pokepoke.ui.common.EmptyState
 import com.khangtm.pokepoke.ui.common.ErrorState
 import com.khangtm.pokepoke.ui.common.LoadingState
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.common.MessageEffect
 import com.khangtm.pokepoke.ui.common.OfflineBanner
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
@@ -43,7 +44,9 @@ internal fun FavouriteScreen(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { PokeTopAppBar(title = stringResource(R.string.favourite_title)) },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState, Modifier.padding(bottom = LocalShellOverlayPadding.current))
+        },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             if (state.isOffline) OfflineBanner()

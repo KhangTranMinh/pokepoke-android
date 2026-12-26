@@ -15,6 +15,7 @@ import com.khangtm.pokepoke.feature.home.impl.presentation.SearchUiState
 import com.khangtm.pokepoke.ui.common.EmptyState
 import com.khangtm.pokepoke.ui.common.ErrorState
 import com.khangtm.pokepoke.ui.common.LoadingState
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
 import com.khangtm.pokepoke.ui.designsystem.PokeSizes
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
@@ -27,7 +28,12 @@ internal fun SearchContent(search: SearchUiState, onAction: (HomeUiAction) -> Un
         is SearchResult.Found -> LazyVerticalGrid(
             columns = GridCells.Adaptive(PokeSizes.gridMinCellWidth),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = PokeSpacing.lg, vertical = PokeSpacing.sm),
+            contentPadding = PaddingValues(
+                start = PokeSpacing.lg,
+                top = PokeSpacing.sm,
+                end = PokeSpacing.lg,
+                bottom = PokeSpacing.sm + LocalShellOverlayPadding.current,
+            ),
             horizontalArrangement = Arrangement.spacedBy(PokeSpacing.md),
             verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
         ) {

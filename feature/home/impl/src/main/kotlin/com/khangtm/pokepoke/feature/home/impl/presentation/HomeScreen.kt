@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.home.impl.presentation.components.ListContent
 import com.khangtm.pokepoke.feature.home.impl.presentation.components.SearchContent
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.common.MessageEffect
 import com.khangtm.pokepoke.ui.common.OfflineBanner
 import com.khangtm.pokepoke.ui.designsystem.PokeSearchField
@@ -38,7 +39,9 @@ internal fun HomeScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState, Modifier.padding(bottom = LocalShellOverlayPadding.current))
+        },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             PokeSearchField(

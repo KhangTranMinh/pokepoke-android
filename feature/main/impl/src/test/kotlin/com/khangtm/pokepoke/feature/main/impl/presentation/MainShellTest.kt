@@ -2,6 +2,7 @@ package com.khangtm.pokepoke.feature.main.impl.presentation
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,11 +11,14 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.navigation.NavRequest
+import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R
@@ -22,9 +26,11 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @OptIn(ExperimentalTestApi::class)
@@ -200,5 +206,58 @@ class MainShellTest {
         runOnIdle { navigator.goBack() }
 
         runOnIdle { assertEquals(listOf<NavRequest>(NavRequest.ResetTo(listOf(HomeKey))), navigator.requests) }
+    }
+
+    @Test
+    fun `an overlay sits in the bottom end corner above the bar, and the content gets its height`() = runComposeUiTest {
+        var padding = 0.dp
+        val overlay = TestOverlay()
+        setContent {
+            PokeTheme {
+                ShellWithContent(FakeNavigator(listOf(HomeKey)), overlays = setOf(overlay)) { padding = it }
+            }
+        }
+
+        val button = onNodeWithText(OVERLAY_TEXT).getUnclippedBoundsInRoot()
+        val tab = onNodeWithText(string(R.string.profile_tab)).getUnclippedBoundsInRoot()
+        val root = onRoot().getUnclippedBoundsInRoot()
+        assertTrue("above the bar", button.bottom < tab.top)
+        assertTrue("at the end", button.right > root.right - 48.dp)
+        runOnIdle {
+            assertEquals(72f, padding.value, 1f)
+            assertEquals(true, overlay.told.last())
+        }
+    }
+
+    @Test
+    @Config(qualifiers = ScreenshotDevices.TABLET)
+    fun `on a wide window the overlay is beside the rail, at the bottom`() = runComposeUiTest {
+        setContent {
+            PokeTheme { ShellWithContent(FakeNavigator(listOf(HomeKey)), overlays = setOf(TestOverlay())) }
+        }
+
+        val button = onNodeWithText(OVERLAY_TEXT).getUnclippedBoundsInRoot()
+        val tab = onNodeWithText(string(R.string.profile_tab)).getUnclippedBoundsInRoot()
+        val root = onRoot().getUnclippedBoundsInRoot()
+        assertTrue("beside the rail", button.left > tab.right)
+        assertTrue("at the bottom", button.bottom > root.bottom - 48.dp)
+    }
+
+    @Test
+    fun `an overlay that draws nothing leaves the content no padding`() = runComposeUiTest {
+        var padding = 0.dp
+        val enabled = mutableStateOf(false)
+        setContent {
+            PokeTheme {
+                ShellWithContent(FakeNavigator(listOf(HomeKey)), overlays = setOf(TestOverlay(enabled))) { padding = it }
+            }
+        }
+        runOnIdle { assertEquals(0.dp, padding) }
+
+        runOnIdle { enabled.value = true }
+        runOnIdle { assertTrue(padding > 0.dp) }
+
+        runOnIdle { enabled.value = false }
+        runOnIdle { assertEquals(0.dp, padding) }
     }
 }

@@ -217,4 +217,19 @@
     <string name="quiz_option_correct">Đáp án đúng</string>
     <string name="quiz_option_wrong">Đáp án sai</string>
     <string name="quiz_option_sending">Đang gửi</string>
+
+    <!-- chat_ (backend api.md §17) -->
+    <string name="chat_title">Trò chuyện</string>
+    <string name="chat_open">Mở trợ lý Pokémon</string>
+    <string name="chat_balance">Credit: %1$d</string>
+    <string name="chat_cost">Credit cho mỗi câu được trả lời: %1$d</string>
+    <string name="chat_input_hint">Hỏi về một Pokémon</string>
+    <string name="chat_send">Gửi</string>
+    <string name="chat_length">%1$d trên %2$d ký tự</string>
+    <string name="chat_you">Bạn: %1$s</string>
+    <string name="chat_typing">Đang nhập…</string>
+    <string name="chat_not_sent">Chưa gửi được</string>
+    <string name="chat_ask_again">Hỏi lại</string>
+    <string name="chat_play_quiz">Chơi quiz kiếm credit</string>
+    <string name="chat_topup">Nạp credit</string>
 </resources>

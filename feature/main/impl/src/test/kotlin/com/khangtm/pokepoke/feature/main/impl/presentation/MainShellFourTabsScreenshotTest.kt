@@ -33,6 +33,24 @@ class MainShellFourTabsScreenshotTest {
     @Config(qualifiers = "vi-${ScreenshotDevices.TABLET}")
     fun foldableVietnamese() = capture("main_shell_four_tabs_wide_vi")
 
+    @Test
+    @Config(qualifiers = NARROW)
+    fun overlayAboveTheBar() = captureOverlay("main_shell_overlay")
+
+    @Test
+    @Config(qualifiers = ScreenshotDevices.TABLET)
+    fun overlayBesideTheRail() = captureOverlay("main_shell_overlay_wide")
+
+    private fun captureOverlay(name: String) = runComposeScreenshotLightDark(name) { dark ->
+        PokeTheme(dark) {
+            ShellWithContent(
+                FakeNavigator(listOf(ExploreKey)),
+                destinations = destinationsWithExplore(),
+                overlays = setOf(TestOverlay()),
+            )
+        }
+    }
+
     private companion object {
         const val NARROW = "w320dp-h640dp-xhdpi"
     }

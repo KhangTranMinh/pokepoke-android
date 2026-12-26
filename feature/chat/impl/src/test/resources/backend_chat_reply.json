@@ -1,0 +1,14 @@
+{
+  "intent": "evolution",
+  "bubbles": [
+    { "type": "text", "text": "Chuỗi tiến hóa của Pikachu:" },
+    { "type": "evolution_chain", "fallbackText": "Pichu → Pikachu → Raichu",
+      "chain": { "pokemon": { "id": 172, "name": "pichu", "imageUrl": "...", "thumbnailUrl": "...", "types": ["electric"] },
+                 "condition": null, "evolvesTo": [] } }
+  ],
+  "suggestions": ["Chỉ số Pikachu", "So sánh Pikachu và Raichu"],
+  "actions": [],
+  "context": "eyJwIjoyNX0",
+  "creditCost": 1,
+  "creditBalance": 19
+}

@@ -73,6 +73,8 @@ include(
     ":feature:profile:impl",
     ":feature:quiz:api",
     ":feature:quiz:impl",
+    ":feature:chat:api",
+    ":feature:chat:impl",
     ":feature:push:api",
     ":feature:push:impl",
     ":feature:heartbeat:api",

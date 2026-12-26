@@ -384,3 +384,12 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-25 | T36 | Đổi `userId` luôn tải lại (bỏ qua mốc 5 phút); mốc 5 phút chỉ cho `ON_START`, tính riêng theo user. Đăng xuất không xóa bản cờ đã lưu | api.md §13.3; offline vẫn dùng bản gần nhất như tài liệu |
 | 2026-12-25 | T36 | Sau `403 feature_disabled` không tự gọi lại API bị từ chối; cờ đang bị debug tool ép bật thì vẫn bật trên máy | Tránh vòng lặp; ép cờ chỉ để thử, server vẫn tự kiểm |
 | 2026-12-25 | T36 | Chưa màn nào sau cờ nên test e2e thêm màn giả bằng Hilt module lồng trong `FeatureFlagE2eTest` | Kiểm deeplink, đăng nhập, `403` trên app thật mà không thêm code production |
+| 2026-12-26 | T43 | `context` câu đầu gửi `""`, không phải `null` | api.md §17.2 cho cả hai; Json của app bỏ field `null` (`explicitNulls = false`), chuỗi rỗng thì field luôn có mặt (iOS cũng vậy) |
+| 2026-12-26 | T43 | Bubble không giải mã được mà không có `fallbackText` (vd. `text` thiếu `text`) bị bỏ, không thành `Unknown` rỗng | Không có gì để vẽ; phần còn lại của câu trả lời giữ nguyên |
+| 2026-12-26 | T43 | Theo iOS: hiện dòng giá `creditCost`; hỏi câu mới thì câu gửi lỗi bị bỏ; câu trả lời mới nhất có `actions` kèm nút **Hỏi lại** cùng `messageId` (không xét `intent`) | api.md §17.2: câu `insufficient_credit` không được lưu, gửi lại cùng mã sau khi có credit nhận câu trả lời thật |
+| 2026-12-26 | T43 | Nút `open_topup` ẩn vì chưa có màn: `ChatAction.target()` trả `null`; T49 đổi đúng chỗ đó | Chưa có `StoreNavKey` |
+| 2026-12-26 | T43 | Mất phiên / đổi user khi đang ở chat → `ReplaceTop(LoginNavKey(pending = Push(ChatNavKey)))`, như quiz | `401` chỉ xóa phiên, không tự đóng màn; hội thoại thuộc user cũ |
+| 2026-12-26 | T43 | Nút chỉ hiện khi back stack một key (máy rộng mở Details cạnh danh sách thì ẩn); chỗ của nút được giữ khi chỉ ẩn tạm | phase3.md §8 (4 tab gốc); danh sách không nhảy khi quay lại |
+| 2026-12-26 | T43 | `ShellOverlay` được shell đo chiều cao rồi phát qua `LocalShellOverlayPadding`; snackbar của Home / Favourite / Me cũng nằm trên nút | `:feature:main` không biết gì về chat; nút không che dòng cuối hay nút của snackbar |
+| 2026-12-26 | T43 | Bộ đếm ký tự hiện khi quá 150 (theo iOS); "đang nhập…" là chữ tĩnh | Hiệu ứng gõ thuộc T44 |
+| 2026-12-26 | T43 | `ChatBubbleMapper` bắt riêng `IllegalArgumentException` cho từng bubble (trong `data/repository`), ngoài `dataResultOf` | `dataResultOf` bọc cả câu trả lời; một bubble hỏng không được làm mất cả câu |

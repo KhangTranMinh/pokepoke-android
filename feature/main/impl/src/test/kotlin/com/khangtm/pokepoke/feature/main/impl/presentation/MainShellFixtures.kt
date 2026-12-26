@@ -3,15 +3,24 @@ package com.khangtm.pokepoke.feature.main.impl.presentation
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.khangtm.pokepoke.core.navigation.FullScreen
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
+import com.khangtm.pokepoke.feature.main.api.ShellOverlay
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.flow.Flow
@@ -57,13 +66,33 @@ fun destinationsWithExplore(exploreVisible: Flow<Boolean> = flowOf(true)): Set<T
 
 const val CONTENT_TEXT = "content"
 
+const val OVERLAY_TEXT = "overlay"
+
+/** Stands for a floating button: draws it while [enabled], told whether the tabs show. */
+class TestOverlay(private val enabled: State<Boolean> = mutableStateOf(true)) : ShellOverlay {
+    val told = mutableListOf<Boolean>()
+
+    @Composable
+    override fun Content(isNavigationBarVisible: Boolean) {
+        told += isNavigationBarVisible
+        if (enabled.value) {
+            Box(Modifier.padding(end = 16.dp, bottom = 16.dp).size(56.dp)) {
+                FloatingActionButton(onClick = {}) { Text(OVERLAY_TEXT) }
+            }
+        }
+    }
+}
+
 @Composable
 fun ShellWithContent(
     navigator: Navigator,
     modifier: Modifier = Modifier,
     destinations: Set<TopLevelDestination> = testDestinations,
+    overlays: Set<ShellOverlay> = emptySet(),
+    onOverlayPadding: (Dp) -> Unit = {},
 ) {
-    MainShell(navigator, destinations, modifier = modifier) {
+    MainShell(navigator, destinations, modifier = modifier, overlays = overlays) {
+        onOverlayPadding(LocalShellOverlayPadding.current)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(CONTENT_TEXT) }
     }
 }

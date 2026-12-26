@@ -63,6 +63,8 @@ dependencies {
     implementation(projects.feature.profile.impl)
     implementation(projects.feature.quiz.api)
     implementation(projects.feature.quiz.impl)
+    implementation(projects.feature.chat.api)
+    implementation(projects.feature.chat.impl)
     implementation(projects.feature.push.api)
     implementation(projects.feature.push.impl)
     implementation(projects.feature.heartbeat.api)

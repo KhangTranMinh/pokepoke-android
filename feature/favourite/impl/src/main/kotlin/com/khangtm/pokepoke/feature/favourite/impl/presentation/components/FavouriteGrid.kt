@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.feature.favourite.impl.presentation.FavouriteUiAction
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.common.MediaCard
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
 import com.khangtm.pokepoke.ui.designsystem.PokeSizes
@@ -25,7 +26,12 @@ internal fun FavouriteGrid(items: List<PokemonSummary>, onAction: (FavouriteUiAc
     LazyVerticalGrid(
         columns = GridCells.Adaptive(PokeSizes.gridMinCellWidth),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = PokeSpacing.lg, vertical = PokeSpacing.sm),
+        contentPadding = PaddingValues(
+            start = PokeSpacing.lg,
+            top = PokeSpacing.sm,
+            end = PokeSpacing.lg,
+            bottom = PokeSpacing.sm + LocalShellOverlayPadding.current,
+        ),
         horizontalArrangement = Arrangement.spacedBy(PokeSpacing.md),
         verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
     ) {
