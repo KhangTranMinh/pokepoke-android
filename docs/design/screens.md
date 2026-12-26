@@ -42,7 +42,7 @@ feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
   - `savedInstanceState == null && navigator.backStack.isEmpty()`: nếu `intent.data != null` → `deepLinkDispatcher.dispatch(uri)`; nếu không có hoặc dispatch trả `false` → `navigator.execute(ResetTo(listOf(HomeNavKey)))`.
   - `onNewIntent`: `intent.data?.let { deepLinkDispatcher.dispatch(it.toString()) }`.
   - `push_opened` (T38): ở `onCreate` (chỉ khi `savedInstanceState == null` và không mở lại từ Recents) và `onNewIntent`, nếu extra `EXTRA_PUSH_TOPIC` = topic của bản build → `TrackEventUseCase`, **trước** khi dispatch deeplink.
-  - `setContent { PokeTheme { MainShell(navigator, destinations) { NavDisplay(...) } } }`.
+  - `setContent { PokeTheme { MainShell(navigator, destinations) { NavDisplay(...) } } }` (kèm `shellEffects` và `overlays`: contracts.md §12).
 - `NavDisplay`:
   - `backStack = navigator.backStack`, `onBack = { if (!navigator.goBack()) finish() }`.
   - `entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator())`.
@@ -472,6 +472,27 @@ Screenshot: `explore_cards` (+ `_vi_narrow`, `_wide`), `explore_loading`, `explo
 - Mất phiên (hoặc đổi user) → `ReplaceTop(LoginNavKey(pending = Push(QuizNavKey)))`, ngay nếu quiz đang ở trên cùng; đang ở Details thì làm khi quay lại (đã đăng nhập lại đúng user thì giữ nguyên).
 
 Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,playing_large_text,correct_wide,playing_foldable}`, `quiz_{playing,wrong}_vi_narrow` (light / dark).
+
+## 7f. Chatbot (`:feature:chat:impl`, T43)
+
+**Nút nổi** (`ShellOverlay`): góc dưới phải, trên thanh tab / cạnh rail. Hiện khi cờ `chatbot` bật, đang ở chính 4 tab gốc (back stack một key, thanh tab hiện) và bàn phím đóng. Chưa đăng nhập vẫn hiện: bấm → `Push(ChatNavKey)`, auth interceptor mở Login rồi vào thẳng chat. Cờ bật thì danh sách Home, Explore, Favourite, Me chừa khoảng cuối và snackbar nằm trên nút.
+
+**Màn chat:** `ChatNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`), deeplink `chat`. Thanh trên `chat_title`, Back, số dư `chat_balance` (ẩn khi cờ `credit_balance` tắt).
+
+| Trạng thái (`ChatUiState.intro`) | Hiển thị |
+|---|---|
+| `Loading` / `Error` | `LoadingState` / `ErrorState` (Thử lại tải lại intro) |
+| `Ready` | Dòng giá `chat_cost`, hội thoại, hàng gợi ý (của câu trả lời mới nhất), ô nhập + nút Gửi |
+
+- Tin của user bên phải, của bot bên trái (rộng tối đa 600 dp). Đang chờ: "Đang nhập…", gợi ý và nút Gửi khóa (mỗi lúc một câu).
+- Ô nhập: 1–200 **code point** sau trim; bộ đếm hiện khi quá 150, đỏ khi quá 200 (không gửi được). Phím Send của bàn phím = nút Gửi. Bấm gợi ý gửi nguyên văn, không xóa chữ đang gõ.
+- Lỗi một câu: "Chưa gửi được" + lỗi + **Thử lại** (cùng `messageId`). Hỏi câu mới thì câu lỗi bị bỏ khỏi hội thoại.
+- Câu trả lời mới nhất có `actions` (hết credit): nút theo action (`open_quiz` khi cờ `quiz` bật; `open_topup` chưa hiện vì chưa có màn) và **Hỏi lại** (cùng `messageId`).
+- Câu trả lời mới được cuộn tới từ câu hỏi; bàn phím mở thì phần đang ở dưới cùng vẫn ở dưới cùng.
+- Hội thoại nằm trong ViewModel: giữ qua xoay màn và qua màn mở chồng lên, đóng màn là mất. Mất phiên / đổi user → Login rồi vào lại chat (như quiz §7e).
+- Chưa có hiệu ứng gõ và 6 loại bubble khác (T44): hiện `fallbackText`.
+
+Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,conversation_wide,error,button}`, `chat_{out_of_credit,too_long}_vi_narrow`, `main_shell_overlay{,_wide}` (light / dark).
 
 ## 8. Debugtool (`:debugtool`)
 

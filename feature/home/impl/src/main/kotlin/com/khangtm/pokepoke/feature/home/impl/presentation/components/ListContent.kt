@@ -23,6 +23,7 @@ import com.khangtm.pokepoke.feature.home.impl.presentation.InitialLoad
 import com.khangtm.pokepoke.ui.common.ErrorState
 import com.khangtm.pokepoke.ui.common.LoadMoreFooter
 import com.khangtm.pokepoke.ui.common.LoadingState
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.designsystem.PokeSizes
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 
@@ -46,7 +47,12 @@ internal fun ListContent(state: HomeUiState, onAction: (HomeUiAction) -> Unit) {
                 state = gridState,
                 columns = GridCells.Adaptive(PokeSizes.gridMinCellWidth),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = PokeSpacing.lg, vertical = PokeSpacing.sm),
+                contentPadding = PaddingValues(
+                    start = PokeSpacing.lg,
+                    top = PokeSpacing.sm,
+                    end = PokeSpacing.lg,
+                    bottom = PokeSpacing.sm + LocalShellOverlayPadding.current,
+                ),
                 horizontalArrangement = Arrangement.spacedBy(PokeSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
             ) {

@@ -1,0 +1,203 @@
+package com.khangtm.pokepoke.feature.chat.impl.presentation
+
+import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.khangtm.pokepoke.core.testing.ScreenshotDevices
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatAction
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
+import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.translation.R
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = ScreenshotDevices.PHONE)
+class ChatScreenTest {
+
+    private val actions = mutableListOf<ChatUiAction>()
+
+    private fun string(id: Int, vararg args: Any): String =
+        ApplicationProvider.getApplicationContext<Context>().getString(id, *args)
+
+    private fun ComposeUiTest.show(state: ChatUiState) = setContent {
+        PokeTheme { ChatScreen(state, onAction = { actions += it }) }
+    }
+
+    private fun ComposeUiTest.count(text: String) = onAllNodesWithText(text).fetchSemanticsNodes().size
+
+    private fun ComposeUiTest.send() = onNodeWithContentDescription(string(R.string.chat_send))
+
+    @Test
+    fun `shows the balance, the price, the greeting and the suggestions`() = runComposeUiTest {
+        show(ChatSamples.greetingOnly)
+
+        onNodeWithText(string(R.string.chat_balance, 20)).assertIsDisplayed()
+        onNodeWithText(string(R.string.chat_cost, 1)).assertIsDisplayed()
+        onNodeWithText("Chào bạn! Mình là trợ lý Pokémon.").assertIsDisplayed()
+        send().assertIsNotEnabled()
+
+        onNodeWithText("Pikachu hệ gì?").performClick()
+        onNode(hasSetTextAction()).performTextInput("hi")
+        onNode(hasSetTextAction()).performImeAction()
+
+        assertEquals(
+            listOf(
+                ChatUiAction.Suggestion("Pikachu hệ gì?"),
+                ChatUiAction.DraftChanged("hi"),
+                ChatUiAction.Send,
+            ),
+            actions,
+        )
+    }
+
+    @Test
+    fun `an unknown bubble shows its fallback text`() = runComposeUiTest {
+        show(ChatSamples.conversation)
+
+        onNodeWithText("Pichu → Pikachu → Raichu").assertIsDisplayed()
+        onNodeWithContentDescription(string(R.string.chat_you, "Pikachu tiến hóa thành gì")).assertIsDisplayed()
+    }
+
+    @Test
+    fun `while waiting there is a typing note and the suggestions are off`() = runComposeUiTest {
+        show(ChatSamples.sending)
+
+        onNodeWithText(string(R.string.chat_typing)).assertIsDisplayed()
+        onNodeWithText("Pikachu hệ gì?").assertIsNotEnabled()
+        send().assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a question that was not sent says so and can be retried`() = runComposeUiTest {
+        show(ChatSamples.failed)
+
+        onNodeWithText(string(R.string.chat_not_sent)).assertIsDisplayed()
+        onNodeWithText(string(R.string.ui_retry)).performClick()
+
+        assertEquals(listOf<ChatUiAction>(ChatUiAction.Retry), actions)
+    }
+
+    @Test
+    fun `out of credit offers the quiz and asking again, but no top up without a screen`() = runComposeUiTest {
+        val answer = ChatItem.Bot(
+            3,
+            listOf(ChatBubble.Text("Bạn đã hết credit")),
+            emptyList(),
+            listOf(ChatAction.OPEN_QUIZ, ChatAction.OPEN_TOPUP),
+        )
+        show(ChatSamples.outOfCredit.copy(items = ChatSamples.outOfCredit.items.dropLast(1) + answer))
+
+        assertEquals(0, count(string(R.string.chat_topup)))
+        onNodeWithText(string(R.string.chat_play_quiz)).performClick()
+        onNodeWithText(string(R.string.chat_ask_again)).performClick()
+
+        assertEquals(listOf(ChatUiAction.Open(ChatAction.OPEN_QUIZ), ChatUiAction.AskAgain), actions)
+    }
+
+    @Test
+    fun `with the quiz off there is no quiz button, with a top up screen there is its button`() = runComposeUiTest {
+        var state by mutableStateOf(ChatSamples.outOfCredit.copy(availableActions = emptySet()))
+        setContent { PokeTheme { ChatScreen(state, onAction = {}) } }
+        assertEquals(0, count(string(R.string.chat_play_quiz)))
+
+        val answer = ChatItem.Bot(3, emptyList(), emptyList(), listOf(ChatAction.OPEN_TOPUP))
+        state = state.copy(
+            items = state.items.dropLast(1) + answer,
+            availableActions = setOf(ChatAction.OPEN_TOPUP),
+        )
+
+        onNodeWithText(string(R.string.chat_topup)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `over the limit the counter shows and send is off`() = runComposeUiTest {
+        show(ChatSamples.tooLong)
+
+        onNodeWithText("${ChatSamples.tooLong.draftLength}/200").assertIsDisplayed()
+        send().assertIsNotEnabled()
+    }
+
+    @Test
+    fun `the counter shows only near the limit`() = runComposeUiTest {
+        var state by mutableStateOf(ChatSamples.greetingOnly.copy(draft = "a".repeat(150)))
+        setContent { PokeTheme { ChatScreen(state, onAction = {}) } }
+        assertEquals(0, count("150/200"))
+
+        state = state.copy(draft = "a".repeat(151))
+
+        onNodeWithText("151/200").assertIsDisplayed()
+        send().assertIsEnabled()
+    }
+
+    @Test
+    fun `the newest message is in view`() = runComposeUiTest {
+        val long = (1..30).map { ChatItem.User(it, "question $it", SendStatus.Sent) }
+        var state by mutableStateOf(ChatSamples.greetingOnly.copy(items = long))
+        setContent { PokeTheme { ChatScreen(state, onAction = {}) } }
+        onNodeWithText("question 30").assertIsDisplayed()
+
+        state = state.copy(items = long + ChatItem.User(31, "the newest one", SendStatus.Sending))
+
+        onNodeWithText("the newest one").assertIsDisplayed()
+        onNodeWithText(string(R.string.chat_typing)).assertIsDisplayed()
+
+        val answer = ChatItem.Bot(32, listOf(ChatBubble.Text("its answer")), emptyList())
+        state = state.copy(items = long + ChatItem.User(31, "the newest one", SendStatus.Sent) + answer)
+
+        onNodeWithText("its answer").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the newest message stays in view when the keyboard takes room from below`() = runComposeUiTest {
+        val long = (1..30).map { ChatItem.User(it, "question $it", SendStatus.Sent) }
+        var height by mutableStateOf(800.dp)
+        setContent {
+            PokeTheme {
+                Box(Modifier.height(height)) { ChatScreen(ChatSamples.greetingOnly.copy(items = long), onAction = {}) }
+            }
+        }
+        onNodeWithText("question 30").assertIsDisplayed()
+
+        height = 450.dp
+
+        onNodeWithText("question 30").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a failed intro can be retried and back works while loading`() = runComposeUiTest {
+        var state by mutableStateOf(ChatSamples.loading)
+        setContent { PokeTheme { ChatScreen(state, onAction = { actions += it }) } }
+        onNodeWithContentDescription(string(R.string.designsystem_back)).performClick()
+
+        state = ChatSamples.error
+        onNodeWithText(string(R.string.ui_retry)).performClick()
+
+        assertEquals(listOf(ChatUiAction.Back, ChatUiAction.ReloadIntro), actions)
+    }
+}

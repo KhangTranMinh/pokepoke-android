@@ -1,0 +1,6 @@
+{
+  "bubbles": [ { "type": "text", "text": "Chào bạn! Mình là trợ lý Pokémon." } ],
+  "suggestions": ["Pikachu hệ gì?", "So sánh Pikachu và Raichu", "Pokémon hệ lửa", "Pokémon ngẫu nhiên"],
+  "creditCost": 1,
+  "creditBalance": 20
+}

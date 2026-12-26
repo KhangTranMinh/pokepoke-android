@@ -1,5 +1,12 @@
 package com.khangtm.pokepoke.feature.main.impl.presentation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -8,18 +15,26 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.core.navigation.FullScreen
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import com.khangtm.pokepoke.feature.main.api.ShellOverlay
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
@@ -35,6 +50,8 @@ import kotlinx.coroutines.flow.map
  * - Clicking a tab resets the stack to that tab's root (also when it is already selected).
  * - The bar is hidden while the top key is [FullScreen], or when the root key is no destination (e.g. onboarding).
  * - Every [ShellEffect] is composed once, told whether the bar is visible.
+ * - Every [ShellOverlay] is drawn in the bottom end corner of [content]; the height they take there is given to
+ *   [content] as [LocalShellOverlayPadding].
  */
 @Composable
 fun MainShell(
@@ -42,6 +59,7 @@ fun MainShell(
     destinations: Set<TopLevelDestination>,
     effects: Set<ShellEffect> = emptySet(),
     modifier: Modifier = Modifier,
+    overlays: Set<ShellOverlay> = emptySet(),
     content: @Composable () -> Unit,
 ) {
     val sorted = remember(destinations) { destinations.sortedBy { it.order } }
@@ -86,8 +104,34 @@ fun MainShell(
         },
         modifier = modifier,
         navigationSuiteType = navigationType,
-        content = content,
+        content = { ContentWithOverlays(overlays, showNavigation, content) },
     )
+}
+
+/** The overlays are above [content] and clear of the system bars the shell has not taken. */
+@Composable
+private fun ContentWithOverlays(
+    overlays: Set<ShellOverlay>,
+    isNavigationBarVisible: Boolean,
+    content: @Composable () -> Unit,
+) {
+    var overlayHeight by remember { mutableIntStateOf(0) }
+    val padding = with(LocalDensity.current) { overlayHeight.toDp() }
+    Box(propagateMinConstraints = true) {
+        CompositionLocalProvider(LocalShellOverlayPadding provides padding, content = content)
+        if (overlays.isNotEmpty()) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom)),
+                contentAlignment = Alignment.BottomEnd,
+            ) {
+                Column(Modifier.onSizeChanged { overlayHeight = it.height }, horizontalAlignment = Alignment.End) {
+                    overlays.forEach { overlay -> key(overlay) { overlay.Content(isNavigationBarVisible) } }
+                }
+            }
+        }
+    }
 }
 
 private fun visibleDestinations(destinations: List<TopLevelDestination>): Flow<Set<TopLevelDestination>> =

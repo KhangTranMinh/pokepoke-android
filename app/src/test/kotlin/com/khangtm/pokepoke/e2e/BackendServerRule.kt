@@ -64,6 +64,13 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var featuresAnswer: MockResponse? = null
 
+    /** Every body of `POST v1/chat`. */
+    val chatBodies: MutableList<JsonObject> = CopyOnWriteArrayList()
+
+    /** The next `POST v1/chat` is a `500`, once. */
+    @Volatile
+    var failChatOnce: Boolean = false
+
     /** `GET v1/me/credit` of the signed-in user. */
     @Volatile
     var creditBalance: Int = 20
@@ -89,6 +96,8 @@ class BackendServerRule : ExternalResource() {
         featuresAnswer = null
         disabledApi = null
         creditBalance = 20
+        chatBodies.clear()
+        failChatOnce = false
         eventBatches.clear()
         sessionIds.clear()
         installationIds.clear()
@@ -148,6 +157,7 @@ class BackendServerRule : ExternalResource() {
                 .body("""{"error":{"code":"feature_disabled","message":"x","requestId":"r","feature":"$disabled"}}""").build()
         }
         if (path.startsWith("/v1/quizzes/")) return respondQuiz(request)
+        if (path == "/v1/chat" || path == "/v1/chat/intro") return respondChat(request)
         if (requireUpdate && path.startsWith("/v1/pokemon")) {
             return MockResponse.Builder().code(426).addHeader("Content-Type", "application/json")
                 .body("""{"error":{"code":"update_required","message":"x","requestId":"r","minVersion":"999.0.0"}}""").build()
@@ -178,6 +188,25 @@ class BackendServerRule : ExternalResource() {
         val name = if (answer) "backend_quiz_answer.json" else "backend_quizzes_random.json"
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
             .body(File("../feature/quiz/impl/src/test/resources/$name").readText()).build()
+    }
+
+    /** The chatbot of api.md §17, from the samples of `:feature:chat:impl`; an answer changes the balance. */
+    private fun respondChat(request: RecordedRequest): MockResponse {
+        if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
+            return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
+        }
+        val question = request.url.encodedPath == "/v1/chat"
+        if (question) {
+            chatBodies += Json.parseToJsonElement(request.body!!.utf8()).jsonObject
+            if (failChatOnce) {
+                failChatOnce = false
+                return MockResponse.Builder().code(500).body("{}").build()
+            }
+            creditBalance = 19
+        }
+        val name = if (question) "backend_chat_reply.json" else "backend_chat_intro.json"
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+            .body(File("../feature/chat/impl/src/test/resources/$name").readText()).build()
     }
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */

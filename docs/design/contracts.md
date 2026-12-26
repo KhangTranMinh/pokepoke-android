@@ -779,6 +779,16 @@ interface ShellEffect {
 
 `ShellEffect` là `interface` thường, không `fun interface`: SAM-lambda của hàm `@Composable` không được trình biên dịch Compose hỗ trợ. Module api áp plugin compiler `kotlin-compose` (không có màn hình nên không dùng convention plugin Compose).
 
+`ShellOverlay` (T43): thứ nổi trên màn hình của app; `MainShell` vẽ ở góc dưới phải của content (trên thanh tab, cạnh rail, tránh system bar), `@Multibinds Set<ShellOverlay>`.
+
+```kotlin
+interface ShellOverlay {
+    @Composable fun Content(isNavigationBarVisible: Boolean)
+}
+```
+
+Shell đo chiều cao các overlay chiếm và phát qua `LocalShellOverlayPadding` (`:ui:common`, mặc định 0): danh sách của tab gốc cộng vào khoảng cuối, snackbar nằm trên nó. Vì vậy overlay **giữ nguyên chỗ** khi chỉ ẩn tạm (màn khác ở trên, bàn phím mở) và **không vẽ gì** khi không dùng (cờ tắt).
+
 ## 12a. `:feature:push:api` (T26)
 
 ```kotlin
@@ -1007,17 +1017,38 @@ data object QuizNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 | `presentation/` | Màn quiz (screens.md §7e) |
 | `navigation/` | `QuizEntryInstaller`, `QuizDeepLinkHandler` (`quiz` → `[ExploreNavKey, QuizNavKey]`), tên màn `quiz`, `QuizExploreCard` (`id = "quiz"`, `order = 100`) |
 
+## 12j. `:feature:chat` — chatbot (T43)
+
+Backend `docs/api.md` §17.
+
+```kotlin
+package com.khangtm.pokepoke.feature.chat.api
+data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CHATBOT
+```
+
+`:feature:chat:impl` (chỉ `:app` phụ thuộc):
+
+| Phần | Nội dung |
+|---|---|
+| `data/` | `ChatApi` (`GET v1/chat/intro`, `POST v1/chat`), `ChatRepositoryImpl`; `ChatBubbleMapper`: mỗi bubble giải mã riêng, loại lạ / thiếu field / sai kiểu → `Unknown(fallbackText)`, không có `fallbackText` → bỏ. Action lạ → bỏ. `context` đầu tiên là `""` |
+| `domain/` | `ChatRepository`; `ChatBubble` (`Text`, `Unknown`), `ChatAction`; `GetChatIntroUseCase`, `SendChatMessageUseCase(messageId, text, context)`; `SenderBalanceSaver` lưu `creditBalance` nếu vẫn là user đã gửi |
+| `presentation/` | Màn chat và nút nổi (screens.md §7f) |
+| `navigation/` | `ChatEntryInstaller`, `ChatDeepLinkHandler` (`chat` → `[HomeNavKey, ChatNavKey]`), tên màn `chat` |
+
+**Thêm loại bubble (T44):** một class trong `ChatBubble`, DTO trong `data/remote/ChatDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một nhánh trong `BotMessage`. **Thêm màn nạp credit (T49):** `ChatAction.target()` trong `ChatViewModel.kt` trả `StoreNavKey` cho `OPEN_TOPUP`.
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz, chat (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43) |
 | `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), profile (3) |
 | `Set<ExploreCard>` | quiz (order 100, T41); kho quà T46, bộ sưu tập T48 |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
-| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41) |
+| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38) |
+| `Set<ShellOverlay>` | chat (nút nổi, T43) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38) |
 | `Set<SessionInitializer>` | favourite (T25d) |
 | `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35), featureflag (`403 feature_disabled`, T36) |

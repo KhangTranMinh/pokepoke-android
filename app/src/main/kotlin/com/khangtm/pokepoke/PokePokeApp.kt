@@ -13,6 +13,7 @@ import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import com.khangtm.pokepoke.feature.main.api.ShellOverlay
 import com.khangtm.pokepoke.feature.main.impl.presentation.MainShell
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 
@@ -29,9 +30,10 @@ internal fun PokePokeApp(
     shellEffects: Set<ShellEffect>,
     installers: Set<EntryProviderInstaller>,
     onFinish: () -> Unit,
+    shellOverlays: Set<ShellOverlay> = emptySet(),
 ) {
     PokeTheme {
-        MainShell(navigator, destinations, shellEffects) {
+        MainShell(navigator, destinations, shellEffects, overlays = shellOverlays) {
             // The splash screen holds until the first request is applied; NavDisplay needs a non-empty stack.
             if (navigator.backStack.isEmpty()) return@MainShell
             val entries = remember(installers) {

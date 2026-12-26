@@ -98,14 +98,11 @@ Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đă
 
 ## 8. Chatbot (T43, T44)
 
-- **Nút nổi:** extension point mới `ShellOverlay` ở `:feature:main:api` (`@Composable fun Content(isNavigationBarVisible: Boolean)`, vẽ góc dưới phải, trên thanh tab). Hiện ở 4 tab gốc khi cờ bật và bàn phím đóng. `LocalShellOverlayPadding` (`:ui:common`) để danh sách chừa khoảng cuối.
-- `ChatNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`): chưa đăng nhập thì auth interceptor tự mở Login rồi vào thẳng chat.
-- Danh sách tin trong ViewModel: `ChatItem.User(text, status)` / `ChatItem.Bot(bubbles, suggestions, actions)`. Không lưu: đóng màn là mất.
-- `messageId` sinh khi bấm gửi và **giữ nguyên khi thử lại**. `context` lấy từ response gần nhất.
-- Bubble là `sealed interface` với `Unknown(fallbackText)`: serializer đa hình theo `type`, loại lạ hoặc thiếu field → `Unknown`.
+T43 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, `LocalShellOverlayPadding`: §12), màn và nút nổi: screens.md §7f.
+
+Còn lại cho T44:
+- 6 loại bubble còn lại (hiện rơi vào `Unknown`); bong bóng `evolution_chain` và `stats` dùng lại composable của Details: chuyển phần dùng chung sang `:ui:common`.
 - Cảm giác gõ: "đang nhập…" tối thiểu 1 giây, bubble hiện lần lượt, chữ chạy dần. Tắt hiệu ứng khi hệ thống bật giảm chuyển động và trong test.
-- Thanh trên: số credit. Nút `open_quiz` / `open_topup` chỉ hiện khi cờ tương ứng bật.
-- Bong bóng `evolution_chain` và `stats` dùng lại composable của Details: chuyển phần dùng chung sang `:ui:common`.
 
 ## 9. Nạp credit, gói, thanh toán (T49–T51)
 

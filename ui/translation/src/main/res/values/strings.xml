@@ -217,4 +217,19 @@
     <string name="quiz_option_correct">Correct answer</string>
     <string name="quiz_option_wrong">Wrong answer</string>
     <string name="quiz_option_sending">Sending</string>
+
+    <!-- chat_ (backend api.md §17) -->
+    <string name="chat_title">Chat</string>
+    <string name="chat_open">Open the Pokémon assistant</string>
+    <string name="chat_balance">Credits: %1$d</string>
+    <string name="chat_cost">Credits per answered question: %1$d</string>
+    <string name="chat_input_hint">Ask about a Pokémon</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_length">%1$d of %2$d characters</string>
+    <string name="chat_you">You: %1$s</string>
+    <string name="chat_typing">Typing…</string>
+    <string name="chat_not_sent">Not sent</string>
+    <string name="chat_ask_again">Ask again</string>
+    <string name="chat_play_quiz">Play quiz to earn credits</string>
+    <string name="chat_topup">Top up credits</string>
 </resources>

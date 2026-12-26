@@ -5,6 +5,7 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.analytics.api.ScreenView
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
+import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
@@ -53,6 +54,7 @@ class ScreenNamesTest {
             DetailsNavKey(25) to ScreenView("details", 25),
             ExploreNavKey to ScreenView("explore"),
             QuizNavKey to ScreenView("quiz"),
+            ChatNavKey to ScreenView("chat"),
             FavouriteNavKey to ScreenView("favourite"),
             ProfileNavKey to ScreenView("profile"),
             SessionsNavKey to ScreenView("sessions"),

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.feature.explore.impl.presentation.components.EntryCard
 import com.khangtm.pokepoke.ui.common.EmptyState
 import com.khangtm.pokepoke.ui.common.LoadingState
+import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
 import com.khangtm.pokepoke.ui.translation.R
@@ -55,7 +56,12 @@ private fun Cards(cards: List<ExploreCardUiState>, showsLoginHint: Boolean, onAc
     LazyVerticalGrid(
         columns = GridCells.Adaptive(MinCardWidth),
         modifier = Modifier.widthIn(max = MaxGridWidth).fillMaxSize(),
-        contentPadding = PaddingValues(PokeSpacing.lg),
+        contentPadding = PaddingValues(
+            start = PokeSpacing.lg,
+            top = PokeSpacing.lg,
+            end = PokeSpacing.lg,
+            bottom = PokeSpacing.lg + LocalShellOverlayPadding.current,
+        ),
         horizontalArrangement = Arrangement.spacedBy(PokeSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(PokeSpacing.lg),
     ) {

@@ -1,0 +1,9 @@
+{
+  "intent": "insufficient_credit",
+  "bubbles": [ { "type": "text", "text": "Bạn đã hết credit" } ],
+  "suggestions": [],
+  "actions": ["open_quiz", "open_topup"],
+  "context": "eyJwIjoyNX0",
+  "creditCost": 0,
+  "creditBalance": 0
+}
