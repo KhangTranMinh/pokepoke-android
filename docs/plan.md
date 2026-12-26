@@ -16,7 +16,7 @@
 
 1. **Core chỉ cung cấp function / hạ tầng generic**, không biết gì về logic nghiệp vụ hay feature nào.
 2. **Dữ liệu nghiệp vụ thuộc về module sở hữu nó** (flag onboarding, token, favourite...).
-3. **Clean Architecture cho dữ liệu nghiệp vụ dùng chung (Pokémon, Favourite):** business model + repository interface + use case ở `:business:domain`; API, DTO, Room ở `:business:data` (internal). Feature chỉ thấy `:business:domain` — người làm UI không cần biết dữ liệu lấy / lưu ở đâu (mục 5, layers.md §1.1).
+3. **Clean Architecture cho dữ liệu nghiệp vụ:** dữ liệu nhiều feature dùng (Pokémon): business model + repository interface + use case ở `:business:domain`; API, DTO, Room ở `:business:data` (internal). Dữ liệu của một feature (favourite...): cùng các lớp đó trong `:impl`, feature khác dùng qua `:api`. Người làm UI không cần biết dữ liệu lấy / lưu ở đâu (mục 5, layers.md §1.1).
 4. **Single source of truth, network-first:** luôn cố gắng fetch network trước; chỉ khi xác nhận không có network mới dùng cache. UI luôn đọc dữ liệu từ storage và chỉ cập nhật **một lần** cho mỗi lần tải (mục 5.2).
 5. **Feature tự quyết định navigation và deeplink của mình**; core chỉ cung cấp contract + cơ chế dispatch.
 6. **Mỗi screen có 1 `UiState` + 1 `UiAction`**; chỉ composable root phụ thuộc ViewModel, phần UI thật sự là stateless và preview được (mục 7).
@@ -125,12 +125,11 @@ versionCode=200
 :ui:common                        ← composable dùng chung (RemoteImage, loading/error/empty state, adaptive layout)
 :ui:translation                   ← mọi strings.xml (values/ en + values-vi/ vi), chuỗi không dịch ở non-translation.xml; sau này có thể thêm remote translation
 
-# Business — core business của app (Pokémon + Favourite), một chỗ duy nhất
+# Business — model nhiều feature cùng dùng (Pokémon), một chỗ duy nhất
 :business:domain                  ← (Kotlin/JVM thuần) model, repository interface, use case — feature chỉ phụ thuộc module này
                                     pokemon/: PokemonSummary/Detail..., PokemonRepository, use case list / page / search / detail
-                                    favourite/: FavouritePokemon, FavouriteRepository, use case observe / isFavourite / toggle / remove / clear
 :business:data                    ← (Android, mọi thứ internal, chỉ :app phụ thuộc) cài đặt repository
-                                    pokemon/: backend Pokepoke (Retrofit, DTO, mapper) + Room cache (SSOT); favourite/: API favourite + Room DB cache (chỉ id + thời điểm thêm)
+                                    pokemon/: backend Pokepoke (Retrofit, DTO, mapper) + Room cache (SSOT)
 
 # Feature
 :feature:onboarding:api / :impl   ← tự lưu flag "đã xem onboarding" (qua core:storage)
@@ -138,7 +137,7 @@ versionCode=200
 :feature:main:api / :impl         ← khung 3 tab (MainShell): bottom bar / navigation rail; api chứa extension point ShellEffect
 :feature:home:api / :impl         ← tab Home (HomeNavKey): list + search (use case của :business:domain)
 :feature:details:api / :impl      ← màn Details (:business:domain)
-:feature:favourite:api / :impl    ← tab Favourite (:business:domain + auth:api: chỉ hiện khi đã đăng nhập, xóa khi logout)
+:feature:favourite:api / :impl    ← tab Favourite + dữ liệu favourite (API, Room cache, use case); auth:api: chỉ hiện khi đã đăng nhập, xóa khi logout
 :feature:profile:api / :impl      ← tab Me: thông tin đăng nhập, phiên bản, đổi ngôn ngữ, logout
 :feature:heartbeat:api / :impl    ← heartbeat gửi backend (T29): POST v1/heartbeat khi vào foreground (≥ 15 phút) và ngay khi đăng nhập / đăng xuất / đổi ngôn ngữ / đổi quyền notification; installationId lưu cục bộ; chỉ :app phụ thuộc impl
 :feature:appupdate:impl           ← phiên bản app tối thiểu (T35): GET v1/app-config, chặn khi 426 update_required, banner có bản mới; không có api; chỉ :app phụ thuộc
@@ -154,7 +153,7 @@ versionCode=200
 - **`:impl` của feature**: package `presentation/`, `navigation/`, `di/` (thư mục con theo layers.md §1.3); `domain/` chứa use case nội bộ (ghép use case riêng cho màn hình, hoặc cho dữ liệu riêng của feature) và repository interface của dữ liệu riêng; `data/` chỉ ở feature có dữ liệu riêng chưa thuộc `:business:domain` (appupdate, auth, heartbeat, onboarding, push), chứa cài đặt repository, API, DTO; `data` phụ thuộc `domain`, không ngược lại.
 - **`:api`**: chỉ chứa `NavKey`, **use case interface** (chỉ khi module khác cần), model mà use case cần, extension point; fake để trong `testFixtures`. Repository luôn `internal` trong `:impl` (chi tiết: contracts.md "Quy tắc `:feature:*:api`"). Core public interface kiểu capability (`Navigator`, `KeyValueStore`...).
 - **`:business:domain`**: model, repository interface, use case interface public; use case `Impl` + Hilt module internal; fake trong `testFixtures`. **`:business:data`**: mọi thứ internal, chỉ :app phụ thuộc.
-- **Chỉ core business vào `:business:*`** (entity cốt lõi nhiều feature cùng dùng — hiện là Pokémon, Favourite). Không tạo thêm module business khác; dữ liệu chỉ một feature dùng (flag onboarding, token, ngôn ngữ) ở trong feature, feature tự dùng Clean Architecture bên trong `:impl`.
+- **Chỉ core business vào `:business:*`** (entity cốt lõi nhiều feature cùng dùng — hiện chỉ Pokémon). Không tạo thêm module business khác; dữ liệu của một feature (favourite, flag onboarding, token, ngôn ngữ) ở trong feature, feature tự dùng Clean Architecture bên trong `:impl`.
 
 ### 4.1. Phân chia theo team
 
@@ -169,8 +168,8 @@ Phụ thuộc giữa các feature:
 | Feature | Phụ thuộc |
 |---|---|
 | `feature:home` | `:business:domain`, `details:api` (mở Details qua `DetailsNavKey`) |
-| `feature:details` | `:business:domain` (nút add/remove favourite), `home:api` (deeplink dựng back stack `[HomeNavKey, DetailsNavKey]`) |
-| `feature:favourite` | `:business:domain`, `details:api`, `auth:api` |
+| `feature:details` | `:business:domain`, `favourite:api` (nút add/remove favourite), `home:api` (deeplink dựng back stack `[HomeNavKey, DetailsNavKey]`) |
+| `feature:favourite` | `:business:domain` (Pokémon), `details:api`, `auth:api` |
 | `feature:profile` | `auth:api` |
 | `feature:heartbeat` | `auth:api` (AuthState), `core:network`, `core:storage:api`, `lifecycle-process` |
 | `feature:appupdate` | `core:network`, `core:storage:api` |
@@ -282,10 +281,10 @@ HomeViewModel:
 
 ### 5.7. Favourite
 
-- Favourite là business model riêng: `:business:domain` (`FavouritePokemon`, `FavouriteRepository` interface, use case observe / isFavourite / refresh / toggle / remove / clear); `:business:data` có Room DB riêng, **chỉ lưu id** (+ thời điểm thêm để sắp xếp).
+- Favourite thuộc `:feature:favourite` (T41c): `:api` chỉ có `FavouriteNavKey` và use case isFavourite / toggle; `:impl` có `FavouritePokemon`, `FavouriteRepository`, use case observe / refresh / remove / clear và Room DB riêng, **chỉ lưu id** (+ thời điểm thêm để sắp xếp).
 - **Server là nguồn sự thật, Room là cache** (T25d): `refresh()` kéo `GET v1/me/favourites` về cache (kèm summary Pokémon), `toggle` / `remove` ghi cache trước rồi gọi `PUT` / `DELETE`, lỗi thì hoàn tác; offline thì báo lỗi ngay, không có hàng đợi. Sau login `SessionInitializer` (`auth:api`) của favourite tải danh sách về ở nền (login không chờ, T25f; refresh song song dùng chung một lần gọi API); tab Favourite refresh mỗi lần vào, pull-to-refresh và Retry. Cài lại app / máy mới đăng nhập là có lại favourite.
 - Dữ liệu hiển thị lấy từ `PokemonRepository` (đã có vì Details lưu trước khi user bấm favourite) → không cần snapshot, SSOT trọn vẹn; `ObserveFavouritePokemonUseCase` ghép hai repository.
-- `:business:domain` không biết đăng nhập: `feature:favourite` ghép `auth:api` (chỉ hiện khi đã login) và đóng góp `SessionCleaner` (xóa cache khi logout, server giữ nguyên) và `SessionInitializer` (tải từ server sau login). Details dùng `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` của `:business:domain`.
+- `feature:favourite` ghép `auth:api` (chỉ hiện khi đã login) và đóng góp `SessionCleaner` (xóa cache khi logout, server giữ nguyên) và `SessionInitializer` (tải từ server sau login). Details dùng `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` của `favourite:api`.
 
 ### 5.8. Hình ảnh
 
@@ -443,7 +442,7 @@ Chuỗi giao diện nằm ở `:ui:translation` (mục 9a); việc đổi ngôn 
 
 - Mỗi module (core, data, feature, debugtool) có `src/test` riêng, và `src/androidTest` khi cần. **Không** có module chứa test của module khác.
 - `:core:testing` chỉ là thư viện tiện ích (Android library; module JVM thuần không dùng được): `MainDispatcherRule`, `TestDispatchers`, `runComposeScreenshot` / `runComposeScreenshotLightDark`, `ScreenshotDevices`.
-- Fake của interface public nằm trong `testFixtures` của module chứa contract — module `:api`, hoặc chính module nếu không tách (vd. `FakePokemonRepository` trong `:business:domain`, `FakeFavourites` trong `:business:domain`, `FakeNetworkMonitor` trong `core:connectivity`, `FakeNavigator` trong `core:navigation`); module khác dùng qua `testImplementation(testFixtures(projects.business.domain))`.
+- Fake của interface public nằm trong `testFixtures` của module chứa contract — module `:api`, hoặc chính module nếu không tách (vd. `FakePokemonRepository` trong `:business:domain`, `FakeFavourites` trong `feature:favourite:api`, `FakeNetworkMonitor` trong `core:connectivity`, `FakeNavigator` trong `core:navigation`); module khác dùng qua `testImplementation(testFixtures(projects.business.domain))`.
 - Core có cả fake lẫn cài đặt thật thì thêm **contract test** trừu tượng trong testFixtures (`KeyValueStoreContract`, `SecureStorageContract`, `NavigatorContract`): cùng bộ test chạy cho fake và cho cài đặt thật, bảo đảm fake hành xử như thật.
 - Convention plugin tự thêm thư viện test theo loại module:
 

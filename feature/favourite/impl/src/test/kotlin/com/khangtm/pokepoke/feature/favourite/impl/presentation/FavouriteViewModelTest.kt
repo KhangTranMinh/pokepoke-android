@@ -1,9 +1,5 @@
 package com.khangtm.pokepoke.feature.favourite.impl.presentation
 
-import com.khangtm.pokepoke.business.domain.favourite.model.FavouritePokemon
-import com.khangtm.pokepoke.business.domain.favourite.usecase.FakeFavourites
-import com.khangtm.pokepoke.business.domain.favourite.usecase.RefreshFavouritesUseCase
-import com.khangtm.pokepoke.business.domain.favourite.usecase.RemoveFavouriteUseCase
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
@@ -13,8 +9,12 @@ import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
+import com.khangtm.pokepoke.feature.favourite.impl.domain.model.FavouritePokemon
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.FakeFavouriteUseCases
 import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.FavouriteState
 import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.ObserveFavouriteStateUseCase
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.RefreshFavouritesUseCase
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.RemoveFavouriteUseCase
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.CompletableDeferred
@@ -306,7 +306,7 @@ class FavouriteViewModelTest {
 
     @Test
     fun `removing the last favourite with the real fake ends in Empty with the message`() = runTest {
-        val favourites = FakeFavourites().apply {
+        val favourites = FakeFavouriteUseCases().apply {
             summaries[25] = pikachu
             ids.value = listOf(25)
         }

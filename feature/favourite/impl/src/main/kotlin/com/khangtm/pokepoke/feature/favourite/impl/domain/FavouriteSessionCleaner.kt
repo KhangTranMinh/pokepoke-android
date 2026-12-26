@@ -1,8 +1,8 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain
 
-import com.khangtm.pokepoke.business.domain.favourite.usecase.ClearFavouritesUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
+import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.ClearFavouritesUseCase
 import javax.inject.Inject
 
 /** Removes the favourites when the user signs out. */

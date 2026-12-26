@@ -9,7 +9,7 @@ feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
   data/{remote,local,repository}/   ← CHỈ feature có dữ liệu riêng: API + DTO, cache / Room / DataStore, XxxRepositoryImpl
   domain/{model,usecase,repository}/ ← model, UseCase nội bộ (fun interface + Impl: dữ liệu riêng của feature, hoặc ghép
                      use case của :business:domain cho màn hình), repository interface của dữ liệu riêng (layers.md §1.3)
-                     (Pokémon / Favourite: model + use case ở :business:domain, API / Room ở :business:data — contracts.md §8, §8b)
+                     (Pokémon: model + use case ở :business:domain, API / Room ở :business:data — contracts.md §8)
   presentation/            ← từ hai màn trở lên: presentation/<screen>/ (layers.md §1.3)
     <Screen>UiState.kt
     <Screen>UiAction.kt
@@ -248,7 +248,7 @@ Key: `DetailsNavKey(pokemonId)` (`RequiresAuth`).
 
 ### 5.1. Dữ liệu
 
-Không có `data/`, `domain/`. Dùng `ObservePokemonDetailUseCase` (`:business:domain`, contracts.md §8.1; một request detail gộp + mapper ở `:business:data`, §8.2) và `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:business:domain`, §8b).
+Không có `data/`, `domain/`. Dùng `ObservePokemonDetailUseCase` (`:business:domain`, contracts.md §8.1; một request detail gộp + mapper ở `:business:data`, §8.2) và `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:feature:favourite:api`, §8b).
 
 ### 5.2. State / action
 
@@ -267,7 +267,7 @@ sealed interface DetailsUiAction {
 }
 ```
 
-ViewModel inject: `ObservePokemonDetailUseCase` (`:business:domain`), `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:business:domain`), `Navigator`, `@Assisted pokemonId`.
+ViewModel inject: `ObservePokemonDetailUseCase` (`:business:domain`), `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:feature:favourite:api`), `Navigator`, `@Assisted pokemonId`.
 
 - `content` = `retryTrigger.flatMapLatest { observePokemonDetail(id).map { it.toLoadState() }.onStart { emit(LoadState.Loading) } }` (`toLoadState()` ở ui:common); Retry → phát `retryTrigger`.
 - `isFavourite` = `observeIsFavourite(id)`: `Success(b)` → `b`; `Failure` → `false` (không báo lỗi).
@@ -322,7 +322,7 @@ sealed interface FavouriteUiAction {
 }
 ```
 
-- ViewModel inject: `ObserveFavouriteStateUseCase` (internal, contracts.md §11), `RefreshFavouritesUseCase`, `RemoveFavouriteUseCase` (`:business:domain`), `Navigator`.
+- ViewModel inject: `ObserveFavouriteStateUseCase` (internal, contracts.md §11), `RefreshFavouritesUseCase`, `RemoveFavouriteUseCase` (internal), `Navigator`.
 - **Refresh (T25d)**: `refreshFavourites()` chạy mỗi lần tab chuyển sang `LoggedIn` (mở tab, hoặc vừa login; list đổi khi đang LoggedIn không refresh lại), khi `Refresh` (pull-to-refresh) và khi `Retry`; bỏ qua nếu đang refresh (`isRefreshing`). Sau login thành công `FavouriteSessionInitializer` tải danh sách ở nền (T25f: màn Login đóng ngay, không chờ); nếu refresh đó còn chạy lúc tab mở thì refresh của tab chờ và dùng chung kết quả (không gọi API hai lần).
   - Cache rỗng và refresh đầu tiên chưa xong → `Loading` (không nháy "Chưa có yêu thích"); cache có dữ liệu → hiện cache ngay, refresh chạy ngầm và list tự cập nhật khi xong; refresh xong mà rỗng → `Empty`.
   - `Success` → cache đã được thay bằng danh sách server, `observeFavouriteState()` tự phát lại.

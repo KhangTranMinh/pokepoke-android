@@ -115,6 +115,9 @@ internal class PokemonRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun rememberSummaries(summaries: List<PokemonSummary>): DataResult<Unit> =
+        write { dao.saveSummaries(summaries.map { it.toEntity() }) }
+
     override suspend fun refreshDetail(id: Int): DataResult<Unit> = refresh(
         fetch = { api.detail(id).toDetail() },
         save = { detail -> dao.saveDetail(detail.summary.toEntity(), detail.toEntity(codec, System.currentTimeMillis())) },

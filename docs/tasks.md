@@ -420,6 +420,9 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Đã làm: chưa thử trên emulator / máy thật. **Các task sau** (T42–T57, kể cả module mới): đặt file theo layers.md §1.3.
 - [x] **T41b — Bỏ thư mục màn khi feature chỉ có một màn (refactor, không đổi hành vi).** Đọc layers.md §1.3, §5 luật 14.
   Test: luật Konsist mới cho một màn / nhiều màn; ảnh Roborazzi không ghi lại.
+- [x] **T41c — Favourite về `:feature:favourite` (refactor, không đổi hành vi).** Đọc layers.md §1.1, contracts.md §8b. `:business:*` chỉ còn Pokémon (và parser mã lỗi backend).
+  Test: toàn bộ test cũ còn đủ; luật Konsist mới cho thư mục model của `:business:*`; ảnh Roborazzi không ghi lại.
+  Đã làm: chưa thử trên emulator / máy thật.
 - [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
 
 ## Giai đoạn 14 — Đợt 2: chatbot

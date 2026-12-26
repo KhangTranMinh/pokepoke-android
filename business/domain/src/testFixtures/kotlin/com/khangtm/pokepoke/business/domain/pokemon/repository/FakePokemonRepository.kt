@@ -144,6 +144,12 @@ class FakePokemonRepository : PokemonRepository {
         return DataResult.Success(found.map { it.id })
     }
 
+    override suspend fun rememberSummaries(summaries: List<PokemonSummary>): DataResult<Unit> {
+        failWith?.let { return DataResult.Failure(it) }
+        state.update { s -> summaries.fold(s) { acc, item -> acc.withSummary(item) } }
+        return DataResult.Success(Unit)
+    }
+
     override suspend fun refreshDetail(id: Int): DataResult<Unit> = refresh {
         serverDetails[id]?.let { DataResult.Success(state.value.withDetail(it)) } ?: DataResult.Failure(DataError.NotFound)
     }

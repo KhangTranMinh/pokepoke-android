@@ -365,7 +365,7 @@ Xem [designsystem.md](designsystem.md) (chữ ký composable dùng chung).
 
 ## 8. Core business: `:business:domain` và `:business:data` — Pokémon
 
-Một chỗ duy nhất cho business cốt lõi của app (Pokémon §8, Favourite §8b). Luật chung: [layers.md](layers.md) §1.1. Feature chỉ phụ thuộc `:business:domain`; chỉ `:app` phụ thuộc `:business:data` (để Hilt gom binding). Không tạo thêm module business khác; dữ liệu chỉ một feature dùng nằm trong feature đó.
+Business nhiều feature cùng dùng — hiện chỉ Pokémon (từ T41c favourite thuộc `:feature:favourite`, §8b). Luật chung: [layers.md](layers.md) §1.1. Feature chỉ phụ thuộc `:business:domain`; chỉ `:app` phụ thuộc `:business:data` (để Hilt gom binding). Không tạo thêm module business khác; dữ liệu của một feature nằm trong feature đó.
 
 ### 8.1. `:business:domain` — model, repository interface, use case
 
@@ -444,6 +444,8 @@ interface PokemonRepository {
     suspend fun refreshSearch(query: String): DataResult<List<Int>>
     /** Tải detail gộp (một request) rồi lưu summary + detail trong một transaction (không đổi vị trí list). */
     suspend fun refreshDetail(id: Int): DataResult<Unit>
+    /** Giữ summary mà nguồn khác đã có (vd. danh sách server của favourite, §8b): không đổi vị trí list, không đụng detail. */
+    suspend fun rememberSummaries(summaries: List<PokemonSummary>): DataResult<Unit>
 }
 
 const val POKEMON_PAGE_SIZE = 20
@@ -526,21 +528,25 @@ Room `PokemonDatabase` (`pokemon.db`, version 2 — T25b thêm `thumbnail_url`; 
 - `saveList` trong transaction: với mỗi item → `INSERT OR IGNORE` + `UPDATE name, image_url, thumbnail_url`; `UPDATE pokemon SET list_position = NULL WHERE list_position = :pos AND id != :id`; `UPDATE pokemon SET list_position = :pos WHERE id = :id`; upsert `list_meta`.
 - `saveSummary` không đổi `list_position`, không đụng detail; `saveDetail` = `saveSummary(detail.summary)` + upsert detail, không đổi vị trí.
 
-## 8b. Core business: Favourite (trong `:business:domain` / `:business:data`)
+## 8b. Favourite (`:feature:favourite:api` / `:impl`, từ T41c)
 
-Favourite là business model riêng, dùng `PokemonSummary` của §8. Không biết gì về đăng nhập: chặn khi chưa login, tải lại sau login và xóa khi logout do `feature:favourite` lo (§11). **Nguồn sự thật = server** (backend `docs/api.md` §6), Room `FavouriteDatabase` chỉ là cache của nó (T25d).
+Favourite là dữ liệu của `:feature:favourite`, dùng `PokemonSummary` của §8. Chặn khi chưa login, tải lại sau login và xóa khi logout cũng do feature này lo (§11). **Nguồn sự thật = server** (backend `docs/api.md` §6), Room `FavouriteDatabase` chỉ là cache của nó (T25d). Module khác chỉ thấy `:feature:favourite:api`.
 
-### 8b.1. `:business:domain` — sub-package `.favourite`
+### 8b.1. `:api` và `impl/domain`
 
-Use case `Impl` + binding Hilt `internal` (cùng Hilt module của domain).
+`:api` chỉ có `FavouriteNavKey` và hai use case Details cần: `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase`. Còn lại `internal` trong `:impl` (`domain/{model,usecase,repository}/`); use case `Impl` + binding Hilt ở `impl/di/`.
 
 ```kotlin
-package com.khangtm.pokepoke.business.domain.favourite
+// com.khangtm.pokepoke.feature.favourite.api (public)
+fun interface ObserveIsFavouriteUseCase { operator fun invoke(pokemonId: Int): Flow<AppResult<Boolean>> }
+/** Success(trạng thái SAU khi toggle: true = vừa thêm). Đi qua server: `409 favourite_limit_reached` → `Failure(Server(409, "favourite_limit_reached"))`, offline → `Failure(NoConnection)`. */
+fun interface ToggleFavouriteUseCase { suspend operator fun invoke(pokemonId: Int): AppResult<Boolean> }
 
+// com.khangtm.pokepoke.feature.favourite.impl.domain (internal)
 data class FavouriteEntry(val pokemonId: Int, val addedAtEpochMillis: Long)
 data class FavouritePokemon(val pokemon: PokemonSummary, val addedAtEpochMillis: Long)
 
-/** Cài đặt ở :business:data. Mọi hàm trả DataResult. observe* đọc cache; refresh / toggle / remove đi qua server. */
+/** Cài đặt ở impl/data/repository. Mọi hàm trả DataResult. observe* đọc cache; refresh / toggle / remove đi qua server. */
 interface FavouriteRepository {
     fun observeFavourites(): Flow<DataResult<List<FavouriteEntry>>>     // mới thêm trước
     fun observeIsFavourite(pokemonId: Int): Flow<DataResult<Boolean>>
@@ -552,28 +558,25 @@ interface FavouriteRepository {
 
 /** observeFavourites() flatMapLatest PokemonRepository.observeSummaries(ids) → ghép addedAt, giữ thứ tự mới nhất trước, bỏ id không có summary. Failure ở bất kỳ bước nào → Failure. */
 fun interface ObserveFavouritePokemonUseCase { operator fun invoke(): Flow<AppResult<List<FavouritePokemon>>> }
-fun interface ObserveIsFavouriteUseCase { operator fun invoke(pokemonId: Int): Flow<AppResult<Boolean>> }
 /** Kéo danh sách favourite của user từ server về cache (`FavouriteRepository.refresh`). */
 fun interface RefreshFavouritesUseCase { suspend operator fun invoke(): AppResult<Unit> }
-/** Success(trạng thái SAU khi toggle: true = vừa thêm). Đi qua server: `409 favourite_limit_reached` → `Failure(Server(409, "favourite_limit_reached"))`, offline → `Failure(NoConnection)`. */
-fun interface ToggleFavouriteUseCase { suspend operator fun invoke(pokemonId: Int): AppResult<Boolean> }
 fun interface RemoveFavouriteUseCase { suspend operator fun invoke(pokemonId: Int): AppResult<Unit> }
 fun interface ClearFavouritesUseCase { suspend operator fun invoke(): AppResult<Unit> }
 ```
 
-testFixtures: `FakeFavouriteRepository` (in-memory, cùng luật, `var failWith: DataError?`); `FakeFavouriteRepository` có thêm `var serverFavourites: List<FavouriteEntry>?` (`refresh()` chép vào kho) và `refreshCount`; `FakeFavourites` giữ một trạng thái chung và **lộ 6 use case dạng property** `observeFavouritePokemon`, `observeIsFavourite`, `refresh` (đếm `refreshCount`), `toggle`, `remove`, `clear` (một class không implement được cả 6 `fun interface` vì `invoke` trùng chữ ký trên JVM; test truyền `fake.toggle`...): `val ids = MutableStateFlow<List<Int>>(emptyList())` (mới nhất trước), `val summaries: MutableMap<Int, PokemonSummary>`, `var failWith: AppError? = null` (khác null → mọi hàm trả Failure).
+Fake: `:feature:favourite:api` testFixtures `FakeFavourites` (một trạng thái chung `ids`, `failWith: AppError?`, lộ hai use case public dạng property `observeIsFavourite`, `toggle` — một class không implement được hai `fun interface` vì `invoke` trùng chữ ký trên JVM; test truyền `fake.toggle`). Trong `src/test` của impl: `FakeFavouriteUseCases` (thêm `observeFavouritePokemon`, `refresh` + `refreshCount`, `remove`, `clear`, `summaries`) và `FakeFavouriteRepository` (in-memory, cùng luật, `var failWith: DataError?`, `var serverFavourites` mà `refresh()` chép vào kho, `refreshCount`).
 
-### 8b.2. `:business:data` — sub-package `.favourite`
+### 8b.2. `impl/data`
 
-Mọi thứ `internal`; Hilt bind `FavouriteRepository` (`@Singleton`: khoá đồng bộ, refresh dùng chung và bộ đếm phiên chỉ đúng khi mọi nơi dùng cùng một instance), cung cấp `FavouriteApi` và `FavouriteDatabase` (`@Singleton`).
+Mọi thứ `internal` (`impl/data/{remote,local,repository}/`); Hilt (`impl/di/`) bind `FavouriteRepository` (`@Singleton`: khoá đồng bộ, refresh dùng chung và bộ đếm phiên chỉ đúng khi mọi nơi dùng cùng một instance), cung cấp `FavouriteApi` và `FavouriteDatabase` (`@Singleton`). DTO Pokémon của API favourite là `FavouritePokemonDto` riêng (không dùng DTO của `:business:data`); parser mã lỗi là binding `HttpErrorCodeParser` chung.
 
-- `FavouriteApi` (Retrofit): `GET v1/me/favourites` → `FavouriteListDto(items: [{ pokemon: PokemonItemDto, addedAt: ISO-8601 }])`, `PUT` / `DELETE v1/me/favourites/{pokemonId}` → `204` (idempotent). Cần Bearer (interceptor của auth, §10); lỗi qua `toNetworkDataError(HttpErrorCodeParser)`; `addedAt` không đọc được → `Network.Parse`.
+- `FavouriteApi` (Retrofit): `GET v1/me/favourites` → `FavouriteListDto(items: [{ pokemon: FavouritePokemonDto, addedAt: ISO-8601 }])`, `PUT` / `DELETE v1/me/favourites/{pokemonId}` → `204` (idempotent). Cần Bearer (interceptor của auth, §10); lỗi qua `toNetworkDataError(HttpErrorCodeParser)`; `addedAt` không đọc được → `Network.Parse`.
 - Room `FavouriteDatabase` (`favourite.db`, bảng `favourite(pokemon_id INT PK, added_at INT)`, `exportSchema = true`, **không** destructive migration) = **cache** của server nhưng vẫn giữ luật không destructive (offline sau khi cập nhật app vẫn thấy favourite; T27). Schema giữ version 1.
-- **Luật tăng `version` của `FavouriteDatabase`** (T27; test `RoomMigrationTest`): cùng một commit phải có (1) file schema mới ở `business/data/schemas/<DB>/<version>.json`, (2) `Migration` thêm vào `FAVOURITE_MIGRATIONS` (hoặc `AutoMigration`), (3) nhánh seed dữ liệu cho version cũ trong `seedFavourite` của test. Test lặp mọi version từ 1 tới `FavouriteDatabase.VERSION`: tạo DB cũ bằng `MigrationTestHelper` (Robolectric, schema nằm trong assets của test), `runMigrationsAndValidate` rồi mở bằng `buildFavouriteDatabase` (cùng `FAVOURITE_MIGRATIONS` với app) và đọc lại dữ liệu; `seedFavourite` ném lỗi nếu thiếu nhánh nên quên (3) thì test đỏ. Test bảo vệ: có schema cho version hiện tại của cả hai DB; mở file mới hơn app không bị xoá dữ liệu (không `fallbackToDestructiveMigration`). `PokemonDatabase` là cache nên không cần test mỗi lần đổi schema (test chỉ kiểm tra DB version cũ mở được và bị xoá).
-- `refresh()` (T25f): lời gọi đến khi một refresh đang chạy **chờ và dùng chung kết quả** của nó (không gọi `GET` lần nữa; chạy `NonCancellable` để người gọi rời đi không làm hỏng người chờ); xong rồi lời gọi sau mới gọi lại. Mỗi lần chạy: offline (`NetworkMonitor`) → `Network.NoConnection` ngay; `GET` → `PokemonDao.saveSummaries` (summary của từng favourite vào cache Pokémon: không đổi vị trí list, không đụng detail) rồi `FavouriteDao.replaceAll` (bảng thay bằng danh sách server, `added_at` của server). Hai DB nên hai transaction, summary trước.
+- **Luật tăng `version` của `FavouriteDatabase`** (T27; test `RoomMigrationTest`): cùng một commit phải có (1) file schema mới ở `feature/favourite/impl/schemas/<DB>/<version>.json`, (2) `Migration` thêm vào `FAVOURITE_MIGRATIONS` (hoặc `AutoMigration`), (3) nhánh seed dữ liệu cho version cũ trong `seedFavourite` của test. Test lặp mọi version từ 1 tới `FavouriteDatabase.VERSION`: tạo DB cũ bằng `MigrationTestHelper` (Robolectric, schema nằm trong assets của test), `runMigrationsAndValidate` rồi mở bằng `buildFavouriteDatabase` (cùng `FAVOURITE_MIGRATIONS` với app) và đọc lại dữ liệu; `seedFavourite` ném lỗi nếu thiếu nhánh nên quên (3) thì test đỏ. Test bảo vệ (mỗi DB một `RoomMigrationTest` cạnh nó): có schema cho version hiện tại; mở file mới hơn app không bị xoá dữ liệu (không `fallbackToDestructiveMigration`). `PokemonDatabase` là cache nên không cần test mỗi lần đổi schema (test chỉ kiểm tra DB version cũ mở được và bị xoá).
+- `refresh()` (T25f): lời gọi đến khi một refresh đang chạy **chờ và dùng chung kết quả** của nó (không gọi `GET` lần nữa; chạy `NonCancellable` để người gọi rời đi không làm hỏng người chờ); xong rồi lời gọi sau mới gọi lại. Mỗi lần chạy: offline (`NetworkMonitor`) → `Network.NoConnection` ngay; `GET` → `PokemonRepository.rememberSummaries` (summary của từng favourite vào cache Pokémon: không đổi vị trí list, không đụng detail) rồi `FavouriteDao.replaceAll` (bảng thay bằng danh sách server, `added_at` của server). Hai DB nên hai transaction, summary trước.
 - `toggle` / `remove`: offline → `NoConnection` ngay, không đổi gì. Online: ghi cache (UI đổi ngay) → `PUT` / `DELETE` → lỗi thì hoàn tác cache (khôi phục `added_at` cũ khi bỏ favourite) và trả `Failure`; riêng `401` không hoàn tác (đăng xuất cục bộ của §10 sẽ xóa cache). Chạy `NonCancellable` (đã ghi cache thì phải gửi hoặc hoàn tác) và tuần tự với `refresh` bằng một `Mutex` (refresh không ghi đè thay đổi đang trên đường tới server). `clear()` cũng lấy `Mutex` này để một refresh đang bay không ghi lại dữ liệu sau khi logout đã xóa; ngoài ra `clear()` tăng một bộ đếm phiên và refresh bắt đầu trước đó không ghi gì nếu bộ đếm đã đổi. Không có hàng đợi offline.
 - `added_at` tạm = `System.currentTimeMillis()` lúc thêm (lạc quan); lần `refresh` sau thay bằng giá trị server. Đọc bọc `asDataResult { Local.Read }`, ghi bọc `dataResultOf({ Local.Write })`.
-- Mọi lệnh ghi của DAO (cả `:business:data` Pokémon) là `@Transaction`: trên DB đã đóng, query suspend thường của Room ném `CancellationException` (bị `dataResultOf` ném lại, không thành `Local.Write`), còn transaction ném `IllegalStateException` → `Local.Write` (decisions.md T13b).
+- Mọi lệnh ghi của DAO (cả DAO Pokémon của `:business:data`) là `@Transaction`: trên DB đã đóng, query suspend thường của Room ném `CancellationException` (bị `dataResultOf` ném lại, không thành `Local.Write`), còn transaction ném `IllegalStateException` → `Local.Write` (decisions.md T13b).
 
 ## Quy tắc `:feature:*:api`
 
@@ -586,7 +589,7 @@ Mọi thứ `internal`; Hilt bind `FavouriteRepository` (`@Singleton`: khoá đ�
 
 Repository, DAO, DTO, use case nội bộ, ViewModel luôn `internal` trong `:impl`. Thêm use case vào api = thay đổi contract → ghi `docs/decisions.md`.
 
-Business model, repository interface và use case dùng chung **không** đặt ở `:feature:*:api` mà ở `:business:domain` (§8, §8b). Feature Pokémon / Favourite không có `data/`; auth, heartbeat, onboarding, push, profile vẫn tự giữ dữ liệu của mình trong `:impl` (ngoài phạm vi `:business:domain`): repository interface ở `impl/domain/repository/`, cài đặt ở `impl/data/repository/` (profile không có repository). Thư mục con của `data/`, `domain/`, `presentation/` trong các mục dưới theo layers.md §1.3.
+Model, repository interface và use case của Pokémon **không** đặt ở `:feature:*:api` mà ở `:business:domain` (§8). Feature có dữ liệu riêng (favourite, auth, credit, quiz, heartbeat, onboarding, push...) tự giữ trong `:impl`: repository interface ở `impl/domain/repository/`, cài đặt ở `impl/data/repository/`; feature khác chỉ dùng qua use case interface ở `:api`. Thư mục con của `data/`, `domain/`, `presentation/` trong các mục dưới theo layers.md §1.3.
 
 Use case luôn trả `AppResult<T>` (suspend) hoặc `Flow<AppResult<T>>` (observe) — luật đầy đủ ở [layers.md](layers.md).
 
@@ -747,7 +750,7 @@ package com.khangtm.pokepoke.feature.details.api
 data class DetailsNavKey(val pokemonId: Int) : NavKey, RequiresAuth
 ```
 
-favourite impl (`internal`) — chỉ phần ghép với đăng nhập; dữ liệu favourite ở `:business:domain` / `:business:data` (§8b):
+`:feature:favourite:api` còn có `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (§8b.1). favourite impl (`internal`) — dữ liệu ở §8b; phần ghép với đăng nhập:
 
 ```kotlin
 internal sealed interface FavouriteState {
@@ -758,9 +761,9 @@ internal sealed interface FavouriteState {
 internal fun interface ObserveFavouriteStateUseCase { operator fun invoke(): Flow<AppResult<FavouriteState>> }
 ```
 
-- ViewModel dùng `ObserveFavouriteStateUseCase` (internal) + `RefreshFavouritesUseCase`, `RemoveFavouriteUseCase` (`:business:domain`).
+- ViewModel dùng `ObserveFavouriteStateUseCase` + `RefreshFavouritesUseCase`, `RemoveFavouriteUseCase` (đều `internal`).
 - `FavouriteSessionCleaner : SessionCleaner` (internal) = `ClearFavouritesUseCase()`; `FavouriteSessionInitializer : SessionInitializer` (internal) = `RefreshFavouritesUseCase()` (favourite của server về máy ngay sau login).
-- Details dùng `ObserveIsFavouriteUseCase` / `ToggleFavouriteUseCase` từ `:business:domain` (không phụ thuộc `feature:favourite`); test bằng `FakeFavourites` (testFixtures của `:business:domain`).
+- Details dùng `ObserveIsFavouriteUseCase` / `ToggleFavouriteUseCase` của `:feature:favourite:api` (không phụ thuộc `:impl`); test bằng `FakeFavourites` (testFixtures của `:api`).
 
 ## 12. `:feature:main:api`
 

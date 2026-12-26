@@ -9,7 +9,8 @@ import org.junit.Test
 
 /**
  * Automated rule 14 of docs/design/layers.md §5: in `:feature:*:impl`, `:business:domain` and `:business:data` every
- * production file is in the folder of its kind (layers.md §1.3).
+ * production file is in the folder of its kind (layers.md §1.3), and `:business:*` holds only the models of
+ * [BUSINESS_MODELS] (layers.md §1.1).
  */
 class PackageStructureRulesTest {
 
@@ -94,6 +95,18 @@ class PackageStructureRulesTest {
     }
 
     @Test
+    fun `rule 14 reports a model in business that belongs to a feature`() {
+        listOf(
+            business("domain", "favourite/usecase", "RemoveFavouriteUseCase", Kind.INTERFACE),
+            business("domain", "favourite/model", "FavouriteEntry", Kind.MODEL),
+            business("data", "favourite/local", "FavouriteDao", Kind.INTERFACE),
+            business("data", "credit/repository", "CreditRepositoryImpl"),
+        ).forEach { file ->
+            assertTrue("not reported: ${file.path}", violations(file).any { it.startsWith(":business:* holds only") })
+        }
+    }
+
+    @Test
     fun `rule 14 reports a folder that does not match the package`() {
         val file = feature("domain/model", "Quiz", Kind.MODEL)
         val moved = file.copy(path = file.path.replace("/domain/model/", "/domain/"))
@@ -151,6 +164,9 @@ class PackageStructureRulesTest {
             businessModule == null -> rest.firstOrNull().orEmpty() to rest.drop(1)
             rest.firstOrNull() in BUSINESS_PLATFORM -> rest.first() to rest.drop(1)
             else -> businessModule to rest.drop(1).also { if (rest.isEmpty()) add("a file of :business:* belongs to a model folder") }
+        }
+        if (businessModule != null && rest.isNotEmpty() && rest.first() !in BUSINESS_PLATFORM + BUSINESS_MODELS) {
+            add(":business:* holds only ${BUSINESS_MODELS.joinToString()}: ${rest.first()} belongs to its feature")
         }
         val folder = folders.joinToString("/")
         val location = if (folder.isEmpty()) layer else "$layer/$folder"
@@ -253,6 +269,8 @@ class PackageStructureRulesTest {
             "di", "navigation", "google", "network", "trigger", "message", "notification", "topic", "platform", "locale",
         )
         val BUSINESS_PLATFORM = setOf("di", "network")
+        /** Models many features use (layers.md §1.1). Anything else lives in the feature that owns it. */
+        val BUSINESS_MODELS = setOf("pokemon")
         val ROOM_ANNOTATIONS = setOf("Dao", "Database", "Entity")
         val ROOM_SUFFIXES = listOf("Dao", "Database", "Entity")
         val VIEW_SUFFIXES = listOf("ViewModel", "UiState", "UiAction")
