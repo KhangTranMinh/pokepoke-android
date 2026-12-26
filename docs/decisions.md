@@ -393,3 +393,11 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-26 | T43 | `ShellOverlay` được shell đo chiều cao rồi phát qua `LocalShellOverlayPadding`; snackbar của Home / Favourite / Me cũng nằm trên nút | `:feature:main` không biết gì về chat; nút không che dòng cuối hay nút của snackbar |
 | 2026-12-26 | T43 | Bộ đếm ký tự hiện khi quá 150 (theo iOS); "đang nhập…" là chữ tĩnh | Hiệu ứng gõ thuộc T44 |
 | 2026-12-26 | T43 | `ChatBubbleMapper` bắt riêng `IllegalArgumentException` cho từng bubble (trong `data/repository`), ngoài `dataResultOf` | `dataResultOf` bọc cả câu trả lời; một bubble hỏng không được làm mất cả câu |
+| 2026-12-26 | T44 | Phần dùng chung với Details sang `:ui:common` bằng model UI trơn (`StatBar`, `EvolutionNode`, key hệ), không cho `:ui:common` phụ thuộc `:business:domain`; thêm `EvolutionTrigger.key`; giữ key string `details_*` | designsystem.md §2: `:ui:common` không biết nghiệp vụ; đổi tên string là xáo trộn không cần |
+| 2026-12-26 | T44 | Cảm giác gõ do ViewModel điều khiển (`Reveal`), màn chỉ báo hệ thống có cho animation không (`ANIMATOR_DURATION_SCALE`); mặc định tắt tới khi màn báo | Xoay màn không chạy lại; test bằng đồng hồ ảo |
+| 2026-12-26 | T44 | Bubble chiếm đủ chỗ ngay (phần chưa hiện chỉ trong suốt) | Danh sách không nhảy khi câu trả lời dài ra; TalkBack đọc cả câu một lần |
+| 2026-12-26 | T44 | Chờ tối thiểu 1 giây chỉ cho câu trả lời; lỗi hiện ngay. Câu trả lời tới khi đang ở màn khác thì hiện đủ | "Đang nhập…" là cảm giác gõ, không nên làm chậm báo lỗi |
+| 2026-12-26 | T44 | `ChatBubbleMapper` bắt `IllegalArgumentException` cho từng bubble; `pokemon_list` / `stats` rỗng coi là hỏng; không lưu Pokémon trong bubble vào cache | Một bubble hỏng không mất cả câu; Details tự tải theo id |
+| 2026-12-26 | T44 | Composable bubble nằm phẳng trong `presentation/components/` | Luật 14 không cho thư mục con trong `components/` |
+| 2026-12-26 | T44 | Chỉ chữ và nút chừa lề phải; thẻ so sánh xếp dọc khi cỡ chữ ≥ 1,5 | Tên dài (Crabominable, Raichu ở chữ lớn) bị ngắt giữa từ |
+| 2026-12-26 | T44 | Fix T43: danh sách chỉ cuộn bù khi bàn phím đang mở | Mở Details làm thanh tab hiện, chat thấp đi trong lúc chuyển màn và danh sách bị cuộn (e2e T44 phát hiện). Đổi lại, xoay sang cửa sổ thấp hơn không còn tự giữ đáy |

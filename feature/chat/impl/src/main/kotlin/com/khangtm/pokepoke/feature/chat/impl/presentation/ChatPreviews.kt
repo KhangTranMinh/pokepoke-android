@@ -34,6 +34,8 @@ internal object ChatSamples {
         availableActions = setOf(ChatAction.OPEN_QUIZ),
     )
 
+    fun answerOf(bubble: ChatBubble) = ready(greeting, question, ChatItem.Bot(3, listOf(bubble), emptyList()))
+
     val greetingOnly = ready(greeting, balance = 20)
     val conversation = ready(greeting, question, answer)
     val sending = ready(greeting, question.copy(status = SendStatus.Sending))
@@ -77,3 +79,19 @@ private fun TooLongDarkPreview() = Sample(ChatSamples.tooLong, dark = true)
 @Preview
 @Composable
 private fun ErrorPreview() = Sample(ChatSamples.error)
+
+@Preview
+@Composable
+private fun CompareBubblePreview() = Sample(ChatSamples.answerOf(BubbleSamples.compare))
+
+@Preview(locale = "vi")
+@Composable
+private fun EvolutionBubblePreview() = Sample(ChatSamples.answerOf(BubbleSamples.evolution))
+
+@Preview(fontScale = 2f)
+@Composable
+private fun StatsBubblePreview() = Sample(ChatSamples.answerOf(BubbleSamples.stats), dark = true)
+
+@Preview
+@Composable
+private fun ListBubblePreview() = Sample(ChatSamples.answerOf(BubbleSamples.list))

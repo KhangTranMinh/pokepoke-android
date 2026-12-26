@@ -1,0 +1,33 @@
+{
+  "type": "pokemon_list",
+  "fallbackText": "Pikachu, Raichu, Pichu",
+  "items": [
+    {
+      "id": 25,
+      "name": "pikachu",
+      "imageUrl": "https://img.example/25.png",
+      "thumbnailUrl": "https://img.example/25-t.png",
+      "types": [
+        "electric"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "raichu",
+      "imageUrl": "https://img.example/26.png",
+      "thumbnailUrl": "https://img.example/26-t.png",
+      "types": [
+        "electric"
+      ]
+    },
+    {
+      "id": 172,
+      "name": "pichu",
+      "imageUrl": "https://img.example/172.png",
+      "thumbnailUrl": "https://img.example/172-t.png",
+      "types": [
+        "electric"
+      ]
+    }
+  ]
+}

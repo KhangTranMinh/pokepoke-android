@@ -21,4 +21,10 @@ internal sealed interface ChatUiAction {
     data object AskAgain : ChatUiAction
 
     data class Open(val action: ChatAction) : ChatUiAction
+
+    /** A Pokémon inside a bubble was tapped. */
+    data class OpenPokemon(val id: Int) : ChatUiAction
+
+    /** False while the system asks for reduced motion: answers then appear at once. */
+    data class AnimationsAllowed(val allowed: Boolean) : ChatUiAction
 }

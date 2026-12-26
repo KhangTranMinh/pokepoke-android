@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
+import com.khangtm.pokepoke.ui.common.pokemonHeight
+import com.khangtm.pokepoke.ui.common.pokemonWeight
 import com.khangtm.pokepoke.ui.designsystem.PokeCard
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
@@ -23,12 +25,12 @@ internal fun AboutSection(detail: PokemonDetail) {
             Row(Modifier.fillMaxWidth().padding(PokeSpacing.lg)) {
                 AboutItem(
                     label = stringResource(R.string.details_height),
-                    value = stringResource(R.string.details_height_value, detail.heightDecimeters / 10f),
+                    value = pokemonHeight(detail.heightDecimeters),
                     modifier = Modifier.weight(1f),
                 )
                 AboutItem(
                     label = stringResource(R.string.details_weight),
-                    value = stringResource(R.string.details_weight_value, detail.weightHectograms / 10f),
+                    value = pokemonWeight(detail.weightHectograms),
                     modifier = Modifier.weight(1f),
                 )
                 AboutItem(

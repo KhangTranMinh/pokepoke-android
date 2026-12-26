@@ -490,9 +490,12 @@ Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,p
 - Câu trả lời mới nhất có `actions` (hết credit): nút theo action (`open_quiz` khi cờ `quiz` bật; `open_topup` chưa hiện vì chưa có màn) và **Hỏi lại** (cùng `messageId`).
 - Câu trả lời mới được cuộn tới từ câu hỏi; bàn phím mở thì phần đang ở dưới cùng vẫn ở dưới cùng.
 - Hội thoại nằm trong ViewModel: giữ qua xoay màn và qua màn mở chồng lên, đóng màn là mất. Mất phiên / đổi user → Login rồi vào lại chat (như quiz §7e).
-- Chưa có hiệu ứng gõ và 6 loại bubble khác (T44): hiện `fallbackText`.
+- **Bubble** (T44, api.md §17.3): `image` (ảnh 220 dp), `pokemon_card`, `pokemon_list` (cuộn ngang), `stats` (thẻ chỉ số như Details + tổng), `evolution_chain` (như Details, không đánh dấu con nào), `compare` (hai bên, không tô con nào hơn; cỡ chữ ≥ 1,5 thì hai thẻ xếp dọc). Chữ và nút chừa lề phải, bubble còn lại rộng hết. Ảnh có placeholder và trạng thái lỗi (`RemoteImage`).
+- Bấm một Pokémon → `Push(DetailsNavKey)`, chỉ mở một lần; Back về đúng hội thoại và chỗ cuộn.
+- **Cảm giác gõ:** "Đang nhập…" ít nhất 1 giây, bubble hiện lần lượt (cách 250 ms), chữ chạy khoảng 100 chữ/giây theo grapheme. Bubble chiếm đủ chỗ ngay từ đầu nên danh sách không nhảy; TalkBack đọc cả câu một lần (bubble không phải chữ đọc bằng `fallbackText`; hàng so sánh đọc kèm hai tên). Nút theo action hiện khi xong. Hỏi câu mới hoặc mở màn khác thì hiện hết ngay; xoay màn không chạy lại. Hệ thống tắt animation (`ANIMATOR_DURATION_SCALE = 0`) thì không có hiệu ứng, không chờ.
+- Danh sách chỉ giữ đáy khi **bàn phím** lấy chỗ (thanh tab của màn mở chồng lên cũng làm chat thấp đi).
 
-Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,conversation_wide,error,button}`, `chat_{out_of_credit,too_long}_vi_narrow`, `main_shell_overlay{,_wide}` (light / dark).
+Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,conversation_wide,error,button}`, `chat_{out_of_credit,too_long}_vi_narrow`, `chat_bubble_<loại>{,_foldable}`, `chat_bubble_{compare,pokemon_card,evolution_chain}_vi_narrow`, `chat_bubble_{compare,stats,evolution_chain}_large_text`, `chat_bubble_text_typing`, `main_shell_overlay{,_wide}` (light / dark).
 
 ## 8. Debugtool (`:debugtool`)
 

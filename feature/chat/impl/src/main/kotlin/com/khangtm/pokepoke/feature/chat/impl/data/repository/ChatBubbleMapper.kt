@@ -1,6 +1,16 @@
 package com.khangtm.pokepoke.feature.chat.impl.data.repository
 
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.CompareBubbleDto
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.EvolutionChainBubbleDto
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.ImageBubbleDto
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.PokemonCardBubbleDto
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.PokemonListBubbleDto
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.StatsBubbleDto
 import com.khangtm.pokepoke.feature.chat.impl.data.remote.TextBubbleDto
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.toPokemon
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.toSide
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.toStage
+import com.khangtm.pokepoke.feature.chat.impl.data.remote.toStat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -20,14 +30,29 @@ internal fun JsonElement.toChatBubble(): ChatBubble? {
         ?: fields.string("fallbackText")?.takeIf { it.isNotBlank() }?.let { ChatBubble.Unknown(it) }
 }
 
-/** Null: a type this version does not know, or a bubble of a known type that does not decode. */
+/** Null: a type this version does not know, or a bubble of a known type that does not decode or has nothing in it. */
 private fun decode(fields: JsonObject): ChatBubble? = try {
+    val description = fields.string("fallbackText").orEmpty()
     when (fields.string("type")) {
-        "text" -> ChatBubble.Text(json.decodeFromJsonElement<TextBubbleDto>(fields).text)
+        "text" -> ChatBubble.Text(fields.to<TextBubbleDto>().text)
+        "image" -> fields.to<ImageBubbleDto>().let { ChatBubble.Image(it.pokemonId, it.imageUrl, description) }
+        "pokemon_card" -> ChatBubble.PokemonCard(fields.to<PokemonCardBubbleDto>().pokemon.toPokemon(), description)
+        "pokemon_list" -> fields.to<PokemonListBubbleDto>().items.takeIf { it.isNotEmpty() }
+            ?.let { items -> ChatBubble.PokemonList(items.map { it.toPokemon() }, description) }
+        "stats" -> fields.to<StatsBubbleDto>().takeIf { it.stats.isNotEmpty() }
+            ?.let { dto ->
+                ChatBubble.Stats(dto.pokemon.toPokemon(), dto.stats.map { it.toStat() }, dto.total, description)
+            }
+        "evolution_chain" ->
+            ChatBubble.EvolutionChain(fields.to<EvolutionChainBubbleDto>().chain.toStage(), description)
+        "compare" -> fields.to<CompareBubbleDto>()
+            .let { ChatBubble.Compare(it.left.toSide(), it.right.toSide(), description) }
         else -> null
     }
 } catch (e: IllegalArgumentException) {
     null // SerializationException is one.
 }
+
+private inline fun <reified T> JsonObject.to(): T = json.decodeFromJsonElement<T>(this)
 
 private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content

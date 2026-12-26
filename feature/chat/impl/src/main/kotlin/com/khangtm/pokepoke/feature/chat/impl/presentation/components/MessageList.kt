@@ -2,8 +2,10 @@ package com.khangtm.pokepoke.feature.chat.impl.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -19,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +40,8 @@ internal fun MessageList(state: ChatUiState, onAction: (ChatUiAction) -> Unit, m
     val scope = rememberCoroutineScope()
     // Saved, so a rotation to a lower window counts as shrinking too.
     var height by rememberSaveable { mutableIntStateOf(0) }
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
     val lastId = state.items.lastOrNull()?.id
 
     LazyColumn(
@@ -45,7 +50,9 @@ internal fun MessageList(state: ChatUiState, onAction: (ChatUiAction) -> Unit, m
             // The keyboard took room from below: what was at the bottom stays at the bottom.
             val lost = height - size.height
             height = size.height
-            if (lost > 0) {
+            // Only for the keyboard: opening a Pokémon also makes the chat shorter for a moment (the navigation
+            // bar of that screen), and must leave the list where it is.
+            if (lost > 0 && keyboard.getBottom(density) > 0) {
                 // Not while a new message is being scrolled to: that would be cut short.
                 scope.launch { if (!listState.isScrollInProgress) listState.scroll { scrollBy(lost.toFloat()) } }
             }
@@ -70,6 +77,7 @@ internal fun MessageList(state: ChatUiState, onAction: (ChatUiAction) -> Unit, m
                     actions = item.actions.filter { it in state.availableActions },
                     // Only the latest answer can ask its question again, and only it is read out.
                     isLatestAnswer = item.id == lastId && state.items.size > 1,
+                    reveal = state.reveal?.takeIf { it.itemId == item.id },
                     onAction = onAction,
                 )
             }

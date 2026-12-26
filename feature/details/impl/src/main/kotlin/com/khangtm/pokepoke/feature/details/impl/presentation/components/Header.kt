@@ -19,8 +19,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
+import com.khangtm.pokepoke.ui.common.PokemonTypeChip
 import com.khangtm.pokepoke.ui.common.RemoteImage
-import com.khangtm.pokepoke.ui.designsystem.PokeChip
+import com.khangtm.pokepoke.ui.common.pokemonTypeColor
 import com.khangtm.pokepoke.ui.designsystem.PokeSizes
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 
@@ -28,7 +29,7 @@ private val HeaderAlpha = 0.2f
 
 @Composable
 internal fun Header(detail: PokemonDetail) {
-    val base = detail.types.firstOrNull()?.color() ?: MaterialTheme.colorScheme.surfaceContainer
+    val base = detail.types.firstOrNull()?.let { pokemonTypeColor(it.key) } ?: MaterialTheme.colorScheme.surfaceContainer
     val shape = MaterialTheme.shapes.extraLarge.copy(topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp))
     Column(
         modifier = Modifier
@@ -55,14 +56,7 @@ internal fun Header(detail: PokemonDetail) {
             textAlign = TextAlign.Center,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(PokeSpacing.sm)) {
-            detail.types.forEach { type ->
-                val color = type.color()
-                PokeChip(
-                    text = stringResource(type.labelRes()),
-                    containerColor = color,
-                    contentColor = color.contentColor(),
-                )
-            }
+            detail.types.forEach { PokemonTypeChip(it.key) }
         }
     }
 }

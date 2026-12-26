@@ -1,0 +1,13 @@
+{
+  "type": "pokemon_card",
+  "fallbackText": "Pikachu (Electric)",
+  "pokemon": {
+    "id": 25,
+    "name": "pikachu",
+    "imageUrl": "https://img.example/25.png",
+    "thumbnailUrl": "https://img.example/25-t.png",
+    "types": [
+      "electric"
+    ]
+  }
+}

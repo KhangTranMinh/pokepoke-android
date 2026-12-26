@@ -1030,12 +1030,12 @@ data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 
 | Phần | Nội dung |
 |---|---|
-| `data/` | `ChatApi` (`GET v1/chat/intro`, `POST v1/chat`), `ChatRepositoryImpl`; `ChatBubbleMapper`: mỗi bubble giải mã riêng, loại lạ / thiếu field / sai kiểu → `Unknown(fallbackText)`, không có `fallbackText` → bỏ. Action lạ → bỏ. `context` đầu tiên là `""` |
-| `domain/` | `ChatRepository`; `ChatBubble` (`Text`, `Unknown`), `ChatAction`; `GetChatIntroUseCase`, `SendChatMessageUseCase(messageId, text, context)`; `SenderBalanceSaver` lưu `creditBalance` nếu vẫn là user đã gửi |
+| `data/` | `ChatApi` (`GET v1/chat/intro`, `POST v1/chat`), `ChatRepositoryImpl`; `ChatBubbleMapper`: mỗi bubble giải mã riêng, loại lạ / thiếu field / sai kiểu / rỗng (`pokemon_list`, `stats`) → `Unknown(fallbackText)`, không có `fallbackText` → bỏ. Action lạ → bỏ. `context` đầu tiên là `""` |
+| `domain/` | `ChatRepository`; `ChatBubble` (`Text`, `Image`, `PokemonCard`, `PokemonList`, `Stats`, `EvolutionChain`, `Compare`, `Unknown`; `description` = `fallbackText`), `ChatPokemon` (`PokemonSummary` + `types`), `ChatCompareSide`, `ChatAction`; `GetChatIntroUseCase`, `SendChatMessageUseCase(messageId, text, context)`; `SenderBalanceSaver` lưu `creditBalance` nếu vẫn là user đã gửi |
 | `presentation/` | Màn chat và nút nổi (screens.md §7f) |
 | `navigation/` | `ChatEntryInstaller`, `ChatDeepLinkHandler` (`chat` → `[HomeNavKey, ChatNavKey]`), tên màn `chat` |
 
-**Thêm loại bubble (T44):** một class trong `ChatBubble`, DTO trong `data/remote/ChatDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một nhánh trong `BotMessage`. **Thêm màn nạp credit (T49):** `ChatAction.target()` trong `ChatViewModel.kt` trả `StoreNavKey` cho `OPEN_TOPUP`.
+**Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Thêm màn nạp credit (T49):** `ChatAction.target()` trong `ChatViewModel.kt` trả `StoreNavKey` cho `OPEN_TOPUP`.
 
 ## 13. Hilt multibinding tổng hợp
 

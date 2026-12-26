@@ -10,7 +10,6 @@ import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
-import com.khangtm.pokepoke.feature.details.impl.presentation.components.text
 import com.khangtm.pokepoke.feature.favourite.api.FakeFavourites
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.ui.common.LoadState

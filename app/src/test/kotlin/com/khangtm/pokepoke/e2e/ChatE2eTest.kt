@@ -1,21 +1,30 @@
 package com.khangtm.pokepoke.e2e
 
+import android.content.Context
 import android.os.Looper
+import android.provider.Settings
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.navigation3.runtime.NavKey
+import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.translation.R
@@ -28,7 +37,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 
-/** The chatbot in the whole app (docs/tasks.md T43). */
+/** The chatbot in the whole app (docs/tasks.md T43, T44). */
 @HiltAndroidTest
 class ChatE2eTest : E2eTest() {
 
@@ -42,6 +51,12 @@ class ChatE2eTest : E2eTest() {
             flags.forEach { (name, enabled) -> store.putBoolean(name, enabled) }
         }
         backend.features = flags
+        // Reduced motion: answers appear at once (the typing itself is tested on a virtual clock).
+        Settings.Global.putFloat(
+            ApplicationProvider.getApplicationContext<Context>().contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            0f,
+        )
         launch(path?.let(::deepLink))
     }
 
@@ -78,8 +93,8 @@ class ChatE2eTest : E2eTest() {
         assertEquals(0, buttons())
 
         ask("Pikachu tiến hóa thành gì")
-        // A bubble type of T44 shows its fallback text.
-        waitForText("Pichu → Pikachu → Raichu")
+        // The evolution chain of the answer.
+        waitForText("Pichu")
         waitFor("the balance to be saved") {
             shadowOf(Looper.getMainLooper()).idle()
             runBlocking { keyValueStores.create("credit").observeString("balance").first() } == "19|0190d0f2-aaaa"
@@ -87,12 +102,12 @@ class ChatE2eTest : E2eTest() {
         waitForText(string(R.string.chat_balance, 19))
 
         checkNotNull(scenario).recreate()
-        waitForText("Pichu → Pikachu → Raichu")
+        waitForText("Pichu")
         scenario?.onActivity { it.navigator.execute(NavRequest.Push(CreditHistoryNavKey)) }
         waitForStack(HomeNavKey, ChatNavKey, CreditHistoryNavKey)
         waitForText(string(R.string.credit_history_title))
         scenario?.onActivity { it.navigator.goBack() }
-        waitForText("Pichu → Pikachu → Raichu")
+        waitForText("Pichu")
         assertEquals(1, backend.calls.count { it == "GET /v1/chat/intro" })
 
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
@@ -121,6 +136,36 @@ class ChatE2eTest : E2eTest() {
         assertEquals(ids[0], ids[1])
         assertTrue(ids[2] != ids[0])
         assertEquals(listOf("", "", "eyJwIjoyNX0"), sent("context"))
+    }
+
+    @Test
+    fun `a Pokemon of an answer opens its details once, Back shows the same conversation at the same place`() {
+        backend.chatBubbles = listOf("image", "stats", "compare", "pokemon_card")
+        start("chat")
+        waitForText("Chào bạn! Mình là trợ lý Pokémon.")
+        ask("Pikachu")
+        waitFor("the answer") {
+            shadowOf(Looper.getMainLooper()).idle()
+            backend.chatBodies.size == 1 && count(string(R.string.chat_typing)) == 0
+        }
+        val card = compose.onAllNodes(hasText("#0025") and hasClickAction()).onLast()
+        // The answer is one item of the list: scroll inside it, down to the card at its end.
+        card.performScrollTo()
+        compose.waitForIdle()
+        card.assertIsDisplayed()
+        val before = card.getBoundsInRoot()
+        card.performClick()
+        waitForStack(HomeNavKey, ChatNavKey, DetailsNavKey(25))
+        waitForDescription(string(R.string.details_add_favourite))
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
+        waitForStack(HomeNavKey, ChatNavKey)
+        waitFor("the conversation") {
+            compose.onAllNodes(hasText("#0025") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+        assertEquals(before, compose.onAllNodes(hasText("#0025") and hasClickAction()).onLast().getBoundsInRoot())
+        assertEquals(1, backend.calls.count { it == "POST /v1/chat" })
     }
 
     @Test

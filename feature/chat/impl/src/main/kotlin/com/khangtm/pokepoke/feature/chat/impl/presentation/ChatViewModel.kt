@@ -11,6 +11,8 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
+import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
@@ -22,6 +24,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +33,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** "Typing" is on screen at least this long, so an answer does not just snap in. */
+internal const val TYPING_MIN_MS = 1_000L
+
+/** Two letters per tick: about 100 a second. */
+internal const val LETTERS_TICK_MS = 20L
+private const val LETTERS_PER_TICK = 2
+
+/** Between one bubble of an answer and the next. */
+internal const val BUBBLE_PAUSE_MS = 250L
 
 /**
  * The conversation with the bot (backend `docs/api.md` §17). The server decides the answer, the price and the balance;
@@ -60,6 +73,10 @@ internal class ChatViewModel @Inject constructor(
     private var loading: Job? = null
     private var sending: Job? = null
     private var opening: Job? = null
+    private var revealing: Job? = null
+
+    /** Off until the screen says the system allows motion. */
+    private var animationsAllowed = false
 
     init {
         viewModelScope.launch {
@@ -109,6 +126,11 @@ internal class ChatViewModel @Inject constructor(
             ChatUiAction.Retry -> retry()
             ChatUiAction.AskAgain -> askAgain()
             is ChatUiAction.Open -> if (action.action in state.availableActions) open(action.action.target())
+            is ChatUiAction.OpenPokemon -> open(DetailsNavKey(action.id))
+            is ChatUiAction.AnimationsAllowed -> {
+                animationsAllowed = action.allowed
+                if (!action.allowed) finishReveal()
+            }
         }
     }
 
@@ -163,21 +185,67 @@ internal class ChatViewModel @Inject constructor(
 
     /** The state says `Sending` before anything suspends, so a second tap cannot send another one. */
     private fun deliver(asked: Question) {
+        finishReveal()
         sending = viewModelScope.launch {
+            val typing = if (animationsAllowed) launch { delay(TYPING_MIN_MS) } else null
             when (val result = sendChatMessage(asked.id, asked.text, context)) {
                 is AppResult.Success -> {
+                    typing?.join()
                     val reply = result.value
                     context = reply.context
                     val answer = ChatItem.Bot(++itemCount, reply.bubbles, reply.suggestions, reply.actions)
+                    // An answer nobody is looking at is complete when they come back.
+                    val animate = animationsAllowed && isOnTop() && answer.bubbles.isNotEmpty()
                     _uiState.update {
-                        it.copy(items = it.items.withStatus(asked.itemId, SendStatus.Sent) + answer)
+                        it.copy(
+                            items = it.items.withStatus(asked.itemId, SendStatus.Sent) + answer,
+                            reveal = if (animate) Reveal(answer.id, bubble = 0, letters = 0) else null,
+                        )
                     }
+                    if (animate) reveal(answer)
                 }
-                is AppResult.Failure -> _uiState.update {
-                    it.copy(items = it.items.withStatus(asked.itemId, SendStatus.Failed(result.error)))
+                is AppResult.Failure -> {
+                    typing?.cancel()
+                    _uiState.update {
+                        it.copy(items = it.items.withStatus(asked.itemId, SendStatus.Failed(result.error)))
+                    }
                 }
             }
         }
+    }
+
+    /** Bubble after bubble, the text of each letter by letter. Lives here, so a rotation goes on, never starts over. */
+    private fun reveal(answer: ChatItem.Bot) {
+        revealing = viewModelScope.launch {
+            answer.bubbles.forEachIndexed { index, bubble ->
+                if (index > 0) {
+                    delay(BUBBLE_PAUSE_MS)
+                    show(Reveal(answer.id, index, letters = 0))
+                }
+                val letters = bubble.typedText()?.let { graphemeEnds(it).size } ?: 0
+                var shown = 0
+                while (shown < letters) {
+                    delay(LETTERS_TICK_MS)
+                    shown = minOf(shown + LETTERS_PER_TICK, letters)
+                    show(Reveal(answer.id, index, shown))
+                }
+            }
+            show(null)
+        }
+    }
+
+    private fun show(reveal: Reveal?) = _uiState.update { it.copy(reveal = reveal) }
+
+    /** A new question, another screen on top or reduced motion: the answer is complete at once. */
+    private fun finishReveal() {
+        revealing?.cancel()
+        show(null)
+    }
+
+    private fun ChatBubble.typedText(): String? = when (this) {
+        is ChatBubble.Text -> text
+        is ChatBubble.Unknown -> fallbackText
+        else -> null
     }
 
     private fun List<ChatItem>.withStatus(itemId: Int, status: SendStatus): List<ChatItem> =
@@ -186,6 +254,7 @@ internal class ChatViewModel @Inject constructor(
     /** The conversation stays underneath. A second tap while the interceptors run must not open the screen twice. */
     private fun open(target: NavKey?) {
         if (target == null || opening?.isActive == true || !isOnTop()) return
+        finishReveal()
         navigator.execute(NavRequest.Push(target))
         opening = viewModelScope.launch {
             snapshotFlow { navigator.backStack.lastOrNull() }.first { it != ChatNavKey }

@@ -1,0 +1,40 @@
+{
+  "type": "stats",
+  "fallbackText": "Chỉ số Pikachu: tổng 320",
+  "pokemon": {
+    "id": 25,
+    "name": "pikachu",
+    "imageUrl": "https://img.example/25.png",
+    "thumbnailUrl": "https://img.example/25-t.png",
+    "types": [
+      "electric"
+    ]
+  },
+  "stats": [
+    {
+      "name": "hp",
+      "baseValue": 35
+    },
+    {
+      "name": "attack",
+      "baseValue": 55
+    },
+    {
+      "name": "defense",
+      "baseValue": 40
+    },
+    {
+      "name": "special-attack",
+      "baseValue": 50
+    },
+    {
+      "name": "special-defense",
+      "baseValue": 50
+    },
+    {
+      "name": "speed",
+      "baseValue": 90
+    }
+  ],
+  "total": 320
+}

@@ -9,6 +9,8 @@ android {
 
 dependencies {
     implementation(projects.feature.chat.api)
+    implementation(projects.business.domain)
+    implementation(projects.feature.details.api)
     implementation(projects.feature.analytics.api)
     implementation(projects.feature.auth.api)
     implementation(projects.feature.credit.api)
