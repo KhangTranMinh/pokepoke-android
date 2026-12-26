@@ -67,7 +67,9 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, màn thử: screens.md §7c, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
 
-Còn lại cho T46 / T48: `RewardsNavKey(startPath)` và `CollectionNavKey` (đều `RequiresAuth`, `FeatureGated`, `FullScreen`), dùng lại cầu nối `HostApi` và cách đóng trang khi mất phiên; nút nạp (`onOpenTopup`) mở `StoreNavKey`; ghi `screen_viewed` từ callback (tên màn của key không được trùng với tên trang báo lên, để một màn không ghi hai lần).
+Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở `StoreNavKey` khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
+
+Còn lại cho T48: `CollectionNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`), thêm `GET v1/me/rewards` vào danh sách đường dẫn, cùng cách đóng trang khi mất phiên.
 
 ## 6a. Tab Explore và bản đồ điều hướng (T40a)
 

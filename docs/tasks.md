@@ -439,8 +439,9 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 ## Giai đoạn 15 — Đợt 3: kho quà
 
-- [ ] **T46 — Kho quà trong app.** *(Cần T39, C02, C03.)* Đọc phase3.md §1, §6; api.md §18. Thẻ trong tab Explore, deeplink `rewards`, `rewards/cart`, callback credit và nạp credit, ghi `screen_viewed`; test bằng `MockWebServer`.
+- [x] **T46 — Kho quà trong app.** *(Cần T39, C02, C03.)* Đọc phase3.md §1, §6; api.md §18. Thẻ trong tab Explore, deeplink `rewards`, `rewards/cart`, callback credit và nạp credit, ghi `screen_viewed`; test bằng `MockWebServer`.
   Test: mở đúng trang đầu; đổi quà xong số dư trong Me đổi; mất phiên khi đang ở trang; nút nạp ẩn khi cờ tắt.
+  Đã làm, **trừ "nút nạp ẩn khi cờ tắt"**: nút do trang của thư viện 0.3.0 vẽ và `HostConfig` không có cách ẩn; bấm vào chỉ báo chưa nạp được (chưa có màn nạp, T49). Ẩn được cần sửa repo cross-platform.
 - [ ] **T47 — Ghép kho quà.** *(Cần B32, B33.)* Chỉ kiểm với API thật: hai máy cùng checkout món cuối, một máy thành công, máy kia báo hết và không mất credit.
 - [ ] **T48 — Bộ sưu tập Flutter (đợt 3b).** *(Cần F01, B33.)* Nhúng qua cùng `HostApi`, thẻ trong tab Explore, cờ `collection`. Ghi `decisions.md`: so CMP và Flutter về dung lượng, thời gian mở, công sức cầu nối.
 

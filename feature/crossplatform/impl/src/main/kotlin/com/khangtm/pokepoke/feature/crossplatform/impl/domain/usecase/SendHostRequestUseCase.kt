@@ -35,7 +35,7 @@ internal class SendHostRequestUseCaseImpl @Inject constructor(
         private const val ID = "[1-9][0-9]{0,17}"
 
         /**
-         * Backend `docs/api.md` §18, plus the balance and the flags. The whole path must match, so a query, `..`,
+         * What the reward shop page calls (backend `docs/api.md` §18.1-18.3), nothing more. The whole path must match, so a query, `..`,
          * `%2F`, a leading `/` or an absolute URL never does.
          */
         private val ALLOWED: List<Pair<String, Regex>> = listOf(
@@ -44,9 +44,6 @@ internal class SendHostRequestUseCaseImpl @Inject constructor(
             "PUT" to Regex("v1/me/cart/items/$ID"),
             "DELETE" to Regex("v1/me/cart/items/$ID"),
             "POST" to Regex("v1/me/checkout"),
-            "GET" to Regex("v1/me/rewards"),
-            "GET" to Regex("v1/me/credit"),
-            "GET" to Regex("v1/features"),
         )
     }
 }

@@ -236,4 +236,10 @@
     <string name="chat_total">Tổng: %1$d</string>
     <string name="chat_compare_total">Tổng</string>
     <string name="chat_image">Ảnh của Pokémon %1$s</string>
+
+    <!-- Rewards (:feature:crossplatform:impl) -->
+    <string name="rewards_card_title">Kho quà</string>
+    <string name="rewards_card_description">Dùng credit đổi thẻ bài sưu tầm.</string>
+    <string name="rewards_card_action">Mở kho quà</string>
+    <string name="rewards_topup_unavailable">Chưa nạp được credit.</string>
 </resources>

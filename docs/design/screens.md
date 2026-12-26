@@ -434,11 +434,11 @@ sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
 
 ## 7c. Màn thử CMP (`:feature:crossplatform`, T39)
 
-`CrossPlatformDemoNavKey` (`FullScreen`), mở bằng `debug/cross-platform` (chip trong Deeplink tester). Cả màn là `RewardsPage` của thư viện: chữ, theme và danh sách 200 dòng là của trang (C01), app chỉ truyền ngôn ngữ app (`en` / `vi`), sáng / tối theo hệ thống, `themeId = null`, `startPath = "rewards"`. Back của hệ thống và nút đóng của trang đều về màn dưới. Không dùng string của `:ui:translation`.
+`CrossPlatformDemoNavKey` (`FullScreen`), mở bằng `debug/cross-platform` (chip trong Deeplink tester). Cả màn là `RewardsPage` của thư viện, `startPath = "rewards"`, `themeId = null`. Từ thư viện 0.2.0 trang thử đã bỏ, nên lối này mở đúng kho quà thật (§7g) sau cờ `cross_platform_demo`.
 
 ## 7d. Explore (`:feature:explore:impl`, T40a)
 
-Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); hiện có thẻ quiz (§7e), nên tab hiện khi cờ `quiz` bật.
+Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); hiện có thẻ quiz (§7e) và kho quà (§7g), nên tab hiện khi cờ `quiz` hoặc `rewards` bật.
 
 | State (`ExploreUiState`) | Hiển thị |
 |---|---|
@@ -496,6 +496,20 @@ Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,p
 - Danh sách chỉ giữ đáy khi **bàn phím** lấy chỗ (thanh tab của màn mở chồng lên cũng làm chat thấp đi).
 
 Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,conversation_wide,error,button}`, `chat_{out_of_credit,too_long}_vi_narrow`, `chat_bubble_<loại>{,_foldable}`, `chat_bubble_{compare,pokemon_card,evolution_chain}_vi_narrow`, `chat_bubble_{compare,stats,evolution_chain}_large_text`, `chat_bubble_text_typing`, `main_shell_overlay{,_wide}` (light / dark).
+
+## 7g. Kho quà (`:feature:crossplatform`, T46)
+
+`RewardsNavKey` (`FullScreen`, cờ `rewards`, cần đăng nhập). Vào từ thẻ Explore (`rewards_card_*`, minh họa hộp quà) hoặc deeplink `rewards`, `rewards/cart`. Cả màn là `RewardsPage` của thư viện: chữ, theme, danh sách, giỏ, đổi quà là của trang (repo `pokepoke-crossplatform`); app truyền ngôn ngữ app, sáng / tối theo hệ thống.
+
+| Thao tác | Kết quả |
+|---|---|
+| ✕ / back hệ thống ở kho | Về màn dưới (Explore) |
+| Back ở giỏ hoặc bước đổi quà | Trang tự lùi |
+| Nạp credit | Snackbar `rewards_topup_unavailable` (chưa có màn nạp, T49) |
+| Mất phiên | Login, đăng nhập xong quay lại màn đã mở |
+| Cờ tắt khi đang mở | Về màn dưới + "Tính năng tạm dừng" (contracts.md §12d) |
+
+---
 
 ## 8. Debugtool (`:debugtool`)
 

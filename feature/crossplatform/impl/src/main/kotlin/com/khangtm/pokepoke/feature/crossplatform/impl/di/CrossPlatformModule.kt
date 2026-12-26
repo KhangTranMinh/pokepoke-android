@@ -13,6 +13,9 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRe
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformDeepLinkHandler
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformEntryInstaller
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformScreenNameMapper
+import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.RewardsDeepLinkHandler
+import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.RewardsExploreCard
+import com.khangtm.pokepoke.feature.explore.api.ExploreCard
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -47,6 +50,14 @@ internal object CrossPlatformProvidesModule {
     @Provides
     @IntoSet
     fun provideEntryInstaller(): EntryProviderInstaller = CrossPlatformEntryInstaller
+
+    @Provides
+    @IntoSet
+    fun provideRewardsDeepLinkHandler(): DeepLinkHandler = RewardsDeepLinkHandler
+
+    @Provides
+    @IntoSet
+    fun provideRewardsExploreCard(): ExploreCard = RewardsExploreCard
 
     @Provides
     @IntoSet

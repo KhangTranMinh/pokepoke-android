@@ -1,0 +1,187 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.khangtm.pokepoke",
+    "module": "rewards",
+    "version": "0.3.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "rewards-metadata-0.3.0.jar",
+          "url": "rewards-0.3.0.jar",
+          "size": 13281,
+          "sha512": "fcb38b3ba9414c4c5934e4d7f56ab630ec48e42563de33d26be9413aa525423dbccab00c75aa5e5b773403de2a29f8c1f211a8da490690f16ce031a24a844a91",
+          "sha256": "b971591753a073228c25cc0a6fb94c416fd7773e6b994d839143bbf2d1657203",
+          "sha1": "036a40f794ff286f1e137912fc970a3d1adaa7b6",
+          "md5": "09835c0b4bf0ab5717fea881cf901e0d"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "rewards-kotlin-0.3.0-sources.jar",
+          "url": "rewards-0.3.0-sources.jar",
+          "size": 23146,
+          "sha512": "60da968dd46e345516d81776a3b1961898f212fc259aec290e7f0ddb1e89dabf90baa9097a8e37def7a43ccbdd425af078b15009dbeb00a9e2813c89e6a9ccb8",
+          "sha256": "0c1cea7ae43712b36495b77b15aaf08185b2413d5c5b1c03e03ed29f360e72f1",
+          "sha1": "34afa029a8a4a61524cf0931e2abd3a73d887fc1",
+          "md5": "6a11a40c161ad6c22142c5ad2bf1a0c9"
+        }
+      ]
+    },
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../rewards-android/0.3.0/rewards-android-0.3.0.module",
+        "group": "com.khangtm.pokepoke",
+        "module": "rewards-android",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../rewards-android/0.3.0/rewards-android-0.3.0.module",
+        "group": "com.khangtm.pokepoke",
+        "module": "rewards-android",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../rewards-android/0.3.0/rewards-android-0.3.0.module",
+        "group": "com.khangtm.pokepoke",
+        "module": "rewards-android",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "group": "com.khangtm.pokepoke",
+        "module": "rewards-iossimulatorarm64",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "group": "com.khangtm.pokepoke",
+        "module": "rewards-iossimulatorarm64",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ResourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.libraryelements": "kotlin-multiplatformresources",
+        "org.gradle.usage": "kotlin-multiplatformresources",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "group": "com.khangtm.pokepoke",
+        "module": "rewards-iossimulatorarm64",
+        "version": "0.3.0"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "group": "com.khangtm.pokepoke",
+        "module": "rewards-iossimulatorarm64",
+        "version": "0.3.0"
+      }
+    }
+  ]
+}
