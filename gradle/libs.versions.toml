@@ -24,7 +24,7 @@ googleServices = "4.6.0"
 firebaseCrashlyticsPlugin = "3.0.8"
 
 # Trang Compose Multiplatform của repo pokepoke-crossplatform, lấy từ libs-repo/ (libs-repo/README.md)
-rewards = "0.1.0"
+rewards = "0.3.0"
 
 # Test
 konsist = "0.18.1"

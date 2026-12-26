@@ -1,0 +1,179 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../rewards/0.3.0/rewards-0.3.0.module",
+    "group": "com.khangtm.pokepoke",
+    "module": "rewards",
+    "version": "0.3.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "rewards.aar",
+          "url": "rewards-android-0.3.0.aar",
+          "size": 222490,
+          "sha512": "2eea4cd0007ff000040e366faf2167574dde951335929e4fe25d2fce1d2d46b4d682d3e86f7fcf947c66ae9c921c0f5c8cb5b8dd85ba94024d311368279a194d",
+          "sha256": "6dee225d08eeb85376f4798356994e2717924c8f91564d1c2a437ba90ef7af67",
+          "sha1": "e6ceb61ec36561b8e649d582ade0239e039aee59",
+          "md5": "79baf81b2ebc34dfd645565cf0dbe6f3"
+        }
+      ]
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "io.coil-kt.coil3",
+          "module": "coil-network-okhttp",
+          "version": {
+            "requires": "3.6.3"
+          }
+        },
+        {
+          "group": "androidx.activity",
+          "module": "activity-compose",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "io.coil-kt.coil3",
+          "module": "coil-compose",
+          "version": {
+            "requires": "3.6.3"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "androidx.compose.runtime",
+          "module": "runtime-retain",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime-compose",
+          "version": {
+            "requires": "2.11.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.13.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "rewards.aar",
+          "url": "rewards-android-0.3.0.aar",
+          "size": 222490,
+          "sha512": "2eea4cd0007ff000040e366faf2167574dde951335929e4fe25d2fce1d2d46b4d682d3e86f7fcf947c66ae9c921c0f5c8cb5b8dd85ba94024d311368279a194d",
+          "sha256": "6dee225d08eeb85376f4798356994e2717924c8f91564d1c2a437ba90ef7af67",
+          "sha1": "e6ceb61ec36561b8e649d582ade0239e039aee59",
+          "md5": "79baf81b2ebc34dfd645565cf0dbe6f3"
+        }
+      ]
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "rewards-android-0.3.0-sources.jar",
+          "url": "rewards-android-0.3.0-sources.jar",
+          "size": 24146,
+          "sha512": "52a75c612faf779bb88a3c5c923532d477b9a0349f9d2adcfec2bdd9b27d2edfafa08233e79459741156e28a359db723135b0fef2bdfc3616241472ed4df864d",
+          "sha256": "dff88bb3dac9128c033574edf162eaeeb7987bbdd88fd73c6e95572e3bcdf5ed",
+          "sha1": "da66f47912352c75c990d8cc2723049d72a395f2",
+          "md5": "95b4280680da17b14c8aa6b073ab451a"
+        }
+      ]
+    }
+  ]
+}

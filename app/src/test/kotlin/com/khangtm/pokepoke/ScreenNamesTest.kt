@@ -8,6 +8,7 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
+import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
@@ -63,5 +64,11 @@ class ScreenNamesTest {
         )
 
         expected.forEach { (key, view) -> assertEquals("$key", listOf(view), mappers.mapNotNull { it.map(key) }) }
+    }
+
+    /** The page of the library reports `rewards` / `cart` itself, so the key has no name of its own. */
+    @Test
+    fun `the reward shop key is not named by any mapper`() {
+        assertEquals(emptyList<ScreenView>(), mappers.mapNotNull { it.map(RewardsNavKey()) })
     }
 }

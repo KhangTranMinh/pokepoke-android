@@ -25,16 +25,13 @@ class SendHostRequestUseCaseTest {
     private val useCase = SendHostRequestUseCaseImpl(repository)
 
     @Test
-    fun `every pair of the reward shop and the balance and the flags is sent`() = runTest {
+    fun `every pair the reward shop page calls is sent`() = runTest {
         val allowed = listOf(
             "GET" to "v1/rewards",
             "GET" to "v1/me/cart",
             "PUT" to "v1/me/cart/items/7",
             "DELETE" to "v1/me/cart/items/999999999999999999",
             "POST" to "v1/me/checkout",
-            "GET" to "v1/me/rewards",
-            "GET" to "v1/me/credit",
-            "GET" to "v1/features",
         )
 
         allowed.forEach { (method, path) ->
@@ -52,6 +49,8 @@ class SendHostRequestUseCaseTest {
         val paths = listOf(
             "", "v1", "v1/me", "v1/me/sessions", "v1/auth/logout", "v1/auth/refresh", "v1/me/credit/entries",
             "v1/events", "v1/heartbeat",
+            // Allowed by the contract, but the page does not call them.
+            "v1/me/rewards", "v1/me/credit", "v1/features",
             "/v1/rewards", "v1/rewards/", "v1//rewards", "V1/rewards", "v1/Rewards", " v1/rewards", "v1/rewards ",
             "v1/rewards\n", "v1\\rewards",
             "v1/rewards?x=1", "v1/rewards?", "v1/me/credit?limit=1", "v1/rewards#a", "v1/rewards;a=1",
@@ -69,7 +68,7 @@ class SendHostRequestUseCaseTest {
             "get" to "v1/rewards",
             "" to "v1/rewards",
             "PATCH" to "v1/rewards",
-            "HEAD" to "v1/features",
+            "HEAD" to "v1/rewards",
             "POST" to "v1/rewards",
             "DELETE" to "v1/me/cart",
             "GET" to "v1/me/cart/items/7",

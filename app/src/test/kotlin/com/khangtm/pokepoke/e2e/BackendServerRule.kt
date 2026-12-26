@@ -56,13 +56,19 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var disabledApi: String? = null
 
-    /** `401` with this error code to the next `GET v1/features`, once. */
+    /** `401` with this error code to the next `GET v1/me/cart`, once. */
     @Volatile
-    var featuresUnauthorizedOnce: String? = null
+    var cartUnauthorizedOnce: String? = null
 
-    /** Given instead of the flags to every `GET v1/features` while set (an error status, a lost connection, a delay). */
+    /** Given instead of the samples to every `GET v1/rewards` / `GET v1/me/cart` while set. */
     @Volatile
-    var featuresAnswer: MockResponse? = null
+    var shopAnswer: MockResponse? = null
+
+    @Volatile
+    var cartAnswer: MockResponse? = null
+
+    /** Every body of `POST v1/me/checkout`, as sent. */
+    val checkoutBodies: MutableList<String> = CopyOnWriteArrayList()
 
     /** Every body of `POST v1/chat`. */
     val chatBodies: MutableList<JsonObject> = CopyOnWriteArrayList()
@@ -96,8 +102,10 @@ class BackendServerRule : ExternalResource() {
         minVersion = null
         requireUpdate = false
         features = null
-        featuresUnauthorizedOnce = null
-        featuresAnswer = null
+        cartUnauthorizedOnce = null
+        shopAnswer = null
+        cartAnswer = null
+        checkoutBodies.clear()
         disabledApi = null
         creditBalance = 20
         chatBodies.clear()
@@ -147,11 +155,6 @@ class BackendServerRule : ExternalResource() {
                 .body("""{"accepted":${events.size},"duplicates":0,"rejected":[]}""").build()
         }
         if (path == "/v1/features") {
-            featuresUnauthorizedOnce?.let { code ->
-                featuresUnauthorizedOnce = null
-                return MockResponse.Builder().code(401).body("""{"error":{"code":"$code","message":"x","requestId":"r"}}""").build()
-            }
-            featuresAnswer?.let { return it }
             val flags = features ?: return MockResponse.Builder().code(404).body("{}").build()
             val body = flags.entries.joinToString(",", """{"features":{""", "}}") { """"${it.key}":${it.value}""" }
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
@@ -163,6 +166,7 @@ class BackendServerRule : ExternalResource() {
         }
         if (path.startsWith("/v1/quizzes/")) return respondQuiz(request)
         if (path == "/v1/chat" || path == "/v1/chat/intro") return respondChat(request)
+        if (path == "/v1/rewards") return respondRewards(request)
         if (requireUpdate && path.startsWith("/v1/pokemon")) {
             return MockResponse.Builder().code(426).addHeader("Content-Type", "application/json")
                 .body("""{"error":{"code":"update_required","message":"x","requestId":"r","minVersion":"999.0.0"}}""").build()
@@ -220,6 +224,35 @@ class BackendServerRule : ExternalResource() {
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
     }
 
+    /** The reward shop of api.md §18, from the samples of `:feature:crossplatform:impl`; a checkout spends credit. */
+    private fun respondRewards(request: RecordedRequest): MockResponse {
+        if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
+            return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
+        }
+        val path = request.url.encodedPath
+        val name = when {
+            path == "/v1/rewards" -> {
+                shopAnswer?.let { return it }
+                "backend_rewards.json"
+            }
+            path == "/v1/me/checkout" -> {
+                checkoutBodies += request.body!!.utf8()
+                creditBalance = 45
+                "backend_checkout.json"
+            }
+            else -> {
+                cartUnauthorizedOnce?.let { code ->
+                    cartUnauthorizedOnce = null
+                    return MockResponse.Builder().code(401).body("""{"error":{"code":"$code","message":"x","requestId":"r"}}""").build()
+                }
+                cartAnswer?.let { return it }
+                "backend_cart.json"
+            }
+        }
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+            .body(File("../feature/crossplatform/impl/src/test/resources/$name").readText()).build()
+    }
+
     private fun chatSample(name: String): String = File("../feature/chat/impl/src/test/resources/$name").readText()
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */
@@ -232,6 +265,7 @@ class BackendServerRule : ExternalResource() {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"token_expired","message":"x","requestId":"r"}}""").build()
         }
         val path = request.url.encodedPath
+        if (path.startsWith("/v1/me/cart") || path == "/v1/me/checkout") return respondRewards(request)
         if (path == "/v1/me") {
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body("""{"id":"0190d0f2-aaaa","email":"ash@example.com","displayName":"Ash","emailVerified":true}""").build()

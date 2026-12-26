@@ -14,8 +14,10 @@ import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.SocketEffect
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
@@ -42,18 +44,23 @@ class CrossPlatformE2eTest : E2eTest() {
         runBlocking { keyValueStores.create("feature_flags").putBoolean(FLAG, true) }
         backend.features = mapOf(FLAG to true)
         launch(deepLink("debug/cross-platform"))
-        waitForText(PAGE_TITLE)
-        // The load of the flags that the gate started must be over, or it would be taken for a request of the page.
-        waitFor("the flags to be loaded") { featureCalls() == 1 }
+        // The load of the flags that the gate started must be over, or a later one would be counted with it.
+        waitFor("the flags to be loaded") {
+            runMainLooper()
+            backend.calls.count { it == "GET /v1/features" } == 1
+        }
         assertEquals(pageStack, backStack())
     }
 
-    private fun callFeatures() = text("Call v1/features").performClick()
+    private fun openShop() {
+        openPage()
+        waitForText("Charizard")
+    }
 
-    private fun featureCalls() = backend.calls.count { it == "GET /v1/features" }
+    private fun openCart() = description(OPEN_CART).performClick()
 
-    private fun runningPageCalls() = client.dispatcher.runningCalls()
-        .filter { it.request().url.encodedPath == "/v1/features" }
+    private fun runningShopCalls() = client.dispatcher.runningCalls()
+        .filter { it.request().url.encodedPath == "/v1/rewards" }
 
     /** The login and the logout continue on the main looper, which nothing else runs while the test waits. */
     private fun waitForStack(expected: List<NavKey>) = waitFor("the back stack $expected") {
@@ -61,99 +68,91 @@ class CrossPlatformE2eTest : E2eTest() {
         backStack() == expected
     }
 
+    private fun openSlowPage(): Call {
+        backend.shopAnswer = MockResponse.Builder().headersDelay(30, TimeUnit.SECONDS).body("{}").build()
+        openPage()
+        waitFor("the request of the page") { runningShopCalls().size == 1 }
+        return runningShopCalls().single()
+    }
+
+    private fun waitForCancellation(call: Call) = waitFor("the call to be cancelled") {
+        shadowOf(Looper.getMainLooper()).idle()
+        call.isCanceled()
+    }
+
     @Test
     fun `the deeplink opens the page, which calls the backend through the app`() {
-        openPage()
-        val before = featureCalls()
+        openShop()
 
-        callFeatures()
-
-        waitForText("Status: 200")
-        assertEquals(before + 1, featureCalls())
+        assertTrue(backend.calls.contains("GET /v1/rewards"))
     }
 
     @Test
     fun `an expired access token is refreshed and the page gets a normal answer`() {
-        openPage()
-        backend.featuresUnauthorizedOnce = "token_expired"
+        openShop()
+        backend.cartUnauthorizedOnce = "token_expired"
 
-        callFeatures()
+        openCart()
 
-        waitForText("Status: 200")
+        waitForText(CART_NOTE)
         assertEquals(1, backend.calls.count { it == "POST /v1/auth/refresh" })
         assertEquals(pageStack, backStack())
     }
 
     @Test
     fun `an ended session closes the page, opens Login and comes back after signing in`() {
-        openPage()
-        backend.featuresUnauthorizedOnce = "unauthorized"
+        openShop()
+        backend.cartUnauthorizedOnce = "unauthorized"
 
-        callFeatures()
+        openCart()
 
         val pending = LoginNavKey(pending = NavRequest.Push(CrossPlatformDemoNavKey))
         waitForStack(listOf(HomeNavKey, pending))
 
         signIn()
 
-        waitForText(PAGE_TITLE)
+        waitForText("Charizard")
         assertEquals(pageStack, backStack())
     }
 
     @Test
     fun `server errors reach the page as they are`() {
-        openPage()
-        listOf(404, 500, 503).forEach { code ->
-            backend.featuresAnswer = MockResponse.Builder().code(code).body("{}").build()
+        openShop()
+        backend.cartAnswer = MockResponse.Builder().code(500).body("{}").build()
 
-            callFeatures()
+        openCart()
 
-            waitForText("Status: $code")
-        }
+        waitForText("Something went wrong.")
         assertEquals(pageStack, backStack())
     }
 
     @Test
     fun `without network the page says so`() {
-        openPage()
-        backend.featuresAnswer = MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build()
+        openShop()
+        backend.cartAnswer = MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build()
 
-        callFeatures()
+        openCart()
 
-        waitForText("No network")
+        waitForText("No network connection.")
     }
 
     @Test
     fun `system back leaves the page and cancels its request`() {
-        openPage()
-        backend.featuresAnswer = MockResponse.Builder().headersDelay(30, TimeUnit.SECONDS).body("{}").build()
-        callFeatures()
-        waitFor("the request of the page") { runningPageCalls().size == 1 }
-        val call = runningPageCalls().single()
+        val call = openSlowPage()
 
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
-        waitFor("the call to be cancelled") {
-            shadowOf(Looper.getMainLooper()).idle()
-            call.isCanceled()
-        }
+        waitForCancellation(call)
         assertEquals(listOf<NavKey>(HomeNavKey), backStack())
     }
 
     @Test
     fun `the close button of the page goes back and cancels its request`() {
-        openPage()
-        backend.featuresAnswer = MockResponse.Builder().headersDelay(30, TimeUnit.SECONDS).body("{}").build()
-        callFeatures()
-        waitFor("the request of the page") { runningPageCalls().size == 1 }
-        val call = runningPageCalls().single()
+        val call = openSlowPage()
 
-        text("Close").performClick()
+        description("Close").performClick()
 
-        waitFor("the call to be cancelled") {
-            shadowOf(Looper.getMainLooper()).idle()
-            call.isCanceled()
-        }
+        waitForCancellation(call)
         assertEquals(listOf<NavKey>(HomeNavKey), backStack())
     }
 
@@ -168,7 +167,7 @@ class CrossPlatformE2eTest : E2eTest() {
         waitForStack(loginStack)
         signIn()
 
-        waitForText(PAGE_TITLE)
+        waitForText("Charizard")
         assertEquals(pageStack, backStack())
     }
 
@@ -190,6 +189,7 @@ class CrossPlatformE2eTest : E2eTest() {
 
     private companion object {
         const val FLAG = "cross_platform_demo"
-        const val PAGE_TITLE = "Rewards (trial)"
+        const val OPEN_CART = "Open cart, 1 items"
+        const val CART_NOTE = "Nothing is reserved. Items in your cart can still be redeemed by someone else."
     }
 }

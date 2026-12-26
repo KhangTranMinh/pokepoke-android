@@ -236,4 +236,10 @@
     <string name="chat_compare_total">Total</string>
     <string name="chat_compare_row">%1$s: %2$s %3$s, %4$s %5$s</string>
     <string name="chat_image">Picture of Pokémon %1$s</string>
+
+    <!-- Rewards (:feature:crossplatform:impl) -->
+    <string name="rewards_card_title">Rewards</string>
+    <string name="rewards_card_description">Trade your credits for collectible cards.</string>
+    <string name="rewards_card_action">Open rewards</string>
+    <string name="rewards_topup_unavailable">Topping up credit isn\'t available yet.</string>
 </resources>

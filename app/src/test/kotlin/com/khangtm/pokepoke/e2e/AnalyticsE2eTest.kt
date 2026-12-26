@@ -37,25 +37,6 @@ class AnalyticsE2eTest : E2eTest() {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { starter.start() }
     }
 
-    /** Read beside Room, which may not have created the table yet: then nothing is queued. */
-    private fun queued(): List<String> {
-        if (!context.getDatabasePath("analytics.db").exists()) return emptyList()
-        return context.openOrCreateDatabase("analytics.db", 0, null).use { db ->
-            val created = db.rawQuery("SELECT 1 FROM sqlite_master WHERE name = 'queued_event'", null).use { it.moveToFirst() }
-            if (!created) return@use emptyList()
-            db.rawQuery("SELECT name, properties FROM queued_event ORDER BY rowid", null).use { cursor ->
-                generateSequence { if (cursor.moveToNext()) cursor.getString(0) + " " + cursor.getString(1) else null }.toList()
-            }
-        }
-    }
-
-    private fun screen(name: String) = """screen_viewed {"screen":"$name"}"""
-
-    private fun waitForQueue(vararg expected: String) = waitFor("the queue ${expected.toList()}, is ${queued()}") {
-        shadowOf(Looper.getMainLooper()).idle()
-        queued() == expected.toList()
-    }
-
     private fun sharingDisabled(): Boolean =
         runBlocking { keyValueStores.create("analytics").observeBoolean("sharing_disabled").first() == true }
 

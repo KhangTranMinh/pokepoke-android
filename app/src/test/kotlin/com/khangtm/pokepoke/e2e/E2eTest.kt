@@ -41,6 +41,7 @@ import com.khangtm.pokepoke.feature.favourite.api.ObserveIsFavouriteUseCase
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltTestApplication
+import java.time.Duration
 import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
@@ -248,6 +249,35 @@ abstract class E2eTest {
         compose.waitForIdle()
     }
 
+    /** Read beside Room, which may not have created the table yet: then nothing is queued. */
+    protected fun queued(): List<String> {
+        if (!context.getDatabasePath("analytics.db").exists()) return emptyList()
+        return context.openOrCreateDatabase("analytics.db", 0, null).use { db ->
+            val created = db.rawQuery("SELECT 1 FROM sqlite_master WHERE name = 'queued_event'", null).use { it.moveToFirst() }
+            if (!created) return@use emptyList()
+            db.rawQuery("SELECT name, properties FROM queued_event ORDER BY rowid", null).use { cursor ->
+                generateSequence { if (cursor.moveToNext()) cursor.getString(0) + " " + cursor.getString(1) else null }.toList()
+            }
+        }
+    }
+
+    protected fun screen(name: String) = """screen_viewed {"screen":"$name"}"""
+
+    protected fun waitForQueue(vararg expected: String) = waitFor("the queue ${expected.toList()}, is ${queued()}") {
+        shadowOf(Looper.getMainLooper()).idle()
+        queued() == expected.toList()
+    }
+
+    /**
+     * For a wait on something that shows nothing (a request, a saved value): lets the composition, its snapshot
+     * notifications and the main looper finish their work. `waitUntil` with a condition that only reads can sit on work
+     * that is never run until the timeout.
+     */
+    protected fun runMainLooper() {
+        compose.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(FRAME_MILLIS))
+    }
+
     protected fun text(text: String): SemanticsNodeInteraction = compose.onNodeWithText(text)
 
     protected fun firstText(text: String): SemanticsNodeInteraction = compose.onAllNodesWithText(text).onFirst()
@@ -264,6 +294,7 @@ abstract class E2eTest {
 
     protected companion object {
         const val TIMEOUT = 15_000L
+        private const val FRAME_MILLIS = 16L
 
         private val imageClient: OkHttpClient = OkHttpClient.Builder()
             .addInterceptor { chain ->
