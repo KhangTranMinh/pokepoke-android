@@ -1,0 +1,53 @@
+{
+  "type": "evolution_chain",
+  "fallbackText": "Pichu → Pikachu → Raichu",
+  "chain": {
+    "pokemon": {
+      "id": 172,
+      "name": "pichu",
+      "imageUrl": "https://img.example/172.png",
+      "thumbnailUrl": "https://img.example/172-t.png",
+      "types": [
+        "electric"
+      ]
+    },
+    "condition": null,
+    "evolvesTo": [
+      {
+        "pokemon": {
+          "id": 25,
+          "name": "pikachu",
+          "imageUrl": "https://img.example/25.png",
+          "thumbnailUrl": "https://img.example/25-t.png",
+          "types": [
+            "electric"
+          ]
+        },
+        "condition": {
+          "trigger": "level-up",
+          "minLevel": null,
+          "item": null
+        },
+        "evolvesTo": [
+          {
+            "pokemon": {
+              "id": 26,
+              "name": "raichu",
+              "imageUrl": "https://img.example/26.png",
+              "thumbnailUrl": "https://img.example/26-t.png",
+              "types": [
+                "electric"
+              ]
+            },
+            "condition": {
+              "trigger": "use-item",
+              "minLevel": null,
+              "item": "thunder-stone"
+            },
+            "evolvesTo": []
+          }
+        ]
+      }
+    ]
+  }
+}

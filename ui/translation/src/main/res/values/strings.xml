@@ -232,4 +232,8 @@
     <string name="chat_ask_again">Ask again</string>
     <string name="chat_play_quiz">Play quiz to earn credits</string>
     <string name="chat_topup">Top up credits</string>
+    <string name="chat_total">Total: %1$d</string>
+    <string name="chat_compare_total">Total</string>
+    <string name="chat_compare_row">%1$s: %2$s %3$s, %4$s %5$s</string>
+    <string name="chat_image">Picture of Pokémon %1$s</string>
 </resources>

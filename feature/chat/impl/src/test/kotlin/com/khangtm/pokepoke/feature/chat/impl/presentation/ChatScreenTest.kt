@@ -1,5 +1,17 @@
 package com.khangtm.pokepoke.feature.chat.impl.presentation
 
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.ViewCompat
+import androidx.core.graphics.Insets
+import androidx.compose.ui.test.v2.runAndroidComposeUiTest
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatPokemon
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatCompareSide
+import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonStat
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -173,20 +185,102 @@ class ChatScreenTest {
         onNodeWithText("its answer").assertIsDisplayed()
     }
 
+    private val thirtyQuestions = ChatSamples.greetingOnly.copy(
+        items = (1..30).map { ChatItem.User(it, "question $it", SendStatus.Sent) },
+    )
+
     @Test
-    fun `the newest message stays in view when the keyboard takes room from below`() = runComposeUiTest {
-        val long = (1..30).map { ChatItem.User(it, "question $it", SendStatus.Sent) }
+    fun `the newest message stays in view when the keyboard takes room from below`() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            setContent { PokeTheme { ChatScreen(thirtyQuestions, onAction = {}) } }
+            onNodeWithText("question 30").assertIsDisplayed()
+
+            runOnUiThread {
+                val insets = WindowInsetsCompat.Builder()
+                    .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 800))
+                    .setVisible(WindowInsetsCompat.Type.ime(), true)
+                    .build()
+                ViewCompat.dispatchApplyWindowInsets(checkNotNull(activity).window.decorView, insets)
+            }
+            waitForIdle()
+
+            onNodeWithText("question 30").assertIsDisplayed()
+        }
+
+    @Test
+    fun `room taken by something else than the keyboard does not scroll the list`() = runComposeUiTest {
         var height by mutableStateOf(800.dp)
         setContent {
-            PokeTheme {
-                Box(Modifier.height(height)) { ChatScreen(ChatSamples.greetingOnly.copy(items = long), onAction = {}) }
-            }
+            PokeTheme { Box(Modifier.height(height)) { ChatScreen(thirtyQuestions, onAction = {}) } }
         }
-        onNodeWithText("question 30").assertIsDisplayed()
+        val before = onNodeWithText("question 25").getUnclippedBoundsInRoot()
 
-        height = 450.dp
+        height = 700.dp
 
-        onNodeWithText("question 30").assertIsDisplayed()
+        assertEquals(before, onNodeWithText("question 25").getUnclippedBoundsInRoot())
+    }
+
+    private val pikachu = ChatPokemon(
+        PokemonSummary(25, "pikachu", "", ""),
+        listOf(PokemonType.ELECTRIC),
+    )
+
+    private fun answerWith(vararg bubbles: ChatBubble, reveal: Reveal? = null) = ChatSamples.greetingOnly.copy(
+        items = listOf(ChatItem.User(1, "q", SendStatus.Sent), ChatItem.Bot(2, bubbles.toList(), emptyList())),
+        reveal = reveal,
+    )
+
+    @Test
+    fun `a tap on a Pokemon in a bubble asks to open it`() = runComposeUiTest {
+        val actions = mutableListOf<ChatUiAction>()
+        setContent {
+            PokeTheme { ChatScreen(answerWith(ChatBubble.PokemonCard(pikachu)), onAction = { actions += it }) }
+        }
+
+        onNodeWithText("Pikachu").performClick()
+
+        assertEquals(listOf<ChatUiAction>(ChatUiAction.OpenPokemon(25)), actions)
+    }
+
+    @Test
+    fun `a bubble that has not appeared yet cannot be tapped`() = runComposeUiTest {
+        val actions = mutableListOf<ChatUiAction>()
+        val state = answerWith(
+            ChatBubble.Text("one moment"),
+            ChatBubble.PokemonCard(pikachu),
+            reveal = Reveal(2, bubble = 0, letters = 1),
+        )
+        setContent { PokeTheme { ChatScreen(state, onAction = { actions += it }) } }
+
+        onNodeWithText("Pikachu").performClick()
+
+        assertEquals(emptyList<ChatUiAction>(), actions)
+        // The whole text is there from the start, for TalkBack to read once.
+        onNodeWithText("one moment").assertExists()
+    }
+
+    @Test
+    fun `an answer keeps its height while it appears`() = runComposeUiTest {
+        val long = ChatBubble.Text("a long answer ".repeat(30))
+        var state by mutableStateOf(answerWith(long, ChatBubble.PokemonCard(pikachu), reveal = Reveal(2, 0, 0)))
+        setContent { PokeTheme { ChatScreen(state, onAction = {}) } }
+        val before = onNodeWithText("a long answer", substring = true).getUnclippedBoundsInRoot()
+
+        state = state.copy(reveal = null)
+
+        assertEquals(before, onNodeWithText("a long answer", substring = true).getUnclippedBoundsInRoot())
+    }
+
+    @Test
+    fun `a comparison row is read with both names and a rich bubble as its text`() = runComposeUiTest {
+        val side = ChatCompareSide(pikachu, listOf(PokemonStat(StatType.HP, 35)), 35, 4, 60)
+        val compare = ChatBubble.Compare(side, side, "both are Pikachu")
+
+        setContent { PokeTheme { ChatScreen(answerWith(compare), onAction = {}) } }
+
+        onNodeWithContentDescription("both are Pikachu").assertExists()
+        onNodeWithContentDescription("HP: Pikachu 35, Pikachu 35").assertExists()
+        onNodeWithContentDescription("Height: Pikachu 0.4 m, Pikachu 0.4 m").assertExists()
     }
 
     @Test

@@ -24,6 +24,3 @@ internal data class ChatReplyDto(
     val context: String,
     val creditBalance: Int,
 )
-
-@Serializable
-internal data class TextBubbleDto(val text: String)

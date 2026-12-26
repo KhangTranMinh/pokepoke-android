@@ -1,0 +1,84 @@
+{
+  "type": "compare",
+  "fallbackText": "Pikachu 320, Raichu 485",
+  "left": {
+    "pokemon": {
+      "id": 25,
+      "name": "pikachu",
+      "imageUrl": "https://img.example/25.png",
+      "thumbnailUrl": "https://img.example/25-t.png",
+      "types": [
+        "electric"
+      ]
+    },
+    "stats": [
+      {
+        "name": "hp",
+        "baseValue": 35
+      },
+      {
+        "name": "attack",
+        "baseValue": 55
+      },
+      {
+        "name": "defense",
+        "baseValue": 40
+      },
+      {
+        "name": "special-attack",
+        "baseValue": 50
+      },
+      {
+        "name": "special-defense",
+        "baseValue": 50
+      },
+      {
+        "name": "speed",
+        "baseValue": 90
+      }
+    ],
+    "total": 320,
+    "heightDecimeters": 4,
+    "weightHectograms": 60
+  },
+  "right": {
+    "pokemon": {
+      "id": 26,
+      "name": "raichu",
+      "imageUrl": "https://img.example/26.png",
+      "thumbnailUrl": "https://img.example/26-t.png",
+      "types": [
+        "electric"
+      ]
+    },
+    "stats": [
+      {
+        "name": "hp",
+        "baseValue": 60
+      },
+      {
+        "name": "attack",
+        "baseValue": 90
+      },
+      {
+        "name": "defense",
+        "baseValue": 55
+      },
+      {
+        "name": "special-attack",
+        "baseValue": 90
+      },
+      {
+        "name": "special-defense",
+        "baseValue": 80
+      },
+      {
+        "name": "speed",
+        "baseValue": 110
+      }
+    ],
+    "total": 485,
+    "heightDecimeters": 8,
+    "weightHectograms": 300
+  }
+}

@@ -432,8 +432,9 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T43 — Khung chat + nút nổi.** Đọc phase3.md §1, §8; api.md §17.1, §17.2. `ShellOverlay`, `:feature:chat`, bubble `text` và `Unknown`, gợi ý, nút hành động, hết credit, gửi lại, deeplink `chat`; test bằng `MockWebServer`.
   Test: nút nổi ẩn / hiện đúng chỗ; đăng nhập xong vào thẳng chat; thử lại giữ `messageId`; `context` được gửi tiếp; bubble lạ hiện `fallbackText`; quá 200 ký tự không gửi được.
   Đã làm: viết thẳng theo api.md §17, test bằng `MockWebServer`; **chưa chạy với API thật** (T45), chưa thử trên emulator / máy thật.
-- [ ] **T44 — Đủ 7 loại bubble + hiệu ứng gõ.** Đọc api.md §17.3. Mỗi loại một JSON mẫu trong test resources.
+- [x] **T44 — Đủ 7 loại bubble + hiệu ứng gõ.** Đọc api.md §17.3. Mỗi loại một JSON mẫu trong test resources.
   Test: giải mã từng loại từ JSON của api.md; bấm thẻ mở Details rồi Back vẫn còn hội thoại; giảm chuyển động thì không có hiệu ứng; ảnh Roborazzi từng bubble ở máy hẹp và máy gập.
+  Đã làm: mẫu JSON dựng theo api.md §17.3 / §3.2 và struct của backend, **chưa chạy với API thật** (T45), chưa thử trên emulator / máy thật (TalkBack, gõ chữ, cuộn).
 - [ ] **T45 — Ghép chatbot.** *(Cần B30, B31.)* Chỉ kiểm với API thật: một câu gõ ở `/admin/chat` và trong app trả cùng loại kết quả; gửi lại khi mất mạng chỉ trừ 1 credit.
 
 ## Giai đoạn 15 — Đợt 3: kho quà

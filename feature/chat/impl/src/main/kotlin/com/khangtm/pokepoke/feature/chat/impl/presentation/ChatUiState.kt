@@ -16,6 +16,8 @@ internal data class ChatUiState(
     val balance: Int? = null,
     /** The action buttons that lead somewhere now; the others of an answer are not drawn. */
     val availableActions: Set<ChatAction> = emptySet(),
+    /** Set while the newest answer is appearing; null when everything is complete. */
+    val reveal: Reveal? = null,
 ) {
     /** The suggestions of the latest answer. */
     val suggestions: List<String>

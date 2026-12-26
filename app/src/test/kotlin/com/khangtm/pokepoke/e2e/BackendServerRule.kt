@@ -67,6 +67,10 @@ class BackendServerRule : ExternalResource() {
     /** Every body of `POST v1/chat`. */
     val chatBodies: MutableList<JsonObject> = CopyOnWriteArrayList()
 
+    /** Answers `POST v1/chat` with these bubble samples of `:feature:chat:impl` instead of the reply of api.md. */
+    @Volatile
+    var chatBubbles: List<String> = emptyList()
+
     /** The next `POST v1/chat` is a `500`, once. */
     @Volatile
     var failChatOnce: Boolean = false
@@ -97,6 +101,7 @@ class BackendServerRule : ExternalResource() {
         disabledApi = null
         creditBalance = 20
         chatBodies.clear()
+        chatBubbles = emptyList()
         failChatOnce = false
         eventBatches.clear()
         sessionIds.clear()
@@ -205,9 +210,17 @@ class BackendServerRule : ExternalResource() {
             creditBalance = 19
         }
         val name = if (question) "backend_chat_reply.json" else "backend_chat_intro.json"
-        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
-            .body(File("../feature/chat/impl/src/test/resources/$name").readText()).build()
+        val body = if (question && chatBubbles.isNotEmpty()) {
+            val bubbles = chatBubbles.joinToString(",") { chatSample("backend_chat_bubble_$it.json") }
+            """{"intent":"x","bubbles":[$bubbles],"suggestions":[],"actions":[],"context":"",""" +
+                """"creditCost":1,"creditBalance":19}"""
+        } else {
+            chatSample(name)
+        }
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
     }
+
+    private fun chatSample(name: String): String = File("../feature/chat/impl/src/test/resources/$name").readText()
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */
     private fun respondMe(request: RecordedRequest): MockResponse {

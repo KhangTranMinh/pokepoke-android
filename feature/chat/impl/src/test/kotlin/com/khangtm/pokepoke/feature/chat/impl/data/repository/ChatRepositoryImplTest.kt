@@ -1,5 +1,14 @@
 package com.khangtm.pokepoke.feature.chat.impl.data.repository
 
+import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionCondition
+import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionStage
+import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionTrigger
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonStat
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
+import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatCompareSide
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatPokemon
 import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
@@ -22,6 +31,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val MESSAGE_ID = "b7c1d9a2-54b7-4b7e-9a53-1f0f7a1d2c33"
+
+private fun summary(id: Int, name: String) =
+    PokemonSummary(id, name, "https://img.example/$id.png", "https://img.example/$id-t.png")
+
+private fun stage(pokemon: PokemonSummary, vararg next: EvolutionStage) = EvolutionStage(pokemon, null, next.toList())
 
 class ChatRepositoryImplTest {
 
@@ -74,7 +88,7 @@ class ChatRepositoryImplTest {
     }
 
     @Test
-    fun `posts the question and decodes the answer of api md, a type of T44 shows its fallback text`() = runTest {
+    fun `posts the question and decodes the answer of api md, with its evolution chain`() = runTest {
         respond(example("backend_chat_reply.json"))
 
         val answer = send(context = "eyJwIjoyNX0")
@@ -91,7 +105,10 @@ class ChatRepositoryImplTest {
             ChatReply(
                 bubbles = listOf(
                     ChatBubble.Text("Chuỗi tiến hóa của Pikachu:"),
-                    ChatBubble.Unknown("Pichu → Pikachu → Raichu"),
+                    ChatBubble.EvolutionChain(
+                        stage(PokemonSummary(172, "pichu", "...", "...")),
+                        "Pichu → Pikachu → Raichu",
+                    ),
                 ),
                 suggestions = listOf("Chỉ số Pikachu", "So sánh Pikachu và Raichu"),
                 actions = emptyList(),
@@ -100,6 +117,105 @@ class ChatRepositoryImplTest {
             ),
             answer,
         )
+    }
+
+    private suspend fun sample(type: String): ChatBubble {
+        reply(bubbles = "[${example("backend_chat_bubble_$type.json")}]")
+        return send().bubbles.single()
+    }
+
+    private val pikachu = ChatPokemon(summary(25, "pikachu"), listOf(PokemonType.ELECTRIC))
+    private val raichu = ChatPokemon(summary(26, "raichu"), listOf(PokemonType.ELECTRIC))
+
+    private fun stats(vararg values: Int) = StatType.entries.filter { it != StatType.UNKNOWN }
+        .zip(values.toList()) { type, value -> PokemonStat(type, value) }
+
+    @Test
+    fun `decodes an image`() = runTest {
+        assertEquals(ChatBubble.Image(25, "https://img.example/25.png", "Pikachu"), sample("image"))
+    }
+
+    @Test
+    fun `decodes a pokemon card`() = runTest {
+        assertEquals(ChatBubble.PokemonCard(pikachu, "Pikachu (Electric)"), sample("pokemon_card"))
+    }
+
+    @Test
+    fun `decodes a pokemon list in order`() = runTest {
+        val pichu = ChatPokemon(summary(172, "pichu"), listOf(PokemonType.ELECTRIC))
+
+        assertEquals(
+            ChatBubble.PokemonList(listOf(pikachu, raichu, pichu), "Pikachu, Raichu, Pichu"),
+            sample("pokemon_list"),
+        )
+    }
+
+    @Test
+    fun `decodes stats`() = runTest {
+        assertEquals(
+            ChatBubble.Stats(pikachu, stats(35, 55, 40, 50, 50, 90), 320, "Chỉ số Pikachu: tổng 320"),
+            sample("stats"),
+        )
+    }
+
+    @Test
+    fun `decodes an evolution chain with its conditions`() = runTest {
+        val raichuStage = EvolutionStage(
+            summary(26, "raichu"),
+            EvolutionCondition(EvolutionTrigger.USE_ITEM, null, "thunder-stone"),
+            emptyList(),
+        )
+        val pikachuStage = EvolutionStage(
+            summary(25, "pikachu"),
+            EvolutionCondition(EvolutionTrigger.LEVEL_UP, null, null),
+            listOf(raichuStage),
+        )
+
+        assertEquals(
+            ChatBubble.EvolutionChain(stage(summary(172, "pichu"), pikachuStage), "Pichu → Pikachu → Raichu"),
+            sample("evolution_chain"),
+        )
+    }
+
+    @Test
+    fun `decodes a comparison`() = runTest {
+        assertEquals(
+            ChatBubble.Compare(
+                ChatCompareSide(pikachu, stats(35, 55, 40, 50, 50, 90), 320, 4, 60),
+                ChatCompareSide(raichu, stats(60, 90, 55, 90, 80, 110), 485, 8, 300),
+                "Pikachu 320, Raichu 485",
+            ),
+            sample("compare"),
+        )
+    }
+
+    @Test
+    fun `a rich bubble with a missing field or nothing in it shows its fallback text`() = runTest {
+        val types = listOf("image", "pokemon_card", "pokemon_list", "stats", "evolution_chain", "compare")
+        val broken = types.map { """{"type":"$it","fallbackText":"$it"}""" } + listOf(
+            """{"type":"pokemon_list","items":[],"fallbackText":"empty list"}""",
+            """{"type":"stats","pokemon":{"id":1},"stats":[],"total":0,"fallbackText":"half a pokemon"}""",
+        )
+
+        reply(bubbles = broken.joinToString(prefix = "[", postfix = "]"))
+
+        assertEquals(
+            (types + "empty list" + "half a pokemon").map { ChatBubble.Unknown(it) },
+            send().bubbles,
+        )
+    }
+
+    @Test
+    fun `an unknown pokemon type or evolution trigger does not break the bubble`() = runTest {
+        reply(
+            bubbles = """[{"type":"evolution_chain","chain":{"pokemon":{"id":1,"name":"a","imageUrl":"","thumbnailUrl":"",
+                "types":["shadow"]},"condition":{"trigger":"spin"},"evolvesTo":[]}}]""",
+        )
+
+        val chain = send().bubbles.single() as ChatBubble.EvolutionChain
+
+        assertEquals(EvolutionCondition(EvolutionTrigger.OTHER, null, null), chain.root.condition)
+        assertEquals("", chain.description)
     }
 
     @Test

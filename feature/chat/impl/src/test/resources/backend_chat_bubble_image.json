@@ -1,0 +1,6 @@
+{
+  "type": "image",
+  "fallbackText": "Pikachu",
+  "pokemonId": 25,
+  "imageUrl": "https://img.example/25.png"
+}

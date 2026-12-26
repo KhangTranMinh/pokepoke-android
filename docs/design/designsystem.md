@@ -113,6 +113,10 @@ Package `com.khangtm.pokepoke.ui.common` (trước T15d: `:core:ui` / `core.ui`)
 | `OfflineBanner` | `(modifier)` | hàng full width nền `tertiaryContainer`, icon CloudOff + `R.string.ui_offline_banner` |
 | `LoadMoreFooter` | `(state: LoadMoreState, onRetry: () -> Unit, modifier)` | `Loading` → progress nhỏ; `Error` → text lỗi + nút retry; `Idle`/`EndReached` → không hiển thị gì |
 | `LoadMoreState` | `sealed interface { Idle; Loading; data class Error(val error: AppError); EndReached }` | |
+| `PokemonTypeChip`, `pokemonTypeColor`, `pokemonTypeLabelRes` | `(typeKey: String)` | hệ Pokémon theo key PokeAPI: màu (screens.md §5.3), tên đã dịch; key lạ → "khác" (T44, chuyển từ Details) |
+| `StatsCard`, `StatBar(key, value)`, `statLabelRes` | `(stats, modifier, header, footer)` | thẻ thanh chỉ số của Details và chat (T44) |
+| `EvolutionTree`, `EvolutionNode`, `EvolutionStep` | `(root, currentId: Int?, onOpen, modifier)` | chuỗi tiến hóa của Details và chat; `currentId` có viền; tên, số, item đã format sẵn (T44) |
+| `pokemonHeight` / `pokemonWeight` | `@Composable (Int): String` | từ dm / hg của API |
 | `MediaCard` | `(title: String, overline: String, imageUrl: String?, onClick: () -> Unit, modifier, action: (@Composable () -> Unit)? = null)` | `PokeCard`: ảnh vuông `cardImage` ở giữa trên, `overline` (labelMedium, onSurfaceVariant), `title` (titleMedium); `action` ở góc trên phải |
 | `UiText` | `sealed interface UiText { data class Raw(val value: String); data class Res(@StringRes val id: Int, val args: List<Any> = emptyList()) }` | Text **chưa resolve** — ViewModel / UiState dùng mà không cần `Context` (T15e). `Raw` = text có sẵn (server, dữ liệu); `Res` = string resource, phần tử `args` là `UiText` thì được resolve lồng nhau. View không phân biệt hai loại |
 | `UiText.asString()` | `@Composable fun UiText.asString(): String` | Chỗ **duy nhất** resolve (`stringResource`); Screen gọi rồi truyền `String` cho component |

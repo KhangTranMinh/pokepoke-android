@@ -1,7 +1,6 @@
 package com.khangtm.pokepoke.feature.details.impl.presentation
 
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -19,14 +18,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
 import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
-import com.khangtm.pokepoke.feature.details.impl.presentation.components.color
-import com.khangtm.pokepoke.feature.details.impl.presentation.components.contentColor
-import com.khangtm.pokepoke.feature.details.impl.presentation.components.labelRes
-import com.khangtm.pokepoke.feature.details.impl.presentation.components.text
 import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.common.pokemonTypeLabelRes
+import com.khangtm.pokepoke.ui.common.statLabelRes
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -178,12 +176,13 @@ class DetailsScreenTest {
     }
 
     @Test
-    fun `every type and stat has a label and a color`() {
-        PokemonType.entries.forEach { assertTrue(it.labelRes() != 0) }
-        StatType.entries.forEach { assertTrue(it.labelRes() != 0) }
-        assertEquals(Color(0xFFF7D02C), PokemonType.ELECTRIC.color())
-        assertEquals(Color.Black, PokemonType.ELECTRIC.color().contentColor())
-        assertEquals(Color.White, PokemonType.DRAGON.color().contentColor())
+    fun `every type and stat of the domain has its own label`() {
+        PokemonType.entries.filter { it != PokemonType.UNKNOWN }.forEach {
+            assertNotEquals(R.string.details_type_unknown, pokemonTypeLabelRes(it.key))
+        }
+        StatType.entries.filter { it != StatType.UNKNOWN }.forEach {
+            assertNotEquals(R.string.details_stat_unknown, statLabelRes(it.key))
+        }
     }
 
     @Test

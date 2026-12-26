@@ -232,4 +232,8 @@
     <string name="chat_ask_again">Hỏi lại</string>
     <string name="chat_play_quiz">Chơi quiz kiếm credit</string>
     <string name="chat_topup">Nạp credit</string>
+    <string name="chat_compare_row">%1$s: %2$s %3$s, %4$s %5$s</string>
+    <string name="chat_total">Tổng: %1$d</string>
+    <string name="chat_compare_total">Tổng</string>
+    <string name="chat_image">Ảnh của Pokémon %1$s</string>
 </resources>

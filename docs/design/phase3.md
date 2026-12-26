@@ -98,11 +98,7 @@ Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đă
 
 ## 8. Chatbot (T43, T44)
 
-T43 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, `LocalShellOverlayPadding`: §12), màn và nút nổi: screens.md §7f.
-
-Còn lại cho T44:
-- 6 loại bubble còn lại (hiện rơi vào `Unknown`); bong bóng `evolution_chain` và `stats` dùng lại composable của Details: chuyển phần dùng chung sang `:ui:common`.
-- Cảm giác gõ: "đang nhập…" tối thiểu 1 giây, bubble hiện lần lượt, chữ chạy dần. Tắt hiệu ứng khi hệ thống bật giảm chuyển động và trong test.
+T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, `LocalShellOverlayPadding`: §12), màn, nút nổi, bubble và cảm giác gõ: screens.md §7f. Phần Details dùng chung (hệ, chỉ số, chuỗi tiến hóa) nằm ở `:ui:common` (designsystem.md §2).
 
 ## 9. Nạp credit, gói, thanh toán (T49–T51)
 
