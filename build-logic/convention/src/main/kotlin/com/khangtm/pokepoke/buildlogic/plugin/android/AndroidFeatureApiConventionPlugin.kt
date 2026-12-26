@@ -1,0 +1,22 @@
+package com.khangtm.pokepoke.buildlogic.plugin.android
+
+import com.android.build.api.dsl.LibraryExtension
+import com.khangtm.pokepoke.buildlogic.catalog.addDep
+import com.khangtm.pokepoke.buildlogic.structure.moduleStructure
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.kotlin.dsl.configure
+
+class AndroidFeatureApiConventionPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        with(target) {
+            pluginManager.apply("pokepoke.android.library")
+
+            extensions.configure<LibraryExtension> {
+                testFixtures.enable = true
+            }
+            moduleStructure().featureApiApi.forEach { dependencies.add("api", project(it)) }
+            addDep("implementation", "kotlinx-coroutines-core")
+        }
+    }
+}

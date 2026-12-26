@@ -49,43 +49,43 @@ gradlePlugin {
     plugins {
         register("androidApplication") {
             id = "pokepoke.android.application"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.AndroidApplicationConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.android.AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
             id = "pokepoke.android.library"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.AndroidLibraryConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.android.AndroidLibraryConventionPlugin"
         }
         register("androidCompose") {
             id = "pokepoke.android.compose"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.AndroidComposeConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.android.AndroidComposeConventionPlugin"
         }
         register("androidFeatureApi") {
             id = "pokepoke.android.feature.api"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.AndroidFeatureApiConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.android.AndroidFeatureApiConventionPlugin"
         }
         register("androidFeatureImpl") {
             id = "pokepoke.android.feature.impl"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.AndroidFeatureImplConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.android.AndroidFeatureImplConventionPlugin"
         }
         register("hilt") {
             id = "pokepoke.hilt"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.HiltConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.sdk.HiltConventionPlugin"
         }
         register("room") {
             id = "pokepoke.room"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.RoomConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.sdk.RoomConventionPlugin"
         }
         register("kotlinSerialization") {
             id = "pokepoke.kotlin.serialization"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.KotlinSerializationConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.sdk.KotlinSerializationConventionPlugin"
         }
         register("jvmLibrary") {
             id = "pokepoke.jvm.library"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.JvmLibraryConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.jvm.JvmLibraryConventionPlugin"
         }
         register("kover") {
             id = "pokepoke.kover"
-            implementationClass = "com.khangtm.pokepoke.buildlogic.KoverConventionPlugin"
+            implementationClass = "com.khangtm.pokepoke.buildlogic.plugin.sdk.KoverConventionPlugin"
         }
     }
 }
