@@ -1,10 +1,10 @@
-package com.khangtm.pokepoke.business.data.network
+package com.khangtm.pokepoke.network
 
 import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
+import javax.inject.Inject
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
 
 @Serializable
 internal data class BackendErrorEnvelope(val error: BackendErrorBody? = null)

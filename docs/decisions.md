@@ -4,6 +4,7 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 
 | Ngày | Task | Quyết định | Lý do |
 |---|---|---|---|
+| 2026-12-26 | T41d | `BackendErrorCodeParser` + `BackendNetworkModule` chuyển từ `:business:data` sang `:app` (`network/`, `di/`); không tạo module riêng như `ServerRules` của iOS. `:konsist` luật 14 không còn cho `network` trong `:business:*`. Thay dòng T25a, T31 về chỗ đặt parser | User chốt: `:business:*` chỉ có Pokémon. Feature chỉ inject interface của `:core:network`, nên chỉ `:app` (đã giữ header chung) cần biết format lỗi |
 | 2026-12-26 | T41c | Favourite chuyển trọn vào `:feature:favourite`; `:api` chỉ thêm `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (chỉ Details dùng). `:business:*` chỉ còn Pokémon + `BackendErrorCodeParser`; `:konsist` luật 14 báo thư mục model khác. Thay các dòng trước nói favourite ở `:business:*` | Favourite là một feature; chỉ Pokémon được nhiều feature dùng |
 | 2026-12-26 | T41c | Thêm `PokemonRepository.rememberSummaries`; `FavouriteRepositoryImpl` gọi nó (repository gọi repository, ngoại lệ T25d chuyển từ `PokemonDao` sang đây). Favourite có DTO `FavouritePokemonDto` riêng | DAO, DTO, mapper của `:business:data` là `internal`, feature không phụ thuộc module đó; giữ nguyên thứ tự ghi trong cùng khóa đồng bộ |
 | 2026-12-26 | T41c | `ObserveFavouritePokemonUseCase` vẫn đọc `PokemonRepository` của `:business:domain` | Như trước khi chuyển; thêm use case `observeSummaries` chỉ để bọc là thừa |

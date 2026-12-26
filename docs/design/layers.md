@@ -92,7 +92,7 @@ google/ network/ trigger/ notification/ message/ topic/ platform/ locale/   pack
 
 ```
 business/domain/   di/   pokemon/{model,usecase,repository}/  pokemon/PokemonFormat.kt
-business/data/     di/   network/   pokemon/{remote,local,repository}/
+business/data/     di/   pokemon/{remote,local,repository}/
 ```
 
 - Thêm màn thứ hai vào một feature: chuyển màn đang có vào thư mục riêng trong cùng PR (luật 14 báo nếu quên).

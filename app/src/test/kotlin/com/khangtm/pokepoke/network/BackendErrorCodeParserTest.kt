@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.business.data.network
+package com.khangtm.pokepoke.network
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
