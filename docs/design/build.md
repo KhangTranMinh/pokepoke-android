@@ -190,6 +190,22 @@ include(":app", ":debugtool", ":core:common-kotlin", ":core:common-android", ...
 - `build-logic/settings.gradle.kts` dùng catalog riêng `pokepoke` (§1.4): `versionCatalogs { create("pokepoke") { from(files("../gradle/pokepoke.versions.toml")) } }` (trước T15c: `libs`).
 - `build-logic/convention/build.gradle.kts`: `kotlin-dsl`, `compileOnly` AGP, KGP, compose compiler gradle plugin, KSP, Room, Hilt, Kover, Roborazzi gradle plugins.
 - Đọc version trong plugin: `extensions.getByType<VersionCatalogsExtension>().named("pokepoke")` (trước T15c: `"libs"`).
+- **Package** (T41e; `PackageLayoutTest` kiểm: không file nào nằm thẳng ở package gốc và `plugin/`, package = thư mục):
+
+  ```
+  com.khangtm.pokepoke.buildlogic/
+    plugin/          chỉ lắp ghép, không có file nằm thẳng ở đây
+      android/       Application, Library, Compose, FeatureApi, FeatureImpl
+      jvm/           JvmLibrary
+      sdk/           thư viện / công cụ ngoài: Hilt, Room, KotlinSerialization, Kover
+    android/         việc các plugin Android dùng: SDK / JVM, ký, version, thứ tự task lint
+    catalog/         đọc version catalog `pokepoke`
+    env/             config môi trường configs/env/*.toml (§4b)
+    structure/       configs/build/structure.toml: đọc, khớp pattern, luật phụ thuộc (§3a, §5)
+    verify/          task kiểm tra: verifyModuleDependencies, verifyReleaseHasNoDebugTool (§5)
+  ```
+
+  Plugin chỉ lắp ghép; logic nằm ở package theo việc. Đổi chỗ class plugin → sửa `implementationClass` trong `convention/build.gradle.kts` (plugin id không đổi).
 - Mỗi plugin là một class Kotlin; đăng ký trong `gradlePlugin { plugins { register(...) } }`; thêm alias vào `[plugins]` của catalog với `version = "unspecified"` hoặc dùng `id("pokepoke.xxx")`.
 
 | Plugin id | Class | Áp dụng / cấu hình |
@@ -230,7 +246,7 @@ Nội dung hiện tại: xem thẳng [`configs/build/structure.toml`](../../conf
 - Đường dẫn **không có ký tự đại diện** phải là project có trong `settings.gradle.kts` (bắt lỗi gõ sai); pattern có `*` phải khớp ít nhất một project (tránh luật chết).
 - Dependency trỏ về chính nó được bỏ qua (như hiện nay); `testFixtures(project(X))` được tính như phụ thuộc vào X.
 
-Code: `build-logic/convention/.../ModuleStructure.kt` (parse + kiểm tra + `matches(pattern, path)`, hàm thuần, có unit test); các plugin nhận `ModuleStructure` thay cho hằng số.
+Code: `build-logic/convention/.../structure/`: `ModuleStructureParser.kt` (parse + kiểm tra), `ModulePattern.kt` (`matches(pattern, path)`), hàm thuần, có unit test; `ModuleStructure.kt` (kết quả, đọc một lần cho cả build); các plugin nhận `ModuleStructure` thay cho hằng số.
 
 ## 3b. `build-logic/README.md` (cho người dùng plugin)
 
@@ -296,7 +312,7 @@ Cấu hình trong `pokepoke.android.application` (module library **không** có 
 
 #### 4a.1. Signing chạy thế nào trong vòng đời Gradle
 
-Code: `build-logic/convention/.../AppSigning.kt` (`signingConfigInfo`) và `AndroidApplicationConventionPlugin.kt`.
+Code: `build-logic/convention/.../android/AppSigning.kt` (`signingConfigInfo`) và `AndroidApplicationConventionPlugin.kt`.
 
 Gradle build qua 3 pha; signing release được thiết kế để **chỉ đọc file ở pha 3, và chỉ khi cần**:
 
@@ -423,7 +439,7 @@ Luật (vi phạm → build fail với message chỉ rõ file, section, key):
 
 - **Manifest placeholder**: mọi key của `config.toml` (sau khi gộp) còn được đặt vào `variant.manifestPlaceholders` (giá trị `toString()`), dùng trong manifest dạng `${KEY}` (vd. `android:scheme="${DEEPLINK_SCHEME}"`). **Secret không bao giờ thành placeholder** (manifest đọc được bằng `aapt2 dump`).
 - `buildConfig = true` cho `:app` (đã có); field sinh ra có comment `// from configs/env/config.toml` hoặc `// secret` (không có giá trị trong comment).
-- Code: `build-logic/convention/.../AppEnvConfig.kt` (parse + gộp + kiểm tra, hàm thuần, có unit test trong `build-logic`) và `AndroidApplicationConventionPlugin.kt` (gắn vào variant).
+- Code: `build-logic/convention/.../env/EnvConfigLoader.kt` (parse + gộp + kiểm tra, hàm thuần, có unit test trong `build-logic`) và `AndroidApplicationConventionPlugin.kt` (gắn vào variant).
 - **CI**: GitHub Secret `ENV_SECRETS_TOML` (toàn bộ nội dung `secrets.toml`); bước "Write env secrets" ghi ra `configs/env/secrets.toml` **chỉ khi** secret có giá trị (dùng `env:` + `printf '%s'`, không `echo` / không in log). Chưa có secret → bước không làm gì.
 
 ⚠️ **"Secret" trong `BuildConfig` vẫn nằm trong APK** và dịch ngược được (R8 không che chuỗi). Tách `secrets.toml` chỉ để **giá trị không nằm trong git**, không giữ được bí mật trên máy người dùng. Key thật sự quan trọng (vd. HMAC ký request có giá trị) phải ký ở server, hoặc ít nhất kết hợp Play Integrity; không đặt secret phía server vào đây.

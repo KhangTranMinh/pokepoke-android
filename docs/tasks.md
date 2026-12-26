@@ -425,6 +425,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Đã làm: chưa thử trên emulator / máy thật.
 - [x] **T41d — Parser mã lỗi backend về `:app` (refactor, không đổi hành vi).** Đọc contracts.md §2, layers.md §1.1. `BackendErrorCodeParser`, `BackendNetworkModule` từ `:business:data` sang `:app` (`network/`, `di/`), cạnh `ClientHeadersInterceptor`; `:business:*` chỉ còn Pokémon.
   Test: toàn bộ test cũ còn đủ; luật Konsist 14 báo thư mục `network` trong `:business:*`.
+- [x] **T41e — Chia package cho `build-logic` (refactor, không đổi hành vi).** Đọc build.md §3. 19 file nằm phẳng → `plugin/{android,jvm,sdk}/`, `android/`, `catalog/`, `env/`, `structure/`, `verify/`; tách file gom nhiều kiểu (`AppEnvConfig`, `ModuleStructure`, `VerifyTasks`). Plugin id giữ nguyên.
+  Test: toàn bộ test cũ còn đủ; `CatalogConsistencyTest` quét cả thư mục con; `PackageLayoutTest` mới.
 - [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
 
 ## Giai đoạn 14 — Đợt 2: chatbot
