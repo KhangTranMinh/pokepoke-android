@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance
 
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.ui.common.UiMessage
 
 internal data class AppearanceUiState(

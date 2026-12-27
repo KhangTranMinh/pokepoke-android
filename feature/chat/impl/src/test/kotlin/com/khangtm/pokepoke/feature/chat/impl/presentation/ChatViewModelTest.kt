@@ -285,7 +285,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `the top-up button opens the Shop while its flag is on`() = runTest {
+    fun `the top-up button opens the Credit page while its flag is on`() = runTest {
         flags.getValue(AppFeature.TOPUP).value = AppResult.Success(true)
         val vm = viewModel()
         assertTrue(ChatAction.OPEN_TOPUP in vm.state.availableActions)

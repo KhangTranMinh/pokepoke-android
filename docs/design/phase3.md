@@ -33,7 +33,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | `:feature:explore` | 1 | `ExploreNavKey`, `ExploreCard` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
 | `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
-| `:feature:shop` | 4 | `SubscriptionNavKey`, `TransactionsNavKey` (T51) | Phần nạp của trang Credit (T60), gói, thanh toán |
+| `:feature:payment` | 4 | `SubscriptionNavKey`, `TransactionsNavKey` (T51) | Phần nạp của trang Credit (T60), gói, thanh toán |
 | `:feature:appearance` | 4 | `AppearanceNavKey`, `ObserveAppearanceUseCase` | |
 | `:feature:inapp` | 5 | – | Tin in-app, tùy chọn nhận tin |
 
@@ -106,7 +106,7 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 ## 9. Nạp credit, gói, thanh toán (T49–T51)
 
 - Thư viện mới `androidx.browser` (thêm vào catalog, ghi `decisions.md`). **Không WebView.**
-- `StartPaymentUseCase(productId)` → tạo `requestId`, gọi API, **lưu thanh toán đang chờ** (`KeyValueStore` tên `shop`), mở `checkoutUrl` bằng Custom Tab (không có trình duyệt hỗ trợ → `ACTION_VIEW`).
+- `StartPaymentUseCase(productId)` → tạo `requestId`, gọi API, **lưu thanh toán đang chờ** (`KeyValueStore` tên `payment`), mở `checkoutUrl` bằng Custom Tab (không có trình duyệt hỗ trợ → `ACTION_VIEW`).
 - Trang thanh toán không gọi lại app. Đóng Custom Tab (nút X hoặc Back) thì activity của app nhận `ON_RESUME`; sự kiện này **không cho biết kết quả**, nên `PendingPaymentViewModel` hỏi `GET v1/payments/{id}` ở `ON_RESUME` và khi mở lại app còn thanh toán chờ. `processing` → hỏi lại mỗi 3 giây, tối đa 60 giây. Trạng thái cuối → xóa bản chờ, làm mới credit / gói.
 - Vẫn `pending` sau khi quay lại: "Chưa thanh toán xong", nút **Tiếp tục** (mở lại `checkoutUrl`) và **Kiểm tra lại**.
 - T60: credit là số dư để tiêu, gói là quyền lợi và không cho credit, nên tách: trang Credit (`CreditNavKey`: số dư, nạp, lịch sử credit) và màn gói (`SubscriptionNavKey`); không còn màn "mua credit" riêng. contracts.md §12k, screens.md §7b, §7i, §7j. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
@@ -124,7 +124,7 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 ## 11. Tin in-app và push CRM (T55, T56)
 
 - `InAppPendingInterceptor` (`:app`, `@AppInterceptors`): response có `X-InApp-Pending: 1` → `InAppPendingSignal` → tải tin (gộp 1 lần / 10 giây).
-- Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Shop, Subscription, kho quà) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
+- Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Credit, Subscription, kho quà) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
 - `shown` / `clicked` / `dismissed` gửi qua §21.2 **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
 - FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua. `PUT` cũng khi app ra trước mà user / token khác lần gửi thành công cuối; đăng nhập lại luôn gửi lại. Auth không biết gì về push: extension point `BeforeLogoutAction` (contracts.md §10, §12a).
 - `CrmPushParser` cạnh `RandomPokemonPushParser`; channel `crm_promotion`, `crm_service`; chưa đăng nhập thì bỏ qua.

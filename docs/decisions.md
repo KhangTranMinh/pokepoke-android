@@ -482,3 +482,4 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T60 | Lịch sử credit tải lại khi số dư đổi | Bao cả nạp tiền, quiz, chatbot mà không cần shop gọi vào credit |
 | 2026-12-27 | T60 | Hàng "Gói thành viên" chỉ ghi tên gói đã nằm trong RAM (`ObserveKnownPlanTierUseCase`); gói "chưa có" không ghi gì | Không gọi server riêng cho hàng này |
 | 2026-12-27 | T60 | Bỏ deeplink `store`, `store/subscription`, không giữ alias; thay bằng `me/credit`, `me/subscription`; `ServerLinks` theo đó (backend đổi ở B49) | User chọn; app đang phát triển |
+| 2026-12-27 | T61 | `:feature:shop` → `:feature:payment` (class, package, string `payment_*`, kho `payment`); không chuyển dữ liệu cũ | Store = khái niệm trong code, trả bằng tiền thật = Payment, kho quà = Rewards; app đang phát triển |

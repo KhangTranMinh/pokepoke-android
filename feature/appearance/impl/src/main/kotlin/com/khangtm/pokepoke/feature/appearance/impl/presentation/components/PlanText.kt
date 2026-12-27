@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.appearance.impl.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.ui.translation.R
 
 /** "Needs the … plan"; a plan this version does not know is just "a subscription". */

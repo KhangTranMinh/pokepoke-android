@@ -480,3 +480,5 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 - [x] **T60 — Một trang Credit, ba hàng ở Me.** Trang Credit (`CreditNavKey`): số dư, phần nạp (`CreditTopUp` do shop cài), lịch sử credit; mở khi `credit_balance` hoặc `topup` bật. Me: Credit, Gói thành viên, Lịch sử thanh toán. Bỏ `ShopNavKey`; deeplink `me/credit`, `me/subscription`, bỏ `store`.
   Test: bốn tổ hợp cờ, hai deeplink, lối vào từ chat / kho quà, tải lại sau khi trả tiền, một phần lỗi phần kia vẫn hiện, quay về từ trang thanh toán, tạo lại màn, các hàng ở Me.
+
+- [x] **T61 — `:feature:shop` thành `:feature:payment`.** Chỉ đổi tên: module, package, class `Shop*` → `Payment*`, key `shop_*` → `payment_*`, ảnh screenshot, kho `KeyValueStore` `shop` → `payment` (không migration). Tên của backend, deeplink, tên màn / sự kiện và text không đổi.

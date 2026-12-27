@@ -35,7 +35,7 @@ internal fun CreditScreen(
         topBar = {
             PokeTopAppBar(
                 title = stringResource(R.string.credit_title),
-                subtitle = topUp?.let { stringResource(R.string.shop_simulated_subtitle) },
+                subtitle = topUp?.let { stringResource(R.string.payment_simulated_subtitle) },
                 onBack = { onAction(CreditUiAction.Back) },
             )
         },

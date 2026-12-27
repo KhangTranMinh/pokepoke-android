@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
-import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import com.khangtm.pokepoke.theme.AppThemeViewModel
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -36,7 +36,7 @@ class AppearanceE2eTest : E2eTest() {
         launch(deepLink("home"))
         waitForText("Bulbasaur")
         tab(R.string.profile_tab).performClick()
-        waitForText(string(R.string.shop_transactions_title))
+        waitForText(string(R.string.payment_transactions_title))
     }
 
     private fun drawnTheme(): String? {

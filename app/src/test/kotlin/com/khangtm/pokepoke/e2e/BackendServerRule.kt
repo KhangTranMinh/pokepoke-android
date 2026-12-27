@@ -74,7 +74,7 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var collectionUnauthorizedOnce: String? = null
 
-    /** `status` of the payment of the Shop, as `GET v1/payments/{id}` answers now. */
+    /** `status` of the payment, as `GET v1/payments/{id}` answers now. */
     @Volatile
     var paymentStatus: String = "pending"
 
@@ -82,7 +82,7 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var planStatus: String? = null
 
-    /** What the payment of the Shop is about. */
+    /** What the payment is about. */
     @Volatile
     private var paymentProductId: String = "credit_300"
 
@@ -224,7 +224,7 @@ class BackendServerRule : ExternalResource() {
             val response = respondMe(request)
             return if (inAppPending) response.newBuilder().addHeader("X-InApp-Pending", "1").build() else response
         }
-        if (path == "/v1/store" || path.startsWith("/v1/payments")) return respondShop(request)
+        if (path == "/v1/store" || path.startsWith("/v1/payments")) return respondPayments(request)
         if (path == "/v1/app-config") {
             val min = minVersion ?: return MockResponse.Builder().code(404).body("{}").build()
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
@@ -359,8 +359,8 @@ class BackendServerRule : ExternalResource() {
     private fun chatSample(name: String): String = File("../feature/chat/impl/src/test/resources/$name").readText()
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */
-    /** The Shop and its payments, api.md §19.1, §19.2. */
-    private fun respondShop(request: RecordedRequest): MockResponse {
+    /** Products and payments, api.md §19.1, §19.2. */
+    private fun respondPayments(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
         }

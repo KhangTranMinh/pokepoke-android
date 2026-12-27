@@ -6,7 +6,7 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 
-private val ShopPattern = DeepLinkPattern("rewards")
+private val PaymentPattern = DeepLinkPattern("rewards")
 private val CartPattern = DeepLinkPattern("rewards/cart")
 
 /**
@@ -15,7 +15,7 @@ private val CartPattern = DeepLinkPattern("rewards/cart")
  */
 internal val RewardsDeepLinkHandler = DeepLinkHandler { link ->
     val startPath = when {
-        ShopPattern.match(link) != null -> RewardsNavKey.START_SHOP
+        PaymentPattern.match(link) != null -> RewardsNavKey.START_SHOP
         CartPattern.match(link) != null -> RewardsNavKey.START_CART
         else -> null
     }

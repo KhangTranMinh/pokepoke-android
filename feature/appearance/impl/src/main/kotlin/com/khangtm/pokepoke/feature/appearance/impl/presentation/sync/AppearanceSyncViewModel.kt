@@ -8,7 +8,7 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
-import com.khangtm.pokepoke.feature.shop.api.ObservePlanChangesUseCase
+import com.khangtm.pokepoke.feature.payment.api.ObservePlanChangesUseCase
 import com.khangtm.pokepoke.feature.appearance.impl.domain.usecase.ReloadAppearanceUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance
 
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 
 /** A row of the frames or of the themes. */
 internal data class AppearanceChoice(
