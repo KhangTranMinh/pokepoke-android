@@ -206,7 +206,7 @@ class PaymentE2eTest : E2eTest() {
 
         assertEquals(false, shows(R.string.payment_top_up_title))
         assertEquals(false, shows(R.string.payment_simulated_subtitle))
-        assertEquals(false, backend.calls.any { it.contains("/v1/store") || it.contains("/v1/payments") })
+        assertEquals(false, backend.calls.any { it.contains("/v1/payments") })
     }
 
     @Test
@@ -291,7 +291,7 @@ class PaymentE2eTest : E2eTest() {
         assertEquals(false, shows(R.string.payment_transactions_title))
         assertEquals(
             false,
-            backend.calls.any { it.contains("/v1/store") || it.contains("/v1/payments") || it.contains("subscription") },
+            backend.calls.any { it.contains("/v1/payments") },
         )
     }
 

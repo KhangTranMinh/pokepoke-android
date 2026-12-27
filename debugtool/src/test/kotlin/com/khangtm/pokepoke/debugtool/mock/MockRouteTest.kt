@@ -7,15 +7,15 @@ import org.junit.Test
 
 class MockRouteTest {
 
-    private val route = MockRoute("GET", "v1/payments/{id}", listOf(MockScenario("ok", "a.json"), MockScenario("b", "b.json")))
+    private val route = MockRoute("GET", "v1/examples/{id}", listOf(MockScenario("ok", "a.json"), MockScenario("b", "b.json")))
 
     @Test
     fun `a placeholder matches any non empty segment`() {
-        assertTrue(route.matches("GET", listOf("v1", "payments", "42")))
-        assertFalse(route.matches("GET", listOf("v1", "payments", "")))
-        assertFalse(route.matches("GET", listOf("v1", "payments")))
-        assertFalse(route.matches("GET", listOf("v1", "payments", "42", "x")))
-        assertFalse(route.matches("POST", listOf("v1", "payments", "42")))
+        assertTrue(route.matches("GET", listOf("v1", "examples", "42")))
+        assertFalse(route.matches("GET", listOf("v1", "examples", "")))
+        assertFalse(route.matches("GET", listOf("v1", "examples")))
+        assertFalse(route.matches("GET", listOf("v1", "examples", "42", "x")))
+        assertFalse(route.matches("POST", listOf("v1", "examples", "42")))
         assertFalse(route.matches("GET", listOf("v1", "quizzes", "42")))
     }
 

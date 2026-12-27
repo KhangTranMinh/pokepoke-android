@@ -7,12 +7,12 @@ import retrofit2.http.Path
 
 /** Backend `docs/api.md` §19.1, §19.2. */
 internal interface PaymentApi {
-    @GET("v1/store")
+    @GET("v1/payments/products")
     suspend fun catalog(): PaymentCatalogDto
 
-    @POST("v1/payments")
+    @POST("v1/payments/orders")
     suspend fun createPayment(@Body body: PaymentBody): PaymentCheckoutDto
 
-    @GET("v1/payments/{id}")
+    @GET("v1/payments/orders/{id}")
     suspend fun payment(@Path("id") id: String): PaymentResponseDto
 }
