@@ -359,6 +359,7 @@ sealed interface ProfileUiAction {
     data object Shown : ProfileUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
     data object OpenCredit : ProfileUiAction            // Push(CreditHistoryNavKey) (T37)
     data object OpenShop : ProfileUiAction              // Push(ShopNavKey), chỉ có gói thì Push(SubscriptionNavKey)
+    data class SetPromotions(val enabled: Boolean) : ProfileUiAction   // T56
     data class SetShareUsage(val enabled: Boolean) : ProfileUiAction   // SetTrackingEnabledUseCase; lỗi → message (T38)
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
@@ -385,6 +386,7 @@ sealed interface ProfileUiAction {
   - LoggedIn: một hàng trên hàng thiết bị khi cờ `topup` hoặc `subscription` bật: `shop_title` (chỉ nạp), `shop_subscription_title` (chỉ gói, mở §7j), `profile_shop_all` (cả hai, mở §7i).
   - LoggedIn: `PokeListItem(leadingIcon Lock, headline profile_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
   - `PokeListItem(leadingIcon Language, headline profile_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `profile_language_system` "System default"/"Theo hệ thống", `profile_language_en` "English" (cả 2 ngôn ngữ), `profile_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
+  - Công tắc "tin khuyến khích" (T56), ngay trên công tắc chia sẻ, chỉ khi đăng nhập và cờ `inapp` bật: `profile_promotions` "Promotional messages" / "Tin khuyến khích". Chưa biết giá trị → công tắc bị khóa; hỏi lại mỗi lần tab ra trước. Bấm → đổi ngay; lỗi → trả về và báo `profile_promotions_error`.
   - Công tắc (T38), luôn hiện kể cả chưa đăng nhập: `PokeListItem(leadingIcon Analytics, headline profile_share_usage "Share usage data" / "Chia sẻ dữ liệu sử dụng", supporting profile_share_usage_description "Which screens you open, to help improve the app." / "Các màn bạn mở, để giúp cải thiện app.", trailing `Switch`)`; cả hàng `toggleable` (`Role.Switch`). Không đọc được lựa chọn → tắt. Lỗi lưu → `profile_share_usage_error`.
   - `PokeListItem(leadingIcon Info, headline profile_version Version/Phiên bản, supporting = appVersion)`.
   - LoggedIn: `PokeSecondaryButton(profile_logout "Sign out"/"Đăng xuất")` màu error.

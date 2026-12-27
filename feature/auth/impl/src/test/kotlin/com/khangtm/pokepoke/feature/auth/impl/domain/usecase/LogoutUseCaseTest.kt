@@ -1,10 +1,12 @@
 package com.khangtm.pokepoke.feature.auth.impl.domain.usecase
 
+import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.impl.data.repository.errorJson
 import com.khangtm.pokepoke.feature.auth.impl.data.repository.json
 import com.khangtm.pokepoke.feature.auth.impl.data.repository.loginResultJson
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -68,6 +70,38 @@ class LogoutUseCaseTest : AuthUseCaseTestBase() {
         server.close()
 
         assertEquals(AppResult.Success(Unit), logout()())
+        assertEquals(AppResult.Success(AuthState.LoggedOut), observe().first())
+    }
+
+    @Test
+    fun `actions run while signed in and before the logout call, and their failure is ignored`() = runTest {
+        server.enqueue(json(200, loginResultJson()))
+        server.enqueue(MockResponse.Builder().code(204).build())
+        login("g")
+        val seen = mutableListOf<String>()
+
+        val result = logoutAfter(
+            {
+                seen += "${server.requestCount} ${cache.current() != null}"
+                AppResult.Failure(AppError.NoConnection)
+            },
+        )()
+
+        assertEquals(AppResult.Success(Unit), result)
+        assertEquals(listOf("1 true"), seen)
+        assertEquals(2, server.requestCount)
+        assertNull(cache.current())
+    }
+
+    @Test
+    fun `an action that hangs does not hold up the sign-out`() = runTest {
+        server.enqueue(json(200, loginResultJson()))
+        server.enqueue(MockResponse.Builder().code(204).build())
+        login("g")
+
+        val result = logoutAfter({ awaitCancellation() })()
+
+        assertEquals(AppResult.Success(Unit), result)
         assertEquals(AppResult.Success(AuthState.LoggedOut), observe().first())
     }
 }

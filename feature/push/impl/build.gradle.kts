@@ -1,5 +1,6 @@
 plugins {
     alias(pokepoke.plugins.pokepoke.android.feature.impl)
+    alias(pokepoke.plugins.pokepoke.kotlin.serialization)
 }
 
 android {
@@ -8,6 +9,10 @@ android {
 
 dependencies {
     implementation(projects.feature.push.api)
+    implementation(projects.feature.analytics.api)
+    implementation(projects.feature.auth.api)
+    implementation(projects.feature.heartbeat.api)
+    implementation(projects.core.network)
     implementation(projects.feature.main.api)
     implementation(projects.business.domain)
     implementation(projects.core.storage.api)
@@ -18,5 +23,9 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    testImplementation(testFixtures(projects.core.commonKotlin))
+    testImplementation(testFixtures(projects.core.network))
     testImplementation(testFixtures(projects.core.storage.api))
+    testImplementation(testFixtures(projects.feature.auth.api))
+    testImplementation(coreLibs.okhttp.mockwebserver)
 }

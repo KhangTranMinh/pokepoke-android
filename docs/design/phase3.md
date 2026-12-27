@@ -126,9 +126,10 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 - `InAppPendingInterceptor` (`:app`, `@AppInterceptors`): response có `X-InApp-Pending: 1` → `InAppPendingSignal` → tải tin (gộp 1 lần / 10 giây).
 - Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Shop, Subscription, kho quà, demo CMP) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
 - `shown` / `clicked` / `dismissed` gửi qua §21.2 **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
-- FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua.
+- FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua. `PUT` cũng khi app ra trước mà user / token khác lần gửi thành công cuối; đăng nhập lại luôn gửi lại. Auth không biết gì về push: extension point `BeforeLogoutAction` (contracts.md §10, §12a).
 - `CrmPushParser` cạnh `RandomPokemonPushParser`; channel `crm_promotion`, `crm_service`; chưa đăng nhập thì bỏ qua.
-- Tab Me: công tắc "Nhận tin khuyến khích".
+- Bấm push: mở `link` (cùng danh sách `ServerLinks` với tin in-app; rỗng / lạ → chỉ mở app), ghi `push_opened {messageId}` một lần khi vẫn là user đó.
+- Tab Me: công tắc "Tin khuyến khích" (đăng nhập và cờ `inapp`), screens.md.
 
 ## 12. Deeplink
 

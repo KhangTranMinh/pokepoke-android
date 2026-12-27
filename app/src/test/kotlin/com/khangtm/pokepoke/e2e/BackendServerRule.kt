@@ -98,6 +98,12 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var inAppMessages: List<String> = emptyList()
 
+    /** `"PUT <token body>"` or `"DELETE"` of every call about the push token. */
+    val pushTokenCalls = CopyOnWriteArrayList<String>()
+
+    @Volatile
+    var promotions: Boolean = true
+
     /** Set = every other signed-in response says that a message is waiting. */
     @Volatile
     var inAppPending: Boolean = false
@@ -161,6 +167,8 @@ class BackendServerRule : ExternalResource() {
         inAppMessages = emptyList()
         inAppPending = false
         inAppActions.clear()
+        pushTokenCalls.clear()
+        promotions = true
         appearanceBodies.clear()
         paymentProductId = "credit_300"
         shopAnswer = null
@@ -203,6 +211,15 @@ class BackendServerRule : ExternalResource() {
         val url = request.url
         val path = url.encodedPath
         if (path.startsWith("/v1/me/inapp-messages")) return respondInApp(request)
+        if (path.endsWith("/push-token")) {
+            pushTokenCalls += "${request.method} ${request.body?.utf8().orEmpty()}".trim()
+            return MockResponse.Builder().code(204).build()
+        }
+        if (path == "/v1/me/message-preferences") {
+            if (request.method == "PUT") promotions = "true" in request.body!!.utf8()
+            return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body("""{"promotions":$promotions}""").build()
+        }
         if (path == "/v1/me" || path.startsWith("/v1/me/")) {
             val response = respondMe(request)
             return if (inAppPending) response.newBuilder().addHeader("X-InApp-Pending", "1").build() else response

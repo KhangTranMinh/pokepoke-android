@@ -660,6 +660,12 @@ fun interface RevokeSessionUseCase { suspend operator fun invoke(sessionId: Stri
 fun interface SessionCleaner { suspend fun clear(): AppResult<Unit> }
 
 /**
+ * Extension point (T56): việc cần phiên đăng nhập và phải xong TRƯỚC khi gọi API logout (push gỡ token). `LogoutUseCaseImpl` chạy
+ * mọi action cùng lúc, tối đa 2 giây cho cả nhóm, bỏ qua lỗi. Phiên mất do 401 / bị thu hồi không chạy qua đây (chỉ SessionCleaner).
+ */
+fun interface BeforeLogoutAction { suspend fun beforeLogout(): AppResult<Unit> }
+
+/**
  * Extension point (T25d), ngược của SessionCleaner: module khác đăng ký (Hilt @IntoSet) để tải dữ liệu của user ngay sau khi
  * đăng nhập thành công (favourite đóng góp một cái gọi `RefreshFavouritesUseCase`). Login **không chờ** (T25f): `LoginUseCaseImpl` chạy từng
  * initializer trên `@ApplicationScope` rồi trả `LoggedIn` ngay; `Failure` / ngoại lệ bị bỏ qua, dữ liệu được tải lại khi cần.
@@ -706,7 +712,7 @@ internal fun interface DiscardLegacySessionUseCase { suspend operator fun invoke
 - `loginWithGoogle`: lỗi đi qua `toNetworkDataError(HttpErrorCodeParser)` (parser do `:app` bind, `auth:impl` chỉ inject interface của `:core:network`). `status != "authenticated"` (hoặc thiếu `session` / `user`) → `Network.Parse` → `AppError.Unknown` (api.md §8: Phase 2 có thể trả `mfa_required`). Thứ tự ghi: xóa khóa cũ `token` / `expires_at`, rồi `refresh_token`, `refresh_token_expires_at`, `access_token`, `access_token_expires_at`, `email`, `display_name`, `logged_in_at`, `user_id` (cuối cùng, để observer không thấy session nửa vời), rồi cập nhật cache token. Mọi lệnh ghi token (login, refresh, xóa phiên) giữ chung `SessionTokenCache.writeLock`.
 - `LoginUseCaseImpl(repository, initializers: Set<@JvmSuppressWildcards SessionInitializer>)`: `Failure(Network.Http(401, "invalid_google_token"))` → `Success(InvalidGoogleToken)`; Failure khác → `Failure(e.toAppError())`; Success(session) → `launch` từng `SessionInitializer.onLoggedIn()` trên `@ApplicationScope` (session đã lưu nên request của chúng mang Bearer mới; kết quả bỏ qua; **không chờ**, initializer treo không làm treo login) rồi trả ngay `Success(LoggedIn(session))`. Initializer không chạy khi login lỗi.
 - `ObserveAuthStateUseCaseImpl`: `observeSession().toAppResult().map { r -> r.map { it?.let(AuthState::LoggedIn) ?: AuthState.LoggedOut } }`.
-- `ClearSessionLocallyUseCaseImpl(repository, cleaners: Set<@JvmSuppressWildcards SessionCleaner>)`: `clearSession()` trước, rồi từng cleaner; trả lỗi đầu tiên. `LogoutUseCaseImpl(repository, clearSessionLocally)`: `repository.logout()` (đọc refresh token trước khi xóa cục bộ; kết quả bỏ qua) rồi `clearSessionLocally()`.
+- `ClearSessionLocallyUseCaseImpl(repository, cleaners: Set<@JvmSuppressWildcards SessionCleaner>)`: `clearSession()` trước, rồi từng cleaner; trả lỗi đầu tiên. `LogoutUseCaseImpl(repository, clearSessionLocally, beforeLogout: Set<BeforeLogoutAction>)`: các `BeforeLogoutAction` (≤ 2 giây), rồi `repository.logout()` (đọc refresh token trước khi xóa cục bộ; kết quả bỏ qua) rồi `clearSessionLocally()`.
 - **Bearer, refresh và 401** (`BearerInterceptor`, OkHttp, đóng góp `@IntoSet @AppInterceptors`): đọc cặp token từ `SessionTokenCache` (singleton, bộ nhớ; nạp từ secure storage lần đầu cần; login / refresh / xóa phiên cập nhật) và thêm `Authorization: Bearer <accessToken>`. Request đánh dấu `X-Skip-Auth` (hằng `SKIP_AUTH_HEADER` của `auth:api` từ T38; `POST v1/auth/google`, `refresh`, `logout`, và sự kiện không được gắn user, §12f) không mang token, không qua luật 401; header bị bỏ trước khi gửi. Request không có token và `401` của `v1/heartbeat`: không làm gì (không refresh, không đăng xuất). Với `401` của request có token, đọc `error.code` bằng `peekBody` + `HttpErrorCodeParser`:
   - `token_expired` → `SessionRefresher.refresh` (một luồng một lúc; `Call.execute()` trên thread của request đang giữ lock, không chiếm slot dispatcher và không bị hủy theo request gốc). Access token trong cache đã khác (cùng phiên) → chỉ gửi lại. Phiên đã đổi (logout / đăng nhập khác) → trả `401` gốc, không ghi gì. Refresh `200` → cập nhật cache rồi storage (ghi storage lỗi vẫn dùng cặp mới trong bộ nhớ) → gửi lại đúng một lần. Refresh `401` và refresh token đã dùng vẫn là hiện tại → xóa phiên + mọi cleaner một lần, trả `401` gốc. Refresh lỗi mạng / `5xx` / `429` / `400` / body không đọc được → giữ phiên, request gốc ném `IOException` (repository thấy `NoConnection`); các request đang chờ lượt refresh đó thất bại cùng, không tự refresh lại; request sau thử lại.
   - code khác / không đọc được → nếu access token đó vẫn là hiện tại thì xóa phiên + cleaner một lần (`@ApplicationScope.launch { ClearExpiredSessionUseCase() }`), trả `401`.
@@ -804,7 +810,20 @@ data class PushConfig(val topic: String)
 fun interface PushTopicSubscriber { fun subscribe() }
 /** T38. Extra của intent khi bấm notification: topic FCM của push đó. */
 const val EXTRA_PUSH_TOPIC = "com.khangtm.pokepoke.extra.PUSH_TOPIC"
+/** T56. Token FCM của bản cài; null = chưa có. Không bao giờ log / hiện. */
+fun interface PushTokenSource { suspend fun current(): String? }
+/** T56. Extra của intent khi bấm push CRM: messageId và user đang đăng nhập lúc push tới. */
+const val EXTRA_CRM_MESSAGE_ID = "com.khangtm.pokepoke.extra.CRM_MESSAGE_ID"
+const val EXTRA_CRM_USER_ID = "com.khangtm.pokepoke.extra.CRM_USER_ID"
+/** T56. Ghi `push_opened {messageId}` một lần, chỉ khi user đó vẫn đang đăng nhập. `MainActivity` gọi. */
+fun interface RecordCrmPushOpenedUseCase { suspend operator fun invoke(messageId: String, recipientUserId: String): AppResult<Unit> }
 ```
+
+**Token theo user và push CRM (T56, `:impl`):**
+- `PUT v1/me/devices/{installationId}/push-token`: sau mỗi lần đăng nhập (`SessionInitializer`, luôn gửi), khi `onNewToken` và khi app ra trước (`PushTokenShellEffect` → `PushTokenViewModel`) nếu user hoặc token khác lần gửi thành công cuối. `PushTokenRepository` (singleton) giữ `userId:sha256(token)` trong KeyValueStore `push_token`; xóa trước khi gửi, ghi lại khi thành công.
+- `DELETE`: `BeforeLogoutAction`; đợi `PUT` đang bay tối đa 1 giây rồi hủy, từ đó không `PUT` nữa. Mất phiên kiểu khác: `SessionCleaner` chỉ xóa ghi chú.
+- `CrmPushParser` (đủ 7 khóa, `messageId` là UUID, `title` không rỗng; `imageUrl` / `link` rỗng = không có). Chưa đăng nhập hoặc trùng `messageId` (100 id gần nhất, KeyValueStore `crm_push`) → bỏ.
+- `CrmNotifier`: channel `crm_promotion` / `crm_service` theo `category` (lạ → `crm_promotion`), notification tag = `messageId` (id `5601`), ảnh ≤ 5 giây; tap = `DeepLinkIntentFactory.pendingIntent("<scheme>://<link>" hoặc "", messageId.hashCode(), extras)`, `link` lọc bằng `ServerLinks` (`:feature:main:api`, dùng chung với tin in-app).
 
 `:feature:push:impl` (không feature / business nào khác import Firebase; chỉ `:app` phụ thuộc impl):
 - `RandomPokemonMessagingService : FirebaseMessagingService` (`@AndroidEntryPoint`, manifest `exported=false`; class public chỉ để test `:app` khởi tạo được): `onNewToken` → `subscriber.subscribe()`; `onMessageReceived` → `RandomPokemonPushParser.parse(data)` (bỏ qua `type` lạ / `pokemonId` không phải số nguyên dương) → `RandomPokemonNotifier.show(push)` (`runBlocking`: FCM gọi ở thread nền và cần xong trước khi return).
@@ -1117,12 +1136,12 @@ fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<Stri
 
 ## 12m. `:feature:inapp` — tin in-app (T55)
 
-`:api`: `fun interface InAppPendingSignal { fun onPending() }` — gọi trên thread mạng, chỉ ghi nhận rồi trả về. `:app` `network/InAppPendingInterceptor` đọc header `X-InApp-Pending: 1` (luật của backend), bind ở `di/NetworkHeadersModule`.
+`:api`: `GetPromotionsEnabledUseCase` / `SetPromotionsEnabledUseCase` (T56, `GET`·`PUT v1/me/message-preferences`, không lưu trên máy; Tab Me dùng) và `fun interface InAppPendingSignal { fun onPending() }` — gọi trên thread mạng, chỉ ghi nhận rồi trả về. `:app` `network/InAppPendingInterceptor` đọc header `X-InApp-Pending: 1` (luật của backend), bind ở `di/NetworkHeadersModule`.
 
 | `:impl` | Nội dung |
 |---|---|
 | `domain/repository/` | `InAppRepository` (tải tin; id đã hiện, hàng chờ theo user), `InAppImageRepository` (tải ảnh vào cache Coil), `InAppPendingRepository` |
-| `domain/usecase/` | `LoadInAppMessages` (gửi bù rồi tải, bỏ tin đã hiện / hết hạn), `PrepareInAppMessage` (ảnh ≤ 5 giây, lỗi → không ảnh), `RecordInAppAction` (lưu rồi gửi), `SyncInAppActions`, `ObserveInAppPending`, `OpenInAppLink` (`<scheme>://<link>` qua `DeepLinkDispatcher`, chỉ đường dẫn api.md §22) |
+| `domain/usecase/` | `LoadInAppMessages` (gửi bù rồi tải, bỏ tin đã hiện / hết hạn), `PrepareInAppMessage` (ảnh ≤ 5 giây, lỗi → không ảnh), `RecordInAppAction` (lưu rồi gửi), `SyncInAppActions`, `ObserveInAppPending`, `OpenInAppLink` (`ServerLinks.uri` của `:feature:main:api` rồi `DeepLinkDispatcher`, chỉ đường dẫn api.md §22) |
 | `data/` | `GET v1/me/inapp-messages`, `POST …/{id}/actions`; KeyValueStore `inapp`, key `history.<userId>` (≤ 100 id, ≤ 100 hành động), **giữ khi đăng xuất** (không `SessionCleaner`) |
 | `presentation/` | `InAppShellCover` → `InAppViewModel` (sống theo activity) |
 
@@ -1138,11 +1157,12 @@ Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi ngườ
 | `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
 | `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), shop (T49) |
-| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), shop (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53) |
+| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), shop (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
 | `Set<ShellCover>` | inapp (tin in-app, T55) |
-| `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), shop (T49), appearance (T52) |
-| `Set<SessionInitializer>` | favourite (T25d) |
+| `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), shop (T49), appearance (T52), push (T56) |
+| `Set<SessionInitializer>` | favourite (T25d), push (T56) |
+| `Set<BeforeLogoutAction>` | push (T56) |
 | `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35), featureflag (`403 feature_disabled`, T36) |
 | `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |
 | `@NetworkMocks Set<Interceptor>` | debugtool (mock API, chỉ dev / qa / stg, T36a) |

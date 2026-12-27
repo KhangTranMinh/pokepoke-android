@@ -462,3 +462,13 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T55 | Chạm ngoài popup không đóng; back và × đóng | Chạm nhầm không tính là `dismissed`; iOS cũng không đóng khi chạm nền |
 | 2026-12-27 | T55 | Công tắc "tin khuyến khích" để ở T56 | tasks.md T56 ghi "tùy chọn nhận tin" |
 | 2026-12-27 | T55 | Ảnh chụp tin: sáng / tối từ một activity, một thẻ mỗi class | Chụp hai activity thì ảnh sau ra trắng (T21, T37) |
+| 2026-12-27 | T56 | Extension point mới `BeforeLogoutAction` (`:feature:auth:api`), chạy song song, chung hạn 2 giây | `SessionCleaner` chạy sau khi phiên đã xóa nên không gọi `DELETE` được; auth không phụ thuộc push |
+| 2026-12-27 | T56 | Ghi chú đăng ký là `userId:sha256(token)`, store riêng `push_token` | Debug tool xem được KeyValueStore; token không được hiện |
+| 2026-12-27 | T56 | Đăng xuất: đợi `PUT` đang bay tối đa 1 giây rồi hủy, chặn `PUT` mới tới khi phiên được dọn | Còn 1 giây cho `DELETE`; request đã hủy mà vẫn tới server thì token cũng mất theo phiên (api.md §21.4) |
+| 2026-12-27 | T56 | `category` lạ → channel `crm_promotion` | Đó là channel người dùng có thể muốn tắt; không tạo channel thứ ba |
+| 2026-12-27 | T56 | Push CRM không có / lạ `link` → intent với uri rỗng | Cold start vào Home như mở từ launcher, app đang mở thì giữ màn |
+| 2026-12-27 | T56 | Nhớ 100 `messageId` đã nhận và 100 đã bấm | Bỏ tin trùng và ghi `push_opened` một lần, cả sau khi process chết |
+| 2026-12-27 | T56 | Extra của push CRM mang cả user nhận | `push_opened` chỉ ghi khi vẫn là user đó (api.md §21.4) |
+| 2026-12-27 | T56 | Danh sách đường dẫn server được mở chuyển sang `ServerLinks` (`:feature:main:api`) | Dùng chung cho in-app và push; `:core:deeplink` sẽ publish nên không chứa đường dẫn riêng của app |
+| 2026-12-27 | T56 | Use case tùy chọn nhận tin nằm ở `:feature:inapp`, công tắc ở Tab Me | Cùng tính năng tin nhắn như iOS I35; profile chỉ dùng `:api` |
+| 2026-12-27 | T56 | Debug tool che cả body của request `…/push-token` | Body chỉ có token; không che mọi key `token` để giữ quy tắc cũ của network log |

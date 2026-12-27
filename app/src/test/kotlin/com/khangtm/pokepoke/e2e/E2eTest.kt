@@ -246,7 +246,16 @@ abstract class E2eTest {
             shadowOf(Looper.getMainLooper()).idle()
             runBlocking { (observeIsFavourite(pokemonId).first() as? AppResult.Success)?.value != true }
         }
-        compose.waitForIdle()
+        settle()
+    }
+
+    /**
+     * The cleaners after the one a test looks at, and the reset of the tab, continue on the main thread after storage
+     * work on other threads: give both some real time, or the reset lands in the middle of the next step.
+     */
+    protected fun settle() = repeat(SETTLE_FRAMES) {
+        runMainLooper()
+        Thread.sleep(SETTLE_PAUSE_MILLIS)
     }
 
     /** Read beside Room, which may not have created the table yet: then nothing is queued. */
@@ -295,6 +304,8 @@ abstract class E2eTest {
     protected companion object {
         const val TIMEOUT = 15_000L
         private const val FRAME_MILLIS = 16L
+        private const val SETTLE_FRAMES = 50
+        private const val SETTLE_PAUSE_MILLIS = 10L
 
         private val imageClient: OkHttpClient = OkHttpClient.Builder()
             .addInterceptor { chain ->

@@ -2,14 +2,14 @@ package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
-import com.khangtm.pokepoke.feature.appearance.api.ObserveAppearanceUseCase
-import com.khangtm.pokepoke.feature.appearance.api.RefreshAppearanceUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.analytics.api.ObserveTrackingEnabledUseCase
 import com.khangtm.pokepoke.feature.analytics.api.SetTrackingEnabledUseCase
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
+import com.khangtm.pokepoke.feature.appearance.api.ObserveAppearanceUseCase
+import com.khangtm.pokepoke.feature.appearance.api.RefreshAppearanceUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.LogoutUseCase
@@ -20,22 +20,27 @@ import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
+import com.khangtm.pokepoke.feature.inapp.api.GetPromotionsEnabledUseCase
+import com.khangtm.pokepoke.feature.inapp.api.SetPromotionsEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
-import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.SetAppLanguageUseCase
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
+import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -60,6 +65,8 @@ internal class ProfileViewModel @Inject constructor(
     private val refreshAppearance: RefreshAppearanceUseCase,
     observeTrackingEnabled: ObserveTrackingEnabledUseCase,
     private val setTrackingEnabled: SetTrackingEnabledUseCase,
+    private val getPromotionsEnabled: GetPromotionsEnabledUseCase,
+    private val setPromotionsEnabled: SetPromotionsEnabledUseCase,
     private val navigator: Navigator,
 ) : ViewModel() {
 
@@ -82,6 +89,11 @@ internal class ProfileViewModel @Inject constructor(
 
     /** How many times the tab came to the front; each one loads the balance again. */
     private val shown = MutableStateFlow(0)
+
+    private val promotionChanges = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
+
+    /** Counts the changes made here: an answer to a question asked before one of them is out of date. */
+    private var promotionSaves = 0
 
     init {
         viewModelScope.launch {
@@ -156,6 +168,13 @@ internal class ProfileViewModel @Inject constructor(
                 }
                 .collect { row -> _uiState.update { it.copy(appearance = row) } }
         }
+        // The user whose switch for promotional messages is shown: signed in and the flag on.
+        val promotionsUser = combine(
+            observeAuthState().map { ((it as? AppResult.Success)?.value as? AuthState.LoggedIn)?.session?.userId },
+            observeFeatureEnabled(AppFeature.INAPP).map { (it as? AppResult.Success)?.value == true },
+        ) { userId, enabled -> userId.takeIf { enabled } }.distinctUntilChanged()
+        // Another user (or none) cancels what was running for the one before, so a late answer is dropped.
+        viewModelScope.launch { promotionsUser.collectLatest { userId -> followPromotions(userId) } }
         viewModelScope.launch {
             combine(appearanceUser, shown) { userId, times -> userId to times }
                 // A failure keeps the saved copy.
@@ -165,6 +184,46 @@ internal class ProfileViewModel @Inject constructor(
             combine(creditUser, shown) { userId, times -> userId to times }
                 // A failure shows as the stale mark of the saved balance.
                 .collect { (userId, times) -> if (userId != null && times > 0) refreshCredit() }
+        }
+    }
+
+    private suspend fun followPromotions(userId: String?) {
+        _uiState.update { it.copy(promotions = userId?.let { PromotionsRow() }) }
+        if (userId == null) return
+        coroutineScope {
+            launch { shown.collectLatest { times -> if (times > 0) loadPromotions() } }
+            promotionChanges.collect { savePromotions(it) }
+        }
+    }
+
+    /** A failure keeps what is shown; the next time the tab comes to the front asks again. */
+    private suspend fun loadPromotions() {
+        val savesBefore = promotionSaves
+        val result = getPromotionsEnabled()
+        if (result is AppResult.Success && savesBefore == promotionSaves) {
+            _uiState.update { it.copy(promotions = it.promotions?.copy(enabled = result.value)) }
+        }
+    }
+
+    /** The switch already shows the new value; it goes back if the server does not take it. */
+    private fun changePromotions(enabled: Boolean) {
+        val row = _uiState.value.promotions ?: return
+        if (row.enabled == null || row.enabled == enabled || row.isSaving) return
+        promotionSaves++
+        _uiState.update { it.copy(promotions = PromotionsRow(enabled, isSaving = true)) }
+        promotionChanges.tryEmit(enabled)
+    }
+
+    private suspend fun savePromotions(enabled: Boolean) {
+        val result = setPromotionsEnabled(enabled)
+        _uiState.update {
+            when (result) {
+                is AppResult.Success -> it.copy(promotions = PromotionsRow(result.value))
+                is AppResult.Failure -> it.copy(
+                    promotions = PromotionsRow(!enabled),
+                    message = UiMessage(R.string.profile_promotions_error),
+                )
+            }
         }
     }
 
@@ -186,6 +245,7 @@ internal class ProfileViewModel @Inject constructor(
             ProfileUiAction.Shown -> shown.update { it + 1 }
             ProfileUiAction.OpenCredit -> navigator.execute(NavRequest.Push(CreditHistoryNavKey))
             is ProfileUiAction.SetShareUsage -> setShareUsage(action.enabled)
+            is ProfileUiAction.SetPromotions -> changePromotions(action.enabled)
             ProfileUiAction.OpenLanguagePicker -> _uiState.update { it.copy(showLanguagePicker = true) }
             is ProfileUiAction.SelectLanguage -> selectLanguage(action.language)
             ProfileUiAction.DismissLanguagePicker -> _uiState.update { it.copy(showLanguagePicker = false) }

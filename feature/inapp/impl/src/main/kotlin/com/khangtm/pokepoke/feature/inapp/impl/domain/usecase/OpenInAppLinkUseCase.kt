@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.feature.inapp.impl.domain.usecase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkDispatcher
+import com.khangtm.pokepoke.feature.main.api.ServerLinks
 import javax.inject.Inject
 
 /**
@@ -18,16 +19,7 @@ internal class OpenInAppLinkUseCaseImpl @Inject constructor(
     private val dispatcher: DeepLinkDispatcher,
 ) : OpenInAppLinkUseCase {
     override fun invoke(link: String): AppResult<Unit> {
-        val scheme = config.schemes.firstOrNull()
-        if (scheme != null && (link in PATHS || POKEMON.matches(link))) dispatcher.dispatch("$scheme://$link")
+        config.schemes.firstOrNull()?.let { ServerLinks.uri(it, link) }?.let(dispatcher::dispatch)
         return AppResult.Success(Unit)
-    }
-
-    private companion object {
-        val PATHS = setOf(
-            "home", "explore", "quiz", "chat", "rewards", "rewards/cart", "collection", "store", "store/subscription",
-            "me", "me/credit", "favourite",
-        )
-        val POKEMON = Regex("pokemon/[1-9][0-9]{0,5}")
     }
 }

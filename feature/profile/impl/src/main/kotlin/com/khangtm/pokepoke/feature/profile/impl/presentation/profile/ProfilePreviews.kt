@@ -28,6 +28,7 @@ internal object ProfileSamples {
     val languageDialog = loggedIn.copy(language = AppLanguage.VIETNAMESE, showLanguagePicker = true)
     val logoutDialog = loggedIn.copy(showLogoutConfirm = true)
     val appearance = loggedIn.copy(appearance = AppearanceRow(frameId = "gold"))
+    val promotions = loggedIn.copy(promotions = PromotionsRow(enabled = true))
 }
 
 internal class ProfileStateProvider : PreviewParameterProvider<ProfileUiState> {
@@ -41,6 +42,7 @@ internal class ProfileStateProvider : PreviewParameterProvider<ProfileUiState> {
         ProfileSamples.languageDialog,
         ProfileSamples.logoutDialog,
         ProfileSamples.appearance,
+        ProfileSamples.promotions,
     )
 }
 

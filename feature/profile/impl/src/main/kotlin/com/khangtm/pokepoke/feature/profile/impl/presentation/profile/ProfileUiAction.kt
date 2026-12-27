@@ -12,6 +12,7 @@ internal sealed interface ProfileUiAction {
     data object Shown : ProfileUiAction
     data object OpenCredit : ProfileUiAction
     data class SetShareUsage(val enabled: Boolean) : ProfileUiAction
+    data class SetPromotions(val enabled: Boolean) : ProfileUiAction
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
     data object DismissLanguagePicker : ProfileUiAction

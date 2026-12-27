@@ -466,6 +466,6 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 - [x] **T55 — Tin in-app (mock).** Đọc phase3.md §11; api.md §21.1, §21.2. Module `:feature:inapp`. Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. Công tắc "tin khuyến khích" (§21.3) để ở T56. **Chưa chạy trên thiết bị** (kể cả ảnh thật, TalkBack).
   Test: không hiện ở màn cấm, hiện khi rời đi; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng; nhiều header liên tiếp chỉ tải một lần.
-- [ ] **T56 — Push theo user + tùy chọn nhận tin (mock).** Đọc phase3.md §11; api.md §21.3, §21.4.
+- [x] **T56 — Push theo user + tùy chọn nhận tin (mock).** Đọc phase3.md §11; api.md §21.3, §21.4. Đã làm; "mock" là test bằng API giả / `MockWebServer`, không gọi FCM thật. **Chưa chạy trên thiết bị** (token thật, push thật từ server, TalkBack).
   Test: đổi user cùng máy; đăng xuất gỡ token trước, lỗi vẫn đăng xuất được; `onNewToken`; push khi chưa đăng nhập bị bỏ; push Pokémon ngẫu nhiên không đổi.
 - [ ] **T57 — Ghép đợt 5.** *(Cần B39–B43.)* Bỏ quà vào giỏ rồi rời đi, tài khoản test nhận đúng một tin; đã đổi quà thì không nhận.
