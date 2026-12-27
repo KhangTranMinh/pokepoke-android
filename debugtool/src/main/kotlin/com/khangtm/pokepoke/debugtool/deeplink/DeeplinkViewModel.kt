@@ -61,7 +61,6 @@ internal class DeeplinkViewModel @Inject constructor(
                 "$scheme://chat",
                 "$scheme://favourite",
                 "$scheme://me",
-                "$scheme://debug/cross-platform",
                 "$scheme://pokemon/25",
                 "$scheme://pokemon/133",
                 "https://$host/pokemon/6",

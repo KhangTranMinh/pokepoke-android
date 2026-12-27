@@ -29,7 +29,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | `:feature:featureflag` | 0 | `AppFeature`, `ObserveFeatureEnabledUseCase`, `RefreshFeaturesUseCase`, `FeatureGated` | API, bản lưu, trigger, interceptor `403`, interceptor điều hướng |
 | `:feature:credit` | 0 | `CreditHistoryNavKey`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, màn lịch sử |
 | `:feature:analytics` | 0 | `AnalyticsEvent`, `TrackEventUseCase`, `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase`, `ScreenNameMapper`, `AnalyticsStarter`, `UsageSessionIdProvider` | Room `analytics.db`, phiên, gửi |
-| `:feature:crossplatform` | 0 | `CrossPlatformDemoNavKey`, `CrossPlatformConfig`; từ đợt 3 thêm `RewardsNavKey(startPath)`, `CollectionNavKey` | Cầu nối `HostApi`, màn thử, sau là trang kho quà và bộ sưu tập |
+| `:feature:crossplatform` | 0 | từ đợt 3: `RewardsNavKey(startPath)`, `CollectionNavKey` | Cầu nối `HostApi`, trang kho quà và bộ sưu tập (màn thử của đợt 0 đã bỏ ở T58) |
 | `:feature:explore` | 1 | `ExploreNavKey`, `ExploreCard` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
 | `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
@@ -66,7 +66,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 ## 6. Cầu nối CMP / Flutter (T39, T46, T48)
 
-Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, màn thử: screens.md §7c, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
+Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
 
 Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở `ShopNavKey` khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
 
@@ -124,7 +124,7 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 ## 11. Tin in-app và push CRM (T55, T56)
 
 - `InAppPendingInterceptor` (`:app`, `@AppInterceptors`): response có `X-InApp-Pending: 1` → `InAppPendingSignal` → tải tin (gộp 1 lần / 10 giây).
-- Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Shop, Subscription, kho quà, demo CMP) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
+- Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Shop, Subscription, kho quà) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
 - `shown` / `clicked` / `dismissed` gửi qua §21.2 **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
 - FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua. `PUT` cũng khi app ra trước mà user / token khác lần gửi thành công cuối; đăng nhập lại luôn gửi lại. Auth không biết gì về push: extension point `BeforeLogoutAction` (contracts.md §10, §12a).
 - `CrmPushParser` cạnh `RandomPokemonPushParser`; channel `crm_promotion`, `crm_service`; chưa đăng nhập thì bỏ qua.
@@ -133,4 +133,4 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 
 ## 12. Deeplink
 
-Đúng bảng api.md §22, thêm `debug/cross-platform` (chỉ có tác dụng khi cờ bật). Trang thanh toán không dùng deeplink.
+Đúng bảng api.md §22. Trang thanh toán không dùng deeplink.

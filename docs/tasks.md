@@ -469,3 +469,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T56 — Push theo user + tùy chọn nhận tin (mock).** Đọc phase3.md §11; api.md §21.3, §21.4. Đã làm; "mock" là test bằng API giả / `MockWebServer`, không gọi FCM thật. **Chưa chạy trên thiết bị** (token thật, push thật từ server, TalkBack).
   Test: đổi user cùng máy; đăng xuất gỡ token trước, lỗi vẫn đăng xuất được; `onNewToken`; push khi chưa đăng nhập bị bỏ; push Pokémon ngẫu nhiên không đổi.
 - [ ] **T57 — Ghép đợt 5.** *(Cần B39–B43.)* Bỏ quà vào giỏ rồi rời đi, tài khoản test nhận đúng một tin; đã đổi quà thì không nhận.
+
+## Giai đoạn 18: chỉnh giao diện
+
+- [x] **T58 — Bỏ màn thử đa nền tảng.** Bỏ `CrossPlatformDemoNavKey`, `presentation/demo/`, deeplink `debug/cross-platform`, cờ `cross_platform_demo`, `CrossPlatformConfig`, `CROSS_PLATFORM_DEMO_ENABLED`.
+  Test: cầu nối (refresh token, mất phiên, lỗi mạng, back) qua trang kho quà; khóa cờ lạ từ server bị bỏ qua.

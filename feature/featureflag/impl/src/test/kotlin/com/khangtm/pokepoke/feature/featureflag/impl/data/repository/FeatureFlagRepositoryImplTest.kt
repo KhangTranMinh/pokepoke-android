@@ -77,7 +77,7 @@ class FeatureFlagRepositoryImplTest {
     }
 
     @Test
-    fun `decodes the example of api md, which lists every flag of this version`() = scope.runTest {
+    fun `decodes the example of api md, which lists every flag of this version and one no longer used`() = scope.runTest {
         respond(example("backend_features.json"))
 
         assertEquals(DataResult.Success(Unit), httpRepository().refresh(null))
@@ -85,7 +85,8 @@ class FeatureFlagRepositoryImplTest {
         val on = setOf(AppFeature.CREDIT_BALANCE, AppFeature.EVENT_TRACKING)
         assertEquals(AppFeature.entries.associate { it.key to (it in on) }, savedValues())
         val keys = Json.parseToJsonElement(example("backend_features.json")).jsonObject.getValue("features").jsonObject.keys
-        assertEquals(AppFeature.entries.map { it.key }.toSet(), keys)
+        // The server still lists the flag of the removed demo screen: it is read past and never saved.
+        assertEquals(AppFeature.entries.map { it.key }.toSet() + "cross_platform_demo", keys)
     }
 
     private fun example(name: String) = requireNotNull(javaClass.classLoader?.getResource(name)).readText()

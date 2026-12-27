@@ -369,7 +369,6 @@ Giá trị khác nhau giữa dev / qa / stg / prod (URL, cờ, secret) là **d�
 [common]                 # mọi flavor; flavor ghi đè key trùng tên (hiện để rỗng: BASE_URL khác nhau theo flavor)
 
 # PUSH_TOPIC = topic FCM của flavor (T26; backend api.md §10.1): `random-pokemon-<flavor>`, mỗi flavor một topic dù chung Firebase project.
-# CROSS_PLATFORM_DEMO_ENABLED = màn thử CMP (deeplink `debug/cross-platform`, T39): prod = false.
 # CRASHLYTICS_ENABLED = cờ gửi crash lên Crashlytics (T28): dev = false, qa / stg / prod = true; chỉ có tác dụng ở build release (debug luôn tắt).
 # Deeplink theo môi trường (deeplinks.md §1). Tạm thời: dev / qa / stg gắn tên môi trường vào scheme và host
 # để cài song song không tranh link với nhau; prod giữ giá trị gốc.
@@ -382,7 +381,6 @@ DEEPLINK_SCHEME = "pokepoke-dev"
 DEEPLINK_HOST = "dev.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-dev"
 CRASHLYTICS_ENABLED = false
-CROSS_PLATFORM_DEMO_ENABLED = true
 
 [qa]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
@@ -391,7 +389,6 @@ DEEPLINK_SCHEME = "pokepoke-qa"
 DEEPLINK_HOST = "qa.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-qa"
 CRASHLYTICS_ENABLED = true
-CROSS_PLATFORM_DEMO_ENABLED = true
 
 [stg]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"     # stg dùng chung backend qa
@@ -400,7 +397,6 @@ DEEPLINK_SCHEME = "pokepoke-stg"
 DEEPLINK_HOST = "stg.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-stg"
 CRASHLYTICS_ENABLED = true
-CROSS_PLATFORM_DEMO_ENABLED = true
 
 [prod]
 BASE_URL = "https://pokepoke-khang.duckdns.org/"
@@ -409,7 +405,6 @@ DEEPLINK_SCHEME = "pokepoke"
 DEEPLINK_HOST = "pokepoke.com"
 PUSH_TOPIC = "random-pokemon-prod"
 CRASHLYTICS_ENABLED = true
-CROSS_PLATFORM_DEMO_ENABLED = false
 ```
 
 ```toml

@@ -876,7 +876,7 @@ Backend `docs/api.md` §13.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.featureflag.api
-enum class AppFeature(val key: String) { CREDIT_BALANCE("credit_balance"), EVENT_TRACKING("event_tracking"), CROSS_PLATFORM_DEMO("cross_platform_demo"),
+enum class AppFeature(val key: String) { CREDIT_BALANCE("credit_balance"), EVENT_TRACKING("event_tracking"),
     QUIZ("quiz"), CHATBOT("chatbot"), REWARDS("rewards"), COLLECTION("collection"), TOPUP("topup"), SUBSCRIPTION("subscription"),
     APPEARANCE("appearance"), INAPP("inapp") }
 /** Phát giá trị đã lưu ngay, rồi mỗi thay đổi. Chưa có bản nào / lỗi đọc → Success(false). */
@@ -977,9 +977,6 @@ package com.khangtm.pokepoke.feature.crossplatform.api
 data object CollectionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 /** Kho quà (cờ REWARDS). [startPath] = "rewards" | "rewards/cart": màn trang mở đầu; đi lại trong trang không đổi key. */
 data class RewardsNavKey(val startPath: String = "rewards") : NavKey, RequiresAuth, FeatureGated, FullScreen
-data object CrossPlatformDemoNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CROSS_PLATFORM_DEMO; lối vào thử
-/** `:app` cấp từ `CROSS_PLATFORM_DEMO_ENABLED` (configs/env/config.toml): prod = false. */
-data class CrossPlatformConfig(val demoEnabled: Boolean)
 ```
 
 `:feature:crossplatform:impl` (chỉ `:app` phụ thuộc):
@@ -992,8 +989,7 @@ data class CrossPlatformConfig(val demoEnabled: Boolean)
 | `presentation/collection/` | `CollectionViewModel`, `CollectionScreen`; `CollectionPageHandle` / `CollectionPageFactory` là chỗ nối duy nhất với `CollectionPage` của thư viện (engine Flutter không chạy trong unit test) |
 | `di/CollectionPageModule` | Public: `:app` test thay bằng trang giả (`@TestInstallIn`) |
 | `presentation/rewards/` | `RewardsViewModel` (assisted: `RewardsNavKey`), `RewardsScreen` (trang phủ cả màn, snackbar của app ở trên) |
-| `presentation/demo/` | `CrossPlatformDemoViewModel` + screen: cùng trang, mở từ debug |
-| `navigation/` | `CrossPlatformEntryInstaller`; `CrossPlatformDeepLinkHandler` (`debug/cross-platform`, không làm gì khi `demoEnabled = false`); `RewardsDeepLinkHandler` (`rewards`, `rewards/cart`); `RewardsExploreCard` (order 200); `CollectionDeepLinkHandler` (`collection`), `CollectionExploreCard` (order 300); tên màn `cross_platform_demo`, `RewardsNavKey` và `CollectionNavKey` không có tên (trang tự báo) |
+| `navigation/` | `CrossPlatformEntryInstaller`; `RewardsDeepLinkHandler` (`rewards`, `rewards/cart`); `RewardsExploreCard` (order 200); `CollectionDeepLinkHandler` (`collection`), `CollectionExploreCard` (order 300); tên màn: `RewardsNavKey` và `CollectionNavKey` không có tên (trang tự báo) |
 
 Back: ở giỏ (và bước đổi quà) trang tự bắt back; ở kho back là của `NavDisplay`. Trang giữ state và request qua xoay máy (`retain`); bị màn khác đè rồi quay lại thì tải lại, vẫn ở màn đang xem. Back stack của app chỉ ở RAM nên tiến trình bị hủy là mở lại từ Home.
 
@@ -1009,8 +1005,6 @@ Back: ở giỏ (và bước đổi quà) trang tự bắt back; ở kho back l�
 `CollectionViewModel`: `onClose` → `goBack()` (chỉ khi đang ở trên cùng); `onScreenViewed` và mất phiên như `RewardsViewModel`. Trang không tiêu credit nên không có callback số dư.
 
 Vòng đời trang Flutter (`CollectionScreen`): `retain` giữ một `CollectionPage` (một `FlutterEngine`) qua việc Activity tạo lại, và `close()` khi màn thật sự rời composition (Back, đóng, mất phiên, màn khác đè lên); quay lại thì mở engine mới. `BackHandler(canGoBack)` đóng thẻ đang xem, còn lại back là của `NavDisplay`. `AndroidView` phủ cả màn, không thêm inset (trang tự chừa). Thanh trạng thái theo `enableEdgeToEdge()` của `MainActivity`: cùng nguồn sáng / tối với trang.
-
-Màn thử (`CrossPlatformDemoViewModel`): callback như trên trừ tải lại số dư và snackbar; mất phiên chỉ xử lý khi đang ở trên cùng.
 
 ## 12h. `:feature:explore` — tab Explore (T40a)
 
