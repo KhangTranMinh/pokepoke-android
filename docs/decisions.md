@@ -452,3 +452,13 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T53 | Làm mới toàn app bằng `ShellEffect` của appearance, mỗi lần `ON_START` | Không sửa `:app` cho vòng đời của feature; xoay màn hình gọi thêm 1 `GET`, chấp nhận |
 | 2026-12-27 | T53 | Gộp request chồng nhau trong `AppearanceRepository` (không theo thời gian); sau khi gói đổi phải là request gửi sau đó | Tab Me và màn avatar vẫn tự làm mới như T52; request cũ có thể mang câu trả lời trước khi mua |
 | 2026-12-27 | T53 | Gói đổi được báo qua `ObservePlanChangesUseCase` của shop | Appearance không biết luồng thanh toán; hủy gói chưa đổi `effective` vẫn chỉ tốn 1 `GET` |
+| 2026-12-27 | T55 | `ShellCover` mới ở `:feature:main:api`, không dùng `ShellOverlay` như phase3.md §11 ghi | `ShellOverlay` chỉ vẽ ở góc dưới phần nội dung và chiếm chỗ; banner phải ở đầu màn, trên cả khung |
+| 2026-12-27 | T55 | Màn cấm đánh dấu bằng `NoInterruption` ở `:core:navigation`, thêm vào NavKey | `:feature:inapp` không phải phụ thuộc `:api` của từng feature; màn mới tự khai |
+| 2026-12-27 | T55 | Demo CMP bị cấm; bộ sưu tập, chat, lịch sử giao dịch được chen | Demo là trang kho quà; phần còn lại giống iOS (`blocksInAppMessage`) |
+| 2026-12-27 | T55 | Biết có dialog / sheet bằng focus của cửa sổ app (`LocalWindowInfo`) | Không phải nối từng màn; focus trở lại thì tin hiện ngay, không cần thử lại mỗi giây như iOS |
+| 2026-12-27 | T55 | Hỏng ảnh hay quá 5 giây → hiện không ảnh; ảnh tải trước qua image loader của Coil | Lúc vẽ lấy từ cache; không giữ bitmap trong state |
+| 2026-12-27 | T55 | Hàng chờ và id đã hiện lưu theo user, giữ khi đăng xuất (≤ 100 mỗi loại), như iOS | Đăng nhập lại mới gửi bù được và không gửi bằng tài khoản khác |
+| 2026-12-27 | T55 | Chỉ mở link thuộc danh sách api.md §22, như iOS | Server không gửi đường dẫn khác; link lạ không điều khiển được app |
+| 2026-12-27 | T55 | Chạm ngoài popup không đóng; back và × đóng | Chạm nhầm không tính là `dismissed`; iOS cũng không đóng khi chạm nền |
+| 2026-12-27 | T55 | Công tắc "tin khuyến khích" để ở T56 | tasks.md T56 ghi "tùy chọn nhận tin" |
+| 2026-12-27 | T55 | Ảnh chụp tin: sáng / tối từ một activity, một thẻ mỗi class | Chụp hai activity thì ảnh sau ra trắng (T21, T37) |

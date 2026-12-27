@@ -270,6 +270,9 @@ interface RequiresAuth
 /** Key hiển thị toàn màn hình: shell ẩn bottom bar / navigation rail. */
 interface FullScreen
 
+/** Marker: người dùng đang dở việc, không chen gì lên màn này (tin in-app, T55). */
+interface NoInterruption
+
 sealed interface NavRequest {
     data class Push(val key: NavKey) : NavRequest
     data class ReplaceTop(val key: NavKey) : NavRequest   // thay key trên cùng; stack rỗng → như Push
@@ -789,6 +792,8 @@ interface ShellOverlay {
 
 Shell đo chiều cao các overlay chiếm và phát qua `LocalShellOverlayPadding` (`:ui:common`, mặc định 0): danh sách của tab gốc cộng vào khoảng cuối, snackbar nằm trên nó. Vì vậy overlay **giữ nguyên chỗ** khi chỉ ẩn tạm (màn khác ở trên, bàn phím mở) và **không vẽ gì** khi không dùng (cờ tắt).
 
+`ShellCover` (`:feature:main:api`, T55) là phần phủ **cả khung app, gồm thanh điều hướng**: `interface ShellCover { @Composable fun Content() }`, `@IntoSet`; được cho trọn màn, không dùng thì không vẽ gì.
+
 ## 12a. `:feature:push:api` (T26)
 
 ```kotlin
@@ -1110,6 +1115,19 @@ fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<Stri
 - `:impl`: `AppearanceRepository` (singleton) giữ bản trả lời cuối kèm `userId` trong KeyValueStore `appearance`; câu trả lời của user trước hoặc cũ hơn bản đã lưu bị bỏ; `SessionCleaner` xóa.
 - Lưu = `GET` rồi `PUT` **đủ bốn field** (`null` ghi rõ), chỉ đổi một field; field còn lại (`iconId`, id lạ) gửi lại nguyên. `403 plan_required` → đọc `error.requiredPlan`, trả `SaveOutcome.PlanRequired`.
 
+## 12m. `:feature:inapp` — tin in-app (T55)
+
+`:api`: `fun interface InAppPendingSignal { fun onPending() }` — gọi trên thread mạng, chỉ ghi nhận rồi trả về. `:app` `network/InAppPendingInterceptor` đọc header `X-InApp-Pending: 1` (luật của backend), bind ở `di/NetworkHeadersModule`.
+
+| `:impl` | Nội dung |
+|---|---|
+| `domain/repository/` | `InAppRepository` (tải tin; id đã hiện, hàng chờ theo user), `InAppImageRepository` (tải ảnh vào cache Coil), `InAppPendingRepository` |
+| `domain/usecase/` | `LoadInAppMessages` (gửi bù rồi tải, bỏ tin đã hiện / hết hạn), `PrepareInAppMessage` (ảnh ≤ 5 giây, lỗi → không ảnh), `RecordInAppAction` (lưu rồi gửi), `SyncInAppActions`, `ObserveInAppPending`, `OpenInAppLink` (`<scheme>://<link>` qua `DeepLinkDispatcher`, chỉ đường dẫn api.md §22) |
+| `data/` | `GET v1/me/inapp-messages`, `POST …/{id}/actions`; KeyValueStore `inapp`, key `history.<userId>` (≤ 100 id, ≤ 100 hành động), **giữ khi đăng xuất** (không `SessionCleaner`) |
+| `presentation/` | `InAppShellCover` → `InAppViewModel` (sống theo activity) |
+
+Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi người đang đăng nhập là chủ của nó; `404` / `400` bỏ mục, lỗi khác dừng, lần sau gửi tiếp.
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
@@ -1122,6 +1140,7 @@ fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<Stri
 | `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), shop (T49) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), shop (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
+| `Set<ShellCover>` | inapp (tin in-app, T55) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), shop (T49), appearance (T52) |
 | `Set<SessionInitializer>` | favourite (T25d) |
 | `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35), featureflag (`403 feature_disabled`, T36) |

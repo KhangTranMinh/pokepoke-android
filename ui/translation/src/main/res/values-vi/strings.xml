@@ -360,4 +360,5 @@
     <string name="appearance_waiting">Dùng lại khi có gói</string>
     <string name="appearance_plan_required_message">Gói hiện tại không có mục này. Chưa có gì thay đổi.</string>
     <string name="appearance_see_plans">Xem gói</string>
+    <string name="inapp_close">Đóng tin</string>
 </resources>

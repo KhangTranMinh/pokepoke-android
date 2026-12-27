@@ -79,6 +79,8 @@ dependencies {
     implementation(projects.feature.appupdate.impl)
     implementation(projects.feature.featureflag.api)
     implementation(projects.feature.featureflag.impl)
+    implementation(projects.feature.inapp.api)
+    implementation(projects.feature.inapp.impl)
     implementation(projects.feature.credit.api)
     implementation(projects.feature.credit.impl)
     implementation(projects.feature.analytics.api)

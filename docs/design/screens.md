@@ -594,6 +594,18 @@ Danh sách mới nhất trước, đầu danh sách là dòng mô phỏng. Mỗi
 - **Chọn avatar** phủ lên màn (không có `NavKey`, không có tên màn riêng): lưới phân trang + tìm kiếm như Home, "Dùng chữ cái đầu" để bỏ avatar; Back đóng.
 - Có bản lưu mà làm mới lỗi → vẫn vẽ, báo snackbar. Chưa có bản lưu → `ErrorState` + thử lại.
 
+## 7m. Tin in-app (`:feature:inapp`, T55)
+
+Cờ `inapp`, chỉ khi đăng nhập. Không có màn / `NavKey`: phủ lên app.
+
+- **Tải:** app ra trước, sau đăng nhập, cờ bật, và header `X-InApp-Pending: 1` (tối đa 1 lần / 10 giây; đã hiện tin trong lần mở này thì bỏ qua).
+- **Một tin mỗi lần mở app** (tính lại khi app xuống nền; xoay màn hình / đổi ngôn ngữ không tính).
+- **Chờ** khi key trên cùng là `NoInterruption` (onboarding, đăng nhập, quiz, kho quà / giỏ, demo CMP, cửa hàng, gói), khi cửa sổ app mất focus (dialog, bottom sheet, menu, hộp thoại hệ thống), khi màn bắt buộc cập nhật. Bộ sưu tập, chat, lịch sử giao dịch **được chen** (như iOS). Đang hiện mà sang màn cấm → gỡ, không báo thêm.
+- **`popup`:** `Dialog`; back và nút × đóng, chạm ngoài không đóng. **`banner`:** thẻ trên cùng, màn dưới vẫn dùng được, TalkBack đọc `polite`.
+- Thẻ: tiêu đề (heading), nút × ("Đóng tin"), ảnh trang trí (popup 180.dp, banner 96.dp; chỉ khi tải được), nội dung, nút. Chữ lớn thì cuộn. Theo giao diện đang chọn.
+- **Nút:** gửi `clicked`, đóng, mở link như deeplink (cùng luật đăng nhập, cờ); `null` / lạ → chỉ đóng.
+- `shown` / `clicked` / `dismissed` gửi cả khi tắt chia sẻ dữ liệu và khi cờ tắt (phần còn chờ).
+
 ## 8. Debugtool (`:debugtool`)
 
 Package `com.khangtm.pokepoke.debugtool`. Điều hướng nội bộ bằng back stack riêng (`mutableStateListOf<DebugScreen>()`), **không** dùng Navigator của app. Text vẫn qua `strings.xml` riêng của `:debugtool` (không dùng `:ui:translation`, để không lọt vào release; chỉ cần `values/` English).

@@ -123,8 +123,8 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 
 ## 11. Tin in-app và push CRM (T55, T56)
 
-- `InAppMessageInterceptor` (`@AppInterceptors`): response có `X-InApp-Pending: 1` → tải tin (gộp 1 lần / 10 giây).
-- Hiện bằng `ShellOverlay`; popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là Onboarding, Login, Quiz, Shop, Subscription hoặc kho quà → chờ.
+- `InAppPendingInterceptor` (`:app`, `@AppInterceptors`): response có `X-InApp-Pending: 1` → `InAppPendingSignal` → tải tin (gộp 1 lần / 10 giây).
+- Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Shop, Subscription, kho quà, demo CMP) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
 - `shown` / `clicked` / `dismissed` gửi qua §21.2 **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
 - FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua.
 - `CrmPushParser` cạnh `RandomPokemonPushParser`; channel `crm_promotion`, `crm_service`; chưa đăng nhập thì bỏ qua.
