@@ -8,6 +8,7 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
+import com.khangtm.pokepoke.feature.appearance.api.ObserveThemeIdUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
@@ -41,6 +42,7 @@ class RewardsViewModelTest {
 
     private val key = RewardsNavKey()
     private val auth = FakeAuthSession()
+    private val themeId = MutableStateFlow<String?>(null)
     private val topupFlag = MutableStateFlow(false)
     private val navigator = FakeNavigator(listOf(ExploreNavKey, key))
     private val balances = mutableListOf<Int>()
@@ -58,6 +60,7 @@ class RewardsViewModelTest {
                     AppResult.Success(HostRequestOutcome.Refused)
             },
             observeAuthState = auth.observeAuthState,
+            observeThemeId = ObserveThemeIdUseCase { themeId.map { AppResult.Success(it) } },
             updateCreditBalance = UpdateCreditBalanceUseCase { balances += it; AppResult.Success(Unit) },
             refreshCredit = RefreshCreditUseCase { refreshes++; AppResult.Success(Unit) },
             trackEvent = TrackEventUseCase { events += it; AppResult.Success(Unit) },
@@ -213,5 +216,16 @@ class RewardsViewModelTest {
         frame()
 
         assertEquals(1, refreshes)
+    }
+
+    @Test
+    fun `the page is told the theme of the user, and the default once it is gone`() {
+        themeId.value = "water"
+        val viewModel = viewModel()
+        assertEquals("water", viewModel.uiState.value.themeId)
+
+        themeId.value = null
+
+        assertNull(viewModel.uiState.value.themeId)
     }
 }

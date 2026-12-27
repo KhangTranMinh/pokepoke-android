@@ -12,7 +12,17 @@ private fun choice(
     isCurrent: Boolean = false,
     isWaiting: Boolean = false,
     isLocked: Boolean = false,
-) = FrameChoice(id, requiredPlan, isCurrent, isWaiting, isLocked)
+) = AppearanceChoice(id, requiredPlan, isCurrent, isWaiting, isLocked)
+
+/** The default and the six themes of the server, in its order. */
+private fun themeChoices(current: String?, waiting: String? = null, locked: Boolean = false) =
+    listOf(choice(null, isCurrent = current == null)) +
+        listOf("fire", "water", "grass", "electric", "psychic", "dragon").mapIndexed { index, id ->
+            val plan = if (index < MONTHLY_THEMES) PlanTier.MONTHLY else PlanTier.YEARLY
+            choice(id, plan, isCurrent = id == current, isWaiting = id == waiting, isLocked = locked)
+        }
+
+private const val MONTHLY_THEMES = 3
 
 /** Without a plan: both frames locked, the gold one picked before. */
 internal val lockedPreviewState = AppearanceUiState(
@@ -24,6 +34,7 @@ internal val lockedPreviewState = AppearanceUiState(
             choice("basic", PlanTier.MONTHLY, isLocked = true),
             choice("gold", PlanTier.YEARLY, isWaiting = true, isLocked = true),
         ),
+        themes = themeChoices(current = null, waiting = "water", locked = true),
         canSubscribe = true,
     ),
     name = "Ash Ketchum",
@@ -39,6 +50,7 @@ internal val unlockedPreviewState = lockedPreviewState.copy(
             choice("basic", PlanTier.MONTHLY),
             choice("gold", PlanTier.YEARLY, isCurrent = true),
         ),
+        themes = themeChoices(current = "water"),
         canSubscribe = true,
     ),
 )

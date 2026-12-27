@@ -38,6 +38,24 @@ Package `com.khangtm.pokepoke.ui.designsystem` (trước T15d: `:core:designsyst
 | surfaceContainerHigh | `#F6E4DF` | `#322825` |
 | surfaceContainerHighest | `#F1DFDA` | `#3D3230` |
 
+### 1.1a. Giao diện theo hệ (`PokeTypeTheme.kt`, T53)
+
+Bảng trên là giao diện **mặc định**, dùng khi `themeId` là `null` hoặc lạ (đúng hai `ColorScheme` cũ, không đổi một màu). Sáu giao diện `fire`, `water`, `grass`, `electric`, `psychic`, `dragon` lấy màu nhấn của app iOS; `onPrimary` là `#FFFFFF` (sáng) / `#101216` (tối):
+
+| themeId | primary L / D | primaryContainer L / D | onPrimaryContainer L / D |
+|---|---|---|---|
+| fire | `#B3421A` / `#FF9B73` | `#FFE3D7` / `#5C2109` | `#3A1204` / `#FFE3D7` |
+| water | `#0B6B9E` / `#6CC7F5` | `#D3ECFA` / `#003A59` | `#001E30` / `#D3ECFA` |
+| grass | `#2E7031` / `#86D489` | `#D6F0D6` / `#17421A` | `#06210A` / `#D6F0D6` |
+| electric | `#7A5900` / `#F6C945` | `#FFEDB3` / `#473500` | `#251A00` / `#FFEDB3` |
+| psychic | `#A8326E` / `#F590C1` | `#FFE0ED` / `#5E1A3D` | `#3B0520` / `#FFE0ED` |
+| dragon | `#4B46A8` / `#B0ABFF` | `#E6E4FF` / `#2C2870` | `#100C4A` / `#E6E4FF` |
+
+- Vai trò suy ra: `surfaceTint` = `primary`; `inversePrimary` = `primary` của chế độ kia (bản tối: sẫm thêm 10%).
+- Nền (`background`, `surface*`, `outline*`, chữ trên nền) pha màu nhấn vào trắng / đen trung tính, cùng mức ám màu như nền mặc định (tỉ lệ trong `PokeColorScheme.kt`), để không còn nền hồng san hô dưới màu nhấn xanh.
+- `secondary`, `tertiary`, `error` và container của chúng giữ nguyên ở mọi giao diện.
+- Test tương phản ≥ 4,5:1: mọi cặp `on*`, chữ trên mọi mức surface, `primary` làm chữ trên các mức tới `surfaceContainerHigh` (mặc định `primary` trên `Highest` chỉ 4,3:1 và app không viết chữ ở đó).
+
 ### 1.2. Typography (`Type.kt`)
 
 Type scale mặc định của Material 3, font hệ thống. Ghi đè: `headlineMedium` và `titleLarge` dùng `FontWeight.Bold`; `labelLarge` `FontWeight.SemiBold`.
@@ -53,8 +71,15 @@ object PokeSizes { val minTouchTarget = 48.dp; val buttonHeight = 52.dp; val car
 ### 1.4. Theme
 
 ```kotlin
-@Composable fun PokeTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit)
+@Composable fun PokeTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeId: String? = LocalPokeThemeId.current, // theme lồng bên trong tự kế thừa
+    content: @Composable () -> Unit,
+)
+fun pokeColorScheme(themeId: String?, darkTheme: Boolean): ColorScheme
 ```
+
+`MainActivity` bọc `PokeTheme(themeId)` ngoài cùng (cả màn bắt buộc cập nhật). Splash hệ thống, nền cửa sổ XML, màu thông báo đẩy và debugtool **giữ mặc định** (vẽ ngoài Compose của app, hoặc công cụ dev).
 
 XML theme (đặt trong `:app`, xem screens.md §1): `Theme.PokePoke` (parent `Theme.AppCompat.DayNight.NoActionBar`, `android:windowBackground` = background) và `Theme.PokePoke.Starting` (parent `Theme.SplashScreen`).
 

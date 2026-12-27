@@ -178,6 +178,8 @@ class SubscriptionViewModelTest {
         shop.check()
 
         assertEquals(before + 1, server.calls.size)
+        // And whoever shows something by plan is told, once, also without a plan read before.
+        assertEquals(1, shop.subscriptions.planChangeCount)
     }
 
     @Test

@@ -14,6 +14,6 @@ internal class RefreshAppearanceUseCaseImpl @Inject constructor(
 ) : RefreshAppearanceUseCase {
     override suspend fun invoke(): AppResult<Unit> {
         val userId = observeAuthState.currentUserId() ?: return AppResult.Success(Unit)
-        return repository.refresh(userId) { observeAuthState.currentUserId() }.toAppResult()
+        return repository.refresh(userId, afterChange = false) { observeAuthState.currentUserId() }.toAppResult()
     }
 }

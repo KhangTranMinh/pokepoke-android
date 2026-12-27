@@ -20,6 +20,7 @@ import com.khangtm.pokepoke.feature.shop.api.GetPlanTierUseCase
 import com.khangtm.pokepoke.feature.shop.api.PlanTier
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.ui.common.toUiMessage
+import com.khangtm.pokepoke.ui.designsystem.PokeTypeTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,7 +84,8 @@ internal class AppearanceViewModel @Inject constructor(
             AppearanceUiAction.ChooseAvatar -> if (!_uiState.value.isSaving) _uiState.update { it.copy(isPicking = true) }
             AppearanceUiAction.ClosePicker -> _uiState.update { it.copy(isPicking = false) }
             is AppearanceUiAction.PickAvatar -> pickAvatar(action.pokemonId)
-            is AppearanceUiAction.PickFrame -> pickFrame(action.frameId)
+            is AppearanceUiAction.PickFrame -> pick({ it.frames }, action.frameId) { AppearanceChange.Frame(it) }
+            is AppearanceUiAction.PickTheme -> pick({ it.themes }, action.themeId) { AppearanceChange.Theme(it) }
             AppearanceUiAction.DismissPlanRequired -> _uiState.update { it.copy(planRequired = null) }
             AppearanceUiAction.SeePlans -> {
                 _uiState.update { it.copy(planRequired = null) }
@@ -118,13 +120,17 @@ internal class AppearanceViewModel @Inject constructor(
         if (current.effective.avatarPokemonId != pokemonId) save(AppearanceChange.Avatar(pokemonId))
     }
 
-    private fun pickFrame(frameId: String?) {
+    private fun pick(
+        rows: (AppearanceContent.Ready) -> List<AppearanceChoice>,
+        id: String?,
+        change: (String?) -> AppearanceChange,
+    ) {
         val ready = _uiState.value.content as? AppearanceContent.Ready ?: return
-        val choice = ready.frames.firstOrNull { it.id == frameId } ?: return
+        val choice = rows(ready).firstOrNull { it.id == id } ?: return
         when {
             choice.isCurrent -> Unit
             choice.isLocked -> openPlans()
-            else -> save(AppearanceChange.Frame(frameId))
+            else -> save(change(id))
         }
     }
 
@@ -157,29 +163,48 @@ internal class AppearanceViewModel @Inject constructor(
         val content = if (saved == null) {
             loadError?.let { AppearanceContent.Error(it) } ?: AppearanceContent.Loading
         } else {
-            val effective = saved.appearance.effective.frameId
-            val picked = saved.appearance.selected.frameId
-            val known = saved.frames.filter { it.id in DRAWN_FRAMES }
-            // An effective frame this version cannot draw looks like none, and is marked as none.
-            val current = effective?.takeIf { id -> known.any { it.id == id } }
-            val none = FrameChoice(null, null, isCurrent = current == null, isWaiting = false, isLocked = false)
+            val effective = saved.appearance.effective
+            val selected = saved.appearance.selected
             AppearanceContent.Ready(
                 avatarImageUrl = saved.appearance.avatarImageUrl,
-                frameId = effective,
-                frames = listOf(none) + known.map { frame ->
-                    val isCurrent = frame.id == current
-                    FrameChoice(
-                        id = frame.id,
-                        requiredPlan = frame.requiredPlan,
-                        isCurrent = isCurrent,
-                        isWaiting = !isCurrent && frame.id == picked,
-                        isLocked = !isCurrent && plan != null && frame.requiredPlan != null && plan < frame.requiredPlan,
-                    )
-                },
+                frameId = effective.frameId,
+                frames = choices(
+                    saved.frames.filter { it.id in DRAWN_FRAMES }.map { it.id to it.requiredPlan },
+                    effective.frameId,
+                    selected.frameId,
+                    plan,
+                ),
+                themes = choices(
+                    saved.themes.filter { PokeTypeTheme.of(it.id) != null }.map { it.id to it.requiredPlan },
+                    effective.themeId,
+                    selected.themeId,
+                    plan,
+                ),
                 canSubscribe = canSubscribe,
             )
         }
         _uiState.update { it.copy(content = content) }
+    }
+
+    /** "None" and the [known] options. An effective one this version cannot draw looks like none and is marked so. */
+    private fun choices(
+        known: List<Pair<String, PlanTier?>>,
+        effective: String?,
+        picked: String?,
+        plan: PlanTier?,
+    ): List<AppearanceChoice> {
+        val current = effective?.takeIf { id -> known.any { it.first == id } }
+        val none = AppearanceChoice(null, null, isCurrent = current == null, isWaiting = false, isLocked = false)
+        return listOf(none) + known.map { (id, requiredPlan) ->
+            val isCurrent = id == current
+            AppearanceChoice(
+                id = id,
+                requiredPlan = requiredPlan,
+                isCurrent = isCurrent,
+                isWaiting = !isCurrent && id == picked,
+                isLocked = !isCurrent && plan != null && requiredPlan != null && plan < requiredPlan,
+            )
+        }
     }
 
     private companion object {

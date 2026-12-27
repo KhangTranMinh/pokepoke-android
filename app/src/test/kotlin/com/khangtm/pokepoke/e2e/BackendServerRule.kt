@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.Dispatcher
@@ -89,6 +90,14 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var avatarPokemonId: Int? = null
 
+    /** The theme of the signed-in user, effective as it is: picked on another device. */
+    @Volatile
+    var themeId: String? = "fire"
+
+    /** `v1/me/appearance` is a server error while set. */
+    @Volatile
+    var appearanceDown: Boolean = false
+
     /** Every body of `PUT v1/me/appearance`, as sent. */
     val appearanceBodies = CopyOnWriteArrayList<String>()
 
@@ -136,6 +145,8 @@ class BackendServerRule : ExternalResource() {
         paymentBodies.clear()
         planStatus = null
         avatarPokemonId = null
+        themeId = "fire"
+        appearanceDown = false
         appearanceBodies.clear()
         paymentProductId = "credit_300"
         shopAnswer = null
@@ -330,18 +341,22 @@ class BackendServerRule : ExternalResource() {
     }
 
     private fun respondAppearance(request: RecordedRequest): MockResponse {
+        if (appearanceDown) return MockResponse.Builder().code(500).body("{}").build()
         if (request.method == "PUT") {
             val body = request.body!!.utf8()
             appearanceBodies += body
-            avatarPokemonId = Json.parseToJsonElement(body).jsonObject.getValue("avatarPokemonId").jsonPrimitive.intOrNull
+            val sent = Json.parseToJsonElement(body).jsonObject
+            avatarPokemonId = sent.getValue("avatarPokemonId").jsonPrimitive.intOrNull
+            themeId = sent.getValue("themeId").jsonPrimitive.contentOrNull
         }
         // The theme and the icon were picked elsewhere: the app must send them back.
-        val picked = """{"avatarPokemonId":$avatarPokemonId,"frameId":null,"themeId":"fire","iconId":"ball"}"""
+        val picked = """{"avatarPokemonId":$avatarPokemonId,"frameId":null,"themeId":${themeId?.let { "\"$it\"" }},"iconId":"ball"}"""
         val image = avatarPokemonId?.let { "\"https://img.example/$it.png\"" } ?: "null"
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
             .body(
                 """{"selected":$picked,"effective":$picked,"avatarImageUrl":$image,"options":{"frames":""" +
-                    """[{"id":"basic","requiredPlan":"monthly"},{"id":"gold","requiredPlan":"yearly"}]}}""",
+                    """[{"id":"basic","requiredPlan":"monthly"},{"id":"gold","requiredPlan":"yearly"}],""" +
+                    """"themes":[{"id":"fire","requiredPlan":"monthly"},{"id":"water","requiredPlan":"monthly"}]}}""",
             )
             .build()
     }

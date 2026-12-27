@@ -11,6 +11,7 @@ import com.khangtm.pokepoke.feature.appearance.impl.domain.model.AppearanceChang
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.AppearanceDetails
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.FrameOption
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.SaveOutcome
+import com.khangtm.pokepoke.feature.appearance.impl.domain.model.ThemeOption
 import com.khangtm.pokepoke.feature.appearance.impl.domain.usecase.ObserveAppearanceDetailsUseCase
 import com.khangtm.pokepoke.feature.appearance.impl.domain.usecase.SaveAppearanceUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
@@ -87,6 +88,11 @@ class AppearanceViewModelTest {
             FrameOption("basic", PlanTier.MONTHLY),
             FrameOption("gold", PlanTier.YEARLY),
             FrameOption("diamond", null),
+        ),
+        listOf(
+            ThemeOption("fire", PlanTier.MONTHLY),
+            ThemeOption("dragon", PlanTier.YEARLY),
+            ThemeOption("shadow", null),
         ),
     )
 
@@ -196,5 +202,20 @@ class AppearanceViewModelTest {
 
         assertTrue(vm.uiState.value.content is AppearanceContent.Ready)
         assertTrue(vm.uiState.value.message != null)
+    }
+
+    @Test
+    fun `themes are listed, locked by plan and saved like frames, unknown ones left out`() = test {
+        saved.value = details(selectedFrame = null, effectiveFrame = null)
+        planTier = AppResult.Success(PlanTier.MONTHLY)
+        val vm = shownViewModel()
+
+        assertEquals(listOf(null, "fire", "dragon"), vm.ready.themes.map { it.id })
+        assertEquals(listOf(false, false, true), vm.ready.themes.map { it.isLocked })
+
+        vm.act(this, AppearanceUiAction.PickTheme("dragon"))
+        assertEquals(listOf<NavRequest>(NavRequest.Push(SubscriptionNavKey)), navigator.requests)
+        vm.act(this, AppearanceUiAction.PickTheme("fire"))
+        assertEquals(listOf<AppearanceChange>(AppearanceChange.Theme("fire")), changes)
     }
 }

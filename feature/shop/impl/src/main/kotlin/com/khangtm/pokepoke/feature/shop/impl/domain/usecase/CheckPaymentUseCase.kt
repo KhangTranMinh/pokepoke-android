@@ -8,9 +8,10 @@ import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.currentUserId
-import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentStatus
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.shop.impl.domain.repository.ShopRepository
+import com.khangtm.pokepoke.feature.shop.impl.domain.repository.SubscriptionRepository
 import javax.inject.Inject
 
 /**
@@ -26,6 +27,7 @@ internal class CheckPaymentUseCaseImpl @Inject constructor(
     private val observeAuthState: ObserveAuthStateUseCase,
     private val refreshCredit: RefreshCreditUseCase,
     private val refreshSubscription: RefreshSubscriptionUseCase,
+    private val subscriptions: SubscriptionRepository,
 ) : CheckPaymentUseCase {
 
     override suspend fun invoke(): AppResult<Unit> {
@@ -44,7 +46,12 @@ internal class CheckPaymentUseCaseImpl @Inject constructor(
                 if (isNewSuccess) refreshCredit()
                 // Canceled and expired too: a plan payment is canceled when the server already has that plan.
                 val planEnded = answer.value.status.isFinal && PlanId.of(answer.value.productId) != null
-                if (planEnded && taken is DataResult.Success && taken.value) refreshSubscription()
+                if (planEnded && taken is DataResult.Success && taken.value) {
+                    val seen = subscriptions.planChangeCount
+                    refreshSubscription()
+                    // The plan was not read before, or could not be read now: others still have to ask again.
+                    subscriptions.countPlanChange(since = seen)
+                }
                 taken.toAppResult().map { }
             }
             is DataResult.Failure -> if (answer.error == DataError.NotFound) {

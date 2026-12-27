@@ -55,7 +55,7 @@ class AppearanceRepositoryImplTest {
             "options":{"frames":[{"id":"basic","requiredPlan":"monthly"},{"id":"gold","requiredPlan":"yearly"},
               {"id":"diamond","requiredPlan":"lifetime"}],"themes":[],"icons":[]}}"""
 
-    private suspend fun refresh(userId: String = "u1") = repository.refresh(userId) { signedIn }
+    private suspend fun refresh(userId: String = "u1") = repository.refresh(userId, afterChange = false) { signedIn }
 
     private suspend fun saved(userId: String = "u1"): AppearanceDetails? =
         (repository.observe(userId).first() as DataResult.Success).value
@@ -84,7 +84,7 @@ class AppearanceRepositoryImplTest {
 
         val reopened = newRepository()
 
-        assertEquals(DataResult.Failure(DataError.Network.NoConnection), reopened.refresh("u1") { signedIn })
+        assertEquals(DataResult.Failure(DataError.Network.NoConnection), reopened.refresh("u1", afterChange = false) { signedIn })
         val selected = (reopened.observe("u1").first() as DataResult.Success).value!!.appearance.selected
         assertEquals(AppearanceSelection(25, "gold", null, "ball"), selected)
         assertNull((reopened.observe("u2").first() as DataResult.Success).value)
@@ -136,5 +136,19 @@ class AppearanceRepositoryImplTest {
         refresh("u1")
 
         assertNull(saved("u1"))
+    }
+
+    @Test
+    fun `saving a theme keeps the avatar, the frame and the icon`() = runBlocking {
+        enqueue(answer())
+        enqueue(answer())
+
+        repository.save("u1", AppearanceChange.Theme("water")) { signedIn }
+
+        server.takeRequest()
+        assertEquals(
+            """{"avatarPokemonId":25,"frameId":"gold","themeId":"water","iconId":"ball"}""",
+            server.takeRequest().body?.utf8(),
+        )
     }
 }

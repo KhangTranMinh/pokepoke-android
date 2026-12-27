@@ -22,7 +22,8 @@ internal sealed interface AppearanceContent {
         val avatarImageUrl: String?,
         /** The effective frame, the one that is drawn. */
         val frameId: String?,
-        val frames: List<FrameChoice>,
+        val frames: List<AppearanceChoice>,
+        val themes: List<AppearanceChoice>,
         /** False while the `subscription` flag is off: a locked row leads nowhere. */
         val canSubscribe: Boolean,
     ) : AppearanceContent

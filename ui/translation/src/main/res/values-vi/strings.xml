@@ -340,7 +340,9 @@
     <string name="shop_transaction_failed_reason">Thất bại: %1$s</string>
 
     <!-- appearance_ -->
-    <string name="appearance_title">Avatar</string>
+    <string name="appearance_title">Avatar &amp; giao diện</string>
+    <string name="appearance_themes">Giao diện theo hệ</string>
+    <string name="appearance_theme_default">Mặc định</string>
     <string name="appearance_pick_avatar">Chọn avatar</string>
     <string name="appearance_no_avatar">Dùng chữ cái đầu</string>
     <string name="appearance_search_hint">Tìm theo tên hoặc số</string>

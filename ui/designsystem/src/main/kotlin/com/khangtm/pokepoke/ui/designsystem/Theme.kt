@@ -3,17 +3,28 @@ package com.khangtm.pokepoke.ui.designsystem
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 
-/** App theme: Material 3, fixed brand colors (no dynamic color), light / dark follows the system by default. */
+/** The `themeId` of the enclosing [PokeTheme], so a nested one keeps it. */
+val LocalPokeThemeId = staticCompositionLocalOf<String?> { null }
+
+/**
+ * App theme: Material 3, fixed colors (no dynamic color), light / dark follows the system by default. [themeId] picks a
+ * theme by Pokémon type ([PokeTypeTheme]); null or unknown is the default. Nested themes inherit it.
+ */
 @Composable
 fun PokeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    themeId: String? = LocalPokeThemeId.current,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) PokeDarkColorScheme else PokeLightColorScheme,
-        typography = PokeTypography,
-        shapes = PokeShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalPokeThemeId provides themeId) {
+        MaterialTheme(
+            colorScheme = pokeColorScheme(themeId, darkTheme),
+            typography = PokeTypography,
+            shapes = PokeShapes,
+            content = content,
+        )
+    }
 }

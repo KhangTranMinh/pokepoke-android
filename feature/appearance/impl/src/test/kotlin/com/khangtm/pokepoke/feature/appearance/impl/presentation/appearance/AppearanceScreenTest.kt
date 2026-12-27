@@ -5,6 +5,8 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -30,7 +32,7 @@ class AppearanceScreenTest {
     fun `a locked frame says which plan and sends the tap`() = runComposeUiTest {
         show(lockedPreviewState)
 
-        onNodeWithText("Needs the monthly plan").assertIsDisplayed()
+        onAllNodesWithText("Needs the monthly plan").onFirst().assertIsDisplayed()
         onNodeWithText("Needs the yearly plan · Comes back with the plan").assertIsDisplayed()
         onNodeWithText("Basic frame").performClick()
 

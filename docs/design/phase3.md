@@ -116,8 +116,8 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 
 ## 10. Avatar, khung, giao diện (T52, T53)
 
-- `ObserveAppearanceUseCase` phát bản đã lưu (vẽ ngay khi mở app), làm mới sau đăng nhập và sau mua gói. Vẽ theo `effective`. T52: làm mới mỗi khi tab Me hoặc màn avatar ra trước (sau đăng nhập / mua gói đều đi qua đó); T53 (theme toàn app) cần thêm lần làm mới không phụ thuộc màn (contracts.md §12l, screens.md §7l).
-- `PokeTheme(themeId: String?)`: `null` hoặc id lạ → màu hiện tại. 6 bộ màu sáng + tối trong `:ui:designsystem`; test kiểm tương phản chữ / nền ≥ 4,5:1 cho mọi cặp `on*`.
+- `ObserveAppearanceUseCase` phát bản đã lưu (vẽ ngay khi mở app), làm mới sau đăng nhập và sau mua gói. Vẽ theo `effective`. T52: làm mới mỗi khi tab Me hoặc màn avatar ra trước (sau đăng nhập / mua gói đều đi qua đó); T53 thêm lần làm mới không phụ thuộc màn: khi app ra trước, sau đăng nhập, khi gói đổi (contracts.md §12l, screens.md §7l).
+- `PokeTheme(themeId: String?)`: `null` hoặc id lạ → màu hiện tại. 6 bộ màu sáng + tối trong `:ui:designsystem`; test kiểm tương phản chữ / nền ≥ 4,5:1 cho mọi cặp `on*` và `primary` dùng làm chữ (designsystem.md §1.1a).
 - Khung avatar vẽ bằng Compose, không ảnh. Chọn avatar: dùng lại lưới + tìm kiếm của Home.
 - Mục cần gói cao hơn: hiện khóa, bấm mở màn Gói. Đổi icon app: không có trên Android.
 

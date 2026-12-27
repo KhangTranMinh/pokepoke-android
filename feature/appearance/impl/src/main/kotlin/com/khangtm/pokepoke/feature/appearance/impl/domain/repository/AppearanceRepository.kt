@@ -11,7 +11,15 @@ internal interface AppearanceRepository {
     fun observe(userId: String): Flow<DataResult<AppearanceDetails?>>
 
     /** [currentUserId] is asked again before saving: an answer for somebody else is dropped. */
-    suspend fun refresh(userId: String, currentUserId: suspend () -> String?): DataResult<Unit>
+    /**
+     * Callers that overlap share one request. [afterChange]: something just changed on the server, so a request asked
+     * before this call is not an answer.
+     */
+    suspend fun refresh(
+        userId: String,
+        afterChange: Boolean = false,
+        currentUserId: suspend () -> String?,
+    ): DataResult<Unit>
 
     suspend fun save(
         userId: String,

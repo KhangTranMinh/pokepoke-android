@@ -140,4 +140,28 @@ class SubscriptionRepositoryImplTest {
         assertTrue(result is DataResult.Failure)
         assertNull(current())
     }
+
+    @Test
+    fun `a change of the plan is counted, reading the same plan again is not`() = runTest {
+        repository.refresh("u1") { "u1" }
+        repository.refresh("u1") { "u1" }
+        assertEquals(0, repository.planChangeCount)
+
+        api.current = plan("active")
+        repository.refresh("u1") { "u1" }
+        repository.refresh("u1") { "u1" }
+        assertEquals(1, repository.planChangeCount)
+
+        api.current = plan("expired")
+        repository.refresh("u1") { "u1" }
+        assertEquals(2, repository.planChangeCount)
+    }
+
+    @Test
+    fun `a payment that ended is counted once, also when the plan was never read`() = runTest {
+        repository.countPlanChange(since = 0)
+        repository.countPlanChange(since = 0)
+
+        assertEquals(1, repository.planChangeCount)
+    }
 }

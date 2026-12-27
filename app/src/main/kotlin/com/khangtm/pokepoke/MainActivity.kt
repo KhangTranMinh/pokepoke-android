@@ -4,8 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.khangtm.pokepoke.core.common.CrashReporter
 import com.khangtm.pokepoke.core.deeplink.DeepLinkDispatcher
@@ -24,6 +27,8 @@ import com.khangtm.pokepoke.feature.main.api.ShellOverlay
 import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
 import com.khangtm.pokepoke.feature.push.api.PushConfig
 import com.khangtm.pokepoke.network.currentAppLanguage
+import com.khangtm.pokepoke.theme.AppThemeViewModel
+import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -42,10 +47,13 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var trackEvent: TrackEventUseCase
     @Inject lateinit var pushConfig: PushConfig
 
+    private val themeViewModel: AppThemeViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState) // Hilt injects here
-        splash.setKeepOnScreenCondition { navigator.backStack.isEmpty() }
+        // Until the saved theme is read too, so the first frame has its colours; nothing blocks the main thread.
+        splash.setKeepOnScreenCondition { navigator.backStack.isEmpty() || themeViewModel.theme.value == null }
         enableEdgeToEdge()
 
         // A language change recreates the activity, so the key is refreshed here; breadcrumb = top NavKey name.
@@ -68,11 +76,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContent {
-            // Outside the app: when an update is required nothing of the app is composed.
-            AppUpdateRoute {
-                PokePokeApp(
-                    navigator, destinations, shellEffects, installers, onFinish = ::finish, shellOverlays = shellOverlays,
-                )
+            val theme by themeViewModel.theme.collectAsStateWithLifecycle()
+            // Around everything, the update screen included; the themes inside inherit the themeId.
+            PokeTheme(themeId = theme?.themeId) {
+                // Outside the app: when an update is required nothing of the app is composed.
+                AppUpdateRoute {
+                    PokePokeApp(
+                        navigator, destinations, shellEffects, installers, onFinish = ::finish, shellOverlays = shellOverlays,
+                    )
+                }
             }
         }
     }

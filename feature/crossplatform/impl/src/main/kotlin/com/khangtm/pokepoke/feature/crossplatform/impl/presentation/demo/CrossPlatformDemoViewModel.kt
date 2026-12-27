@@ -7,13 +7,14 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
+import com.khangtm.pokepoke.feature.appearance.api.ObserveThemeIdUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
-import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.PageHostApi
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
+import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.PageHostApi
 import com.khangtm.pokepoke.rewards.HostApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -30,6 +32,7 @@ internal class CrossPlatformDemoViewModel @Inject constructor(
     observeAuthState: ObserveAuthStateUseCase,
     private val updateCreditBalance: UpdateCreditBalanceUseCase,
     private val trackEvent: TrackEventUseCase,
+    observeThemeId: ObserveThemeIdUseCase,
     private val navigator: Navigator,
 ) : ViewModel() {
 
@@ -43,6 +46,11 @@ internal class CrossPlatformDemoViewModel @Inject constructor(
     private var viewedScreen: String? = null
 
     init {
+        viewModelScope.launch {
+            observeThemeId().collect { result ->
+                _uiState.update { it.copy(themeId = (result as? AppResult.Success)?.value) }
+            }
+        }
         // Signed out (the backend ended the session) or another user: the page belongs to nobody any more.
         viewModelScope.launch {
             var openedBy: String? = null
