@@ -11,7 +11,6 @@ internal val QuizExploreCard = ExploreCard(
     order = 100,
     title = TranslationR.string.quiz_card_title,
     description = TranslationR.string.quiz_card_description,
-    actionLabel = TranslationR.string.quiz_card_action,
     illustration = R.drawable.quiz_illustration,
     target = QuizNavKey,
 )

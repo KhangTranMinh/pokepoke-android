@@ -201,7 +201,6 @@
     <!-- quiz_ (backend api.md §16) -->
     <string name="quiz_card_title">Who\'s that Pokémon?</string>
     <string name="quiz_card_description">Look at the silhouette, guess the name and earn credits.</string>
-    <string name="quiz_card_action">Play quiz</string>
     <string name="quiz_title">Quiz</string>
     <string name="quiz_question">Who\'s that Pokémon?</string>
     <string name="quiz_silhouette">Silhouette of a Pokémon</string>
@@ -246,13 +245,11 @@
     <!-- Rewards (:feature:crossplatform:impl) -->
     <string name="rewards_card_title">Rewards</string>
     <string name="rewards_card_description">Trade your credits for collectible cards.</string>
-    <string name="rewards_card_action">Open rewards</string>
     <string name="rewards_topup_unavailable">Topping up credit isn\'t available yet.</string>
 
     <!-- Collection (:feature:crossplatform:impl) -->
     <string name="collection_card_title">My collection</string>
     <string name="collection_card_description">See the cards you redeemed.</string>
-    <string name="collection_card_action">Open collection</string>
 
     <!-- Payment (:feature:payment:impl; the title is also the row of the Me tab) -->
     <string name="payment_simulated_subtitle">Simulated · don\'t enter a real card</string>

@@ -18,7 +18,6 @@ data class ExploreCard(
     val order: Int,
     @param:StringRes val title: Int,
     @param:StringRes val description: Int,
-    @param:StringRes val actionLabel: Int,
     /** A one-color drawable (vector); the tab tints it with the theme. */
     @param:DrawableRes val illustration: Int,
     val target: NavKey,

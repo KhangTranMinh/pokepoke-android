@@ -28,7 +28,6 @@ internal fun fakeCard(id: String, order: Int, target: NavKey) = ExploreCard(
     order = order,
     title = R.string.home_tab,
     description = R.string.favourite_tab,
-    actionLabel = R.string.profile_tab,
     illustration = com.khangtm.pokepoke.ui.designsystem.R.drawable.ic_catching_pokemon,
     target = target,
 )

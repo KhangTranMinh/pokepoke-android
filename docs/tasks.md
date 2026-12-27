@@ -489,3 +489,5 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Test: màn lịch sử (phân trang, làm mới, lỗi), tên màn `credit` / `credit_history`, từng tab tải riêng.
 
 - [x] **T69 — Màn gói hai cột.** Gói hiện tại gọn; bảng Tháng | Năm với quyền lợi và nút dưới mỗi cột, xếp chồng khi hẹp / chữ lớn; bỏ phần quyền lợi riêng và hàng lịch sử thanh toán. Sửa theo T68: credit cộng màu xanh, trừ màu trung tính; thẻ số dư icon ở đầu, canh trái.
+
+- [x] **T70 — Thẻ Explore lớn, nút con bọ.** Cả thẻ là nút, có mũi tên, lớn hơn; bỏ chữ nút riêng. Nhấn giữ nút con bọ ẩn đến lần mở app sau (trước đó không chạy), màn chính debug tool nói cách ẩn. Sửa theo T69: "Gói thành viên", `PlanButton.kt`.

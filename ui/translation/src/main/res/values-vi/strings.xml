@@ -201,7 +201,6 @@
     <!-- quiz_ (backend api.md §16) -->
     <string name="quiz_card_title">Đố bạn Pokémon nào?</string>
     <string name="quiz_card_description">Nhìn bóng đen, đoán tên, nhận credit.</string>
-    <string name="quiz_card_action">Chơi quiz</string>
     <string name="quiz_title">Quiz</string>
     <string name="quiz_question">Pokémon nào đây?</string>
     <string name="quiz_silhouette">Bóng đen của một Pokémon</string>
@@ -246,13 +245,11 @@
     <!-- Rewards (:feature:crossplatform:impl) -->
     <string name="rewards_card_title">Kho quà</string>
     <string name="rewards_card_description">Dùng credit đổi thẻ bài sưu tầm.</string>
-    <string name="rewards_card_action">Mở kho quà</string>
     <string name="rewards_topup_unavailable">Chưa nạp được credit.</string>
 
     <!-- Collection (:feature:crossplatform:impl) -->
     <string name="collection_card_title">Bộ sưu tập</string>
     <string name="collection_card_description">Xem thẻ bạn đã đổi.</string>
-    <string name="collection_card_action">Mở bộ sưu tập</string>
 
     <!-- Payment (:feature:payment:impl; the title is also the row of the Me tab) -->
     <string name="payment_simulated_subtitle">Mô phỏng · đừng nhập thẻ thật</string>
@@ -278,7 +275,7 @@
     <string name="payment_failure_card_expired">Thẻ đã hết hạn.</string>
     <string name="payment_failure_otp_failed">Sai mã OTP.</string>
     <string name="payment_failure_other">Thanh toán không thành công.</string>
-    <string name="payment_subscription_title">Gói subscription</string>
+    <string name="payment_subscription_title">Gói thành viên</string>
     <string name="payment_subscription_load_failed">Không tải được gói</string>
     <string name="payment_no_plan">Chưa có gói</string>
     <string name="payment_plan_monthly">Gói tháng</string>
@@ -357,7 +354,7 @@
     <string name="appearance_locked">Đang khóa</string>
     <string name="appearance_requires_monthly">Cần gói tháng</string>
     <string name="appearance_requires_yearly">Cần gói năm</string>
-    <string name="appearance_requires_plan">Cần gói subscription</string>
+    <string name="appearance_requires_plan">Cần gói thành viên</string>
     <string name="appearance_waiting">Dùng lại khi có gói</string>
     <string name="appearance_plan_required_message">Gói hiện tại không có mục này. Chưa có gì thay đổi.</string>
     <string name="appearance_see_plans">Xem gói</string>

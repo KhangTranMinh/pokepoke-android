@@ -11,7 +11,6 @@ internal val RewardsExploreCard = ExploreCard(
     order = 200,
     title = TranslationR.string.rewards_card_title,
     description = TranslationR.string.rewards_card_description,
-    actionLabel = TranslationR.string.rewards_card_action,
     illustration = R.drawable.rewards_illustration,
     target = RewardsNavKey(),
 )

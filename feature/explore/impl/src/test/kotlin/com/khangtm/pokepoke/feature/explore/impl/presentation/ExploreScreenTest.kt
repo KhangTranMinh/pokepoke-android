@@ -43,7 +43,7 @@ class ExploreScreenTest {
     fun `each card is one button with its texts and the sign in line`() = runComposeUiTest {
         show(ExploreSamples.cards)
 
-        onNodeWithText("Play quiz")
+        onNodeWithText("Who's that Pokémon?")
             .assertIsDisplayed()
             .assertHasClickAction()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
@@ -52,11 +52,10 @@ class ExploreScreenTest {
                 texts == listOf(
                     "Who's that Pokémon?",
                     "Look at the silhouette, guess the name and earn credits.",
-                    "Play quiz",
                     string(R.string.explore_login_required),
                 )
             })
-        onNodeWithText("Play quiz").performClick()
+        onNodeWithText("Who's that Pokémon?").performClick()
 
         assertEquals(listOf<ExploreUiAction>(ExploreUiAction.CardClicked("quiz")), actions)
     }

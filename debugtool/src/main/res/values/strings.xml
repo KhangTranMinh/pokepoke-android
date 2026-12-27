@@ -61,4 +61,6 @@
     <string name="debugtool_flags_use_server">Server</string>
     <string name="debugtool_flags_force_on">On</string>
     <string name="debugtool_flags_force_off">Off</string>
+    <string name="debugtool_fab_hide">Hide until the next launch</string>
+    <string name="debugtool_home_hide_hint">Long press the bug button to hide it until the next launch.</string>
 </resources>

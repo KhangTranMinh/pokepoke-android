@@ -59,7 +59,6 @@ class ExploreE2eTest : E2eTest() {
             order = 1,
             title = R.string.credit_title,
             description = R.string.credit_your_balance,
-            actionLabel = R.string.ui_retry,
             illustration = com.khangtm.pokepoke.ui.designsystem.R.drawable.ic_catching_pokemon,
             target = FakeQuizKey,
         )
@@ -80,12 +79,12 @@ class ExploreE2eTest : E2eTest() {
         saveQuizFlag(true)
         backend.features = mapOf("quiz" to true)
         launch(deepLink("explore"))
-        waitForText(string(R.string.ui_retry))
+        waitForText(string(R.string.credit_title))
     }
 
     /** The "click" of the card, to be run on the main thread. */
     private fun cardClick(): () -> Boolean = checkNotNull(
-        text(string(R.string.ui_retry)).fetchSemanticsNode().config[SemanticsActions.OnClick].action,
+        text(string(R.string.credit_title)).fetchSemanticsNode().config[SemanticsActions.OnClick].action,
     )
 
     private fun tapCard() {
@@ -108,7 +107,7 @@ class ExploreE2eTest : E2eTest() {
 
         tabNode(R.string.explore_tab).assertExists()
         // Part of the card, which is one node.
-        compose.onNode(hasText(string(R.string.ui_retry)) and hasText(string(R.string.explore_login_required))).assertExists()
+        compose.onNode(hasText(string(R.string.credit_title)) and hasText(string(R.string.explore_login_required))).assertExists()
         assertEquals(listOf<NavKey>(ExploreNavKey), backStack())
         val others = requests.filterNot { it.startsWith("/v1/app-config") || it.startsWith("/v1/features") }
         assertEquals(emptyList<String>(), others)
@@ -135,7 +134,7 @@ class ExploreE2eTest : E2eTest() {
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
         waitForStack(ExploreNavKey)
-        waitForText(string(R.string.ui_retry))
+        waitForText(string(R.string.credit_title))
     }
 
     @Test

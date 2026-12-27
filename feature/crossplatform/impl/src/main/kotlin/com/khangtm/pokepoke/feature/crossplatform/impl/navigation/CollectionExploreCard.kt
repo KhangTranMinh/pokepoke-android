@@ -11,7 +11,6 @@ internal val CollectionExploreCard = ExploreCard(
     order = 300,
     title = TranslationR.string.collection_card_title,
     description = TranslationR.string.collection_card_description,
-    actionLabel = TranslationR.string.collection_card_action,
     illustration = R.drawable.collection_illustration,
     target = CollectionNavKey,
 )

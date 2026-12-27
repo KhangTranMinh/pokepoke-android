@@ -490,3 +490,5 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-28 | T69 | Bảng gói dựng khi bề rộng ≥ 300 dp × cỡ chữ, nếu không thì xếp chồng; dòng "không hoàn tiền" nằm dưới bảng; gói đang chờ đổi tới ghi "Từ kỳ sau" | Không cắt chữ; theo bố cục iOS I45 |
 | 2026-12-28 | T69 | Ngày của gói chỉ ghi ngày, trừ chế độ test | Kỳ tính bằng tháng / năm |
 | 2026-12-28 | T69 | Thêm `creditGain` (xanh lá) vào design system; credit trừ màu trung tính, đỏ chỉ cho thất bại | Cộng và trừ trước đó gần như cùng màu |
+| 2026-12-28 | T70 | Bỏ `ExploreCard.actionLabel` và các chuỗi `*_card_action` (thay dòng T40a) | Cả thẻ là nút, không còn chữ nút |
+| 2026-12-28 | T70 | "Ẩn đến lần mở app sau" = cờ trong `DebugOverlayInstaller` (sống theo process), không lưu | Giống nghĩa "lần mở sau" |
