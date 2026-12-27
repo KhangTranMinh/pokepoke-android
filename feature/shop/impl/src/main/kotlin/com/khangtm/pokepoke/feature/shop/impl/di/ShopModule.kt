@@ -7,6 +7,8 @@ import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import com.khangtm.pokepoke.feature.shop.api.GetPlanTierUseCase
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetPlanTierUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.ShopApi
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.SubscriptionApi
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.TransactionApi
@@ -72,6 +74,9 @@ internal abstract class ShopBindingsModule {
 
     @Binds
     abstract fun bindGetTransactions(impl: GetTransactionsUseCaseImpl): GetTransactionsUseCase
+
+    @Binds
+    abstract fun bindGetPlanTier(impl: GetPlanTierUseCaseImpl): GetPlanTierUseCase
 
     @Binds
     abstract fun bindGetPlans(impl: GetPlansUseCaseImpl): GetPlansUseCase

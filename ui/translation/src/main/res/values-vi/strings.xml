@@ -338,4 +338,24 @@
     <string name="shop_transaction_pack">Gói %1$s credit</string>
     <string name="shop_transaction_failed">Thất bại</string>
     <string name="shop_transaction_failed_reason">Thất bại: %1$s</string>
+
+    <!-- appearance_ -->
+    <string name="appearance_title">Avatar</string>
+    <string name="appearance_pick_avatar">Chọn avatar</string>
+    <string name="appearance_no_avatar">Dùng chữ cái đầu</string>
+    <string name="appearance_search_hint">Tìm theo tên hoặc số</string>
+    <string name="appearance_no_results">Không tìm thấy Pokémon</string>
+    <string name="appearance_close">Đóng</string>
+    <string name="appearance_frames">Khung</string>
+    <string name="appearance_frame_none">Không khung</string>
+    <string name="appearance_frame_basic">Khung cơ bản</string>
+    <string name="appearance_frame_gold">Khung vàng</string>
+    <string name="appearance_in_use">Đang dùng</string>
+    <string name="appearance_locked">Đang khóa</string>
+    <string name="appearance_requires_monthly">Cần gói tháng</string>
+    <string name="appearance_requires_yearly">Cần gói năm</string>
+    <string name="appearance_requires_plan">Cần gói subscription</string>
+    <string name="appearance_waiting">Dùng lại khi có gói</string>
+    <string name="appearance_plan_required_message">Gói hiện tại không có mục này. Chưa có gì thay đổi.</string>
+    <string name="appearance_see_plans">Xem gói</string>
 </resources>

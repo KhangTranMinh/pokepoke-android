@@ -62,7 +62,7 @@ Icon launcher / splash (T32, resource của `:app`, build.md §4a): Pokéball n�
 
 ### 1.5. Icon (`PokeIcons.kt`)
 
-Dùng `material-icons-core` (`Icons.Filled` / `Icons.Outlined` / `Icons.AutoMirrored.Filled`): Home, Favorite, FavoriteBorder, Person, Search, Clear, Close, ArrowBack, ArrowForward, Delete, Lock, Info. Chỉ khai báo icon đang dùng; cần icon mới thì thêm vào `PokeIcons` (không dùng `Icons.*` trực tiếp ở feature).
+Dùng `material-icons-core` (`Icons.Filled` / `Icons.Outlined` / `Icons.AutoMirrored.Filled`): Home, Favorite, FavoriteBorder, Person, Search, Clear, Close, ArrowBack, ArrowForward, Delete, Lock, Info, Star. Chỉ khai báo icon đang dùng; cần icon mới thì thêm vào `PokeIcons` (không dùng `Icons.*` trực tiếp ở feature).
 Icon không có trong core → **vector drawable** copy từ Material Symbols (Apache 2.0) trong `res/drawable` của designsystem: `ic_language`, `ic_cloud_off`, `ic_toll` (`PokeIcons.Credit`, T37), `ic_visibility`, `ic_visibility_off`, `ic_catching_pokemon` (icon minh họa onboarding / placeholder). `ic_bug_report` đặt trong `:debugtool`.
 
 ```kotlin
@@ -106,6 +106,7 @@ Package `com.khangtm.pokepoke.ui.common` (trước T15d: `:core:ui` / `core.ui`)
 
 | Composable / type | Chữ ký | Hành vi |
 |---|---|---|
+| `Avatar` (`:ui:common`, T52) | `(imageUrl: String?, initial: String, frameId: String?, size: Dp, modifier)` | Hình tròn: ảnh Pokémon hoặc chữ cái; khung `basic` (vành xanh), `gold` (vành vàng + ngôi sao) vẽ bằng Compose; id lạ không khung |
 | `RemoteImage` | `(url: String?, contentDescription: String?, modifier, contentScale = ContentScale.Fit)` | Coil `AsyncImage`; nền `surfaceContainerHigh` chỉ khi đang tải / lỗi / url null hoặc rỗng (url rỗng không tạo request; T30f), **ảnh tải xong thì không có nền** (ảnh backend là PNG trong suốt; T25f); lỗi / url null hoặc rỗng: icon `PokeIcons.Pokeball` màu `outline` ở giữa |
 | `LoadingState` | `(modifier)` | `CircularProgressIndicator` ở giữa, chiếm hết vùng |
 | `ErrorState` | `(error: AppError, onRetry: () -> Unit, modifier)` | icon (`CloudOff` cho `NoConnection`, `Pokeball` cho lỗi khác) + tiêu đề + mô tả theo `error` (`titleText()` / `messageText()`, bảng dưới) + `PokeSecondaryButton(R.string.ui_retry)` |

@@ -1089,19 +1089,37 @@ Hỏi kết quả: chỉ `succeeded` / `canceled` / `expired` là xong (`status`
 
 Lối vào: hàng trong tab Me (đăng nhập; cờ `topup` / `subscription` quyết định chữ và đích: chỉ gói thì vào thẳng `SubscriptionNavKey`), `ChatAction.OPEN_TOPUP`, nút nạp của trang kho quà (`RewardsViewModel.topupTarget()`). `:feature:profile|chat|crossplatform:impl` chỉ phụ thuộc `:feature:shop:api`.
 
+## 12l. `:feature:appearance` — avatar và khung (T52)
+
+`:api` (phụ thuộc `:feature:featureflag:api`):
+
+```kotlin
+data object AppearanceNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen // cờ appearance; tên màn "appearance", không deeplink
+data class AppearanceSelection(val avatarPokemonId: Int?, val frameId: String?, val themeId: String?, val iconId: String?)
+data class Appearance(val selected: AppearanceSelection, val effective: AppearanceSelection, val avatarImageUrl: String?)
+fun interface ObserveAppearanceUseCase { operator fun invoke(): Flow<AppResult<Appearance?>> } // bản lưu của user đang đăng nhập
+fun interface RefreshAppearanceUseCase { suspend operator fun invoke(): AppResult<Unit> }
+```
+
+- Chỉ vẽ `effective`. T53 đọc `effective.themeId` từ cùng model.
+- `:ui:common`: `Avatar(imageUrl, initial, frameId, size)` — tab Me và màn avatar dùng chung; id khung lạ → không vẽ khung.
+- `:feature:shop:api` thêm `PlanTier { NONE, MONTHLY, YEARLY }` và `GetPlanTierUseCase: suspend () -> AppResult<PlanTier?>` (hỏi `GET v1/me/subscription`; `null` = gói / trạng thái lạ). `canceled`, `past_due` vẫn tính là có gói.
+- `:impl`: `AppearanceRepository` (singleton) giữ bản trả lời cuối kèm `userId` trong KeyValueStore `appearance`; câu trả lời của user trước hoặc cũ hơn bản đã lưu bị bỏ; `SessionCleaner` xóa.
+- Lưu = `GET` rồi `PUT` **đủ bốn field** (`null` ghi rõ), chỉ đổi một field; `themeId`, `iconId`, id lạ gửi lại nguyên. `403 plan_required` → đọc `error.requiredPlan`, trả `SaveOutcome.PlanRequired`.
+
 ## 13. Hilt multibinding tổng hợp
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz, chat, shop (T49) (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43), shop (T49) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz, chat, shop (T49), appearance (T52) (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43), shop (T49), appearance (T52) |
 | `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), profile (3) |
 | `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
 | `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), shop (T49) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), shop (hỏi thanh toán đang chờ, T49) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
-| `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), shop (T49) |
+| `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), shop (T49), appearance (T52) |
 | `Set<SessionInitializer>` | favourite (T25d) |
 | `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35), featureflag (`403 feature_disabled`, T36) |
 | `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |

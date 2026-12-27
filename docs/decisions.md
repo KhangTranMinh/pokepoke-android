@@ -436,3 +436,11 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T51 | Dòng xếp dọc (không để số tiền ở cột bên phải); `status` lạ không có nhãn riêng, chỉ không hiện credit | Chữ to không bóp số tiền; nhãn như iOS |
 | 2026-12-27 | T51 | Lịch sử không có cache và không lưu gì; kéo để làm mới, không tự tải lại khi quay lại màn | Server là nguồn đúng duy nhất (`no-store`) |
 | 2026-12-27 | T51 | `planName`, `failureText` chuyển lên `presentation/components` | Ba màn cùng dùng |
+| 2026-12-27 | T52 | `Avatar` nằm ở `:ui:common`, model và use case ở `:feature:appearance:api`; chọn avatar là lớp phủ trong màn, không có `NavKey` | Tab Me (feature khác) phải vẽ được; tài liệu chỉ có tên màn `appearance` |
+| 2026-12-27 | T52 | Tiêu đề và hàng ở tab Me là "Avatar" | Chưa có phần giao diện; T53 đổi thành "Avatar & giao diện" |
+| 2026-12-27 | T52 | Không deeplink cho màn avatar | deeplinks.md và api.md không có |
+| 2026-12-27 | T52 | Lưu: `GET` rồi mới `PUT`, không dựng body từ bản lưu | Bản lưu có thể cũ: theme / icon đổi ở máy khác không bị ghi đè |
+| 2026-12-27 | T52 | Làm mới khi tab Me / màn avatar ra trước, không có `ShellEffect` | Hiện chỉ hai chỗ đó vẽ avatar; T53 thêm khi theme áp toàn app |
+| 2026-12-27 | T52 | Khóa khung theo `GetPlanTierUseCase` mới ở `:feature:shop:api`; không đọc được thì không khóa | `GET` appearance không cho biết gói; server vẫn từ chối được |
+| 2026-12-27 | T52 | `requiredPlan` đọc từ error body trong repository của feature | `HttpErrorCodeParser` chỉ trả mã lỗi; sửa `:core:network` cho một field của một API là thừa |
+| 2026-12-27 | T52 | Khung hiệu lực mà bản app không vẽ được thì đánh dấu "Không khung"; bấm không làm gì (như iOS) | Đúng với thứ đang vẽ |

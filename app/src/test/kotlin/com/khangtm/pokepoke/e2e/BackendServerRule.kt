@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -84,6 +85,13 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     private var paymentProductId: String = "credit_300"
 
+    /** The avatar and frame of the signed-in user (api.md §20); the server has no plan, so no frame is effective. */
+    @Volatile
+    var avatarPokemonId: Int? = null
+
+    /** Every body of `PUT v1/me/appearance`, as sent. */
+    val appearanceBodies = CopyOnWriteArrayList<String>()
+
     /** Every body of `POST v1/payments`, as sent. */
     val paymentBodies = CopyOnWriteArrayList<String>()
 
@@ -127,6 +135,8 @@ class BackendServerRule : ExternalResource() {
         paymentStatus = "pending"
         paymentBodies.clear()
         planStatus = null
+        avatarPokemonId = null
+        appearanceBodies.clear()
         paymentProductId = "credit_300"
         shopAnswer = null
         cartAnswer = null
@@ -319,6 +329,23 @@ class BackendServerRule : ExternalResource() {
         }
     }
 
+    private fun respondAppearance(request: RecordedRequest): MockResponse {
+        if (request.method == "PUT") {
+            val body = request.body!!.utf8()
+            appearanceBodies += body
+            avatarPokemonId = Json.parseToJsonElement(body).jsonObject.getValue("avatarPokemonId").jsonPrimitive.intOrNull
+        }
+        // The theme and the icon were picked elsewhere: the app must send them back.
+        val picked = """{"avatarPokemonId":$avatarPokemonId,"frameId":null,"themeId":"fire","iconId":"ball"}"""
+        val image = avatarPokemonId?.let { "\"https://img.example/$it.png\"" } ?: "null"
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+            .body(
+                """{"selected":$picked,"effective":$picked,"avatarImageUrl":$image,"options":{"frames":""" +
+                    """[{"id":"basic","requiredPlan":"monthly"},{"id":"gold","requiredPlan":"yearly"}]}}""",
+            )
+            .build()
+    }
+
     private fun respondSubscription(request: RecordedRequest): MockResponse {
         if (request.url.encodedPath.endsWith("/cancel")) planStatus = "canceled"
         val plan = planStatus?.let {
@@ -342,6 +369,7 @@ class BackendServerRule : ExternalResource() {
         if (path.startsWith("/v1/me/cart") || path == "/v1/me/checkout") return respondRewards(request)
         if (path == "/v1/me/rewards") return respondCollection()
         if (path.startsWith("/v1/me/subscription")) return respondSubscription(request)
+        if (path == "/v1/me/appearance") return respondAppearance(request)
         if (path == "/v1/me/transactions") {
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body(TRANSACTIONS).build()

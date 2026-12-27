@@ -1,5 +1,10 @@
 package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 
+import com.khangtm.pokepoke.feature.appearance.api.RefreshAppearanceUseCase
+import com.khangtm.pokepoke.feature.appearance.api.ObserveAppearanceUseCase
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceSelection
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
+import com.khangtm.pokepoke.feature.appearance.api.Appearance
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.AppVersion
@@ -29,6 +34,7 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUse
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.SetAppLanguageUseCase
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -62,6 +68,10 @@ class ProfileViewModelTest {
     private val setTrackingCalls = mutableListOf<Boolean>()
     private val user = Session("u1", "ash@example.com", "Ash Ketchum", 1_000L)
 
+    private val appearance = MutableStateFlow<Appearance?>(null)
+    private val appearanceEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
+    private var appearanceRefreshes = 0
+
     private fun viewModel() = ProfileViewModel(
         observeAuthState = session.observeAuthState,
         logout = session.logout,
@@ -75,11 +85,17 @@ class ProfileViewModelTest {
             setResult
         },
         getAppVersion = GetAppVersionUseCase { version },
+        observeAppearance = ObserveAppearanceUseCase { appearance.map { AppResult.Success(it) } },
+        refreshAppearance = RefreshAppearanceUseCase {
+            appearanceRefreshes++
+            AppResult.Success(Unit)
+        },
         observeFeatureEnabled = ObserveFeatureEnabledUseCase { feature ->
             when (feature) {
                 AppFeature.CREDIT_BALANCE -> creditEnabled
                 AppFeature.TOPUP -> topupEnabled
                 AppFeature.SUBSCRIPTION -> subscriptionEnabled
+                AppFeature.APPEARANCE -> appearanceEnabled
                 else -> error("$feature is not asked for")
             }
         },
@@ -445,4 +461,38 @@ class ProfileViewModelTest {
 
         assertEquals(NavRequest.Push(CreditHistoryNavKey), navigator.requests.last())
     }
+
+    @Test
+    fun `with the flag off the saved copy is neither drawn nor refreshed`() = runTest {
+        signedIn()
+        appearance.value = savedAppearance(effectiveFrame = "basic")
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+
+        assertNull(vm.uiState.value.appearance)
+        assertEquals(0, appearanceRefreshes)
+    }
+
+    @Test
+    fun `the header draws what is effective, not what was picked, and refreshes when shown`() = runTest {
+        signedIn()
+        appearanceEnabled.value = AppResult.Success(true)
+        appearance.value = savedAppearance(effectiveFrame = null)
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+
+        assertEquals(AppearanceRow("https://img/25.png", frameId = null), vm.uiState.value.appearance)
+        assertEquals(1, appearanceRefreshes)
+
+        vm.onAction(ProfileUiAction.OpenAppearance)
+        assertEquals(NavRequest.Push(AppearanceNavKey), navigator.requests.last())
+    }
+
+    private fun savedAppearance(effectiveFrame: String?) = Appearance(
+        selected = AppearanceSelection(25, "gold", null, null),
+        effective = AppearanceSelection(25, effectiveFrame, null, null),
+        avatarImageUrl = "https://img/25.png",
+    )
 }

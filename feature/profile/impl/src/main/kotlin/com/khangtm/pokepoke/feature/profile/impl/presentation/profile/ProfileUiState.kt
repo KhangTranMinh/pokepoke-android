@@ -11,6 +11,9 @@ internal data class CreditRow(val balance: CreditBalance?)
 /** What the Shop row leads to, by the `topup` and `subscription` flags. */
 internal enum class ShopEntry { CREDITS, SUBSCRIPTION, ALL }
 
+/** The row "Avatar", and what the header draws; both values null until a copy is saved. */
+internal data class AppearanceRow(val avatarImageUrl: String? = null, val frameId: String? = null)
+
 internal data class ProfileUiState(
     /** `null` while the sign-in state is loading. */
     val auth: AuthState? = null,
@@ -18,6 +21,8 @@ internal data class ProfileUiState(
     val credit: CreditRow? = null,
     /** `null` = no row: signed out, or both flags of the Shop off. */
     val shop: ShopEntry? = null,
+    /** `null` = no row and the initial only: signed out, or the `appearance` flag is off. */
+    val appearance: AppearanceRow? = null,
     /** The "share usage data" switch; shown signed in or not. */
     val shareUsage: Boolean = true,
     val language: AppLanguage = AppLanguage.SYSTEM,

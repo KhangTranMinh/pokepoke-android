@@ -2,6 +2,9 @@ package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
+import com.khangtm.pokepoke.feature.appearance.api.ObserveAppearanceUseCase
+import com.khangtm.pokepoke.feature.appearance.api.RefreshAppearanceUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
@@ -53,6 +56,8 @@ internal class ProfileViewModel @Inject constructor(
     observeFeatureEnabled: ObserveFeatureEnabledUseCase,
     observeCreditBalance: ObserveCreditBalanceUseCase,
     private val refreshCredit: RefreshCreditUseCase,
+    observeAppearance: ObserveAppearanceUseCase,
+    private val refreshAppearance: RefreshAppearanceUseCase,
     observeTrackingEnabled: ObserveTrackingEnabledUseCase,
     private val setTrackingEnabled: SetTrackingEnabledUseCase,
     private val navigator: Navigator,
@@ -132,6 +137,30 @@ internal class ProfileViewModel @Inject constructor(
                 }
             }.collect { entry -> _uiState.update { it.copy(shop = entry) } }
         }
+        // The user whose avatar is drawn: signed in and the flag on. Off: nothing is drawn or asked, the copy stays.
+        val appearanceUser = combine(
+            observeAuthState().map { ((it as? AppResult.Success)?.value as? AuthState.LoggedIn)?.session?.userId },
+            observeFeatureEnabled(AppFeature.APPEARANCE).map { (it as? AppResult.Success)?.value == true },
+        ) { userId, enabled -> userId.takeIf { enabled } }.distinctUntilChanged()
+        viewModelScope.launch {
+            appearanceUser
+                .flatMapLatest { userId ->
+                    if (userId == null) {
+                        flowOf(null)
+                    } else {
+                        observeAppearance().map { result ->
+                            val saved = (result as? AppResult.Success)?.value
+                            AppearanceRow(saved?.avatarImageUrl, saved?.effective?.frameId)
+                        }
+                    }
+                }
+                .collect { row -> _uiState.update { it.copy(appearance = row) } }
+        }
+        viewModelScope.launch {
+            combine(appearanceUser, shown) { userId, times -> userId to times }
+                // A failure keeps the saved copy.
+                .collect { (userId, times) -> if (userId != null && times > 0) refreshAppearance() }
+        }
         viewModelScope.launch {
             combine(creditUser, shown) { userId, times -> userId to times }
                 // A failure shows as the stale mark of the saved balance.
@@ -153,6 +182,7 @@ internal class ProfileViewModel @Inject constructor(
                     if (_uiState.value.shop == ShopEntry.SUBSCRIPTION) SubscriptionNavKey else ShopNavKey,
                 ),
             )
+            ProfileUiAction.OpenAppearance -> navigator.execute(NavRequest.Push(AppearanceNavKey))
             ProfileUiAction.Shown -> shown.update { it + 1 }
             ProfileUiAction.OpenCredit -> navigator.execute(NavRequest.Push(CreditHistoryNavKey))
             is ProfileUiAction.SetShareUsage -> setShareUsage(action.enabled)

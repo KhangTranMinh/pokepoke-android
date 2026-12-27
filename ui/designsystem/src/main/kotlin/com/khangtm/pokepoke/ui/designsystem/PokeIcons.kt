@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
@@ -41,6 +42,7 @@ object PokeIcons {
     val Delete: ImageVector = Icons.Outlined.Delete
     val Lock: ImageVector = Icons.Outlined.Lock
     val Info: ImageVector = Icons.Outlined.Info
+    val Star: ImageVector = Icons.Filled.Star
     val Send: ImageVector = Icons.AutoMirrored.Filled.Send
 
     // Material "chat" (speech bubble with lines): only in material-icons-extended.

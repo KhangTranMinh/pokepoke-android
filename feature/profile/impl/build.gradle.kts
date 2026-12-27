@@ -9,6 +9,7 @@ android {
 dependencies {
     implementation(projects.feature.profile.api)
     implementation(projects.feature.analytics.api)
+    implementation(projects.feature.appearance.api)
     implementation(projects.feature.auth.api)
     implementation(projects.feature.credit.api)
     implementation(projects.feature.shop.api)
