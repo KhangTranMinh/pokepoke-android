@@ -247,4 +247,32 @@
     <string name="collection_card_title">My collection</string>
     <string name="collection_card_description">See the cards you redeemed.</string>
     <string name="collection_card_action">Open collection</string>
+
+    <!-- Shop (:feature:shop:impl; the title is also the row of the Me tab) -->
+    <string name="shop_title">Buy credit</string>
+    <string name="shop_simulated">Payments are simulated: no real money is charged.</string>
+    <string name="shop_balance">Credit: %1$s</string>
+    <string name="shop_balance_stale">Credit: %1$s (may be out of date)</string>
+    <string name="shop_pack_credits">%1$s credits</string>
+    <string name="shop_empty">No credit pack is on sale right now.</string>
+    <string name="shop_load_failed">Could not load the credit packs</string>
+    <string name="shop_purchase_failed">Could not start the payment</string>
+    <string name="shop_succeeded">Payment successful</string>
+    <string name="shop_canceled">Payment canceled</string>
+    <string name="shop_expired">Payment expired</string>
+    <string name="shop_new_balance">New balance: %1$s</string>
+    <string name="shop_processing">Processing your payment</string>
+    <string name="shop_processing_message">This can take a while. You can check again later.</string>
+    <string name="shop_checking">Checking your payment</string>
+    <string name="shop_unfinished">Payment not finished</string>
+    <string name="shop_check_failed">Could not check the payment.</string>
+    <string name="shop_no_browser">No browser on this phone can open the payment page.</string>
+    <string name="shop_continue">Continue payment</string>
+    <string name="shop_check_again">Check again</string>
+    <string name="shop_done">OK</string>
+    <string name="shop_failure_card_declined">The card was declined.</string>
+    <string name="shop_failure_insufficient_funds">The card does not have enough funds.</string>
+    <string name="shop_failure_card_expired">The card has expired.</string>
+    <string name="shop_failure_otp_failed">The one-time code was wrong.</string>
+    <string name="shop_failure_other">The payment did not go through.</string>
 </resources>

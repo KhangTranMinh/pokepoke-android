@@ -20,9 +20,12 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostReques
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -38,6 +41,7 @@ class RewardsViewModelTest {
 
     private val key = RewardsNavKey()
     private val auth = FakeAuthSession()
+    private val topupFlag = MutableStateFlow(false)
     private val navigator = FakeNavigator(listOf(ExploreNavKey, key))
     private val balances = mutableListOf<Int>()
     private val events = mutableListOf<AnalyticsEvent>()
@@ -57,6 +61,7 @@ class RewardsViewModelTest {
             updateCreditBalance = UpdateCreditBalanceUseCase { balances += it; AppResult.Success(Unit) },
             refreshCredit = RefreshCreditUseCase { refreshes++; AppResult.Success(Unit) },
             trackEvent = TrackEventUseCase { events += it; AppResult.Success(Unit) },
+            observeFeatureEnabled = { topupFlag.map { AppResult.Success(it) } },
             navigator = navigator,
             key = navKey,
         )
@@ -98,6 +103,17 @@ class RewardsViewModelTest {
 
         viewModel.onAction(RewardsUiAction.MessageShown)
 
+        assertNull(viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `the top-up button opens the Shop while its flag is on`() {
+        topupFlag.value = true
+        val viewModel = viewModel()
+
+        viewModel.onAction(RewardsUiAction.OpenTopup)
+
+        assertEquals(listOf<NavRequest>(NavRequest.Push(ShopNavKey)), navigator.requests)
         assertNull(viewModel.uiState.value.message)
     }
 

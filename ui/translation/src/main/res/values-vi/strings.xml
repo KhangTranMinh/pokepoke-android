@@ -247,4 +247,32 @@
     <string name="collection_card_title">Bộ sưu tập</string>
     <string name="collection_card_description">Xem thẻ bạn đã đổi.</string>
     <string name="collection_card_action">Mở bộ sưu tập</string>
+
+    <!-- Shop (:feature:shop:impl; the title is also the row of the Me tab) -->
+    <string name="shop_title">Nạp credit</string>
+    <string name="shop_simulated">Thanh toán là mô phỏng: không trừ tiền thật.</string>
+    <string name="shop_balance">Credit: %1$s</string>
+    <string name="shop_balance_stale">Credit: %1$s (có thể đã cũ)</string>
+    <string name="shop_pack_credits">%1$s credit</string>
+    <string name="shop_empty">Hiện chưa bán gói credit nào.</string>
+    <string name="shop_load_failed">Không tải được các gói credit</string>
+    <string name="shop_purchase_failed">Không tạo được thanh toán</string>
+    <string name="shop_succeeded">Thanh toán thành công</string>
+    <string name="shop_canceled">Thanh toán đã hủy</string>
+    <string name="shop_expired">Thanh toán đã hết hạn</string>
+    <string name="shop_new_balance">Số dư mới: %1$s</string>
+    <string name="shop_processing">Đang xử lý thanh toán</string>
+    <string name="shop_processing_message">Việc này có thể mất một lúc. Bạn có thể kiểm tra lại sau.</string>
+    <string name="shop_checking">Đang kiểm tra thanh toán</string>
+    <string name="shop_unfinished">Chưa thanh toán xong</string>
+    <string name="shop_check_failed">Không kiểm tra được thanh toán.</string>
+    <string name="shop_no_browser">Máy không có trình duyệt nào mở được trang thanh toán.</string>
+    <string name="shop_continue">Tiếp tục thanh toán</string>
+    <string name="shop_check_again">Kiểm tra lại</string>
+    <string name="shop_done">Đóng</string>
+    <string name="shop_failure_card_declined">Thẻ bị từ chối.</string>
+    <string name="shop_failure_insufficient_funds">Thẻ không đủ tiền.</string>
+    <string name="shop_failure_card_expired">Thẻ đã hết hạn.</string>
+    <string name="shop_failure_otp_failed">Sai mã OTP.</string>
+    <string name="shop_failure_other">Thanh toán không thành công.</string>
 </resources>

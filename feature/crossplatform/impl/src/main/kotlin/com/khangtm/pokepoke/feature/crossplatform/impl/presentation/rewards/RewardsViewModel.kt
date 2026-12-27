@@ -16,6 +16,9 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRe
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.PageHostApi
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.PageScreenViews
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.PageSession
+import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
+import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.rewards.HostApi
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
@@ -40,6 +43,7 @@ internal class RewardsViewModel @AssistedInject constructor(
     private val updateCreditBalance: UpdateCreditBalanceUseCase,
     private val refreshCredit: RefreshCreditUseCase,
     trackEvent: TrackEventUseCase,
+    observeFeatureEnabled: ObserveFeatureEnabledUseCase,
     private val navigator: Navigator,
     @Assisted private val key: RewardsNavKey,
 ) : ViewModel() {
@@ -55,12 +59,18 @@ internal class RewardsViewModel @AssistedInject constructor(
     private val _uiState = MutableStateFlow(RewardsUiState(startPath = key.startPath))
     val uiState: StateFlow<RewardsUiState> = _uiState.asStateFlow()
 
+    /** The `topup` flag: the Shop can be opened. */
+    private var isTopupEnabled = false
+
     private val session = PageSession(observeAuthState, navigator, key)
     private val screenViews = PageScreenViews(trackEvent, navigator, key, PAGE_SCREENS)
 
     init {
         viewModelScope.launch { session.closeWhenLost() }
         viewModelScope.launch { screenViews.forgetWhenCovered() }
+        viewModelScope.launch {
+            observeFeatureEnabled(AppFeature.TOPUP).collect { isTopupEnabled = (it as? AppResult.Success)?.value == true }
+        }
         // Closed by any way (close button, system back, deeplink): an order cancelled half way may have spent credit
         // without the page saying so. The load outlives this ViewModel, which goes away with the screen.
         viewModelScope.launch {
@@ -90,8 +100,7 @@ internal class RewardsViewModel @AssistedInject constructor(
         }
     }
 
-    /** T49: the store key while the `topup` flag is on. There is no top-up screen yet. */
-    private fun topupTarget(): NavKey? = null
+    private fun topupTarget(): NavKey? = ShopNavKey.takeIf { isTopupEnabled }
 
     /** Only for the user who opened the page: the balance of an answer for someone else is not saved. */
     private fun saveBalance(balance: Int) {

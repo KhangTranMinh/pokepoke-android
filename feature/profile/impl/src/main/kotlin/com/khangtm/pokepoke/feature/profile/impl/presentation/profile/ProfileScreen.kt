@@ -66,6 +66,16 @@ internal fun ProfileScreen(
                 if (state.auth is AuthState.LoggedIn && state.credit != null) {
                     item(key = "credit") { Credit(state.credit, onAction) }
                 }
+                if (state.auth is AuthState.LoggedIn && state.showShop) {
+                    item(key = "shop") {
+                        PokeListItem(
+                            headline = stringResource(R.string.shop_title),
+                            leadingIcon = PokeIcons.Credit,
+                            trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
+                            onClick = { onAction(ProfileUiAction.OpenShop) },
+                        )
+                    }
+                }
                 if (state.auth is AuthState.LoggedIn) {
                     item(key = "sessions") {
                         PokeListItem(

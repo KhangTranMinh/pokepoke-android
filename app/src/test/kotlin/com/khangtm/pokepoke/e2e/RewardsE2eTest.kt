@@ -209,7 +209,7 @@ class RewardsE2eTest : E2eTest() {
     }
 
     @Test
-    fun `the top up button has no screen to open yet and says so`() {
+    fun `while the topup flag is off the top up button says it cannot`() {
         start("rewards")
         waitForText("Charizard")
 

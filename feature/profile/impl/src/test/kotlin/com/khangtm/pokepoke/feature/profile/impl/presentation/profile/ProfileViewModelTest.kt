@@ -21,6 +21,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
@@ -51,6 +52,7 @@ class ProfileViewModelTest {
     private var refreshResult: AppResult<Unit> = AppResult.Success(Unit)
     private var refreshCount = 0
     private val creditEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
+    private val topupEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private val creditBalance = MutableStateFlow<AppResult<CreditBalance?>>(AppResult.Success(null))
     private var creditRefreshCount = 0
     private val tracking = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(true))
@@ -72,8 +74,11 @@ class ProfileViewModelTest {
         },
         getAppVersion = GetAppVersionUseCase { version },
         observeFeatureEnabled = ObserveFeatureEnabledUseCase { feature ->
-            assertEquals(AppFeature.CREDIT_BALANCE, feature)
-            creditEnabled
+            when (feature) {
+                AppFeature.CREDIT_BALANCE -> creditEnabled
+                AppFeature.TOPUP -> topupEnabled
+                else -> error("$feature is not asked for")
+            }
         },
         observeCreditBalance = ObserveCreditBalanceUseCase { creditBalance },
         refreshCredit = RefreshCreditUseCase {
@@ -337,6 +342,24 @@ class ProfileViewModelTest {
 
     private fun signedIn() {
         session.state.value = AppResult.Success(AuthState.LoggedIn(user))
+    }
+
+    @Test
+    fun `the Shop row needs a signed-in user and the topup flag, and opens the Shop`() = runTest {
+        val vm = viewModel()
+        topupEnabled.value = AppResult.Success(true)
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.showShop)
+
+        signedIn()
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.showShop)
+        vm.onAction(ProfileUiAction.OpenShop)
+        assertEquals(listOf<NavRequest>(NavRequest.Push(ShopNavKey)), navigator.requests)
+
+        topupEnabled.value = AppResult.Success(false)
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.showShop)
     }
 
     @Test

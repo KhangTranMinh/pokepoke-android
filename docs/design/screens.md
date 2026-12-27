@@ -345,6 +345,7 @@ enum class AppLanguage { SYSTEM, ENGLISH, VIETNAMESE }   // trong profile:impl
 data class ProfileUiState(
     val auth: AuthState? = null,          // null = đang tải
     val credit: CreditRow? = null,        // null = không có hàng; CreditRow(balance: CreditBalance?) (T37)
+    val showShop: Boolean = false,        // hàng Shop: đăng nhập và cờ topup bật (T49)
     val shareUsage: Boolean = true,       // công tắc chia sẻ dữ liệu (T38)
     val language: AppLanguage = AppLanguage.SYSTEM,
     val appVersion: String = "",          // "1.0.0 (1)"
@@ -357,6 +358,7 @@ sealed interface ProfileUiAction {
     data object OpenSessions : ProfileUiAction          // Push(SessionsNavKey) (T25e)
     data object Shown : ProfileUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
     data object OpenCredit : ProfileUiAction            // Push(CreditHistoryNavKey) (T37)
+    data object OpenShop : ProfileUiAction              // Push(ShopNavKey) (T49)
     data class SetShareUsage(val enabled: Boolean) : ProfileUiAction   // SetTrackingEnabledUseCase; lỗi → message (T38)
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
@@ -380,6 +382,7 @@ sealed interface ProfileUiAction {
   - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa; `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `profile_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
   - LoggedOut: `EmptyState(icon Person, profile_login_title "You're not signed in" / "Bạn chưa đăng nhập", actionText profile_login_action Sign in/Đăng nhập)` (không chiếm hết màn).
   - Hàng credit, ngay dưới phần tài khoản: `PokeListItem(leadingIcon Credit, headline credit_title, supporting = số dư, hoặc credit_balance_stale "%1$d · Not updated" / "%1$d · Chưa cập nhật", hoặc không có khi chưa lưu số nào, trailing Forward, onClick OpenCredit)`.
+  - LoggedIn và cờ `topup` bật: hàng `shop_title` mở Shop (§7i), trên hàng thiết bị (T49).
   - LoggedIn: `PokeListItem(leadingIcon Lock, headline profile_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
   - `PokeListItem(leadingIcon Language, headline profile_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `profile_language_system` "System default"/"Theo hệ thống", `profile_language_en` "English" (cả 2 ngôn ngữ), `profile_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
   - Công tắc (T38), luôn hiện kể cả chưa đăng nhập: `PokeListItem(leadingIcon Analytics, headline profile_share_usage "Share usage data" / "Chia sẻ dữ liệu sử dụng", supporting profile_share_usage_description "Which screens you open, to help improve the app." / "Các màn bạn mở, để giúp cải thiện app.", trailing `Switch`)`; cả hàng `toggleable` (`Role.Switch`). Không đọc được lựa chọn → tắt. Lỗi lưu → `profile_share_usage_error`.
@@ -487,7 +490,7 @@ Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,p
 - Tin của user bên phải, của bot bên trái (rộng tối đa 600 dp). Đang chờ: "Đang nhập…", gợi ý và nút Gửi khóa (mỗi lúc một câu).
 - Ô nhập: 1–200 **code point** sau trim; bộ đếm hiện khi quá 150, đỏ khi quá 200 (không gửi được). Phím Send của bàn phím = nút Gửi. Bấm gợi ý gửi nguyên văn, không xóa chữ đang gõ.
 - Lỗi một câu: "Chưa gửi được" + lỗi + **Thử lại** (cùng `messageId`). Hỏi câu mới thì câu lỗi bị bỏ khỏi hội thoại.
-- Câu trả lời mới nhất có `actions` (hết credit): nút theo action (`open_quiz` khi cờ `quiz` bật; `open_topup` chưa hiện vì chưa có màn) và **Hỏi lại** (cùng `messageId`).
+- Câu trả lời mới nhất có `actions` (hết credit): nút theo action (`open_quiz` khi cờ `quiz` bật; `open_topup` khi cờ `topup` bật, mở Shop §7i) và **Hỏi lại** (cùng `messageId`).
 - Câu trả lời mới được cuộn tới từ câu hỏi; bàn phím mở thì phần đang ở dưới cùng vẫn ở dưới cùng.
 - Hội thoại nằm trong ViewModel: giữ qua xoay màn và qua màn mở chồng lên, đóng màn là mất. Mất phiên / đổi user → Login rồi vào lại chat (như quiz §7e).
 - **Bubble** (T44, api.md §17.3): `image` (ảnh 220 dp), `pokemon_card`, `pokemon_list` (cuộn ngang), `stats` (thẻ chỉ số như Details + tổng), `evolution_chain` (như Details, không đánh dấu con nào), `compare` (hai bên, không tô con nào hơn; cỡ chữ ≥ 1,5 thì hai thẻ xếp dọc). Chữ và nút chừa lề phải, bubble còn lại rộng hết. Ảnh có placeholder và trạng thái lỗi (`RemoteImage`).
@@ -505,7 +508,7 @@ Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,c
 |---|---|
 | ✕ / back hệ thống ở kho | Về màn dưới (Explore) |
 | Back ở giỏ hoặc bước đổi quà | Trang tự lùi |
-| Nạp credit | Snackbar `rewards_topup_unavailable` (chưa có màn nạp, T49) |
+| Nạp credit | Cờ `topup` bật: mở Shop (§7i); tắt: snackbar `rewards_topup_unavailable` |
 | Mất phiên | Login, đăng nhập xong quay lại màn đã mở |
 | Cờ tắt khi đang mở | Về màn dưới + "Tính năng tạm dừng" (contracts.md §12d) |
 
@@ -522,6 +525,22 @@ Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,c
 | Xoay máy, đổi ngôn ngữ / sáng tối | Giữ trang, trang nhận cấu hình mới |
 | Mất phiên | Login, đăng nhập xong quay lại (trang mở mới) |
 | Cờ tắt khi đang mở | Về màn dưới + "Tính năng tạm dừng" |
+
+---
+
+## 7i. Shop — nạp credit (`:feature:shop`, T49)
+
+`ShopNavKey` (`FullScreen`, cần đăng nhập, cờ `topup`). Vào từ hàng `shop_title` trong tab Me (chỉ khi đăng nhập và cờ bật), nút nạp của chatbot / kho quà, deeplink `store`.
+
+Từ trên xuống: dòng "thanh toán là mô phỏng", số dư (khi cờ `credit_balance` bật), thẻ kết quả, thẻ thanh toán đang chờ, thẻ lỗi tạo thanh toán, các gói (mỗi gói một thẻ bấm được: số credit, giá VND).
+
+| Tình huống | Hiện |
+|---|---|
+| Đang hỏi lần đầu / chưa xong / đang xử lý | "Đang kiểm tra" / "Chưa thanh toán xong" (lý do thẻ bị từ chối, **Tiếp tục**, **Kiểm tra lại**) / "Đang xử lý" (chỉ **Kiểm tra lại**) |
+| Không hỏi được | Thêm "Không kiểm tra được thanh toán" |
+| Không có trình duyệt | Thêm thông báo trong thẻ đang chờ |
+| Xong | "Thành công" + số dư mới / "Đã hủy" / "Đã hết hạn", nút đóng |
+| Mất phiên | Về tab Me |
 
 ---
 

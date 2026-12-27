@@ -19,6 +19,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
@@ -116,6 +117,13 @@ internal class ProfileViewModel @Inject constructor(
                 .collect { row -> _uiState.update { it.copy(credit = row) } }
         }
         viewModelScope.launch {
+            combine(
+                observeAuthState().map { (it as? AppResult.Success)?.value is AuthState.LoggedIn },
+                observeFeatureEnabled(AppFeature.TOPUP).map { (it as? AppResult.Success)?.value == true },
+            ) { isSignedIn, enabled -> isSignedIn && enabled }
+                .collect { show -> _uiState.update { it.copy(showShop = show) } }
+        }
+        viewModelScope.launch {
             combine(creditUser, shown) { userId, times -> userId to times }
                 // A failure shows as the stale mark of the saved balance.
                 .collect { (userId, times) -> if (userId != null && times > 0) refreshCredit() }
@@ -131,6 +139,7 @@ internal class ProfileViewModel @Inject constructor(
         when (action) {
             ProfileUiAction.Login -> navigator.execute(NavRequest.Push(LoginNavKey(pending = null)))
             ProfileUiAction.OpenSessions -> navigator.execute(NavRequest.Push(SessionsNavKey))
+            ProfileUiAction.OpenShop -> navigator.execute(NavRequest.Push(ShopNavKey))
             ProfileUiAction.Shown -> shown.update { it + 1 }
             ProfileUiAction.OpenCredit -> navigator.execute(NavRequest.Push(CreditHistoryNavKey))
             is ProfileUiAction.SetShareUsage -> setShareUsage(action.enabled)

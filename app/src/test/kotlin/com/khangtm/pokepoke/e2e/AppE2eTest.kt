@@ -172,7 +172,12 @@ class AppE2eTest : E2eTest() {
         waitForText(string(R.string.profile_login_title))
         waitForLogoutToFinish(pokemonId = 25)
 
-        tab(R.string.favourite_tab).performClick()
+        // The Me tab is reset once the last cleaner is done, which can be after a first tap: tap until it holds.
+        waitFor("the Favourites tab") {
+            tab(R.string.favourite_tab).performClick()
+            runMainLooper()
+            backStack() == listOf(FavouriteNavKey)
+        }
         waitForText(string(R.string.favourite_login_title))
 
         // The server keeps the favourites (the device only cleared its cache): signing in again brings Pikachu back.
