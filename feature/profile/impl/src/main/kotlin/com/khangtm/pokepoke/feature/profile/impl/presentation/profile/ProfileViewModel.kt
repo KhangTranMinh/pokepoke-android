@@ -28,9 +28,9 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.SetAppLanguageUseCase
-import com.khangtm.pokepoke.feature.shop.api.ObserveKnownPlanTierUseCase
-import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
-import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
+import com.khangtm.pokepoke.feature.payment.api.ObserveKnownPlanTierUseCase
+import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel

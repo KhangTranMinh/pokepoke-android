@@ -1079,12 +1079,12 @@ data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 
 **Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Nạp credit (T49, T60):** `ChatAction.target()` trong `ChatViewModel.kt` trả `CreditNavKey` cho `OPEN_TOPUP`.
 
-## 12k. `:feature:shop` — nạp credit, gói, lịch sử giao dịch (T49–T51)
+## 12k. `:feature:payment` — nạp credit, gói, lịch sử giao dịch (T49–T51)
 
 Hợp đồng server: backend `docs/api.md` §19.1–§19.4 (thanh toán mô phỏng). Hành vi theo bản iOS.
 
 ```kotlin
-package com.khangtm.pokepoke.feature.shop.api
+package com.khangtm.pokepoke.feature.payment.api
 /** Gói subscription (cờ SUBSCRIPTION). */
 data object SubscriptionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 /** Lịch sử thanh toán; không cờ nào chặn, mở từ tab Me và màn gói. Tên màn `transactions`, không deeplink. */
@@ -1095,12 +1095,12 @@ fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResul
 
 | Trong `:impl` | Việc |
 |---|---|
-| `data/` | `ShopApi` (`GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`), `SubscriptionApi` (`GET v1/me/subscription`, `cancel`, `resume`, `plan-change`); `ShopRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `shop`, key `pending_payment` (JSON có `userId`, chỉ chủ của nó đọc được); câu trả lời gần nhất và kết quả ở RAM. `SubscriptionRepositoryImpl` (`@Singleton`): gói chỉ ở RAM, theo user; câu trả lời của user đã đổi hoặc cũ hơn câu đang giữ bị bỏ; gói / quyền lợi lạ hoặc lạ dạng bị bỏ |
+| `data/` | `PaymentApi` (`GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`), `SubscriptionApi` (`GET v1/me/subscription`, `cancel`, `resume`, `plan-change`); `PaymentRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `payment`, key `pending_payment` (JSON có `userId`, chỉ chủ của nó đọc được); câu trả lời gần nhất và kết quả ở RAM. `SubscriptionRepositoryImpl` (`@Singleton`): gói chỉ ở RAM, theo user; câu trả lời của user đã đổi hoặc cũ hơn câu đang giữ bị bỏ; gói / quyền lợi lạ hoặc lạ dạng bị bỏ |
 | `domain/usecase/` | `GetCreditPacksUseCase`; `StartPaymentUseCase(requestId, productId)`: tạo, **lưu trước khi mở trang**, trả URL; `CheckPaymentUseCase`: hỏi server về thanh toán đang chờ, kết quả cuối thì xóa bản chờ, thành công thì `RefreshCreditUseCase`, `404` thì quên; `ObservePaymentProgressUseCase` (theo user đang đăng nhập); `DismissPaymentResultUseCase` |
 | `domain/usecase/` (gói) | `GetPlansUseCase`, `ObserveSubscriptionUseCase`, `RefreshSubscriptionUseCase`, `Cancel` / `Resume` / `ChangePlan...UseCase` (`409` thì tải lại), `FollowPlanDeadlineUseCase` (hỏi lại 2 giây sau mốc hết kỳ / hết hạn chờ, ít nhất 10 giây một lần, không tự coi là hết). `CheckPaymentUseCase` / `StartPaymentUseCase` tải lại gói khi thanh toán gói xong hoặc bị `subscription_exists` |
-| Lịch sử (T51) | `TransactionApi` (`GET v1/me/transactions?cursor&limit=20`), `TransactionRepository` (không lưu gì), `GetTransactionsUseCase`; model `ShopTransaction` (`creditChange` chỉ có khi `succeeded`), `kind` lạ → `OTHER`, `status` lạ → `UNKNOWN`; `presentation/transactions/` |
+| Lịch sử (T51) | `TransactionApi` (`GET v1/me/transactions?cursor&limit=20`), `TransactionRepository` (không lưu gì), `GetTransactionsUseCase`; model `PaymentTransaction` (`creditChange` chỉ có khi `succeeded`), `kind` lạ → `OTHER`, `status` lạ → `UNKNOWN`; `presentation/transactions/` |
 | `domain/model/PlanOffer` | Bấm một gói làm gì (bảng api.md §19.2) |
-| `domain/ShopSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
+| `domain/PaymentSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
 | `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ thanh toán dùng chung; `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
 | `presentation/topup/`, `presentation/subscription/` | Phần nạp của trang Credit (`TopUpRoute : CreditTopUp`, ViewModel riêng) và màn gói |
 | `presentation/components/` | `openCheckout` (Custom Tab, `false` khi không có app nào mở được), định dạng tiền / ngày |
@@ -1125,9 +1125,9 @@ fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<Stri
 
 - Chỉ vẽ `effective`. `ObserveThemeIdUseCase` = `effective.themeId` của bản lưu, `null` khi đăng xuất hoặc cờ `appearance` tắt. `:app` (`theme/AppThemeViewModel`) và `:feature:crossplatform:impl` dùng.
 - Phụ thuộc thêm `:feature:main:api`: `AppearanceSyncShellEffect` + `AppearanceSyncViewModel` làm mới khi app ra trước / đăng nhập / bật cờ / gói đổi.
-- `:feature:shop:api` thêm `ObservePlanChangesUseCase: () -> Flow<AppResult<Int>>` (đếm tăng khi `planId` / `status` đọc được khác lần trước của cùng user, hoặc một thanh toán gói kết thúc). Sau khi gói đổi, request phải được gửi **sau** lúc đổi, không dùng chung request cũ.
+- `:feature:payment:api` thêm `ObservePlanChangesUseCase: () -> Flow<AppResult<Int>>` (đếm tăng khi `planId` / `status` đọc được khác lần trước của cùng user, hoặc một thanh toán gói kết thúc). Sau khi gói đổi, request phải được gửi **sau** lúc đổi, không dùng chung request cũ.
 - `:ui:common`: `Avatar(imageUrl, initial, frameId, size)` — tab Me và màn avatar dùng chung; id khung lạ → không vẽ khung.
-- `:feature:shop:api` thêm `PlanTier { NONE, MONTHLY, YEARLY }` và `GetPlanTierUseCase: suspend () -> AppResult<PlanTier?>` (hỏi `GET v1/me/subscription`; `null` = gói / trạng thái lạ). `canceled`, `past_due` vẫn tính là có gói.
+- `:feature:payment:api` thêm `PlanTier { NONE, MONTHLY, YEARLY }` và `GetPlanTierUseCase: suspend () -> AppResult<PlanTier?>` (hỏi `GET v1/me/subscription`; `null` = gói / trạng thái lạ). `canceled`, `past_due` vẫn tính là có gói.
 - `:impl`: `AppearanceRepository` (singleton) giữ bản trả lời cuối kèm `userId` trong KeyValueStore `appearance`; câu trả lời của user trước hoặc cũ hơn bản đã lưu bị bỏ; `SessionCleaner` xóa.
 - Lưu = `GET` rồi `PUT` **đủ bốn field** (`null` ghi rõ), chỉ đổi một field; field còn lại (`iconId`, id lạ) gửi lại nguyên. `403 plan_required` → đọc `error.requiredPlan`, trả `SaveOutcome.PlanRequired`.
 
@@ -1148,16 +1148,16 @@ Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi ngườ
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz, chat, shop (T49), appearance (T52) (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43), shop (T49), appearance (T52) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz, chat, payment (T49), appearance (T52) (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43), payment (T49), appearance (T52) |
 | `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), profile (3) |
 | `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
-| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), shop (T49) |
-| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), shop (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
+| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), payment (T49) |
+| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), payment (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
 | `Set<ShellCover>` | inapp (tin in-app, T55) |
-| `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), shop (T49), appearance (T52), push (T56) |
+| `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), payment (T49), appearance (T52), push (T56) |
 | `Set<SessionInitializer>` | favourite (T25d), push (T56) |
 | `Set<BeforeLogoutAction>` | push (T56) |
 | `@AppInterceptors Set<Interceptor>` | `:app` (header chung, T25a), auth (`Authorization: Bearer`, T25c), appupdate (`426 update_required`, T35), featureflag (`403 feature_disabled`, T36) |

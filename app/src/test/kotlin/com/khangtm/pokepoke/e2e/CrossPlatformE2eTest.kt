@@ -62,7 +62,7 @@ class CrossPlatformE2eTest : E2eTest() {
 
     private fun openCart() = description(OPEN_CART).performClick()
 
-    private fun runningShopCalls() = client.dispatcher.runningCalls()
+    private fun runningPaymentCalls() = client.dispatcher.runningCalls()
         .filter { it.request().url.encodedPath == "/v1/rewards" }
 
     /** The login and the logout continue on the main looper, which nothing else runs while the test waits. */
@@ -74,8 +74,8 @@ class CrossPlatformE2eTest : E2eTest() {
     private fun openSlowPage(): Call {
         backend.shopAnswer = MockResponse.Builder().headersDelay(30, TimeUnit.SECONDS).body("{}").build()
         openPage()
-        waitFor("the request of the page") { runningShopCalls().size == 1 }
-        return runningShopCalls().single()
+        waitFor("the request of the page") { runningPaymentCalls().size == 1 }
+        return runningPaymentCalls().single()
     }
 
     private fun waitForCancellation(call: Call) = waitFor("the call to be cancelled") {

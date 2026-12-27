@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.appearance.impl.domain.model
 
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 
 internal sealed interface SaveOutcome {
     data object Saved : SaveOutcome

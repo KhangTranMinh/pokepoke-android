@@ -20,7 +20,7 @@ import com.khangtm.pokepoke.feature.appearance.impl.domain.model.FrameOption
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.SaveOutcome
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.ThemeOption
 import com.khangtm.pokepoke.feature.appearance.impl.domain.repository.AppearanceRepository
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow

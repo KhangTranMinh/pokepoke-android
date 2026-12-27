@@ -111,7 +111,7 @@ Cột "Alias gợi ý" là alias trong catalog `pokepoke` hoặc `libs` — phâ
 | pokepoke-rewards | `com.khangtm.pokepoke:rewards` (version `rewards`; catalog `libs`, chỉ `:feature:crossplatform:impl`; từ `libs-repo/`, kéo theo Compose Multiplatform 1.13.0 → trên Android là Jetpack Compose của BOM, và Coil) |
 | pokepoke-collection | `com.khangtm.pokepoke.collection:flutter_release` (version `collection`; catalog `libs`, chỉ `:feature:crossplatform:impl`, và test của `:app`; AAR release dùng cho cả build debug; từ `libs-repo/`, engine `io.flutter:*` từ `https://storage.googleapis.com/download.flutter.io`, repo này chỉ cho group đó). `:app` giới hạn `ndk.abiFilters` = `arm64-v8a`, `armeabi-v7a`, `x86_64` (engine không có x86 32-bit) |
 | androidx-compose-runtime-retain | `androidx.compose.runtime:runtime-retain` (version từ Compose BOM) |
-| androidx-browser | `androidx.browser:browser` 1.9.0 (catalog `libs`, chỉ `:feature:shop:impl`): Custom Tab của trang thanh toán |
+| androidx-browser | `androidx.browser:browser` 1.9.0 (catalog `libs`, chỉ `:feature:payment:impl`): Custom Tab của trang thanh toán |
 | konsist | `com.lemonappdev:konsist` — catalog `libs`, chỉ `:konsist` (`testImplementation`) |
 | tomlj | `org.tomlj:tomlj` — chỉ `build-logic/convention` (`implementation`: chạy lúc build, khác các Gradle plugin `compileOnly`) |
 

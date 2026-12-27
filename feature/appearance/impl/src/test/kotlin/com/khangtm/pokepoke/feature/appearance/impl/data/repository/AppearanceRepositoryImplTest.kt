@@ -11,7 +11,7 @@ import com.khangtm.pokepoke.feature.appearance.impl.domain.model.AppearanceChang
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.AppearanceDetails
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.FrameOption
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.SaveOutcome
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse

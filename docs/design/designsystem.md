@@ -111,7 +111,7 @@ object PokeIcons {
 |---|---|---|---|
 | Credit | `Credit`, luôn vẽ bằng `CreditIcon` | Poké Ball (`ic_catching_pokemon`) **vàng**: sáng `#A87200`, tối `#FFC72C`, không theo màu theme, ≥ 3:1 trên mọi nền; số bên cạnh giữ màu chữ thường | hàng credit ở Me, lịch sử credit |
 | Chatbot | `ChatBot` | robot (Material `smart_toy`, iOS dùng cùng path; even-odd) | nút nổi |
-| Gói thành viên | `Subscription` | ngôi sao viền (Material `star_outline`; iOS SF Symbol `star`) | Me, màn Shop |
+| Gói thành viên | `Subscription` | ngôi sao viền (Material `star_outline`; iOS SF Symbol `star`) | Me, màn gói |
 | Giao dịch | `Transactions` | hóa đơn (Material `receipt`) | hàng lịch sử giao dịch, trạng thái trống |
 | Nhận khuyến mãi | `Promotions` | loa (Material `campaign`) | công tắc ở Me |
 | Avatar & giao diện | `Appearance` | bảng màu (Material `palette`) | hàng ở Me |

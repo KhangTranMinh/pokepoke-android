@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 
 private fun choice(

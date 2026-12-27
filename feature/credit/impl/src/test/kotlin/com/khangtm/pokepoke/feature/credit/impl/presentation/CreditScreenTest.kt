@@ -102,7 +102,7 @@ class CreditScreenTest {
     fun `the top-up part brings the simulated notice and sits above the history`() = runComposeUiTest {
         show(CreditSamples.error) { Text("packs") }
 
-        onNodeWithText(string(R.string.shop_simulated_subtitle)).assertIsDisplayed()
+        onNodeWithText(string(R.string.payment_simulated_subtitle)).assertIsDisplayed()
         onNodeWithText("packs").assertIsDisplayed()
         // Its own failure does not hide the other part.
         onNodeWithText(string(R.string.ui_retry)).assertExists()
@@ -114,7 +114,7 @@ class CreditScreenTest {
         var topUp by mutableStateOf<(@Composable () -> Unit)?>(null)
         setContent { PokeTheme { CreditScreen(state, onAction = {}, topUp = topUp) } }
 
-        onNodeWithText(string(R.string.shop_simulated_subtitle)).assertDoesNotExist()
+        onNodeWithText(string(R.string.payment_simulated_subtitle)).assertDoesNotExist()
         onNodeWithText(string(R.string.credit_history_title)).assertIsDisplayed()
 
         state = CreditSamples.balanceOff

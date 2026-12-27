@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.credit.api.CreditBalance
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.ui.common.UiMessage
 
 /** The credit row; [balance] is `null` until one is saved, and while the `credit_balance` flag is off. */

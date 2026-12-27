@@ -14,7 +14,7 @@ dependencies {
     implementation(projects.feature.featureflag.api)
     implementation(projects.feature.main.api)
     implementation(projects.feature.profile.api)
-    implementation(projects.feature.shop.api)
+    implementation(projects.feature.payment.api)
     implementation(projects.business.domain)
     implementation(projects.core.network)
     implementation(projects.core.storage.api)

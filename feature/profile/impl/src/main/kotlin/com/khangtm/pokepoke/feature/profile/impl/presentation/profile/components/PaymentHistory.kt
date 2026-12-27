@@ -12,7 +12,7 @@ import com.khangtm.pokepoke.ui.translation.R
 @Composable
 internal fun PaymentHistory(onAction: (ProfileUiAction) -> Unit) {
     PokeListItem(
-        headline = stringResource(R.string.shop_transactions_title),
+        headline = stringResource(R.string.payment_transactions_title),
         leadingIcon = PokeIcons.Transactions,
         trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
         onClick = { onAction(ProfileUiAction.OpenPaymentHistory) },

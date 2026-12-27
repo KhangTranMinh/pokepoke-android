@@ -18,8 +18,8 @@ import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
-import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
-import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
+import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication

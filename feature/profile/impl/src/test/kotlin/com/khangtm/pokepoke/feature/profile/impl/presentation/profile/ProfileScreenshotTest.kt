@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 import androidx.compose.material3.SnackbarHostState
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.core.testing.runComposeScreenshotLightDark
-import com.khangtm.pokepoke.feature.shop.api.PlanTier
+import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import java.util.Locale
 import java.util.TimeZone
