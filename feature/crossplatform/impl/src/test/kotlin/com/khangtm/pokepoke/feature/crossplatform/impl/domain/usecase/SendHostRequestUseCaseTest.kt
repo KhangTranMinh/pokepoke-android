@@ -38,7 +38,7 @@ class SendHostRequestUseCaseTest {
             assertEquals(
                 "$method $path",
                 AppResult.Success(HostRequestOutcome.Answered(200, "{}")),
-                useCase(method, path, null),
+                useCase(HostPage.REWARDS, method, path, null),
             )
         }
         assertEquals(allowed.map { (method, path) -> "$method $path" }, sent)
@@ -79,15 +79,37 @@ class SendHostRequestUseCaseTest {
         )
 
         pairs.forEach { (method, path) ->
-            assertEquals("$method $path", AppResult.Success(HostRequestOutcome.Refused), useCase(method, path, "{}"))
+            assertEquals("$method $path", AppResult.Success(HostRequestOutcome.Refused), useCase(HostPage.REWARDS, method, path, "{}"))
         }
         assertEquals(emptyList<String>(), sent)
+    }
+
+    @Test
+    fun `the collection page reads its cards and nothing else, and the shop cannot read them`() = runTest {
+        assertEquals(
+            AppResult.Success(HostRequestOutcome.Answered(200, "{}")),
+            useCase(HostPage.COLLECTION, "GET", "v1/me/rewards", null),
+        )
+
+        listOf(
+            "POST" to "v1/me/rewards", "GET" to "v1/rewards", "GET" to "v1/me/cart", "POST" to "v1/me/checkout",
+            "PUT" to "v1/me/cart/items/7", "GET" to "v1/me/credit", "GET" to "v1/features", "GET" to "v1/me",
+            "GET" to "v1/me/rewards/", "GET" to "v1/me/rewards?x=1", "GET" to "/v1/me/rewards",
+        ).forEach { (method, path) ->
+            assertEquals(
+                "$method $path",
+                AppResult.Success(HostRequestOutcome.Refused),
+                useCase(HostPage.COLLECTION, method, path, null),
+            )
+        }
+        assertEquals(AppResult.Success(HostRequestOutcome.Refused), useCase(HostPage.REWARDS, "GET", "v1/me/rewards", null))
+        assertEquals(listOf("GET v1/me/rewards"), sent)
     }
 
     @Test
     fun `a failure of the repository becomes an app error`() = runTest {
         answer = DataResult.Failure(DataError.Network.Timeout)
 
-        assertEquals(AppResult.Failure(AppError.NoConnection), useCase("GET", "v1/rewards", null))
+        assertEquals(AppResult.Failure(AppError.NoConnection), useCase(HostPage.REWARDS, "GET", "v1/rewards", null))
     }
 }

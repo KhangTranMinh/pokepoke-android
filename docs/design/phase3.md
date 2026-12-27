@@ -69,7 +69,7 @@ Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, màn t
 
 Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở `StoreNavKey` khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
 
-Còn lại cho T48: `CollectionNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`), thêm `GET v1/me/rewards` vào danh sách đường dẫn, cùng cách đóng trang khi mất phiên.
+Bộ sưu tập (Flutter) đã làm ở T48: contracts.md §12g, màn: screens.md §7h.
 
 ## 6a. Tab Explore và bản đồ điều hướng (T40a)
 

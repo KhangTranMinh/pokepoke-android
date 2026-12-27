@@ -67,6 +67,10 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var cartAnswer: MockResponse? = null
 
+    /** `401` with this error code to the next `GET v1/me/rewards`, once. */
+    @Volatile
+    var collectionUnauthorizedOnce: String? = null
+
     /** Every body of `POST v1/me/checkout`, as sent. */
     val checkoutBodies: MutableList<String> = CopyOnWriteArrayList()
 
@@ -103,6 +107,7 @@ class BackendServerRule : ExternalResource() {
         requireUpdate = false
         features = null
         cartUnauthorizedOnce = null
+        collectionUnauthorizedOnce = null
         shopAnswer = null
         cartAnswer = null
         checkoutBodies.clear()
@@ -253,6 +258,16 @@ class BackendServerRule : ExternalResource() {
             .body(File("../feature/crossplatform/impl/src/test/resources/$name").readText()).build()
     }
 
+    /** The card collection of api.md §18.4; the Bearer is checked by the caller. */
+    private fun respondCollection(): MockResponse {
+        collectionUnauthorizedOnce?.let { code ->
+            collectionUnauthorizedOnce = null
+            return MockResponse.Builder().code(401).body("""{"error":{"code":"$code","message":"x","requestId":"r"}}""").build()
+        }
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+            .body(File("../feature/crossplatform/impl/src/test/resources/backend_collection.json").readText()).build()
+    }
+
     private fun chatSample(name: String): String = File("../feature/chat/impl/src/test/resources/$name").readText()
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */
@@ -266,6 +281,7 @@ class BackendServerRule : ExternalResource() {
         }
         val path = request.url.encodedPath
         if (path.startsWith("/v1/me/cart") || path == "/v1/me/checkout") return respondRewards(request)
+        if (path == "/v1/me/rewards") return respondCollection()
         if (path == "/v1/me") {
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body("""{"id":"0190d0f2-aaaa","email":"ash@example.com","displayName":"Ash","emailVerified":true}""").build()

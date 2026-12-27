@@ -242,4 +242,9 @@
     <string name="rewards_card_description">Trade your credits for collectible cards.</string>
     <string name="rewards_card_action">Open rewards</string>
     <string name="rewards_topup_unavailable">Topping up credit isn\'t available yet.</string>
+
+    <!-- Collection (:feature:crossplatform:impl) -->
+    <string name="collection_card_title">My collection</string>
+    <string name="collection_card_description">See the cards you redeemed.</string>
+    <string name="collection_card_action">Open collection</string>
 </resources>

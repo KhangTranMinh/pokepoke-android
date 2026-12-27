@@ -61,6 +61,7 @@ konsist = "0.18.1"        # test kiến trúc (module :konsist); 1.0.0 mới là
 
 # Thư viện nội bộ, lấy từ libs-repo/ (§2)
 rewards = "0.3.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39, T46; libs-repo/README.md)
+collection = "0.1.0"      # trang Flutter của cùng repo (T48; libs-repo/README.md)
 ```
 
 ### 1.1. Thư viện (artifact)
@@ -108,6 +109,8 @@ Cột "Alias gợi ý" là alias trong catalog `pokepoke` hoặc `libs` — phâ
 | junit, androidx-test-junit, turbine, mockk, robolectric | như tên |
 | roborazzi / roborazzi-compose / roborazzi-junit-rule | `io.github.takahirom.roborazzi:*` |
 | pokepoke-rewards | `com.khangtm.pokepoke:rewards` (version `rewards`; catalog `libs`, chỉ `:feature:crossplatform:impl`; từ `libs-repo/`, kéo theo Compose Multiplatform 1.13.0 → trên Android là Jetpack Compose của BOM, và Coil) |
+| pokepoke-collection | `com.khangtm.pokepoke.collection:flutter_release` (version `collection`; catalog `libs`, chỉ `:feature:crossplatform:impl`, và test của `:app`; AAR release dùng cho cả build debug; từ `libs-repo/`, engine `io.flutter:*` từ `https://storage.googleapis.com/download.flutter.io`, repo này chỉ cho group đó). `:app` giới hạn `ndk.abiFilters` = `arm64-v8a`, `armeabi-v7a`, `x86_64` (engine không có x86 32-bit) |
+| androidx-compose-runtime-retain | `androidx.compose.runtime:runtime-retain` (version từ Compose BOM) |
 | konsist | `com.lemonappdev:konsist` — catalog `libs`, chỉ `:konsist` (`testImplementation`) |
 | tomlj | `org.tomlj:tomlj` — chỉ `build-logic/convention` (`implementation`: chạy lúc build, khác các Gradle plugin `compileOnly`) |
 
