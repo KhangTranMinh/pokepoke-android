@@ -137,7 +137,7 @@ Hai module Android library **không tách `api`/`impl`**: phần public là inte
 
 ### 2.1. `:core:network`
 
-`api(retrofit)` + `api(okhttp)` để module `:business:data` gọi API viết `interface XxxApi` (`@GET`...) và `:debugtool` viết OkHttp `Interceptor`; converter kotlinx-serialization là `implementation`.
+`api(retrofit)` + `api(okhttp)` để module `:business:pokemon:impl` gọi API viết `interface XxxApi` (`@GET`...) và `:debugtool` viết OkHttp `Interceptor`; converter kotlinx-serialization là `implementation`.
 
 ```kotlin
 package com.khangtm.pokepoke.core.network
@@ -181,7 +181,7 @@ Cài đặt: OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInt
 
 Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (backend api.md §12.2, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `X-Installation-Id` (T36, backend api.md §13) = `InstallationIdProvider` (§12b), `runBlocking` trên thread OkHttp, chỉ request đầu đọc đĩa; đọc lỗi → không có header. `X-Session-Id` (T38, api.md §15) = `UsageSessionIdProvider` (§12f); user tắt chia sẻ dữ liệu → không có header. Mọi request, kể cả `POST v1/auth/google`. `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
 
-testFixtures: `createTestApiServiceFactory(baseUrl: String, interceptors: Set<Interceptor> = emptySet()): ApiServiceFactory` — `ApiServiceFactory` thật, cùng cấu hình Json / OkHttp / Retrofit với production, dùng trong test Repository của `:business:data` với `MockWebServer`: `testImplementation(testFixtures(projects.core.network))`.
+testFixtures: `createTestApiServiceFactory(baseUrl: String, interceptors: Set<Interceptor> = emptySet()): ApiServiceFactory` — `ApiServiceFactory` thật, cùng cấu hình Json / OkHttp / Retrofit với production, dùng trong test Repository của `:business:pokemon:impl` với `MockWebServer`: `testImplementation(testFixtures(projects.core.network))`.
 
 ### 2.2. `:core:connectivity`
 
@@ -367,16 +367,16 @@ interface DeepLinkIntentFactory {
 
 Xem [designsystem.md](designsystem.md) (chữ ký composable dùng chung).
 
-## 8. Core business: `:business:domain` và `:business:data` — Pokémon
+## 8. Core business: `:business:pokemon` — Pokémon
 
-Business nhiều feature cùng dùng — hiện chỉ Pokémon (từ T41c favourite thuộc `:feature:favourite`, §8b). Luật chung: [layers.md](layers.md) §1.1. Feature chỉ phụ thuộc `:business:domain`; chỉ `:app` phụ thuộc `:business:data` (để Hilt gom binding). Không tạo thêm module business khác; dữ liệu của một feature nằm trong feature đó.
+Business nhiều feature cùng dùng — hiện chỉ Pokémon (từ T41c favourite thuộc `:feature:favourite`, §8b). Luật chung: [layers.md](layers.md) §1.1. Cùng hình dạng với một feature (T67): feature chỉ phụ thuộc `:business:pokemon:api`; chỉ `:app` phụ thuộc `:business:pokemon:impl` (để Hilt gom binding). Không tạo thêm module business khác; dữ liệu của một feature nằm trong feature đó.
 
-### 8.1. `:business:domain` — model, repository interface, use case
+### 8.1. `:business:pokemon:api` và phần domain của `:impl`
 
-**Kotlin/JVM thuần** (build.md §3), package gốc `com.khangtm.pokepoke.business.domain`, phần Pokémon ở sub-package `.pokemon` (chia tiếp `model` / `usecase` / `repository`, layers.md §1.3; các khối code dưới gộp cho gọn). Không Android, không Retrofit / Room / DTO, không biết `NetworkMonitor`. Use case `Impl` + Hilt module (`...business.domain.di`, `hilt-core`) là `internal`.
+`:api` là **Kotlin/JVM thuần** (build.md §3), không Hilt, package `com.khangtm.pokepoke.business.pokemon.api` (phẳng): model, `PokemonFormat`, use case interface cùng kiểu kết quả. `PokemonRepository` ở `...business.pokemon.impl.domain.repository`, `Impl` của use case ở `impl/domain/usecase/`, Hilt ở `impl/di/`; mọi thứ trong `:impl` là `internal`. Các khối code dưới gộp cho gọn.
 
 ```kotlin
-package com.khangtm.pokepoke.business.domain.pokemon
+package com.khangtm.pokepoke.business.pokemon.api
 
 /** thumbnailUrl: list / grid / favourite / cây tiến hóa; imageUrl (artwork lớn): header Details. Cả hai là URL tuyệt đối do backend trả. */
 data class PokemonSummary(val id: Int, val name: String, val imageUrl: String, val thumbnailUrl: String)
@@ -429,7 +429,7 @@ object PokemonFormat {
 /**
  * Repository (SSOT): observe* chỉ đọc local, refresh* gọi network rồi lưu (one-shot, layers.md §1.2).
  * Mọi hàm trả DataResult, không ném exception. "Không có dữ liệu" của observe một bản ghi → Failure(DataError.NotFound).
- * Cài đặt ở :business:data. Không có hàm save* public: cách lưu (luật merge) là việc của data.
+ * Interface ở impl/domain/repository, cài đặt ở impl/data/repository. Không có hàm save* public: cách lưu (luật merge) là việc của data.
  */
 interface PokemonRepository {
     /** Các Pokémon có vị trí trong list, sắp theo vị trí, tối đa `limit` (rỗng nếu chưa có). */
@@ -464,6 +464,10 @@ fun interface ObservePokemonListUseCase { operator fun invoke(limit: Int): Flow<
 fun interface LoadPokemonPageUseCase { suspend operator fun invoke(offset: Int): AppResult<PageResult> }
 fun interface SearchPokemonUseCase { suspend operator fun invoke(query: String): AppResult<SearchOutcome> }
 fun interface ObservePokemonDetailUseCase { operator fun invoke(id: Int): Flow<AppResult<DataSnapshot<PokemonDetail>>> }
+/** Summary đã lưu theo `ids`, giữ thứ tự, bỏ id không có (favourite dùng). */
+fun interface ObservePokemonSummariesUseCase { operator fun invoke(ids: List<Int>): Flow<AppResult<List<PokemonSummary>>> }
+/** Giữ summary mà feature đã có từ server của nó (favourite refresh): không đổi vị trí list, không đụng detail. */
+fun interface RememberPokemonSummariesUseCase { suspend operator fun invoke(summaries: List<PokemonSummary>): AppResult<Unit> }
 ```
 
 Use case (`Impl` chỉ inject `PokemonRepository`). Kiểm tra offline nằm trong `refresh*` của data (trả `Network.NoConnection` ngay) nên use case gọi helper với `isOnline = { true }`:
@@ -479,14 +483,17 @@ Use case (`Impl` chỉ inject `PokemonRepository`). Kiểm tra offline nằm tro
   - `Failure(NotFound)` → `Success(NotFound)`; `Failure(Http(400, "invalid_parameter"))` (query backend không nhận, vd. có dấu cách / ký tự lạ) → `Success(NotFound)`; lỗi khác → `Failure(e.toAppError())`.
 - `ObservePokemonDetail(id)` = `networkFirst({ true }, fetch = { repository.refreshDetail(id) }, observe = { repository.observeDetail(id) })`.
 
-testFixtures:
-- `FakePokemonRepository` — in-memory, cùng luật merge với data. Có "server" giả do test cấu hình: `serverList: List<PokemonSummary>`, `serverDetails: Map<Int, PokemonDetail>`; `refreshPage` / `refreshDetail` chép từ server giả vào storage giả (detail không có trên server → `Failure(NotFound)`); `refreshSearch` trả `serverSearch[q]` (`Map<String, List<PokemonSummary>>`, có thứ tự xếp hạng) nếu có, không thì các Pokémon đã biết có name chứa `q` / id bằng `q`, và lưu summary; `var refreshError: DataError?` (khác null → mọi `refresh*` trả Failure đó, storage không đổi); `var failWith: DataError?` (khác null → mọi hàm trả Failure); seed storage trực tiếp: `seedList(items, offset, totalCount)`, `seedSummary(summary)`, `seedDetail(detail)`; đếm lời gọi `refreshCalls`.
+testFixtures của `:api`:
+- `FakePokemonSummaries` — bản in-memory của hai use case summary (`seed(...)`, `var failWith: AppError?`).
 - `PokemonFixtures` (bulbasaur/ivysaur/venusaur, eevee với 8 nhánh, pikachu; URL ảnh giống JSON mẫu thật, host dev).
 - Use case là `fun interface` → ViewModel test fake bằng lambda.
 
-### 8.2. `:business:data` — API, DTO, Room, cài đặt repository
+`src/test` của `:impl`:
+- `FakePokemonRepository` — in-memory, cùng luật merge với data. Có "server" giả do test cấu hình: `serverList: List<PokemonSummary>`, `serverDetails: Map<Int, PokemonDetail>`; `refreshPage` / `refreshDetail` chép từ server giả vào storage giả (detail không có trên server → `Failure(NotFound)`); `refreshSearch` trả `serverSearch[q]` (`Map<String, List<PokemonSummary>>`, có thứ tự xếp hạng) nếu có, không thì các Pokémon đã biết có name chứa `q` / id bằng `q`, và lưu summary; `var refreshError: DataError?` (khác null → mọi `refresh*` trả Failure đó, storage không đổi); `var failWith: DataError?` (khác null → mọi hàm trả Failure); seed storage trực tiếp: `seedList(items, offset, totalCount)`, `seedSummary(summary)`, `seedDetail(detail)`; đếm lời gọi `refreshCalls`.
 
-Android library (`pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`), namespace `com.khangtm.pokepoke.business.data`, phần Pokémon ở sub-package `.pokemon` (chia tiếp `remote` / `local` / `repository`, layers.md §1.3). **Mọi thứ `internal`**; Hilt module (`...business.data.di`) bind `PokemonRepository`, cung cấp `PokemonApi` (`apiServiceFactory.create()`) và `PokemonDatabase` (`@Singleton`). Phụ thuộc: `api(projects.business.domain)`, `implementation(projects.core.network)`, `implementation(projects.core.connectivity)`; test: `testFixtures(projects.core.network)` (`createTestApiServiceFactory`), `testFixtures(projects.core.connectivity)` (`FakeNetworkMonitor`), MockWebServer, JSON mẫu **thật** lấy từ backend dev (`curl` list / detail 1, 25, 133 / search `pikahcu`, không sửa) trong `src/test/resources/backend_*.json`.
+### 8.2. Phần data của `:business:pokemon:impl` — API, DTO, Room, cài đặt repository
+
+Android library (`pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`), namespace `com.khangtm.pokepoke.business.pokemon.impl`, ở package `data` (chia tiếp `remote` / `local` / `repository`, layers.md §1.3). **Mọi thứ `internal`**; Hilt module (`impl/di/`) bind `PokemonRepository`, cung cấp `PokemonApi` (`apiServiceFactory.create()`) và `PokemonDatabase` (`@Singleton`). Phụ thuộc: `api(projects.business.pokemon.api)`, `implementation(projects.core.network)`, `implementation(projects.core.connectivity)`; test: `testFixtures(projects.core.network)` (`createTestApiServiceFactory`), `testFixtures(projects.core.connectivity)` (`FakeNetworkMonitor`), MockWebServer, JSON mẫu **thật** lấy từ backend dev (`curl` list / detail 1, 25, 133 / search `pikahcu`, không sửa) trong `src/test/resources/backend_*.json`.
 
 
 ```kotlin
@@ -520,7 +527,7 @@ Mapper:
 - `observe*` = Flow của DAO bọc `asDataResult { DataError.Local.Read(it) }` (Flow tạo lười trong `flow { emitAll(...) }`, decisions.md T13); `observeDetail` map `null` → `Failure(NotFound)`.
 - DAO (`abstract class`) có `saveList(items, offset, totalCount)`, `saveSummary(...)`, `saveSummaries(items)`, `saveDetail(detail)` (đều `@Transaction`), `observeSearch(query, id, limit)` (`instr(name, :query) > 0 OR id = :id ORDER BY id`, dùng `instr` thay `LIKE` để `%` / `_` là ký tự thường) — luật merge bên dưới.
 
-Room `PokemonDatabase` (`pokemon.db`, version 2 — T25b thêm `thumbnail_url`; schema xuất ở `business/data/schemas/`, `fallbackToDestructiveMigration(dropAllTables = true)` vì là cache):
+Room `PokemonDatabase` (`pokemon.db`, version 2 — T25b thêm `thumbnail_url`; schema xuất ở `business/pokemon/impl/schemas/`, `fallbackToDestructiveMigration(dropAllTables = true)` vì là cache):
 
 | Bảng | Cột |
 |---|---|
@@ -572,7 +579,7 @@ Fake: `:feature:favourite:api` testFixtures `FakeFavourites` (một trạng thá
 
 ### 8b.2. `impl/data`
 
-Mọi thứ `internal` (`impl/data/{remote,local,repository}/`); Hilt (`impl/di/`) bind `FavouriteRepository` (`@Singleton`: khoá đồng bộ, refresh dùng chung và bộ đếm phiên chỉ đúng khi mọi nơi dùng cùng một instance), cung cấp `FavouriteApi` và `FavouriteDatabase` (`@Singleton`). DTO Pokémon của API favourite là `FavouritePokemonDto` riêng (không dùng DTO của `:business:data`); parser mã lỗi là binding `HttpErrorCodeParser` chung.
+Mọi thứ `internal` (`impl/data/{remote,local,repository}/`); Hilt (`impl/di/`) bind `FavouriteRepository` (`@Singleton`: khoá đồng bộ, refresh dùng chung và bộ đếm phiên chỉ đúng khi mọi nơi dùng cùng một instance), cung cấp `FavouriteApi` và `FavouriteDatabase` (`@Singleton`). DTO Pokémon của API favourite là `FavouritePokemonDto` riêng (không dùng DTO của `:business:pokemon:impl`); parser mã lỗi là binding `HttpErrorCodeParser` chung.
 
 - `FavouriteApi` (Retrofit): `GET v1/me/favourites` → `FavouriteListDto(items: [{ pokemon: FavouritePokemonDto, addedAt: ISO-8601 }])`, `PUT` / `DELETE v1/me/favourites/{pokemonId}` → `204` (idempotent). Cần Bearer (interceptor của auth, §10); lỗi qua `toNetworkDataError(HttpErrorCodeParser)`; `addedAt` không đọc được → `Network.Parse`.
 - Room `FavouriteDatabase` (`favourite.db`, bảng `favourite(pokemon_id INT PK, added_at INT)`, `exportSchema = true`, **không** destructive migration) = **cache** của server nhưng vẫn giữ luật không destructive (offline sau khi cập nhật app vẫn thấy favourite; T27). Schema giữ version 1.
@@ -580,7 +587,7 @@ Mọi thứ `internal` (`impl/data/{remote,local,repository}/`); Hilt (`impl/di/
 - `refresh()` (T25f): lời gọi đến khi một refresh đang chạy **chờ và dùng chung kết quả** của nó (không gọi `GET` lần nữa; chạy `NonCancellable` để người gọi rời đi không làm hỏng người chờ); xong rồi lời gọi sau mới gọi lại. Mỗi lần chạy: offline (`NetworkMonitor`) → `Network.NoConnection` ngay; `GET` → `PokemonRepository.rememberSummaries` (summary của từng favourite vào cache Pokémon: không đổi vị trí list, không đụng detail) rồi `FavouriteDao.replaceAll` (bảng thay bằng danh sách server, `added_at` của server). Hai DB nên hai transaction, summary trước.
 - `toggle` / `remove`: offline → `NoConnection` ngay, không đổi gì. Online: ghi cache (UI đổi ngay) → `PUT` / `DELETE` → lỗi thì hoàn tác cache (khôi phục `added_at` cũ khi bỏ favourite) và trả `Failure`; riêng `401` không hoàn tác (đăng xuất cục bộ của §10 sẽ xóa cache). Chạy `NonCancellable` (đã ghi cache thì phải gửi hoặc hoàn tác) và tuần tự với `refresh` bằng một `Mutex` (refresh không ghi đè thay đổi đang trên đường tới server). `clear()` cũng lấy `Mutex` này để một refresh đang bay không ghi lại dữ liệu sau khi logout đã xóa; ngoài ra `clear()` tăng một bộ đếm phiên và refresh bắt đầu trước đó không ghi gì nếu bộ đếm đã đổi. Không có hàng đợi offline.
 - `added_at` tạm = `System.currentTimeMillis()` lúc thêm (lạc quan); lần `refresh` sau thay bằng giá trị server. Đọc bọc `asDataResult { Local.Read }`, ghi bọc `dataResultOf({ Local.Write })`.
-- Mọi lệnh ghi của DAO (cả DAO Pokémon của `:business:data`) là `@Transaction`: trên DB đã đóng, query suspend thường của Room ném `CancellationException` (bị `dataResultOf` ném lại, không thành `Local.Write`), còn transaction ném `IllegalStateException` → `Local.Write` (decisions.md T13b).
+- Mọi lệnh ghi của DAO (cả DAO Pokémon của `:business:pokemon:impl`) là `@Transaction`: trên DB đã đóng, query suspend thường của Room ném `CancellationException` (bị `dataResultOf` ném lại, không thành `Local.Write`), còn transaction ném `IllegalStateException` → `Local.Write` (decisions.md T13b).
 
 ## Quy tắc `:feature:*:api`
 
@@ -593,7 +600,7 @@ Mọi thứ `internal` (`impl/data/{remote,local,repository}/`); Hilt (`impl/di/
 
 Repository, DAO, DTO, use case nội bộ, ViewModel luôn `internal` trong `:impl`. Thêm use case vào api = thay đổi contract → ghi `docs/decisions.md`.
 
-Model, repository interface và use case của Pokémon **không** đặt ở `:feature:*:api` mà ở `:business:domain` (§8). Feature có dữ liệu riêng (favourite, auth, credit, quiz, heartbeat, onboarding, push...) tự giữ trong `:impl`: repository interface ở `impl/domain/repository/`, cài đặt ở `impl/data/repository/`; feature khác chỉ dùng qua use case interface ở `:api`. Thư mục con của `data/`, `domain/`, `presentation/` trong các mục dưới theo layers.md §1.3.
+Model, repository interface và use case của Pokémon **không** đặt ở `:feature:*:api` mà ở `:business:pokemon` (§8). Feature có dữ liệu riêng (favourite, auth, credit, quiz, heartbeat, onboarding, push...) tự giữ trong `:impl`: repository interface ở `impl/domain/repository/`, cài đặt ở `impl/data/repository/`; feature khác chỉ dùng qua use case interface ở `:api`. Thư mục con của `data/`, `domain/`, `presentation/` trong các mục dưới theo layers.md §1.3.
 
 Use case luôn trả `AppResult<T>` (suspend) hoặc `Flow<AppResult<T>>` (observe) — luật đầy đủ ở [layers.md](layers.md).
 

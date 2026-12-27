@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.favourite.impl.presentation
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.ui.state.UiMessage
 

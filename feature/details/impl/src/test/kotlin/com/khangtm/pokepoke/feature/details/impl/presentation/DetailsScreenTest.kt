@@ -15,8 +15,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.test.core.app.ApplicationProvider
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
-import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
+import com.khangtm.pokepoke.business.pokemon.api.PokemonType
+import com.khangtm.pokepoke.business.pokemon.api.StatType
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonTypeLabelRes
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.statLabelRes

@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.quiz.impl.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.quiz.impl.domain.model.Quiz
 import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizDaily

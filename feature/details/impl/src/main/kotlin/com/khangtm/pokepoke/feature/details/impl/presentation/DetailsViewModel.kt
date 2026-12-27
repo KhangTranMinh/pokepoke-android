@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.details.impl.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonDetailUseCase
+import com.khangtm.pokepoke.business.pokemon.api.ObservePokemonDetailUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator

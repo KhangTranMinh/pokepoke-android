@@ -2,11 +2,11 @@ package com.khangtm.pokepoke.feature.home.impl.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.LoadPokemonPageUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonListUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.PageResult
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchOutcome
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCase
+import com.khangtm.pokepoke.business.pokemon.api.LoadPokemonPageUseCase
+import com.khangtm.pokepoke.business.pokemon.api.ObservePokemonListUseCase
+import com.khangtm.pokepoke.business.pokemon.api.PageResult
+import com.khangtm.pokepoke.business.pokemon.api.SearchOutcome
+import com.khangtm.pokepoke.business.pokemon.api.SearchPokemonUseCase
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator

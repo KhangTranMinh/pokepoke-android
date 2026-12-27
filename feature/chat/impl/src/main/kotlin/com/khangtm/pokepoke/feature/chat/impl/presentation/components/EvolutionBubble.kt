@@ -2,8 +2,8 @@ package com.khangtm.pokepoke.feature.chat.impl.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
-import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionStage
+import com.khangtm.pokepoke.business.pokemon.api.EvolutionStage
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionNode
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionStep

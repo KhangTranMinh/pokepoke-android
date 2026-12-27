@@ -8,7 +8,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * Automated rule 14 of docs/design/layers.md §5: in `:feature:*:impl`, `:business:domain` and `:business:data` every
+ * Automated rule 14 of docs/design/layers.md §5: in `:feature:*:impl`, `:business:*:impl` every
  * production file is in the folder of its kind (layers.md §1.3), and `:business:*` holds only the models of
  * [BUSINESS_MODELS] (layers.md §1.1).
  */
@@ -30,8 +30,7 @@ class PackageStructureRulesTest {
         }
         assertTrue("Konsist found no domain model", declarations.any { it.isModel })
         assertTrue("Konsist found no @Entity", declarations.any { "Entity" in it.annotations })
-        assertTrue("Konsist found no file of business/domain", files.any { it.path.startsWith("/business/domain/") })
-        assertTrue("Konsist found no file of business/data", files.any { it.path.startsWith("/business/data/") })
+        assertTrue("Konsist found no file of business/pokemon/impl", files.any { it.path.startsWith("/business/pokemon/impl/") })
     }
 
     @Test
@@ -62,9 +61,9 @@ class PackageStructureRulesTest {
             feature("presentation/login", "LoginViewModel"),
             feature("presentation/login/components", "Logo", Kind.NONE),
             feature("navigation", "AuthInterceptor"),
-            business("domain", "pokemon/usecase", "SearchPokemonUseCase", Kind.INTERFACE),
-            business("domain", "pokemon", "PokemonFormat"),
-            business("data", "pokemon/local", "PokemonDao", Kind.INTERFACE),
+            business("pokemon", "domain/usecase", "SearchPokemonUseCaseImpl"),
+            business("pokemon", "domain/repository", "PokemonRepository", Kind.INTERFACE),
+            business("pokemon", "data/local", "PokemonDao", Kind.INTERFACE),
         ).forEach { assertEquals(it.path, emptyList<String>(), violations(it)) }
     }
 
@@ -88,20 +87,18 @@ class PackageStructureRulesTest {
             feature("navigation", "LoginScreen", Kind.NONE),
             feature("presentation/login/widgets", "Logo", Kind.NONE),
             feature("misc", "Helper"),
-            business("domain", "usecase", "SearchPokemonUseCase", Kind.INTERFACE),
-            business("data", "pokemon", "PokemonMappers", Kind.NONE),
-            business("data", "pokemon/db", "PokemonDatabase"),
+            business("pokemon", "usecase", "SearchPokemonUseCaseImpl"),
+            business("pokemon", "data", "PokemonMappers", Kind.NONE),
+            business("pokemon", "data/db", "PokemonDatabase"),
         ).forEach { assertTrue("not reported: ${it.path}", violations(it).isNotEmpty()) }
     }
 
     @Test
     fun `rule 14 reports a model in business that belongs to a feature`() {
         listOf(
-            business("domain", "favourite/usecase", "RemoveFavouriteUseCase", Kind.INTERFACE),
-            business("domain", "favourite/model", "FavouriteEntry", Kind.MODEL),
-            business("data", "favourite/local", "FavouriteDao", Kind.INTERFACE),
-            business("data", "credit/repository", "CreditRepositoryImpl"),
-            business("data", "network", "BackendErrorCodeParser"),
+            business("favourite", "domain/usecase", "RemoveFavouriteUseCaseImpl"),
+            business("favourite", "data/local", "FavouriteDao", Kind.INTERFACE),
+            business("credit", "data/repository", "CreditRepositoryImpl"),
         ).forEach { file ->
             assertTrue("not reported: ${file.path}", violations(file).any { it.startsWith(":business:* holds only") })
         }
@@ -158,16 +155,13 @@ class PackageStructureRulesTest {
             add("unknown package ${file.packageName}")
             return@buildList
         }
-        val businessModule = match.groups["business"]?.value
+        val businessModel = match.groups["business"]?.value
         val rest = match.groups["rest"]?.value.orEmpty().split('.').filter { it.isNotEmpty() }
-        // `<layer>/<folders>`; in :business:* the module is the layer and the first folder is the model.
-        val (layer, folders) = when {
-            businessModule == null -> rest.firstOrNull().orEmpty() to rest.drop(1)
-            rest.firstOrNull() in BUSINESS_PLATFORM -> rest.first() to rest.drop(1)
-            else -> businessModule to rest.drop(1).also { if (rest.isEmpty()) add("a file of :business:* belongs to a model folder") }
-        }
-        if (businessModule != null && rest.isNotEmpty() && rest.first() !in BUSINESS_PLATFORM + BUSINESS_MODELS) {
-            add(":business:* holds only ${BUSINESS_MODELS.joinToString()}: ${rest.first()} belongs to its feature")
+        // `<layer>/<folders>`, the same in a feature and in a business module.
+        val layer = rest.firstOrNull().orEmpty()
+        val folders = rest.drop(1)
+        if (businessModel != null && businessModel !in BUSINESS_MODELS) {
+            add(":business:* holds only ${BUSINESS_MODELS.joinToString()}: $businessModel belongs to its feature")
         }
         val folder = folders.joinToString("/")
         val location = if (folder.isEmpty()) layer else "$layer/$folder"
@@ -234,8 +228,8 @@ class PackageStructureRulesTest {
     private fun feature(folder: String, name: String, kind: Kind = Kind.CLASS, annotations: List<String> = emptyList()) =
         sample("feature/auth/impl", "com.khangtm.pokepoke.feature.auth.impl", folder, name, kind, annotations)
 
-    private fun business(module: String, folder: String, name: String, kind: Kind = Kind.CLASS) =
-        sample("business/$module", "com.khangtm.pokepoke.business.$module", folder, name, kind, emptyList())
+    private fun business(model: String, folder: String, name: String, kind: Kind = Kind.CLASS) =
+        sample("business/$model/impl", "com.khangtm.pokepoke.business.$model.impl", folder, name, kind, emptyList())
 
     private fun sample(
         module: String,
@@ -255,9 +249,9 @@ class PackageStructureRulesTest {
     }
 
     private companion object {
-        val MODULE = Regex("""^/(feature/[^/]+/impl|business/(domain|data))/""")
+        val MODULE = Regex("""^/(feature|business)/[^/]+/impl/""")
         val PACKAGE = Regex(
-            """com\.khangtm\.pokepoke\.(?:feature\.[a-z]+\.impl|business\.(?<business>domain|data))(?:\.(?<rest>.+))?""",
+            """com\.khangtm\.pokepoke\.(?:feature\.[a-z]+|business\.(?<business>[a-z]+))\.impl(?:\.(?<rest>.+))?""",
         )
         val DOMAIN_FOLDERS = setOf("", "model", "usecase", "repository")
         val MODEL_FOLDERS = setOf("model", "usecase")
@@ -269,7 +263,6 @@ class PackageStructureRulesTest {
         val PLATFORM = setOf(
             "di", "navigation", "google", "network", "trigger", "message", "notification", "topic", "platform", "locale",
         )
-        val BUSINESS_PLATFORM = setOf("di")
         /** Models many features use (layers.md §1.1). Anything else lives in the feature that owns it. */
         val BUSINESS_MODELS = setOf("pokemon")
         val ROOM_ANNOTATIONS = setOf("Dao", "Database", "Entity")

@@ -4,8 +4,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
-import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionStage
+import com.khangtm.pokepoke.business.pokemon.api.EvolutionStage
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionNode
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionStep
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionTree

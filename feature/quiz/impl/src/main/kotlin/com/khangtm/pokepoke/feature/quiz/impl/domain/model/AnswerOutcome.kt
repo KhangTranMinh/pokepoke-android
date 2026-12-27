@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.quiz.impl.domain.model
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
 
 /** What the server said about one answer. Errors after which the same option may be sent again are failures. */
 internal sealed interface AnswerOutcome {

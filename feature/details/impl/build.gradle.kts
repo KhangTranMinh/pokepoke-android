@@ -11,8 +11,8 @@ dependencies {
     implementation(projects.feature.favourite.api)
     implementation(projects.feature.analytics.api)
     implementation(projects.feature.home.api)
-    implementation(projects.business.domain)
+    implementation(projects.business.pokemon.api)
     implementation(projects.core.deeplink)
-    testImplementation(testFixtures(projects.business.domain))
+    testImplementation(testFixtures(projects.business.pokemon.api))
     testImplementation(testFixtures(projects.feature.favourite.api))
 }

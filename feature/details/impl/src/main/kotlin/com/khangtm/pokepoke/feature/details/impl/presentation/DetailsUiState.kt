@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.details.impl.presentation
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
+import com.khangtm.pokepoke.business.pokemon.api.PokemonDetail
 import com.khangtm.pokepoke.ui.state.LoadState
 import com.khangtm.pokepoke.ui.state.UiMessage
 

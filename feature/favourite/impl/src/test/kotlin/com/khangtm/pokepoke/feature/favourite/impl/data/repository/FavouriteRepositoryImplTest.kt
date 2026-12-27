@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
-import com.khangtm.pokepoke.business.domain.pokemon.repository.FakePokemonRepository
+import com.khangtm.pokepoke.business.pokemon.api.FakePokemonSummaries
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFixtures
+import com.khangtm.pokepoke.core.common.AppError
+import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.connectivity.FakeNetworkMonitor
@@ -41,7 +43,7 @@ import org.robolectric.RobolectricTestRunner
 class FavouriteRepositoryImplTest {
 
     private lateinit var database: FavouriteDatabase
-    private val pokemon = FakePokemonRepository()
+    private val pokemon = FakePokemonSummaries()
     private lateinit var server: MockWebServer
     private lateinit var repository: FavouriteRepositoryImpl
     private val monitor = FakeNetworkMonitor(online = true)
@@ -212,7 +214,10 @@ class FavouriteRepositoryImplTest {
     // --- Sync with the server (T25d) -----------------------------------------------------------------------
 
     private suspend fun cachedSummaries() =
-        pokemon.observeSummaries(listOf(1, 25, 133)).first().value().map { it.id }.sorted()
+        summaries(listOf(1, 25, 133)).map { it.id }.sorted()
+
+    private suspend fun summaries(ids: List<Int>) =
+        (pokemon(ids).first() as AppResult.Success).value
 
     @Test
     fun `refresh replaces the table with the server list and keeps the server addedAt`() = runTest {
@@ -230,21 +235,20 @@ class FavouriteRepositoryImplTest {
     }
 
     @Test
-    fun `refresh hands the summaries to the pokemon cache without adding to the list`() = runTest {
+    fun `refresh hands the summaries to the pokemon cache`() = runTest {
         respond(200, sample("backend_favourites.json"))
         repository.refresh()
 
         assertEquals(listOf(1, 25), cachedSummaries())
-        val summary = pokemon.observeSummaries(listOf(25)).first().value().single()
+        val summary = summaries(listOf(25)).single()
         assertEquals(PokemonFixtures.pikachu.name, summary.name)
         assertEquals(PokemonFixtures.pikachu.thumbnailUrl, summary.thumbnailUrl)
-        assertEquals(emptyList<Int>(), pokemon.observeList(10).first().value().map { it.id })
     }
 
     @Test
     fun `refresh that cannot write the pokemon cache keeps the favourites`() = runTest {
         add(133)
-        pokemon.failWith = DataError.Local.Write(IllegalStateException("boom"))
+        pokemon.failWith = AppError.Unknown(IllegalStateException("boom"))
         respond(200, sample("backend_favourites.json"))
 
         val result = repository.refresh()

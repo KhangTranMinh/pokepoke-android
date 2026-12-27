@@ -14,7 +14,7 @@ dependencies {
     implementation(projects.feature.heartbeat.api)
     implementation(projects.core.network)
     implementation(projects.feature.main.api)
-    implementation(projects.business.domain)
+    implementation(projects.business.pokemon.api)
     implementation(projects.core.storage.api)
     implementation(projects.core.deeplink)
     implementation(libs.androidx.activity.compose)

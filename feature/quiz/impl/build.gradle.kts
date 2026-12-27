@@ -15,7 +15,7 @@ dependencies {
     implementation(projects.feature.details.api)
     implementation(projects.feature.explore.api)
     implementation(projects.feature.featureflag.api)
-    implementation(projects.business.domain)
+    implementation(projects.business.pokemon.api)
     implementation(projects.core.deeplink)
     implementation(projects.core.network)
     implementation(libs.coil.compose)

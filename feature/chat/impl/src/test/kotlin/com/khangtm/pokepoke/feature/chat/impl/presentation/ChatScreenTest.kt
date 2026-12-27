@@ -8,10 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatPokemon
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatCompareSide
-import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonStat
+import com.khangtm.pokepoke.business.pokemon.api.StatType
+import com.khangtm.pokepoke.business.pokemon.api.PokemonType
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonStat
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height

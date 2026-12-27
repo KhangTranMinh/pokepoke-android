@@ -101,7 +101,7 @@ class ModuleStructureTest {
     @Test
     fun `coverage threshold applies to the expected modules only`() {
         val structure = RealStructure.structure
-        val required = listOf(":core:common-kotlin", ":core:common-android", ":core:network", ":core:connectivity", ":core:storage:impl", ":business:domain", ":business:data", ":feature:home:impl", ":debugtool")
+        val required = listOf(":core:common-kotlin", ":core:common-android", ":core:network", ":core:connectivity", ":core:storage:impl", ":business:pokemon:impl", ":feature:home:impl", ":debugtool")
         val notRequired = listOf(":core:designsystem", ":core:storage:api", ":feature:home:api", ":core:testing", ":app")
         required.forEach { assertTrue(it, structure.requiresCoverageThreshold(it)) }
         notRequired.forEach { assertFalse(it, structure.requiresCoverageThreshold(it)) }

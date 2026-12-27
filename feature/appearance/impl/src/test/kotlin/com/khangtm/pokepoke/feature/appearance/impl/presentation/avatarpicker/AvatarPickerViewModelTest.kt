@@ -1,11 +1,11 @@
 package com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.LoadPokemonPageUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonListUseCase
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.PageResult
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchOutcome
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCase
+import com.khangtm.pokepoke.business.pokemon.api.LoadPokemonPageUseCase
+import com.khangtm.pokepoke.business.pokemon.api.ObservePokemonListUseCase
+import com.khangtm.pokepoke.business.pokemon.api.PageResult
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.SearchOutcome
+import com.khangtm.pokepoke.business.pokemon.api.SearchPokemonUseCase
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.ui.state.LoadMoreState

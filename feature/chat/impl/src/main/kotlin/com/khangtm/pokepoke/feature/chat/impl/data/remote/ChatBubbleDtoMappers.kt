@@ -1,12 +1,12 @@
 package com.khangtm.pokepoke.feature.chat.impl.data.remote
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionCondition
-import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionStage
-import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionTrigger
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonStat
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
-import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
+import com.khangtm.pokepoke.business.pokemon.api.EvolutionCondition
+import com.khangtm.pokepoke.business.pokemon.api.EvolutionStage
+import com.khangtm.pokepoke.business.pokemon.api.EvolutionTrigger
+import com.khangtm.pokepoke.business.pokemon.api.PokemonStat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonType
+import com.khangtm.pokepoke.business.pokemon.api.StatType
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatCompareSide
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatPokemon
 

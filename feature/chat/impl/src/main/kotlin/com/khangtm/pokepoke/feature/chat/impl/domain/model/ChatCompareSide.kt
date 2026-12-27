@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.chat.impl.domain.model
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonStat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonStat
 
 /** One side of a comparison. */
 internal data class ChatCompareSide(

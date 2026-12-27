@@ -14,7 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatPokemon
 import com.khangtm.pokepoke.ui.designsystem.component.PokeCard
 import com.khangtm.pokepoke.ui.designsystem.component.image.RemoteImage

@@ -1,8 +1,8 @@
 package com.khangtm.pokepoke.feature.details.impl.presentation
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
-import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonDetailUseCase
+import com.khangtm.pokepoke.business.pokemon.api.ObservePokemonDetailUseCase
+import com.khangtm.pokepoke.business.pokemon.api.PokemonDetail
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFixtures
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.DataSnapshot

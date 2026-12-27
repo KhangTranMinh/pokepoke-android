@@ -17,7 +17,7 @@ import org.junit.rules.ExternalResource
 
 /**
  * MockWebServer that plays the Pokepoke backend with the real backend JSON samples of `:business:data`
- * (`business/data/src/test/resources`). Unknown paths are 404. Must run before the Hilt rule: the Hilt test module
+ * (`business/pokemon/impl/src/test/resources`). Unknown paths are 404. Must run before the Hilt rule: the Hilt test module
  * reads [baseUrl] when the singleton component is built.
  */
 class BackendServerRule : ExternalResource() {
@@ -504,6 +504,6 @@ class BackendServerRule : ExternalResource() {
 
         /** Gradle runs unit tests with the module directory as the working directory. */
         private fun sample(name: String): String =
-            File("../business/data/src/test/resources/$name").readText()
+            File("../business/pokemon/impl/src/test/resources/$name").readText()
     }
 }

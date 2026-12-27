@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.chat.impl.domain.model
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionStage
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonStat
+import com.khangtm.pokepoke.business.pokemon.api.EvolutionStage
+import com.khangtm.pokepoke.business.pokemon.api.PokemonStat
 
 /**
  * One piece of an answer (backend `docs/api.md` §17.3). Each carries all it needs to be drawn. [description] is the
