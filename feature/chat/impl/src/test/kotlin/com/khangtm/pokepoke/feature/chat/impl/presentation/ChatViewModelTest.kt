@@ -16,6 +16,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatAction
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatIntro
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatReply
@@ -268,7 +269,8 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `quiz is offered only while its flag is on, top up never without a screen for it`() = runTest {
+    fun `an action is offered only while its flag is on`() = runTest {
+        flags.getValue(AppFeature.TOPUP).value = AppResult.Success(false)
         val vm = viewModel()
         assertEquals(setOf(ChatAction.OPEN_QUIZ), vm.state.availableActions)
 
@@ -280,6 +282,17 @@ class ChatViewModelTest {
         assertEquals(emptySet<ChatAction>(), vm.state.availableActions)
         act(vm, ChatUiAction.Open(ChatAction.OPEN_QUIZ))
         assertTrue(navigator.requests.isEmpty())
+    }
+
+    @Test
+    fun `the top-up button opens the Shop while its flag is on`() = runTest {
+        flags.getValue(AppFeature.TOPUP).value = AppResult.Success(true)
+        val vm = viewModel()
+        assertTrue(ChatAction.OPEN_TOPUP in vm.state.availableActions)
+
+        act(vm, ChatUiAction.Open(ChatAction.OPEN_TOPUP))
+
+        assertEquals(listOf<NavRequest>(NavRequest.Push(ShopNavKey)), navigator.requests)
     }
 
     @Test

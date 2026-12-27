@@ -13,6 +13,8 @@ internal data class ProfileUiState(
     val auth: AuthState? = null,
     /** `null` = no row: signed out, or the `credit_balance` flag is off. */
     val credit: CreditRow? = null,
+    /** The row of the Shop: signed in and the `topup` flag on. */
+    val showShop: Boolean = false,
     /** The "share usage data" switch; shown signed in or not. */
     val shareUsage: Boolean = true,
     val language: AppLanguage = AppLanguage.SYSTEM,

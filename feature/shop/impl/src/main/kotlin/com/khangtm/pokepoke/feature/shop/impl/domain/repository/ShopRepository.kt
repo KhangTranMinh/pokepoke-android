@@ -1,0 +1,47 @@
+package com.khangtm.pokepoke.feature.shop.impl.domain.repository
+
+import com.khangtm.pokepoke.core.common.DataResult
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.CreditPack
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.Payment
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentCheckout
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentProgress
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.PendingPayment
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * The Shop of the backend, and the one payment without a result (saved on the device) with the last answers about it (in
+ * memory). Everything saved belongs to a user; one is only ever given their own.
+ */
+internal interface ShopRepository {
+    suspend fun getCreditPacks(): DataResult<List<CreditPack>>
+
+    suspend fun createPayment(requestId: String, productId: String): DataResult<PaymentCheckout>
+
+    suspend fun getPayment(paymentId: String): DataResult<Payment>
+
+    fun observeProgress(userId: String): Flow<DataResult<PaymentProgress>>
+
+    suspend fun getPending(userId: String): DataResult<PendingPayment?>
+
+    /**
+     * Keeps [checkout] as the pending payment of `currentUserId`, instead of any other. False when [userId] is no
+     * longer the signed-in one: nothing is saved then.
+     */
+    suspend fun savePending(userId: String, checkout: PaymentCheckout, currentUserId: suspend () -> String?): DataResult<Boolean>
+
+    /**
+     * Takes an answer about the pending payment of [userId]; a final one ends it. False when it is not about that
+     * payment (any more), so it was dropped.
+     */
+    suspend fun saveAnswer(userId: String, payment: Payment): DataResult<Boolean>
+
+    /** A payment that was final as soon as it was created. */
+    suspend fun saveResult(userId: String, payment: Payment): DataResult<Unit>
+
+    /** The server does not have the pending payment [paymentId]. */
+    suspend fun forgetPending(paymentId: String): DataResult<Unit>
+
+    suspend fun dismissResult(): DataResult<Unit>
+
+    suspend fun clear(): DataResult<Unit>
+}

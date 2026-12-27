@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.feature.analytics.api)
     implementation(projects.feature.auth.api)
     implementation(projects.feature.credit.api)
+    implementation(projects.feature.shop.api)
     implementation(projects.core.deeplink)
     implementation(libs.androidx.appcompat)
     testImplementation(testFixtures(projects.feature.auth.api))

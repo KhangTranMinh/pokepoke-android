@@ -17,6 +17,7 @@ import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatAction
 import com.khangtm.pokepoke.feature.chat.impl.domain.usecase.GetChatIntroUseCase
 import com.khangtm.pokepoke.feature.chat.impl.domain.usecase.SendChatMessageUseCase
@@ -86,8 +87,7 @@ internal class ChatViewModel @Inject constructor(
             }.collect { balance -> _uiState.update { it.copy(balance = balance) } }
         }
         viewModelScope.launch {
-            val offered = ChatAction.entries.filter { it.target() != null }
-            combine(offered.map { action -> observeFeatureEnabled(action.feature()).map { action to it } }) { flags ->
+            combine(ChatAction.entries.map { action -> observeFeatureEnabled(action.feature()).map { action to it } }) { flags ->
                 flags.filter { (_, enabled) -> (enabled as? AppResult.Success)?.value == true }
                     .map { it.first }
                     .toSet()
@@ -252,8 +252,8 @@ internal class ChatViewModel @Inject constructor(
         map { if (it is ChatItem.User && it.id == itemId) it.copy(status = status) else it }
 
     /** The conversation stays underneath. A second tap while the interceptors run must not open the screen twice. */
-    private fun open(target: NavKey?) {
-        if (target == null || opening?.isActive == true || !isOnTop()) return
+    private fun open(target: NavKey) {
+        if (opening?.isActive == true || !isOnTop()) return
         finishReveal()
         navigator.execute(NavRequest.Push(target))
         opening = viewModelScope.launch {
@@ -264,10 +264,10 @@ internal class ChatViewModel @Inject constructor(
     private fun isOnTop(): Boolean = navigator.backStack.lastOrNull() == ChatNavKey
 }
 
-/** The screen of each action button, null while the app has none. T49: give `OPEN_TOPUP` the store key. */
-private fun ChatAction.target(): NavKey? = when (this) {
+/** The screen of each action button. */
+private fun ChatAction.target(): NavKey = when (this) {
     ChatAction.OPEN_QUIZ -> QuizNavKey
-    ChatAction.OPEN_TOPUP -> null
+    ChatAction.OPEN_TOPUP -> ShopNavKey
 }
 
 private fun ChatAction.feature(): AppFeature = when (this) {

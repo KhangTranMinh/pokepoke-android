@@ -450,8 +450,9 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 ## Giai đoạn 16 — Đợt 4: thanh toán và gói
 
-- [ ] **T49 — Nạp credit + Custom Tab (mock).** Đọc phase3.md §9; api.md §19.1, §19.2. Module `:feature:store`, hàng trong tab Me (**chỉ khi đã đăng nhập**), thanh toán đang chờ. Mock `checkoutUrl` trỏ tới một trang bất kỳ, kịch bản cho từng `status`.
+- [x] **T49 — Nạp credit + Custom Tab (mock).** Đọc phase3.md §9; api.md §19.1, §19.2. Module `:feature:shop`, hàng trong tab Me (**chỉ khi đã đăng nhập**), thanh toán đang chờ. Mock `checkoutUrl` trỏ tới một trang bất kỳ, kịch bản cho từng `status`.
   Test: đóng trang → hỏi server; app bị tắt giữa chừng → mở lại vẫn hỏi; `processing` dừng sau 60 giây; bấm mua hai lần chỉ tạo một; không có trình duyệt.
+  Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị**, chưa thử trang thanh toán thật.
 - [ ] **T50 — Gói subscription (mock).** Đọc api.md §19.3. Bảng quyền lợi, mua, hủy, nối lại, đổi gói, chế độ test.
   Test: đủ 4 trạng thái; "Not available"; quyền lợi lạ bị bỏ qua; `409 subscription_exists`.
 - [ ] **T51 — Lịch sử giao dịch (mock).** Đọc api.md §19.4. Test: thất bại, hoàn tiền (số âm), `kind` lạ, phân trang.

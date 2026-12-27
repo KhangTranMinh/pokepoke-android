@@ -78,6 +78,8 @@ include(
     ":feature:profile:impl",
     ":feature:quiz:api",
     ":feature:quiz:impl",
+    ":feature:shop:api",
+    ":feature:shop:impl",
     ":feature:chat:api",
     ":feature:chat:impl",
     ":feature:push:api",

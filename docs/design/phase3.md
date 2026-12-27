@@ -33,7 +33,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | `:feature:explore` | 1 | `ExploreNavKey`, `ExploreCard` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
 | `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
-| `:feature:store` | 4 | `StoreNavKey(tab)`, `TransactionsNavKey` | Nạp credit, gói, thanh toán |
+| `:feature:shop` | 4 | `ShopNavKey`, `TransactionsNavKey` (T51) | Nạp credit, gói, thanh toán |
 | `:feature:appearance` | 4 | `AppearanceNavKey`, `ObserveAppearanceUseCase` | |
 | `:feature:inapp` | 5 | – | Tin in-app, tùy chọn nhận tin |
 
@@ -54,7 +54,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 | Hàng | Mở | Cờ |
 |---|---|---|
-| Nạp credit và gói | `StoreNavKey` | `topup` hoặc `subscription` |
+| Nạp credit (gói: T50) | `ShopNavKey` | `topup` (T50 thêm `subscription`) |
 | Avatar và giao diện | `AppearanceNavKey` | `appearance` |
 
 **Chưa đăng nhập: không thấy hàng nào** (credit và hai hàng trên), kể cả nạp và mua gói. Hàng nào chưa có màn thì chưa thêm. Quiz và kho quà không nằm ở Me mà ở tab Explore (§6a). ViewModel của Profile chỉ thêm use case từ các `api`.
@@ -105,10 +105,10 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 ## 9. Nạp credit, gói, thanh toán (T49–T51)
 
 - Thư viện mới `androidx.browser` (thêm vào catalog, ghi `decisions.md`). **Không WebView.**
-- `StartPaymentUseCase(productId)` → tạo `requestId`, gọi API, **lưu `payment.id` đang chờ** (store `store`), mở `checkoutUrl` bằng Custom Tab (không có trình duyệt hỗ trợ → `ACTION_VIEW`).
+- `StartPaymentUseCase(productId)` → tạo `requestId`, gọi API, **lưu thanh toán đang chờ** (`KeyValueStore` tên `shop`), mở `checkoutUrl` bằng Custom Tab (không có trình duyệt hỗ trợ → `ACTION_VIEW`).
 - Trang thanh toán không gọi lại app. Đóng Custom Tab (nút X hoặc Back) thì activity của app nhận `ON_RESUME`; sự kiện này **không cho biết kết quả**, nên `PendingPaymentViewModel` hỏi `GET v1/payments/{id}` ở `ON_RESUME` và khi mở lại app còn thanh toán chờ. `processing` → hỏi lại mỗi 3 giây, tối đa 60 giây. Trạng thái cuối → xóa bản chờ, làm mới credit / gói.
 - Vẫn `pending` sau khi quay lại: "Chưa thanh toán xong", nút **Tiếp tục** (mở lại `checkoutUrl`) và **Kiểm tra lại**.
-- `StoreNavKey(tab)`: tab Nạp credit và tab Gói. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
+- `ShopNavKey`: phần Nạp credit (T49, contracts.md §12k, screens.md §7i); T50 thêm phần Gói. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
 - Gói hiện tại: trạng thái, ngày gia hạn (chế độ test: đủ giây + nhãn), hủy / nối lại / đổi gói có hộp thoại xác nhận.
 - Mọi màn ghi rõ thanh toán là mô phỏng.
 

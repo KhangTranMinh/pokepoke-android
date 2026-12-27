@@ -48,6 +48,7 @@ Manifest `MainActivity`:
 | `rewards` | crossplatform | `ResetTo([ExploreNavKey, RewardsNavKey("rewards")])` | **Có**; cờ `rewards` tắt → Home + "Tính năng tạm dừng" |
 | `rewards/cart` | crossplatform | `ResetTo([ExploreNavKey, RewardsNavKey("rewards/cart")])` | Như trên |
 | `collection` | crossplatform | `ResetTo([ExploreNavKey, CollectionNavKey])` | **Có**; cờ `collection` tắt → Home + "Tính năng tạm dừng" |
+| `store` | shop | `ResetTo([ProfileNavKey, ShopNavKey])` | **Có**; cờ `topup` tắt → Home + "Tính năng tạm dừng" |
 | `chat` | chat | `ResetTo([HomeNavKey, ChatNavKey])` | **Có**; cờ `chatbot` tắt → Home + "Tính năng tạm dừng" |
 | `me` | profile | `ResetTo([ProfileNavKey])` | Không (tab tự hiện nút đăng nhập) |
 | `me/sessions` | profile | `ResetTo([ProfileNavKey, SessionsNavKey])` | **Có** (`SessionsNavKey` là `RequiresAuth`) |
@@ -79,7 +80,7 @@ Intent(data = uri)
   3. Login thành công → goBack → execute pending → `[HomeNavKey, DetailsNavKey(25)]`
   4. Back → Home.
 
-URI mẫu (giá trị prod; debugtool thay scheme / host bằng `DeepLinkConfig` của bản đang chạy): `pokepoke://home`, `pokepoke://explore`, `pokepoke://quiz`, `pokepoke://rewards`, `pokepoke://rewards/cart`, `pokepoke://collection`, `pokepoke://chat`, `pokepoke://favourite`, `pokepoke://me`, `pokepoke://pokemon/25`, `pokepoke://pokemon/133`, `https://pokepoke.com/pokemon/6`, `https://pokepoke.com/me`, `pokepoke://me/sessions`, `pokepoke://unknown`.
+URI mẫu (giá trị prod; debugtool thay scheme / host bằng `DeepLinkConfig` của bản đang chạy): `pokepoke://home`, `pokepoke://explore`, `pokepoke://quiz`, `pokepoke://rewards`, `pokepoke://rewards/cart`, `pokepoke://collection`, `pokepoke://store`, `pokepoke://chat`, `pokepoke://favourite`, `pokepoke://me`, `pokepoke://pokemon/25`, `pokepoke://pokemon/133`, `https://pokepoke.com/pokemon/6`, `https://pokepoke.com/me`, `pokepoke://me/sessions`, `pokepoke://unknown`.
 
 ## 4. Kiểm tra thủ công
 

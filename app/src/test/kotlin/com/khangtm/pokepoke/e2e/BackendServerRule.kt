@@ -71,6 +71,13 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var collectionUnauthorizedOnce: String? = null
 
+    /** `status` of the payment of the Shop, as `GET v1/payments/{id}` answers now. */
+    @Volatile
+    var paymentStatus: String = "pending"
+
+    /** Every body of `POST v1/payments`, as sent. */
+    val paymentBodies = CopyOnWriteArrayList<String>()
+
     /** Every body of `POST v1/me/checkout`, as sent. */
     val checkoutBodies: MutableList<String> = CopyOnWriteArrayList()
 
@@ -108,6 +115,8 @@ class BackendServerRule : ExternalResource() {
         features = null
         cartUnauthorizedOnce = null
         collectionUnauthorizedOnce = null
+        paymentStatus = "pending"
+        paymentBodies.clear()
         shopAnswer = null
         cartAnswer = null
         checkoutBodies.clear()
@@ -148,6 +157,7 @@ class BackendServerRule : ExternalResource() {
         val url = request.url
         val path = url.encodedPath
         if (path == "/v1/me" || path.startsWith("/v1/me/")) return respondMe(request)
+        if (path == "/v1/store" || path.startsWith("/v1/payments")) return respondShop(request)
         if (path == "/v1/app-config") {
             val min = minVersion ?: return MockResponse.Builder().code(404).body("{}").build()
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
@@ -271,6 +281,25 @@ class BackendServerRule : ExternalResource() {
     private fun chatSample(name: String): String = File("../feature/chat/impl/src/test/resources/$name").readText()
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */
+    /** The Shop and its payments, api.md §19.1, §19.2. */
+    private fun respondShop(request: RecordedRequest): MockResponse {
+        if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
+            return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
+        }
+        fun json(body: String, code: Int = 200) =
+            MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
+        val balance = if (paymentStatus == "succeeded") ""","creditBalance":$creditBalance""" else ""
+        val payment = """{"id":"pay-1","productId":"credit_300","amountVnd":25000,"status":"$paymentStatus"$balance}"""
+        return when (request.url.encodedPath) {
+            "/v1/store" -> json("""{"creditPacks":[{"id":"credit_300","credits":300,"priceVnd":25000}],"plans":[],"benefits":[]}""")
+            "/v1/payments" -> {
+                paymentBodies += request.body?.utf8().orEmpty()
+                json("""{"payment":$payment,"checkoutUrl":"https://pay.example/1"}""", code = 201)
+            }
+            else -> json("""{"payment":$payment}""")
+        }
+    }
+
     private fun respondMe(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
