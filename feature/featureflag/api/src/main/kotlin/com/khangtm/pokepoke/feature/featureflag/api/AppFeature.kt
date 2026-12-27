@@ -11,5 +11,5 @@ enum class AppFeature(val key: String) {
     TOPUP("topup"),
     SUBSCRIPTION("subscription"),
     APPEARANCE("appearance"),
-    INAPP("inapp"),
+    IN_APP_MESSAGE("inapp_message"),
 }

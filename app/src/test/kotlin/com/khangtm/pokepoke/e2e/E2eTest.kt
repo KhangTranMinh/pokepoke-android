@@ -96,12 +96,12 @@ abstract class E2eTest {
      * The notification permission is asked once, on the first Home after onboarding (T26): most scenarios are not about it,
      * and the dialog would start an activity in the middle of them, so by default it counts as already asked.
      */
-    protected open val pushPermissionAlreadyAsked: Boolean = true
+    protected open val pushNotificationPermissionAlreadyAsked: Boolean = true
 
     @Before
     fun setUpApp() {
         hilt.inject()
-        if (pushPermissionAlreadyAsked) runBlocking { keyValueStores.create("push").putBoolean("permission_asked", true) }
+        if (pushNotificationPermissionAlreadyAsked) runBlocking { keyValueStores.create("pushnotification").putBoolean("permission_asked", true) }
         setAppLocales("")
         goOnline()
         // Images never reach the network: every request fails at once with a 404.

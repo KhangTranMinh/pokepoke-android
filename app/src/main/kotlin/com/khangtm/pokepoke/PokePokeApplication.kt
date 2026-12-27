@@ -13,7 +13,7 @@ import com.khangtm.pokepoke.feature.auth.api.SessionStartup
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureFlagStarter
 import com.khangtm.pokepoke.network.currentAppLanguage
 import com.khangtm.pokepoke.feature.heartbeat.api.HeartbeatStarter
-import com.khangtm.pokepoke.feature.push.api.PushTopicSubscriber
+import com.khangtm.pokepoke.feature.pushnotification.api.PushNotificationTopicSubscriber
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import okhttp3.Call
@@ -22,7 +22,7 @@ import okhttp3.OkHttpClient
 @HiltAndroidApp
 class PokePokeApplication : Application(), SingletonImageLoader.Factory {
 
-    @Inject lateinit var pushTopicSubscriber: PushTopicSubscriber
+    @Inject lateinit var pushNotificationTopicSubscriber: PushNotificationTopicSubscriber
     @Inject lateinit var crashReporter: CrashReporter
     @Inject lateinit var heartbeatStarter: HeartbeatStarter
     @Inject lateinit var sessionStartup: SessionStartup
@@ -36,7 +36,7 @@ class PokePokeApplication : Application(), SingletonImageLoader.Factory {
         // Signs out a session left by a version before refresh tokens (docs/design/contracts.md §10); off the main thread.
         sessionStartup.start()
         // Every start: FCM keeps the subscription, asking again is cheap and repairs a failed earlier one (docs/design/contracts.md §13).
-        pushTopicSubscriber.subscribe()
+        pushNotificationTopicSubscriber.subscribe()
         // Reports this device to the backend dashboard when it is due (docs/design/contracts.md §12b).
         heartbeatStarter.start()
         // Loads which features are on; screens use the saved copy meanwhile (docs/design/contracts.md §12d).

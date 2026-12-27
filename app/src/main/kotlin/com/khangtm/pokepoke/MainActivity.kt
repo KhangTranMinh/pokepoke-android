@@ -25,11 +25,11 @@ import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
-import com.khangtm.pokepoke.feature.push.api.EXTRA_CRM_MESSAGE_ID
-import com.khangtm.pokepoke.feature.push.api.EXTRA_CRM_USER_ID
-import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
-import com.khangtm.pokepoke.feature.push.api.PushConfig
-import com.khangtm.pokepoke.feature.push.api.RecordCrmPushOpenedUseCase
+import com.khangtm.pokepoke.feature.pushnotification.api.EXTRA_CRM_MESSAGE_ID
+import com.khangtm.pokepoke.feature.pushnotification.api.EXTRA_CRM_USER_ID
+import com.khangtm.pokepoke.feature.pushnotification.api.EXTRA_PUSH_TOPIC
+import com.khangtm.pokepoke.feature.pushnotification.api.PushNotificationConfig
+import com.khangtm.pokepoke.feature.pushnotification.api.RecordCrmPushOpenedUseCase
 import com.khangtm.pokepoke.network.currentAppLanguage
 import com.khangtm.pokepoke.theme.AppThemeViewModel
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var shellCovers: Set<@JvmSuppressWildcards ShellCover>
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryProviderInstaller>
     @Inject lateinit var trackEvent: TrackEventUseCase
-    @Inject lateinit var pushConfig: PushConfig
+    @Inject lateinit var pushNotificationConfig: PushNotificationConfig
     @Inject lateinit var recordCrmPushOpened: RecordCrmPushOpenedUseCase
 
     private val themeViewModel: AppThemeViewModel by viewModels()
@@ -112,7 +112,7 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch { recordCrmPushOpened(messageId, userId) }
             return
         }
-        val topic = intent.getStringExtra(EXTRA_PUSH_TOPIC)?.takeIf { it == pushConfig.topic } ?: return
+        val topic = intent.getStringExtra(EXTRA_PUSH_TOPIC)?.takeIf { it == pushNotificationConfig.topic } ?: return
         lifecycleScope.launch { trackEvent(AnalyticsEvent("push_opened", mapOf("topic" to topic))) }
     }
 }

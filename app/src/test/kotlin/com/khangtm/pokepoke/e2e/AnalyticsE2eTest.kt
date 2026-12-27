@@ -8,7 +8,7 @@ import androidx.lifecycle.Lifecycle
 import com.google.firebase.messaging.RemoteMessage
 import com.khangtm.pokepoke.MainActivity
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsStarter
-import com.khangtm.pokepoke.feature.push.impl.message.RandomPokemonMessagingService
+import com.khangtm.pokepoke.feature.pushnotification.impl.message.RandomPokemonMessagingService
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject

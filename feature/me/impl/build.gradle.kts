@@ -12,7 +12,7 @@ dependencies {
     implementation(projects.feature.appearance.api)
     implementation(projects.feature.auth.api)
     implementation(projects.feature.credit.api)
-    implementation(projects.feature.inapp.api)
+    implementation(projects.feature.inappmessage.api)
     implementation(projects.feature.payment.api)
     implementation(projects.core.deeplink)
     implementation(libs.androidx.appcompat)

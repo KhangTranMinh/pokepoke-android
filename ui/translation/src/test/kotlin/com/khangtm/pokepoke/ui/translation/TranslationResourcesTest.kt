@@ -15,7 +15,7 @@ class TranslationResourcesTest {
 
     private val allowedPrefixes = listOf(
         "designsystem_", "ui_", "home_", "details_", "favourite_",
-        "me_", "auth_", "onboarding_", "push_", "main_", "app_", "error_", "featureflag_", "credit_", "explore_", "quiz_", "chat_", "rewards_", "collection_", "payment_", "appearance_", "inapp_",
+        "me_", "auth_", "onboarding_", "pushnotification_", "main_", "app_", "error_", "featureflag_", "credit_", "explore_", "quiz_", "chat_", "rewards_", "collection_", "payment_", "appearance_", "inappmessage_",
     )
 
     private val placeholder = Regex("%(?:\\d+\\$)?[a-zA-Z]")

@@ -20,8 +20,8 @@ import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
-import com.khangtm.pokepoke.feature.inapp.api.GetPromotionsEnabledUseCase
-import com.khangtm.pokepoke.feature.inapp.api.SetPromotionsEnabledUseCase
+import com.khangtm.pokepoke.feature.inappmessage.api.GetPromotionsEnabledUseCase
+import com.khangtm.pokepoke.feature.inappmessage.api.SetPromotionsEnabledUseCase
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.me.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.me.impl.domain.model.AppLanguage
@@ -168,7 +168,7 @@ internal class MeViewModel @Inject constructor(
         // The user whose switch for promotional messages is shown: signed in and the flag on.
         val promotionsUser = combine(
             observeAuthState().map { ((it as? AppResult.Success)?.value as? AuthState.LoggedIn)?.session?.userId },
-            observeFeatureEnabled(AppFeature.INAPP).map { (it as? AppResult.Success)?.value == true },
+            observeFeatureEnabled(AppFeature.IN_APP_MESSAGE).map { (it as? AppResult.Success)?.value == true },
         ) { userId, enabled -> userId.takeIf { enabled } }.distinctUntilChanged()
         // Another user (or none) cancels what was running for the one before, so a late answer is dropped.
         viewModelScope.launch { promotionsUser.collectLatest { userId -> followPromotions(userId) } }

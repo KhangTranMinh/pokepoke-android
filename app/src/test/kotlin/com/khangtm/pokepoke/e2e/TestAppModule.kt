@@ -4,7 +4,7 @@ import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 import com.khangtm.pokepoke.core.network.BaseUrl
 import com.khangtm.pokepoke.di.AppModule
-import com.khangtm.pokepoke.feature.push.api.PushConfig
+import com.khangtm.pokepoke.feature.pushnotification.api.PushNotificationConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
@@ -24,7 +24,7 @@ internal object TestAppModule {
     fun provideBaseUrl(): String = BackendServerRule.baseUrl
 
     @Provides
-    fun providePushConfig(): PushConfig = PushConfig(topic = BuildConfig.PUSH_TOPIC)
+    fun providePushNotificationConfig(): PushNotificationConfig = PushNotificationConfig(topic = BuildConfig.PUSH_TOPIC)
 
     @Provides
     fun provideDeepLinkConfig(): DeepLinkConfig =

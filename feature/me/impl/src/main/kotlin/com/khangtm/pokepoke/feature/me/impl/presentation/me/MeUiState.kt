@@ -29,7 +29,7 @@ internal data class MeUiState(
     val showsPaymentHistory: Boolean = false,
     /** `null` = no row and the initial only: signed out, or the `appearance` flag is off. */
     val appearance: AppearanceRow? = null,
-    /** `null` = no row: signed out, or the `inapp` flag is off. */
+    /** `null` = no row: signed out, or the `inapp_message` flag is off. */
     val promotions: PromotionsRow? = null,
     /** The "share usage data" switch; shown signed in or not. */
     val shareUsage: Boolean = true,

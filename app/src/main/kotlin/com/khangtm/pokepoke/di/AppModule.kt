@@ -4,7 +4,7 @@ import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 import com.khangtm.pokepoke.core.network.BaseUrl
 import com.khangtm.pokepoke.feature.auth.impl.google.GoogleWebClientId
-import com.khangtm.pokepoke.feature.push.api.PushConfig
+import com.khangtm.pokepoke.feature.pushnotification.api.PushNotificationConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -31,5 +31,5 @@ internal object AppModule {
 
     /** FCM topic of the flavor from `configs/env/config.toml` (backend docs/api.md §10.1). */
     @Provides
-    fun providePushConfig(): PushConfig = PushConfig(topic = BuildConfig.PUSH_TOPIC)
+    fun providePushNotificationConfig(): PushNotificationConfig = PushNotificationConfig(topic = BuildConfig.PUSH_TOPIC)
 }

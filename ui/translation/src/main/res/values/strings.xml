@@ -159,11 +159,11 @@
     <string name="error_payment_required_title">Payment required</string>
     <string name="error_payment_required_message">This change needs a payment. Choose the plan again.</string>
 
-    <!-- push_ -->
-    <string name="push_channel_name">Random Pokémon</string>
-    <string name="push_channel_description">A Pokémon picked at random, every few hours.</string>
-    <string name="push_random_pokemon_title">Pokémon of the moment</string>
-    <string name="push_random_pokemon_text">Meet %1$s! Tap to see its details.</string>
+    <!-- pushnotification_ -->
+    <string name="pushnotification_channel_name">Random Pokémon</string>
+    <string name="pushnotification_channel_description">A Pokémon picked at random, every few hours.</string>
+    <string name="pushnotification_random_pokemon_title">Pokémon of the moment</string>
+    <string name="pushnotification_random_pokemon_text">Meet %1$s! Tap to see its details.</string>
 
     <!-- app_update_ (backend api.md §12) -->
     <string name="app_update_required_title">New version required</string>
@@ -358,9 +358,9 @@
     <string name="appearance_waiting">Comes back with the plan</string>
     <string name="appearance_plan_required_message">Your current plan does not include this. Nothing was changed.</string>
     <string name="appearance_see_plans">See plans</string>
-    <string name="inapp_close">Close message</string>
-    <string name="push_crm_promotion_channel_name">Offers and reminders</string>
-    <string name="push_crm_service_channel_name">Account and service</string>
+    <string name="inappmessage_close">Close message</string>
+    <string name="pushnotification_crm_promotion_channel_name">Offers and reminders</string>
+    <string name="pushnotification_crm_service_channel_name">Account and service</string>
     <string name="me_promotions">Promotional messages</string>
     <string name="me_promotions_description">Offers and reminders from PokePoke.</string>
     <string name="me_promotions_error">Couldn\'t save your choice. Please try again.</string>

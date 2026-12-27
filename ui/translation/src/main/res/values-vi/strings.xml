@@ -159,11 +159,11 @@
     <string name="error_payment_required_title">Cần thanh toán</string>
     <string name="error_payment_required_message">Đổi sang gói này cần thanh toán. Hãy chọn lại gói.</string>
 
-    <!-- push_ -->
-    <string name="push_channel_name">Pokémon ngẫu nhiên</string>
-    <string name="push_channel_description">Một Pokémon được chọn ngẫu nhiên, vài tiếng một lần.</string>
-    <string name="push_random_pokemon_title">Pokémon của lúc này</string>
-    <string name="push_random_pokemon_text">Gặp %1$s nào! Bấm để xem chi tiết.</string>
+    <!-- pushnotification_ -->
+    <string name="pushnotification_channel_name">Pokémon ngẫu nhiên</string>
+    <string name="pushnotification_channel_description">Một Pokémon được chọn ngẫu nhiên, vài tiếng một lần.</string>
+    <string name="pushnotification_random_pokemon_title">Pokémon của lúc này</string>
+    <string name="pushnotification_random_pokemon_text">Gặp %1$s nào! Bấm để xem chi tiết.</string>
 
     <!-- app_update_ (backend api.md §12) -->
     <string name="app_update_required_title">Vui lòng cập nhật</string>
@@ -358,9 +358,9 @@
     <string name="appearance_waiting">Dùng lại khi có gói</string>
     <string name="appearance_plan_required_message">Gói hiện tại không có mục này. Chưa có gì thay đổi.</string>
     <string name="appearance_see_plans">Xem gói</string>
-    <string name="inapp_close">Đóng tin</string>
-    <string name="push_crm_promotion_channel_name">Ưu đãi và nhắc nhở</string>
-    <string name="push_crm_service_channel_name">Tài khoản và dịch vụ</string>
+    <string name="inappmessage_close">Đóng tin</string>
+    <string name="pushnotification_crm_promotion_channel_name">Ưu đãi và nhắc nhở</string>
+    <string name="pushnotification_crm_service_channel_name">Tài khoản và dịch vụ</string>
     <string name="me_promotions">Tin khuyến khích</string>
     <string name="me_promotions_description">Ưu đãi và nhắc nhở từ PokePoke.</string>
     <string name="me_promotions_error">Không lưu được lựa chọn. Vui lòng thử lại.</string>
