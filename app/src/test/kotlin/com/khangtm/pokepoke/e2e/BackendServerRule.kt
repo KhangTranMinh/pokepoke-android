@@ -342,6 +342,10 @@ class BackendServerRule : ExternalResource() {
         if (path.startsWith("/v1/me/cart") || path == "/v1/me/checkout") return respondRewards(request)
         if (path == "/v1/me/rewards") return respondCollection()
         if (path.startsWith("/v1/me/subscription")) return respondSubscription(request)
+        if (path == "/v1/me/transactions") {
+            return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body(TRANSACTIONS).build()
+        }
         if (path == "/v1/me") {
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body("""{"id":"0190d0f2-aaaa","email":"ash@example.com","displayName":"Ash","emailVerified":true}""").build()
@@ -379,6 +383,11 @@ class BackendServerRule : ExternalResource() {
         )
 
         /** `Session` as in the backend `docs/api.md` §2. */
+        /** One top-up, the only page. */
+        private val TRANSACTIONS = """{"items":[{"id":"t1","kind":"topup","productId":"credit_300","amountVnd":25000,
+            "status":"succeeded","failureCode":null,"cardLast4":"0806","credits":300,"periodStart":null,
+            "periodEnd":null,"createdAt":"2027-02-20T08:01:05Z"}],"nextCursor":null}"""
+
         private fun session(accessToken: String, refreshToken: String) =
             """{"accessToken":"$accessToken","accessTokenExpiresAt":"2026-12-22T08:15:00Z",""" +
                 """"refreshToken":"$refreshToken","refreshTokenExpiresAt":"2027-02-20T08:00:00Z"}"""

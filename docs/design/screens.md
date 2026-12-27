@@ -564,6 +564,20 @@ Từ trên xuống: dòng mô phỏng, thẻ thanh toán (dùng chung với §7i
 - Quyền lợi: ba mức Miễn phí / Tháng / Năm; `platforms` không có `android` → làm mờ, "Not available".
 - `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói `canceled` không có lý do: "Bạn không bị trừ tiền".
 
+## 7k. Lịch sử giao dịch (`:feature:shop`, T51)
+
+`TransactionsNavKey` (`FullScreen`, cần đăng nhập, không cờ). Vào từ hàng `shop_transactions_title` ở màn Shop (§7i) và màn gói (§7j, hiện cả khi gói đang tải hoặc lỗi). Cả hai cờ `topup`, `subscription` tắt thì không còn lối vào.
+
+Danh sách mới nhất trước, đầu danh sách là dòng mô phỏng. Mỗi dòng: loại (`kind` lạ: "Khác"), sản phẩm ("Gói N credit" / tên gói), số tiền (âm khi hoàn tiền), credit đã cộng / trừ (chỉ khi `succeeded`), "Thất bại: lý do", kỳ gói, ngày · 4 số cuối thẻ.
+
+| Trạng thái | Hiện |
+|---|---|
+| Tải trang đầu | spinner; lỗi: `ErrorState` + Thử lại |
+| Rỗng | "Chưa có giao dịch nào"; kéo để làm mới được |
+| Cuộn gần cuối | tải trang kế theo `nextCursor`; lỗi: giữ các dòng, chân danh sách có Thử lại; bỏ dòng trùng `id` |
+| Kéo làm mới | thay cả danh sách; lỗi: giữ danh sách, snackbar |
+| Đăng xuất / đổi user | xóa danh sách, về tab Me; câu trả lời của user cũ bị bỏ |
+
 ---
 
 ## 8. Debugtool (`:debugtool`)

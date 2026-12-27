@@ -18,6 +18,7 @@ import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
@@ -105,6 +106,8 @@ class ShopE2eTest : E2eTest() {
 
         waitForText(string(R.string.shop_unfinished))
 
+        // While the check of coming back runs, the button is a spinner with no text.
+        waitForText(string(R.string.shop_check_again))
         backend.paymentStatus = "succeeded"
         backend.creditBalance = 820
         tapInList(string(R.string.shop_check_again))
@@ -190,6 +193,19 @@ class ShopE2eTest : E2eTest() {
         waitForText(string(R.string.shop_no_plan))
 
         assertEquals(listOf(ProfileNavKey, SubscriptionNavKey), backStack())
+    }
+
+    @Test
+    fun `the Shop opens the transaction history, and Back returns to the Shop`() {
+        start("store")
+        waitForText(packs())
+
+        tapInList(string(R.string.shop_transactions_title))
+
+        waitForStack(ProfileNavKey, ShopNavKey, TransactionsNavKey)
+        waitForText(string(R.string.shop_transaction_topup))
+        checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitForStack(ProfileNavKey, ShopNavKey)
     }
 
     @Test

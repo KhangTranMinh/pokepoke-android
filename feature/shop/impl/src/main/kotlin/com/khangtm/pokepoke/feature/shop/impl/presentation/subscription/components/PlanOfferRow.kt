@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanAction
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanOffer
+import com.khangtm.pokepoke.feature.shop.impl.presentation.components.planName
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.priceText
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R

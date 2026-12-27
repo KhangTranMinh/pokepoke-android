@@ -20,6 +20,7 @@ import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
 import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -65,6 +66,7 @@ class ScreenNamesTest {
             CreditHistoryNavKey to ScreenView("credit_history"),
             ShopNavKey to ScreenView("store"),
             SubscriptionNavKey to ScreenView("subscription"),
+            TransactionsNavKey to ScreenView("transactions"),
             CrossPlatformDemoNavKey to ScreenView("cross_platform_demo"),
         )
 

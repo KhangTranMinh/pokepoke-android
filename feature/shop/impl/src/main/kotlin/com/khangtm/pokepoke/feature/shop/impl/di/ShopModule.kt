@@ -9,11 +9,14 @@ import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.ShopApi
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.SubscriptionApi
+import com.khangtm.pokepoke.feature.shop.impl.data.remote.TransactionApi
 import com.khangtm.pokepoke.feature.shop.impl.data.repository.ShopRepositoryImpl
 import com.khangtm.pokepoke.feature.shop.impl.data.repository.SubscriptionRepositoryImpl
+import com.khangtm.pokepoke.feature.shop.impl.data.repository.TransactionRepositoryImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.ShopSessionCleaner
 import com.khangtm.pokepoke.feature.shop.impl.domain.repository.ShopRepository
 import com.khangtm.pokepoke.feature.shop.impl.domain.repository.SubscriptionRepository
+import com.khangtm.pokepoke.feature.shop.impl.domain.repository.TransactionRepository
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.CancelSubscriptionUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.CancelSubscriptionUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ChangePlanUseCase
@@ -28,6 +31,8 @@ import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetCreditPacksUseCa
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetCreditPacksUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetPlansUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetPlansUseCaseImpl
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetTransactionsUseCase
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetTransactionsUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObservePaymentProgressUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObservePaymentProgressUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObserveSubscriptionUseCase
@@ -61,6 +66,12 @@ internal abstract class ShopBindingsModule {
     @Binds
     @Singleton
     abstract fun bindSubscriptionRepository(impl: SubscriptionRepositoryImpl): SubscriptionRepository
+
+    @Binds
+    abstract fun bindTransactionRepository(impl: TransactionRepositoryImpl): TransactionRepository
+
+    @Binds
+    abstract fun bindGetTransactions(impl: GetTransactionsUseCaseImpl): GetTransactionsUseCase
 
     @Binds
     abstract fun bindGetPlans(impl: GetPlansUseCaseImpl): GetPlansUseCase
@@ -112,6 +123,9 @@ internal object ShopProvidesModule {
 
     @Provides
     fun provideSubscriptionApi(factory: ApiServiceFactory): SubscriptionApi = factory.create()
+
+    @Provides
+    fun provideTransactionApi(factory: ApiServiceFactory): TransactionApi = factory.create()
 
     @Provides
     @IntoSet

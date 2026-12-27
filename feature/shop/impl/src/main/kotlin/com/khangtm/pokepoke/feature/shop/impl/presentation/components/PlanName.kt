@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.feature.shop.impl.presentation.subscription.components
+package com.khangtm.pokepoke.feature.shop.impl.presentation.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource

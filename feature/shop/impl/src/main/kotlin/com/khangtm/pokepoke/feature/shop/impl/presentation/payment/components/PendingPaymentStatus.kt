@@ -4,12 +4,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentStatus
+import com.khangtm.pokepoke.feature.shop.impl.presentation.components.failureText
+import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
+import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiState
 import com.khangtm.pokepoke.ui.designsystem.PokePrimaryButton
 import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
 import com.khangtm.pokepoke.ui.translation.R
-import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentStatus
-import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
-import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiState
 
 /** The payment without a result: what is known, and the ways on. */
 @Composable

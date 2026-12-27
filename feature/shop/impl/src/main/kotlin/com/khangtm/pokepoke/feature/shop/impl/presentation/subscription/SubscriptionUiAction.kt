@@ -4,6 +4,7 @@ import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
 
 internal sealed interface SubscriptionUiAction {
+    data object OpenTransactions : SubscriptionUiAction
     data object Back : SubscriptionUiAction
     data object Reload : SubscriptionUiAction
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
@@ -79,5 +80,15 @@ class SubscriptionScreenTest {
         scrollTo("App icons")
 
         onNodeWithText("Not available", substring = true).assertExists()
+    }
+
+    @Test
+    fun `the way to the history is there even when the plans did not load`() = runComposeUiTest {
+        show(SubscriptionUiState(content = SubscriptionContent.Error(AppError.NoConnection)))
+
+        scrollTo("Transaction history")
+        onNodeWithText("Transaction history").performClick()
+
+        assertEquals(listOf<SubscriptionUiAction>(SubscriptionUiAction.OpenTransactions), actions)
     }
 }

@@ -2,6 +2,14 @@ package com.khangtm.pokepoke.feature.shop.impl.presentation.subscription
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.khangtm.pokepoke.core.common.AppError
+import com.khangtm.pokepoke.core.common.AppResult
+import com.khangtm.pokepoke.core.navigation.NavRequest
+import com.khangtm.pokepoke.core.navigation.Navigator
+import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
+import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
+import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
 import com.khangtm.pokepoke.feature.shop.impl.domain.awaitOwnerGone
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.CurrentPlan
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.ShopPlans
@@ -18,13 +26,6 @@ import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ResumeSubscriptionU
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.StartPaymentUseCase
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentFlow
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
-import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.core.common.AppResult
-import com.khangtm.pokepoke.core.navigation.NavRequest
-import com.khangtm.pokepoke.core.navigation.Navigator
-import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
-import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.common.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -88,6 +89,7 @@ internal class SubscriptionViewModel @Inject constructor(
 
     fun onAction(action: SubscriptionUiAction) {
         when (action) {
+            SubscriptionUiAction.OpenTransactions -> navigator.execute(NavRequest.Push(TransactionsNavKey))
             SubscriptionUiAction.Back -> navigator.goBack()
             SubscriptionUiAction.Reload -> load()
             SubscriptionUiAction.Resumed -> onResumed()

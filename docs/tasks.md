@@ -456,7 +456,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T50 — Gói subscription (mock).** Đọc api.md §19.3. Bảng quyền lợi, mua, hủy, nối lại, đổi gói, chế độ test.
   Test: đủ 4 trạng thái; "Not available"; quyền lợi lạ bị bỏ qua; `409 subscription_exists`.
   Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị**, chưa thử gia hạn ở chế độ test.
-- [ ] **T51 — Lịch sử giao dịch (mock).** Đọc api.md §19.4. Test: thất bại, hoàn tiền (số âm), `kind` lạ, phân trang.
+- [x] **T51 — Lịch sử giao dịch (mock).** Đọc api.md §19.4. Test: thất bại, hoàn tiền (số âm), `kind` lạ, phân trang.
+  Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị.**
 - [ ] **T52 — Avatar + khung (mock).** Đọc phase3.md §10; api.md §20. Test: `effective` khác `selected`; id lạ; `plan_required`; mở app offline vẫn vẽ bản lưu.
 - [ ] **T53 — Giao diện theo hệ (mock).** Đọc phase3.md §10; designsystem.md. Test: tương phản mọi bộ màu; đổi ngay không khởi động lại; đăng xuất về mặc định; truyền `themeId` cho trang CMP. Thêm ảnh một màn đại diện cho mỗi bộ màu, không chụp lại mọi màn.
 - [ ] **T54 — Ghép đợt 4.** *(Cần B34–B38.)* Nạp 100 credit bằng thẻ thành công; thẻ bị từ chối rồi thử thẻ khác; mua gói tháng ở chế độ test, thấy 6 lần gia hạn, không lần nào thu trùng; có gói thì được thử lại quiz và giảm giá quà.

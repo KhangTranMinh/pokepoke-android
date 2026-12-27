@@ -1058,9 +1058,9 @@ data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 
 **Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Thêm màn nạp credit (T49):** `ChatAction.target()` trong `ChatViewModel.kt` trả `ShopNavKey` cho `OPEN_TOPUP`.
 
-## 12k. `:feature:shop` — nạp credit và gói (T49, T50)
+## 12k. `:feature:shop` — nạp credit, gói, lịch sử giao dịch (T49–T51)
 
-Hợp đồng server: backend `docs/api.md` §19.1–§19.3 (thanh toán mô phỏng). Hành vi theo bản iOS.
+Hợp đồng server: backend `docs/api.md` §19.1–§19.4 (thanh toán mô phỏng). Hành vi theo bản iOS.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.shop.api
@@ -1068,6 +1068,8 @@ package com.khangtm.pokepoke.feature.shop.api
 data object ShopNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 /** Gói subscription (cờ SUBSCRIPTION). */
 data object SubscriptionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
+/** Lịch sử giao dịch; không cờ nào chặn, chỉ mở được từ hai màn trên. Tên màn `transactions`, không deeplink. */
+data object TransactionsNavKey : NavKey, RequiresAuth, FullScreen
 ```
 
 | Trong `:impl` | Việc |
@@ -1075,6 +1077,7 @@ data object SubscriptionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 | `data/` | `ShopApi` (`GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`), `SubscriptionApi` (`GET v1/me/subscription`, `cancel`, `resume`, `plan-change`); `ShopRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `shop`, key `pending_payment` (JSON có `userId`, chỉ chủ của nó đọc được); câu trả lời gần nhất và kết quả ở RAM. `SubscriptionRepositoryImpl` (`@Singleton`): gói chỉ ở RAM, theo user; câu trả lời của user đã đổi hoặc cũ hơn câu đang giữ bị bỏ; gói / quyền lợi lạ hoặc lạ dạng bị bỏ |
 | `domain/usecase/` | `GetCreditPacksUseCase`; `StartPaymentUseCase(requestId, productId)`: tạo, **lưu trước khi mở trang**, trả URL; `CheckPaymentUseCase`: hỏi server về thanh toán đang chờ, kết quả cuối thì xóa bản chờ, thành công thì `RefreshCreditUseCase`, `404` thì quên; `ObservePaymentProgressUseCase` (theo user đang đăng nhập); `DismissPaymentResultUseCase` |
 | `domain/usecase/` (gói) | `GetPlansUseCase`, `ObserveSubscriptionUseCase`, `RefreshSubscriptionUseCase`, `Cancel` / `Resume` / `ChangePlan...UseCase` (`409` thì tải lại), `FollowPlanDeadlineUseCase` (hỏi lại 2 giây sau mốc hết kỳ / hết hạn chờ, ít nhất 10 giây một lần, không tự coi là hết). `CheckPaymentUseCase` / `StartPaymentUseCase` tải lại gói khi thanh toán gói xong hoặc bị `subscription_exists` |
+| Lịch sử (T51) | `TransactionApi` (`GET v1/me/transactions?cursor&limit=20`), `TransactionRepository` (không lưu gì), `GetTransactionsUseCase`; model `ShopTransaction` (`creditChange` chỉ có khi `succeeded`), `kind` lạ → `OTHER`, `status` lạ → `UNKNOWN`; `presentation/transactions/` |
 | `domain/model/PlanOffer` | Bấm một gói làm gì (bảng api.md §19.2) |
 | `domain/ShopSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
 | `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ thanh toán dùng chung; `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
