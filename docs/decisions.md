@@ -483,3 +483,4 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T60 | Hàng "Gói thành viên" chỉ ghi tên gói đã nằm trong RAM (`ObserveKnownPlanTierUseCase`); gói "chưa có" không ghi gì | Không gọi server riêng cho hàng này |
 | 2026-12-27 | T60 | Bỏ deeplink `store`, `store/subscription`, không giữ alias; thay bằng `me/credit`, `me/subscription`; `ServerLinks` theo đó (backend đổi ở B49) | User chọn; app đang phát triển |
 | 2026-12-27 | T61 | `:feature:shop` → `:feature:payment` (class, package, string `payment_*`, kho `payment`); không chuyển dữ liệu cũ | Store = khái niệm trong code, trả bằng tiền thật = Payment, kho quà = Rewards; app đang phát triển |
+| 2026-12-27 | T62 | API thanh toán gom dưới `v1/payments/` (`products`, `orders`, `transactions`, `subscription`); tên trong code giữ nguyên | Backend đã đổi; không tên nào trong code lặp lại chữ của đường dẫn cũ |

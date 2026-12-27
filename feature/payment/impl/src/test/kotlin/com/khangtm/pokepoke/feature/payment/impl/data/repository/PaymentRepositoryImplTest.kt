@@ -51,7 +51,7 @@ class PaymentRepositoryImplTest {
         )
 
         assertEquals(DataResult.Success(listOf(CreditPack("credit_100", 100, 10_000))), repository.getCreditPacks())
-        assertEquals("/v1/store", server.takeRequest().url.encodedPath)
+        assertEquals("/v1/payments/products", server.takeRequest().url.encodedPath)
     }
 
     @Test
@@ -67,7 +67,7 @@ class PaymentRepositoryImplTest {
             result,
         )
         val request = server.takeRequest()
-        assertEquals("POST /v1/payments HTTP/1.1", request.requestLine)
+        assertEquals("POST /v1/payments/orders HTTP/1.1", request.requestLine)
         assertEquals(
             """{"requestId":"11111111-1111-1111-1111-111111111111","productId":"credit_300"}""",
             request.body?.utf8(),
@@ -88,7 +88,7 @@ class PaymentRepositoryImplTest {
         )
         assertEquals(listOf(null, PaymentFailure.OTP_FAILED, PaymentFailure.OTHER), answers.map { it.failure })
         assertEquals(420, answers.first().creditBalance)
-        assertEquals("/v1/payments/p1", server.takeRequest().url.encodedPath)
+        assertEquals("/v1/payments/orders/p1", server.takeRequest().url.encodedPath)
     }
 
     @Test
