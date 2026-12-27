@@ -3,16 +3,16 @@ package com.khangtm.pokepoke.core.navigation
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.navigation3.runtime.NavKey
-import dagger.hilt.android.ActivityRetainedLifecycle
-import dagger.hilt.android.scopes.ActivityRetainedScoped
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import javax.inject.Inject
+
+/**
+ * A [Navigator] with its own back stack. Requests run in [scope], which must be on `Dispatchers.Main.immediate` and lives as
+ * long as the back stack should (the app: one per activity-retained component, cancelled with it).
+ */
+fun Navigator(interceptors: Set<NavigationInterceptor>, scope: CoroutineScope): Navigator = NavigatorImpl(interceptors, scope)
 
 /**
  * Back stack kept in memory for the lifetime of the retained activity component (survives configuration changes
@@ -24,19 +24,10 @@ import javax.inject.Inject
  * - Requests are processed one at a time (a [Mutex] in [scope], on `Main.immediate` in production).
  * - [goBack] is applied immediately on the calling (main) thread, without interceptors.
  */
-@ActivityRetainedScoped
 internal class NavigatorImpl(
     interceptors: Set<NavigationInterceptor>,
     private val scope: CoroutineScope,
 ) : Navigator {
-
-    @Inject
-    constructor(
-        interceptors: Set<@JvmSuppressWildcards NavigationInterceptor>,
-        lifecycle: ActivityRetainedLifecycle,
-    ) : this(interceptors, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) {
-        lifecycle.addOnClearedListener { scope.cancel() }
-    }
 
     private val sortedInterceptors = interceptors.sortedBy { it.priority }
     private val stack = mutableStateListOf<NavKey>()

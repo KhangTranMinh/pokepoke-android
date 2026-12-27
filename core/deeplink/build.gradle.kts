@@ -1,6 +1,5 @@
 plugins {
     alias(pokepoke.plugins.pokepoke.android.library)
-    alias(pokepoke.plugins.pokepoke.hilt)
 }
 
 android {

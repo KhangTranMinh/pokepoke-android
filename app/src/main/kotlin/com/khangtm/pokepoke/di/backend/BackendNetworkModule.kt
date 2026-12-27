@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.di
+package com.khangtm.pokepoke.di.backend
 
 import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import com.khangtm.pokepoke.network.BackendErrorCodeParser

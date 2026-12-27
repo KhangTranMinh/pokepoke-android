@@ -497,3 +497,4 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T64 — `:ui:designsystem` và `:ui:state`.** Mọi component về design system (chia theo thư mục), `:ui:state` thay `:ui:common`; ViewModel không import design system (`:konsist`). Chỉ di chuyển, giao diện không đổi.
 
 - [x] **T65 — `inappmessage`, `pushnotification`.** `:feature:inapp` → `:feature:inappmessage`, `:feature:push` → `:feature:pushnotification`; cờ `inapp` → `inapp_message` (backend B53). Đổi tên thuần, ảnh chỉ đổi tên.
+- [x] **T66 — `:core:*` không biết DI.** Bỏ Dagger / Hilt khỏi mọi module core; mỗi module mở hàm tạo; `:app` nối trong `di/core/`, `di/` chia thư mục con; Konsist chặn (layers.md §5 luật 15). Kèm: chờ cả frame khi đợi huỷ request sau Back; test `:app` không còn gọi server dev thật.

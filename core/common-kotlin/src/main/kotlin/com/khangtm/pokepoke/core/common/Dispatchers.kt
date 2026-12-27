@@ -7,11 +7,6 @@ import javax.inject.Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class IoDispatcher
 
-/** Injected in place of `Dispatchers.Default`. */
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class DefaultDispatcher
-
 /** A `CoroutineScope` that lives as long as the app. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)

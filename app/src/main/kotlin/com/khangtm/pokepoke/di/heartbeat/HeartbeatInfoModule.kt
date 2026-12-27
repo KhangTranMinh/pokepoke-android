@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.di
+package com.khangtm.pokepoke.di.heartbeat
 
 import android.content.Context
 import android.os.Build
@@ -16,7 +16,7 @@ import dagger.hilt.components.SingletonComponent
 
 private const val MAX_FIELD_LENGTH = 32
 
-/** Separate from [AppModule] so the end-to-end tests (which replace [AppModule]) keep the real reader. */
+/** Its own module, which the end-to-end tests do not replace, so they keep the real reader. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object HeartbeatInfoModule {

@@ -50,8 +50,9 @@ class RewardsE2eTest : E2eTest() {
         launch(deepLink(path))
     }
 
+    /** Also after a system back, which shows nothing to wait for: [runMainLooper] runs the frames too. */
     private fun waitForStack(vararg keys: NavKey) = waitFor("the back stack ${keys.toList()}") {
-        shadowOf(Looper.getMainLooper()).idle()
+        runMainLooper()
         backStack() == keys.toList()
     }
 
@@ -127,7 +128,10 @@ class RewardsE2eTest : E2eTest() {
         systemBack()
 
         waitForText("Charizard")
-        waitFor("the shop to be loaded") { "GET /v1/rewards" in backend.calls }
+        waitFor("the shop to be loaded") {
+            runMainLooper()
+            "GET /v1/rewards" in backend.calls
+        }
         assertEquals(cartStack, backStack())
     }
 

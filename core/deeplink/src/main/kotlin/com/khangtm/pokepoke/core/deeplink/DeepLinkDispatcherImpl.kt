@@ -1,11 +1,14 @@
 package com.khangtm.pokepoke.core.deeplink
 
 import com.khangtm.pokepoke.core.navigation.Navigator
-import javax.inject.Inject
 
-internal class DeepLinkDispatcherImpl @Inject constructor(
+/** Parses a link with [config] and runs the request of the first of [handlers] that takes it on [navigator]. */
+fun DeepLinkDispatcher(config: DeepLinkConfig, handlers: Set<DeepLinkHandler>, navigator: Navigator): DeepLinkDispatcher =
+    DeepLinkDispatcherImpl(config, handlers, navigator)
+
+internal class DeepLinkDispatcherImpl(
     config: DeepLinkConfig,
-    private val handlers: Set<@JvmSuppressWildcards DeepLinkHandler>,
+    private val handlers: Set<DeepLinkHandler>,
     private val navigator: Navigator,
 ) : DeepLinkDispatcher {
 

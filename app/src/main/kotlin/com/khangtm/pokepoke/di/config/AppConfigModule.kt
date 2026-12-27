@@ -1,10 +1,8 @@
-package com.khangtm.pokepoke.di
+package com.khangtm.pokepoke.di.config
 
 import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
-import com.khangtm.pokepoke.core.network.BaseUrl
 import com.khangtm.pokepoke.feature.auth.impl.google.GoogleWebClientId
-import com.khangtm.pokepoke.feature.pushnotification.api.PushNotificationConfig
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -12,12 +10,7 @@ import dagger.hilt.components.SingletonComponent
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal object AppModule {
-
-    /** Per flavor, from `configs/env/config.toml` (docs/design/build.md §4b). */
-    @Provides
-    @BaseUrl
-    fun provideBaseUrl(): String = BuildConfig.BASE_URL
+internal object AppConfigModule {
 
     /** Web client ID of the Google Cloud project of the flavor: `serverClientId` of the Google sign-in (T25c). */
     @Provides
@@ -28,8 +21,4 @@ internal object AppModule {
     @Provides
     fun provideDeepLinkConfig(): DeepLinkConfig =
         DeepLinkConfig(schemes = setOf(BuildConfig.DEEPLINK_SCHEME), hosts = setOf(BuildConfig.DEEPLINK_HOST))
-
-    /** FCM topic of the flavor from `configs/env/config.toml` (backend docs/api.md §10.1). */
-    @Provides
-    fun providePushNotificationConfig(): PushNotificationConfig = PushNotificationConfig(topic = BuildConfig.PUSH_TOPIC)
 }

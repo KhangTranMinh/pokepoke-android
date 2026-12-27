@@ -191,12 +191,12 @@ class SecureStorageImplTest {
     }
 
     @Test
-    fun `the Hilt constructor stores files under filesDir slash datastore`() = runTest {
+    fun `the factory looks for its files under filesDir slash datastore`() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val factory = SecureStorageFactoryImpl(context, Dispatchers.Unconfined, aeadProvider)
-        factory.create("hilt-path").put("k", "v")
+        // Writing needs the Android Keystore, which the tests do not have: the file is put there by hand.
+        File(context.filesDir, "datastore").mkdirs()
+        File(context.filesDir, "datastore/secure_from-factory.preferences_pb").createNewFile()
 
-        assertTrue(File(context.filesDir, "datastore/secure_hilt-path.preferences_pb").exists())
-        assertTrue("hilt-path" in factory.storeNames())
+        assertTrue("from-factory" in SecureStorageFactory(context, Dispatchers.Unconfined).storeNames())
     }
 }

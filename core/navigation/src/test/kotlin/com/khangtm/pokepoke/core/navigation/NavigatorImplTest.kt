@@ -1,9 +1,6 @@
 package com.khangtm.pokepoke.core.navigation
 
 import androidx.navigation3.runtime.NavKey
-import com.khangtm.pokepoke.core.testing.MainDispatcherRule
-import dagger.hilt.android.ActivityRetainedLifecycle
-import dagger.hilt.android.lifecycle.RetainedLifecycle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -16,7 +13,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -40,9 +36,6 @@ class NavigatorImplContractTest : NavigatorContract() {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NavigatorImplTest {
-
-    @get:Rule
-    val mainRule = MainDispatcherRule()
 
     private fun key(id: Int) = TestNavKey(id)
 
@@ -207,37 +200,6 @@ class NavigatorImplTest {
         advanceUntilIdle()
 
         assertEquals(listOf(emptyList(), listOf(key(1)), listOf(key(1), key(2))), interceptor.seenStacks)
-    }
-
-    // ---- Hilt constructor and lifecycle ----
-
-    private class FakeLifecycle : ActivityRetainedLifecycle {
-        private val listeners = mutableListOf<RetainedLifecycle.OnClearedListener>()
-        override fun addOnClearedListener(listener: RetainedLifecycle.OnClearedListener) {
-            listeners += listener
-        }
-
-        override fun removeOnClearedListener(listener: RetainedLifecycle.OnClearedListener) {
-            listeners -= listener
-        }
-
-        fun clear() = listeners.toList().forEach { it.onCleared() }
-    }
-
-    @Test
-    fun `the injected navigator works on Main and stops when the retained component is cleared`() {
-        val lifecycle = FakeLifecycle()
-        val navigator = NavigatorImpl(emptySet(), lifecycle)
-
-        navigator.execute(NavRequest.Push(key(1)))
-        mainRule.testDispatcher.scheduler.advanceUntilIdle()
-        assertEquals(listOf(key(1)), navigator.backStack)
-
-        lifecycle.clear()
-        navigator.execute(NavRequest.Push(key(2)))
-        mainRule.testDispatcher.scheduler.advanceUntilIdle()
-
-        assertEquals("scope cancelled: no more requests are processed", listOf(key(1)), navigator.backStack)
     }
 
     @Test

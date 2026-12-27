@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.di
+package com.khangtm.pokepoke.di.crash
 
 import android.content.Context
 import com.khangtm.pokepoke.BuildConfig
@@ -13,7 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/** Separate from [AppModule] so the end-to-end tests (which replace [AppModule]) still get a [CrashReporter]. */
+/** Its own module, which the end-to-end tests do not replace, so they still get a [CrashReporter]. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object CrashModule {
