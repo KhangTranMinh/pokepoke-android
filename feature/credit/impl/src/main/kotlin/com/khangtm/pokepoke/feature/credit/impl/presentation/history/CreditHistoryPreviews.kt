@@ -8,8 +8,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditEntry
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditReason
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 
 /** Sample states shared by the previews and the screenshot tests. */
 internal object CreditHistorySamples {

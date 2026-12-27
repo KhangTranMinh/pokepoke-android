@@ -15,7 +15,7 @@ import com.khangtm.pokepoke.feature.payment.impl.data.repository.TransactionRepo
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.GetTransactionsUseCaseImpl
 import com.khangtm.pokepoke.feature.payment.impl.signedIn
-import com.khangtm.pokepoke.ui.common.LoadMoreState
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi

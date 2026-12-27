@@ -2,8 +2,8 @@ package com.khangtm.pokepoke.feature.credit.impl.presentation.history
 
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditEntry
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.LoadMoreState
+import com.khangtm.pokepoke.ui.state.UiMessage
 
 internal sealed interface CreditHistoryContent {
     data object Loading : CreditHistoryContent

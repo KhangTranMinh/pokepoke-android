@@ -13,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
-import com.khangtm.pokepoke.ui.designsystem.PokeCard
-import com.khangtm.pokepoke.ui.designsystem.PokeChip
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeCard
+import com.khangtm.pokepoke.ui.designsystem.component.PokeChip
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

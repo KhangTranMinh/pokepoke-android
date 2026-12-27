@@ -8,8 +8,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 
 /** Sample states shared by the previews and the screenshot tests. */
 internal object HomeSamples {

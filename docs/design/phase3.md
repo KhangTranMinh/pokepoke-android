@@ -101,7 +101,7 @@ Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đă
 
 ## 8. Chatbot (T43, T44)
 
-T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, `LocalShellOverlayPadding`: §12), màn, nút nổi, bubble và cảm giác gõ: screens.md §7f. Phần Details dùng chung (hệ, chỉ số, chuỗi tiến hóa) nằm ở `:ui:common` (designsystem.md §2).
+T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, `LocalShellOverlayPadding`: §12), màn, nút nổi, bubble và cảm giác gõ: screens.md §7f. Phần Details dùng chung (hệ, chỉ số, chuỗi tiến hóa) nằm ở `:ui:designsystem` (`component/pokemon/`, designsystem.md §2).
 
 ## 9. Nạp credit, gói, thanh toán (T49–T51)
 

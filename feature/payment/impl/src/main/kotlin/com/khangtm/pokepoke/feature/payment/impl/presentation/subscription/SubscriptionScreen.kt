@@ -30,15 +30,15 @@ import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSection
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.CurrentPlanSection
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.PlanColumn
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.PlanComparison
-import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.common.asString
-import com.khangtm.pokepoke.ui.common.messageText
-import com.khangtm.pokepoke.ui.designsystem.PokeDialog
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSectionHeader
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeDialog
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSectionHeader
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.MessageEffect
+import com.khangtm.pokepoke.ui.state.asString
+import com.khangtm.pokepoke.ui.state.messageText
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

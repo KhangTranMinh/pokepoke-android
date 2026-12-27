@@ -36,7 +36,7 @@ import com.khangtm.pokepoke.feature.payment.api.ObserveKnownPlanTierUseCase
 import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
-import com.khangtm.pokepoke.ui.common.UiText
+import com.khangtm.pokepoke.ui.state.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow

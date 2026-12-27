@@ -24,7 +24,7 @@ feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
 
 - ViewModel nhận tham số từ key qua **assisted injection**: `@HiltViewModel(assistedFactory = X.Factory::class)` + `hiltViewModel<X, X.Factory>(creationCallback = { it.create(key.pokemonId) })`.
 - Layer, kiểu kết quả, luật lỗi: [layers.md](layers.md). ViewModel chỉ inject UseCase + `Navigator` + tham số `@Assisted`.
-- `Failure(e)` hiển thị dạng snackbar dùng `e.toUiMessage()` (ui:common), trừ khi screen nói khác.
+- `Failure(e)` hiển thị dạng snackbar dùng `e.toUiMessage()` (ui:state), trừ khi screen nói khác.
 - Route nhận `modifier` và ViewModel mặc định `hiltViewModel()`.
 - Screen nhận thêm `snackbarHostState` nếu cần hiển thị `UiMessage`.
 - Test mỗi screen: `<Screen>ViewModelTest` (unit, fake use case), `<UseCase>Test` cho mỗi use case nội bộ của feature (fake repository / fake use case), `<Repository>Test` cho mỗi repository của feature (data source thật trong môi trường test, phủ bảng lỗi layers.md §2) + `<Screen>ScreenTest` (Compose UI test Robolectric: hiển thị đúng theo state, click phát đúng action) + `<Screen>ScreenshotTest` (Roborazzi trên các state mẫu của Previews).
@@ -269,7 +269,7 @@ sealed interface DetailsUiAction {
 
 ViewModel inject: `ObservePokemonDetailUseCase` (`:business:domain`), `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:feature:favourite:api`), `Navigator`, `@Assisted pokemonId`.
 
-- `content` = `retryTrigger.flatMapLatest { observePokemonDetail(id).map { it.toLoadState() }.onStart { emit(LoadState.Loading) } }` (`toLoadState()` ở ui:common); Retry → phát `retryTrigger`.
+- `content` = `retryTrigger.flatMapLatest { observePokemonDetail(id).map { it.toLoadState() }.onStart { emit(LoadState.Loading) } }` (`toLoadState()` ở ui:state); Retry → phát `retryTrigger`.
 - `isFavourite` = `observeIsFavourite(id)`: `Success(b)` → `b`; `Failure` → `false` (không báo lỗi).
 - ToggleFavourite → `toggleFavourite(id)` (`ToggleFavouriteUseCase`). `Failure(e)` → `message = e.toUiMessage()` (T25d: toggle đi qua server — `409 favourite_limit_reached` hiện text riêng của T25a, offline hiện text mất mạng, không đổi gì; không còn string `details_favourite_error`). `Success(true)` / `Success(false)` → `message` = `details_added_favourite` "Added to favourites" / "Đã thêm vào yêu thích" hoặc `details_removed_favourite` "Removed from favourites" / "Đã xóa khỏi yêu thích".
 

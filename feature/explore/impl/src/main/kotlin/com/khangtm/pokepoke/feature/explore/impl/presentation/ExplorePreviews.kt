@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import com.khangtm.pokepoke.ui.common.UiText
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import com.khangtm.pokepoke.ui.designsystem.R as DesignR
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.state.UiText
 
 /** Made-up cards shared by the previews and the screenshot tests; no feature contributes a card yet. */
 internal object ExploreSamples {

@@ -14,13 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker.components.PickerGrid
-import com.khangtm.pokepoke.ui.common.EmptyState
-import com.khangtm.pokepoke.ui.common.ErrorState
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeSearchField
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSearchField
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.state.EmptyState
+import com.khangtm.pokepoke.ui.designsystem.component.state.ErrorState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

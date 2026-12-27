@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.payment.impl.presentation.payment.component
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
 import com.khangtm.pokepoke.ui.translation.R
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.Payment
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure

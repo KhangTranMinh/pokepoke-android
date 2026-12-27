@@ -10,8 +10,8 @@ import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditPage
 import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.GetCreditEntriesUseCase
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.common.toUiMessage
+import com.khangtm.pokepoke.ui.state.LoadMoreState
+import com.khangtm.pokepoke.ui.state.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job

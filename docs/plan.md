@@ -50,7 +50,7 @@ dependencies {
 | `pokepoke.android.library` | SDK, JVM, lint, thư viện unit test chung |
 | `pokepoke.android.compose` | Bật Compose, Compose BOM, tooling preview, Compose UI test (Robolectric), Roborazzi |
 | `pokepoke.android.feature.api` | library + `testFixtures` (chứa fake của các interface public) + `core:common-kotlin`, `core:navigation` |
-| `pokepoke.android.feature.impl` | library + compose + hilt + `ui:designsystem`, `ui:common`, `ui:translation`, `core:common-kotlin`, `core:navigation` + thư viện test |
+| `pokepoke.android.feature.impl` | library + compose + hilt + `ui:designsystem`, `ui:state`, `ui:translation`, `core:common-kotlin`, `core:navigation` + thư viện test |
 | `pokepoke.hilt` | Hilt + KSP |
 | `pokepoke.room` | Room + KSP + schema export + thư viện test DAO |
 | `pokepoke.kotlin.serialization` | Plugin kotlinx-serialization + `kotlinx-serialization-json` |
@@ -121,8 +121,8 @@ versionCode=200
 :core:testing                     ← tiện ích test (không chứa test case)
 
 # UI — phần giao diện riêng của app (theme, string), không publish
-:ui:designsystem                  ← theme, màu, typography, icon, component dùng chung
-:ui:common                        ← composable dùng chung (RemoteImage, loading/error/empty state, adaptive layout)
+:ui:designsystem                  ← theme, icon, mọi component dùng chung (kể cả RemoteImage, loading/error/empty state)
+:ui:state                         ← UiText, UiMessage, LoadState: ViewModel nói với màn hình bằng những kiểu này
 :ui:translation                   ← mọi strings.xml (values/ en + values-vi/ vi), chuỗi không dịch ở non-translation.xml; sau này có thể thêm remote translation
 
 # Business — model nhiều feature cùng dùng (Pokémon), một chỗ duy nhất
@@ -187,7 +187,7 @@ Phụ thuộc giữa các feature:
 | `core:storage` | Key-value store generic | Flag onboarding → `onboarding:impl` |
 | `core:securestorage` | Lưu/đọc có mã hóa | Token → `auth:impl` |
 | `core:network` | HttpClient, JSON, mapping lỗi, hook interceptor | Base URL → `:app`; endpoint, DTO → feature gọi API; network log → `debugtool` |
-| `ui:common` | `RemoteImage` (bọc Coil) | Cấu hình `ImageLoader` → `:app`; URL ảnh Pokémon → `:business:data` |
+| `ui:designsystem` | `RemoteImage` (bọc Coil) | Cấu hình `ImageLoader` → `:app`; URL ảnh Pokémon → `:business:data` |
 | *(không có `core:database`)* | — | Room yêu cầu mọi entity trong một class `@Database` → DB chung buộc core biết entity. Mỗi module có DB riêng, dùng chung cấu hình qua plugin `pokepoke.room` |
 | *(không có `core:locale`)* | — | Xem mục 9 |
 
@@ -290,7 +290,7 @@ HomeViewModel:
 
 - Room **chỉ lưu URL**, không lưu blob.
 - Cache bytes do **Coil disk cache** (LRU, tự quản dung lượng) — ảnh được cache **khi hiển thị**, không tải trước.
-- Cấu hình `ImageLoader` ở `:app`; composable `RemoteImage` ở `ui:common`; feature không gọi Coil trực tiếp.
+- Cấu hình `ImageLoader` ở `:app`; composable `RemoteImage` ở `ui:designsystem`; feature không gọi Coil trực tiếp.
 
 ## 6. Navigation & deeplink
 
@@ -299,7 +299,7 @@ Dùng **Navigation 3** (đã chốt).
 ### 6.1. Single Activity — phù hợp điện thoại gập
 
 - Navigation 3 + Material3 Adaptive (`ListDetailSceneStrategy`): mở máy → list và Details hiển thị cạnh nhau; gập → 1 pane. Cùng một back stack, không thêm code điều hướng.
-- `NavigationSuiteScaffold` tự chuyển bottom bar ↔ navigation rail theo `WindowSizeClass` (trong `main:impl` / `ui:common`).
+- `NavigationSuiteScaffold` tự chuyển bottom bar ↔ navigation rail theo `WindowSizeClass` (trong `main:impl` / `ui:designsystem`).
 - Khai báo `configChanges` (screenSize, smallestScreenSize, screenLayout, orientation) để Compose tự relayout khi gập/mở thay vì recreate activity. State vẫn giữ bằng ViewModel / `rememberSaveable`.
 - Một nơi nhận intent, một `Navigator` → deeplink và auth guard đơn giản. Multi activity phải đồng bộ back stack giữa nhiều activity và không hiển thị được 2 pane.
 
@@ -411,7 +411,7 @@ Công cụ cho dev / QA, **chỉ có trong debug build**, độc lập với fea
 ### 8.2. Độc lập & chỉ debug
 
 - `:app` khai báo `devImplementation(projects.debugtool)` + `qaImplementation(projects.debugtool)` + `stgImplementation(projects.debugtool)` — có ở mọi variant dev / qa / stg (kể cả `qaRelease`, `stgRelease`: QA cần network log / DB); flavor **`prod`** (`prodDebug`, `prodRelease`) không chứa một dòng code nào của debugtool. Check ở mục 2.3 bảo đảm điều này (build.md §4a).
-- **Không module nào khác phụ thuộc `:debugtool`**; feature không biết nó tồn tại. Debugtool chỉ phụ thuộc `core:*` (`common-kotlin`, `network`, `storage:api`, `securestorage:api`, `deeplink`) và `ui:designsystem`, `ui:common`.
+- **Không module nào khác phụ thuộc `:debugtool`**; feature không biết nó tồn tại. Debugtool chỉ phụ thuộc `core:*` (`common-kotlin`, `network`, `storage:api`, `securestorage:api`, `deeplink`) và `ui:designsystem`.
 - Kết nối hoàn toàn qua Hilt multibinding / contract generic của core: Hilt tự gom module của debugtool khi build debug, release thì hook `Set<Interceptor>` rỗng ở flavor `prod` (khai báo `@Multibinds` trong `core:network`).
 - **Một module duy nhất, không tách `api`/`impl`**: không ai gọi vào debugtool nên không có contract để public.
 - **Điểm vào: nút con bọ 🐞 overlay trên mọi activity**

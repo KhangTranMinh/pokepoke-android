@@ -4,7 +4,7 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.credit.api.CreditBalance
 import com.khangtm.pokepoke.feature.me.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.payment.api.PlanTier
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 
 /** The credit row; [balance] is `null` until one is saved, and while the `credit_balance` flag is off. */
 internal data class CreditRow(val balance: CreditBalance?)

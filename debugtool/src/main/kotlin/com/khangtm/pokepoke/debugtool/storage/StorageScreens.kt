@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.khangtm.pokepoke.debugtool.DebugEmpty
 import com.khangtm.pokepoke.debugtool.DebugScaffold
 import com.khangtm.pokepoke.debugtool.R
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 @Composable
 internal fun StorageEntriesScreen(

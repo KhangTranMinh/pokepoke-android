@@ -22,10 +22,10 @@ import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.onboarding.impl.presentation.components.OnboardingPage
 import com.khangtm.pokepoke.feature.onboarding.impl.presentation.components.OnboardingPageContent
 import com.khangtm.pokepoke.feature.onboarding.impl.presentation.components.PageIndicator
-import com.khangtm.pokepoke.ui.designsystem.PokePrimaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokePrimaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

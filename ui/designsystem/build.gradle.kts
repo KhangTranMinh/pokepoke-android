@@ -8,5 +8,7 @@ android {
 }
 
 dependencies {
+    api(projects.ui.state)
     implementation(projects.ui.translation)
+    implementation(libs.coil.compose)
 }

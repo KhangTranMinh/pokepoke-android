@@ -10,8 +10,8 @@ import com.khangtm.pokepoke.feature.auth.api.GetSessionsUseCase
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.auth.api.RevokeSessionUseCase
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
-import com.khangtm.pokepoke.ui.common.UiMessage
-import com.khangtm.pokepoke.ui.common.toUiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
+import com.khangtm.pokepoke.ui.state.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

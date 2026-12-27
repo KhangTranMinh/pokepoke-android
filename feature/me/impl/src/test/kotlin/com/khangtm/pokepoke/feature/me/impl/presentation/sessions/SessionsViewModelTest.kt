@@ -13,7 +13,7 @@ import com.khangtm.pokepoke.feature.auth.api.RevokeSessionUseCase
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.me.api.SessionsNavKey
-import com.khangtm.pokepoke.ui.common.UiText
+import com.khangtm.pokepoke.ui.state.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest

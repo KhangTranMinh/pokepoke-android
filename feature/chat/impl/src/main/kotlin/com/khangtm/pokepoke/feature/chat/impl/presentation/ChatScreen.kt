@@ -17,11 +17,11 @@ import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.chat.impl.presentation.components.InputBar
 import com.khangtm.pokepoke.feature.chat.impl.presentation.components.MessageList
 import com.khangtm.pokepoke.feature.chat.impl.presentation.components.Suggestions
-import com.khangtm.pokepoke.ui.common.ErrorState
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.state.ErrorState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

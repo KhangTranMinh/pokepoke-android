@@ -21,7 +21,7 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.P
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.rewards.HostApi
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory

@@ -10,7 +10,6 @@ android {
 
 dependencies {
     implementation(projects.ui.designsystem)
-    implementation(projects.ui.common)
     implementation(projects.core.commonKotlin)
     implementation(projects.core.network)
     implementation(projects.core.storage.api)

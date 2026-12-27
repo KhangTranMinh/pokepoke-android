@@ -12,7 +12,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.ReportFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.usecase.ConsumeFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.featureflag.impl.domain.usecase.ObserveFeaturePausedUseCase
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

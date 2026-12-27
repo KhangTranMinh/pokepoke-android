@@ -19,11 +19,11 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.me.impl.presentation.me.AppearanceRow
 import com.khangtm.pokepoke.feature.me.impl.presentation.me.MeUiAction
-import com.khangtm.pokepoke.ui.common.Avatar
-import com.khangtm.pokepoke.ui.common.EmptyState
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.image.Avatar
+import com.khangtm.pokepoke.ui.designsystem.component.state.EmptyState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 import java.text.DateFormat
 import java.util.Date

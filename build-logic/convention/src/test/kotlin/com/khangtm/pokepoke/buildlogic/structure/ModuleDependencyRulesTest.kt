@@ -36,7 +36,7 @@ class ModuleDependencyRulesTest {
     @Test
     fun `core must not depend on ui app or debugtool`() {
         assertEquals(1, violations(":core:network", ":ui:translation").size)
-        assertEquals(1, violations(":core:network", ":ui:common").size)
+        assertEquals(1, violations(":core:network", ":ui:state").size)
         assertEquals(1, violations(":core:network", ":ui:designsystem").size)
         assertEquals(1, violations(":core:network", ":app").size)
         assertEquals(1, violations(":core:network", ":debugtool").size)
@@ -46,13 +46,13 @@ class ModuleDependencyRulesTest {
     @Test
     fun `business must not depend on ui`() {
         assertEquals(1, violations(":business:data", ":ui:translation").size)
-        assertEquals(1, violations(":business:domain", ":ui:common").size)
-        assertTrue(violations(":business:domain", ":ui:common").single().contains(":business must not depend on :ui or :feature"))
+        assertEquals(1, violations(":business:domain", ":ui:state").size)
+        assertTrue(violations(":business:domain", ":ui:state").single().contains(":business must not depend on :ui or :feature"))
     }
 
     @Test
     fun `feature impl may depend on ui modules`() {
-        assertTrue(violations(":feature:home:impl", ":ui:common", ":ui:designsystem", ":ui:translation").isEmpty())
+        assertTrue(violations(":feature:home:impl", ":ui:state", ":ui:designsystem", ":ui:translation").isEmpty())
     }
 
     @Test
@@ -99,7 +99,7 @@ class ModuleDependencyRulesTest {
 
     @Test
     fun `ui feature app and debugtool may depend on translation`() {
-        listOf(":app", ":ui:common", ":ui:designsystem", ":feature:home:impl", ":debugtool").forEach {
+        listOf(":app", ":ui:state", ":ui:designsystem", ":feature:home:impl", ":debugtool").forEach {
             assertTrue(it, violations(it, ":ui:translation").isEmpty())
         }
     }

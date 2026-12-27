@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.me.impl.navigation
 import androidx.navigation3.runtime.NavKey
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
 import com.khangtm.pokepoke.ui.translation.R
 
 /** The Me tab, last in the bar. */

@@ -16,10 +16,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatPokemon
-import com.khangtm.pokepoke.ui.common.PokemonTypeChip
-import com.khangtm.pokepoke.ui.common.RemoteImage
-import com.khangtm.pokepoke.ui.designsystem.PokeCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeCard
+import com.khangtm.pokepoke.ui.designsystem.component.image.RemoteImage
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.PokemonTypeChip
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 /** Picture, number, name and types of a Pokémon; the whole card opens its details. */
 @OptIn(ExperimentalLayoutApi::class)

@@ -3,8 +3,8 @@ package com.khangtm.pokepoke.feature.details.impl.presentation.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
-import com.khangtm.pokepoke.ui.common.StatBar
-import com.khangtm.pokepoke.ui.common.StatsCard
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.StatBar
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.StatsCard
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

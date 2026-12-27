@@ -15,7 +15,7 @@ import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.FavouriteState
 import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.ObserveFavouriteStateUseCase
 import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.RefreshFavouritesUseCase
 import com.khangtm.pokepoke.feature.favourite.impl.domain.usecase.RemoveFavouriteUseCase
-import com.khangtm.pokepoke.ui.common.UiText
+import com.khangtm.pokepoke.ui.state.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow

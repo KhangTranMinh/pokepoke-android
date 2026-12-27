@@ -15,7 +15,7 @@ import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditPage
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditReason
 import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.GetCreditEntriesUseCase
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
-import com.khangtm.pokepoke.ui.common.LoadMoreState
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle

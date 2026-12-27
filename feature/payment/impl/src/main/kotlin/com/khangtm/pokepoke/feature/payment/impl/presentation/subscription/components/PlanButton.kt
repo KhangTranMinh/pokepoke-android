@@ -20,7 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanAction
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planName
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 private val MinHeight = 48.dp

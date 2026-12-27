@@ -22,7 +22,7 @@ import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
 import com.khangtm.pokepoke.feature.chat.impl.presentation.ChatItem
 import com.khangtm.pokepoke.feature.chat.impl.presentation.ChatUiAction
 import com.khangtm.pokepoke.feature.chat.impl.presentation.Reveal
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 /** One answer, on the left: its bubbles, then the buttons of the [actions] that lead somewhere. */

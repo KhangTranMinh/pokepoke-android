@@ -33,7 +33,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanBenefit
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionPlan
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planName
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 /** The names of the benefits are a little wider than one plan. */

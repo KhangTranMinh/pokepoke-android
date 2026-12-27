@@ -21,6 +21,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.payment.api.GetPlanTierUseCase
 import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTypeTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -103,6 +104,11 @@ class AppearanceViewModelTest {
     private fun AppearanceViewModel.act(scope: TestScope, action: AppearanceUiAction) {
         onAction(action)
         scope.advanceUntilIdle()
+    }
+
+    @Test
+    fun `the themes it offers are the ones the design system can draw`() {
+        assertEquals(PokeTypeTheme.entries.map { it.id }.toSet(), AppearanceViewModel.DRAWN_THEMES)
     }
 
     @Test

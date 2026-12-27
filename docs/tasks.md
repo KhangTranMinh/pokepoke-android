@@ -493,3 +493,5 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T70 — Thẻ Explore lớn, nút con bọ.** Cả thẻ là nút, có mũi tên, lớn hơn; bỏ chữ nút riêng. Nhấn giữ nút con bọ ẩn đến lần mở app sau (trước đó không chạy), màn chính debug tool nói cách ẩn. Sửa theo T69: "Gói thành viên", `PlanButton.kt`.
 
 - [x] **T63 — `profile` → `me`.** Module `:feature:me`, `MeNavKey`, `Me*`, chuỗi `me_*`, tên màn analytics `me` (backend B52). Đổi tên thuần, ảnh chỉ đổi tên. Thêm quy tắc "chưa cần migration" vào CLAUDE.md.
+
+- [x] **T64 — `:ui:designsystem` và `:ui:state`.** Mọi component về design system (chia theo thư mục), `:ui:state` thay `:ui:common`; ViewModel không import design system (`:konsist`). Chỉ di chuyển, giao diện không đổi.

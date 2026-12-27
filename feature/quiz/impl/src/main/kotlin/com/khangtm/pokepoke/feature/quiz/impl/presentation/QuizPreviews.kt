@@ -7,7 +7,7 @@ import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.quiz.impl.domain.model.Quiz
 import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizDaily
 import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizOption
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 /** Sample states, for the previews and the screenshot tests. */
 internal object QuizSamples {

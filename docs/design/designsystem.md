@@ -4,7 +4,18 @@
 
 ## 1. `:ui:designsystem`
 
-Package `com.khangtm.pokepoke.ui.designsystem` (trước T15d: `:core:designsystem` / `core.designsystem`).
+Package `com.khangtm.pokepoke.ui.designsystem`. Mọi thứ **vẽ** nằm ở đây (T64), một kiểu chính hoặc một họ component mỗi file; preview, sample, test và ảnh screenshot theo cùng thư mục:
+
+| Thư mục | Có gì |
+|---|---|
+| `theme/` | `Color`, `PokeColorScheme`, `PokeTypeTheme`, `Theme`, `Type`, `Shape`, `Dimens`, `CreditGold`, `CreditGain` |
+| `icon/` | `PokeIcons`, `CreditIcon` |
+| `component/` | nút, card, dialog, list item, ô nhập, thanh trên, section header, split row, `LocalShellOverlayPadding` |
+| `component/state/` | `LoadingState`, `ErrorState`, `EmptyState`, `OfflineBanner`, `LoadMoreFooter` |
+| `component/image/` | `RemoteImage`, `Avatar`, `MediaCard` |
+| `component/pokemon/` | `PokemonTypes`, `PokemonMeasures`, `StatsCard`, `EvolutionTree` |
+
+Phụ thuộc: `designsystem` → `:ui:state` → `:ui:translation` / `:core:*`; không có chiều ngược lại.
 
 ### 1.1. Màu (`Color.kt`, `PokeColorScheme.kt`)
 
@@ -143,13 +154,13 @@ Ghi chú cài đặt (T06): `loading` không disable nút mà bỏ qua click (gi
 
 Mọi component có `@Preview` light + dark và screenshot test Roborazzi.
 
-## 2. `:ui:common`
+## 2. Component dùng chung và `:ui:state`
 
-Package `com.khangtm.pokepoke.ui.common` (trước T15d: `:core:ui` / `core.ui`). Composable dùng chung **không biết nghiệp vụ**.
+Composable dùng chung **không biết nghiệp vụ** ở `:ui:designsystem` (`component/…`). `:ui:state` (package `com.khangtm.pokepoke.ui.state`) giữ những gì ViewModel dùng để nói với màn hình: `UiText`, `UiMessage` + `MessageEffect`, `LoadState`, `LoadMoreState`, `AppErrorUi`; ViewModel không import gì của design system (`:konsist` kiểm tra). `:ui:common` không còn (T64).
 
 | Composable / type | Chữ ký | Hành vi |
 |---|---|---|
-| `Avatar` (`:ui:common`, T52) | `(imageUrl: String?, initial: String, frameId: String?, size: Dp, modifier)` | Hình tròn: ảnh Pokémon hoặc chữ cái; khung `basic` (vành xanh), `gold` (vành vàng + ngôi sao) vẽ bằng Compose; id lạ không khung |
+| `Avatar` (T52) | `(imageUrl: String?, initial: String, frameId: String?, size: Dp, modifier)` | Hình tròn: ảnh Pokémon hoặc chữ cái; khung `basic` (vành xanh), `gold` (vành vàng + ngôi sao) vẽ bằng Compose; id lạ không khung |
 | `RemoteImage` | `(url: String?, contentDescription: String?, modifier, contentScale = ContentScale.Fit)` | Coil `AsyncImage`; nền `surfaceContainerHigh` chỉ khi đang tải / lỗi / url null hoặc rỗng (url rỗng không tạo request; T30f), **ảnh tải xong thì không có nền** (ảnh backend là PNG trong suốt; T25f); lỗi / url null hoặc rỗng: icon `PokeIcons.Pokeball` màu `outline` ở giữa |
 | `LoadingState` | `(modifier)` | `CircularProgressIndicator` ở giữa, chiếm hết vùng |
 | `ErrorState` | `(error: AppError, onRetry: () -> Unit, modifier)` | icon (`CloudOff` cho `NoConnection`, `Pokeball` cho lỗi khác) + tiêu đề + mô tả theo `error` (`titleText()` / `messageText()`, bảng dưới) + `PokeSecondaryButton(R.string.ui_retry)` |
@@ -183,7 +194,7 @@ Strings chung khác: `ui_retry` Retry/Thử lại, `ui_loading` Loading/Đang t�
 ## 3. Quy tắc UI
 
 - Mọi text hiển thị và `contentDescription` lấy từ `strings.xml` trong `:ui:translation` (`import com.khangtm.pokepoke.ui.translation.R`) (`values/` English và `values-vi/` Tiếng Việt, key có tiền tố module); chuỗi không cần dịch ở `non-translation.xml`. Ngoại lệ duy nhất: dữ liệu (tên Pokémon, tên ability, số id) — format qua `PokemonFormat`.
-- Key string trong `:ui:translation` có tiền tố module: `designsystem_`, `ui_` (của `:ui:common`, giữ nguyên tên key), `error_` (text theo `errorCode` của server), `home_`, `details_`, `favourite_`, `me_`, `auth_`, `onboarding_`, `main_`, `app_`, `featureflag_`, `chat_` (test của `:ui:translation` kiểm tra). `:debugtool` có strings riêng trong module của nó, tiền tố `debugtool_`.
+- Key string trong `:ui:translation` có tiền tố module: `designsystem_`, `ui_` (của các component trạng thái và `:ui:state`), `error_` (text theo `errorCode` của server), `home_`, `details_`, `favourite_`, `me_`, `auth_`, `onboarding_`, `main_`, `app_`, `featureflag_`, `chat_` (test của `:ui:translation` kiểm tra). `:debugtool` có strings riêng trong module của nó, tiền tố `debugtool_`.
 - Mỗi screen có màu nền `surface`; nội dung dạng form (login, tab Me) giới hạn `maxContentWidth` và căn giữa trên màn rộng.
 - Edge-to-edge: `Scaffold` xử lý insets; không hardcode padding status bar.
 - Không dùng `Color(...)` trực tiếp trong feature, trừ bảng màu type ở `details:impl` (screens.md).

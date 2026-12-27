@@ -12,10 +12,10 @@ import androidx.compose.ui.text.style.TextAlign
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.AnswerState
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizContent
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizUiAction
-import com.khangtm.pokepoke.ui.common.asString
-import com.khangtm.pokepoke.ui.common.messageText
-import com.khangtm.pokepoke.ui.designsystem.PokePrimaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokePrimaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.state.asString
+import com.khangtm.pokepoke.ui.state.messageText
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

@@ -30,9 +30,9 @@ import androidx.compose.ui.unit.sp
 import com.khangtm.pokepoke.debugtool.DebugEmpty
 import com.khangtm.pokepoke.debugtool.DebugScaffold
 import com.khangtm.pokepoke.debugtool.R
-import com.khangtm.pokepoke.ui.designsystem.PokeSearchField
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSearchField
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTextButton
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

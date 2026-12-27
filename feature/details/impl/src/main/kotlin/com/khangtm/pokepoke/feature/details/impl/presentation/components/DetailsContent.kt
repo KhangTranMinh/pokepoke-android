@@ -15,8 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
 import com.khangtm.pokepoke.feature.details.impl.presentation.DetailsUiAction
-import com.khangtm.pokepoke.ui.common.OfflineBanner
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.state.OfflineBanner
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 /** Width from which About / Abilities / Stats are laid out in two columns. */
 private val WideBreakpoint = 600.dp

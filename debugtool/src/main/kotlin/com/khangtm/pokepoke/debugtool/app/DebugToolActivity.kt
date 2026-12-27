@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.khangtm.pokepoke.debugtool.DebugToolRoute
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /** Host of the debug tool screens, opened by the bug button. Not part of the app's navigation. */

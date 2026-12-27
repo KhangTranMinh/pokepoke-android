@@ -5,9 +5,9 @@ import androidx.compose.ui.Modifier
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionStage
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
-import com.khangtm.pokepoke.ui.common.EvolutionNode
-import com.khangtm.pokepoke.ui.common.EvolutionStep
-import com.khangtm.pokepoke.ui.common.EvolutionTree
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionNode
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionStep
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionTree
 
 /** The chain as Details draws it; no stage is marked as the current one. */
 @Composable

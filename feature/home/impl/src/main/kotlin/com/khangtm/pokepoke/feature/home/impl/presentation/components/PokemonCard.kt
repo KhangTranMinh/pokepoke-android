@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
-import com.khangtm.pokepoke.ui.common.MediaCard
+import com.khangtm.pokepoke.ui.designsystem.component.image.MediaCard
 
 @Composable
 internal fun PokemonCard(pokemon: PokemonSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {

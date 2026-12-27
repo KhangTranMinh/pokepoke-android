@@ -12,8 +12,8 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.currentUserId
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionPage
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.GetTransactionsUseCase
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.common.toUiMessage
+import com.khangtm.pokepoke.ui.state.LoadMoreState
+import com.khangtm.pokepoke.ui.state.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job

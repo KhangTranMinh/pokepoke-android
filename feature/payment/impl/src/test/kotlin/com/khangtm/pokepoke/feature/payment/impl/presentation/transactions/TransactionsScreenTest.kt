@@ -17,8 +17,8 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentTransaction
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionKind
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test

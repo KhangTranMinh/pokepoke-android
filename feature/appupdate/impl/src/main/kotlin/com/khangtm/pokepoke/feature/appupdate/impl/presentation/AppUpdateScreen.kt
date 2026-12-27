@@ -13,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.appupdate.impl.presentation.components.UpdateBanner
-import com.khangtm.pokepoke.ui.common.EmptyState
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.component.state.EmptyState
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
 import com.khangtm.pokepoke.ui.translation.R
 
 /**

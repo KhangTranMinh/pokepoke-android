@@ -24,9 +24,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.feature.explore.impl.presentation.ExploreCardUiState
-import com.khangtm.pokepoke.ui.common.asString
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.asString
 import com.khangtm.pokepoke.ui.translation.R
 
 private val MinHeight = 120.dp

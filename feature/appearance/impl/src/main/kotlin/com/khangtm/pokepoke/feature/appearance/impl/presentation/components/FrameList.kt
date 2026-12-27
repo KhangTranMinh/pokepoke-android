@@ -10,7 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.khangtm.pokepoke.ui.common.Avatar
+import com.khangtm.pokepoke.ui.designsystem.component.image.Avatar
 import com.khangtm.pokepoke.ui.translation.R
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.AppearanceContent
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.AppearanceUiAction

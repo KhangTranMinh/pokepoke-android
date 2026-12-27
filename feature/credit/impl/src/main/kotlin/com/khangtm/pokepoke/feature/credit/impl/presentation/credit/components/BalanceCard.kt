@@ -16,8 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.feature.credit.api.CreditBalance
-import com.khangtm.pokepoke.ui.designsystem.CreditIcon
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.icon.CreditIcon
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 /** TalkBack reads it as one: label, number and, when it is so, that it is out of date. */

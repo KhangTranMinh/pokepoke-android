@@ -13,11 +13,11 @@ import androidx.compose.ui.Modifier
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.feature.details.impl.presentation.components.DetailsContent
 import com.khangtm.pokepoke.feature.details.impl.presentation.components.FavouriteButton
-import com.khangtm.pokepoke.ui.common.ErrorState
-import com.khangtm.pokepoke.ui.common.LoadState
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.state.ErrorState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.state.LoadState
+import com.khangtm.pokepoke.ui.state.MessageEffect
 
 @Composable
 internal fun DetailsScreen(

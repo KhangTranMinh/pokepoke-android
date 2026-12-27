@@ -6,9 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.EvolutionStage
-import com.khangtm.pokepoke.ui.common.EvolutionNode
-import com.khangtm.pokepoke.ui.common.EvolutionStep
-import com.khangtm.pokepoke.ui.common.EvolutionTree
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionNode
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionStep
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.EvolutionTree
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.EmbeddedRewardsPage
 import com.khangtm.pokepoke.rewards.HostApi
-import com.khangtm.pokepoke.ui.common.MessageEffect
+import com.khangtm.pokepoke.ui.state.MessageEffect
 
 /** The reward shop: the page of the library over the whole screen, with the messages of the app above it. */
 @Composable

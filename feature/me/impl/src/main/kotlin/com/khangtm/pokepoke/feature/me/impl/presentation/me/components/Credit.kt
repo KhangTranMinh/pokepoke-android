@@ -5,9 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.me.impl.presentation.me.CreditRow
 import com.khangtm.pokepoke.feature.me.impl.presentation.me.MeUiAction
-import com.khangtm.pokepoke.ui.designsystem.CreditIcon
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeListItem
+import com.khangtm.pokepoke.ui.designsystem.component.PokeListItem
+import com.khangtm.pokepoke.ui.designsystem.icon.CreditIcon
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

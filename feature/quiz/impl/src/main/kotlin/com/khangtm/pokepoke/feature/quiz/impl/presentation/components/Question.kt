@@ -23,8 +23,8 @@ import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.AnswerState
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizContent
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizUiAction
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

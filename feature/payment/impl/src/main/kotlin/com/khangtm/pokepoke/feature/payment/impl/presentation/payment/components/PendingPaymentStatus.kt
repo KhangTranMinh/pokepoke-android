@@ -8,8 +8,8 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.failureText
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiState
-import com.khangtm.pokepoke.ui.designsystem.PokePrimaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokePrimaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
 import com.khangtm.pokepoke.ui.translation.R
 
 /** The payment without a result: what is known, and the ways on. */

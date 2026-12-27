@@ -26,16 +26,16 @@ import com.khangtm.pokepoke.feature.me.impl.presentation.me.components.PaymentHi
 import com.khangtm.pokepoke.feature.me.impl.presentation.me.components.Promotions
 import com.khangtm.pokepoke.feature.me.impl.presentation.me.components.ShareUsage
 import com.khangtm.pokepoke.feature.me.impl.presentation.me.components.Subscription
-import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
-import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.designsystem.PokeDialog
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeListItem
-import com.khangtm.pokepoke.ui.designsystem.PokeRadioDialog
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.LocalShellOverlayPadding
+import com.khangtm.pokepoke.ui.designsystem.component.PokeDialog
+import com.khangtm.pokepoke.ui.designsystem.component.PokeListItem
+import com.khangtm.pokepoke.ui.designsystem.component.PokeRadioDialog
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.MessageEffect
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

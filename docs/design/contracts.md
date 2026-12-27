@@ -1,6 +1,6 @@
 # Contracts giữa các module
 
-> **Nguồn chuẩn** cho mọi type public trong module `:api` và module không tách (`core:common-kotlin`, `ui:common`...). Implement đúng tên, package, chữ ký. Được phép thêm member `internal`/`private`; **không** đổi chữ ký public mà không ghi vào [`docs/decisions.md`](../decisions.md).
+> **Nguồn chuẩn** cho mọi type public trong module `:api` và module không tách (`core:common-kotlin`, `ui:state`...). Implement đúng tên, package, chữ ký. Được phép thêm member `internal`/`private`; **không** đổi chữ ký public mà không ghi vào [`docs/decisions.md`](../decisions.md).
 >
 > Quy ước package = namespace module: `com.khangtm.pokepoke.<nhóm>.<tên>[.api|.impl]` (nhóm: `core`, `domain`, `data`, `feature`). Ví dụ `:core:storage:api` → `com.khangtm.pokepoke.core.storage.api`; module không tách như `:core:navigation` → `com.khangtm.pokepoke.core.navigation`.
 
@@ -53,7 +53,7 @@ inline fun <T, R> DataResult<T>.flatMap(transform: (T) -> DataResult<R>): DataRe
 sealed interface AppError {
     data object NoConnection : AppError          // không có mạng / timeout
     data object NotFound : AppError              // HTTP 404 hoặc không có dữ liệu
-    data class Server(val code: Int, val errorCode: String? = null) : AppError  // HTTP khác 2xx/404; errorCode từ DataError.Network.Http; `:ui:common` map errorCode → text đã dịch (T25a)
+    data class Server(val code: Int, val errorCode: String? = null) : AppError  // HTTP khác 2xx/404; errorCode từ DataError.Network.Http; `:ui:state` map errorCode → text đã dịch (T25a)
     data class Unknown(val cause: Throwable? = null) : AppError  // parse lỗi, lỗi storage, lỗi khác
 }
 
@@ -128,7 +128,7 @@ interface CrashReporter {
 - `:app` (package `com.khangtm.pokepoke.crash`, `di/CrashModule`) cung cấp `@Singleton CrashReporter`: `FirebaseCrashReporter` khi `crashCollectionEnabled(BuildConfig.CRASHLYTICS_ENABLED, BuildConfig.DEBUG)` (cờ flavor bật **và** không phải debug), còn lại `NoOpCrashReporter`. `FirebaseCrashReporter` bật thu thập trong code (manifest để tắt) và bỏ qua mọi lời gọi khi `FirebaseApp` chưa khởi tạo (Robolectric).
 - Key: `flavor`, `versionName`, `versionCode` (đặt ở `PokePokeApplication.onCreate()`), `language` (`en` / `vi`, đặt ở `onCreate()` và mỗi lần `MainActivity` tạo lại). Breadcrumb: `logBackStackBreadcrumbs` ghi `screen: <tên class của NavKey trên cùng>` mỗi khi đổi, **không** kèm tham số (có thể chứa id). Không gửi dữ liệu cá nhân (username, token, nội dung request).
 
-`LoadState` (trạng thái hiển thị Loading / Content / Error) là kiểu của UI → nằm ở `ui:common` (designsystem.md §2).
+`LoadState` (trạng thái hiển thị Loading / Content / Error) là kiểu của UI → nằm ở `ui:state` (designsystem.md §2).
 
 ## 2. `:core:network` và `:core:connectivity`
 
@@ -362,7 +362,7 @@ interface DeepLinkIntentFactory {
 - Parse bằng `java.net.URI` (test được trên JVM). Scheme custom: segments = `[host] + path segments`. Scheme `https`/`http`: host phải thuộc `hosts`, segments = path segments. Segment rỗng bị bỏ; `/` → `[]`.
 - `DeepLinkIntentFactory` impl: `packageManager.getLaunchIntentForPackage(packageName)` + `action = VIEW`, `data = uri`, `FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_CLEAR_TOP`, `PendingIntent.FLAG_IMMUTABLE or FLAG_UPDATE_CURRENT`.
 
-## 7. `:ui:common` và `:ui:designsystem`
+## 7. `:ui:state` và `:ui:designsystem`
 
 Xem [designsystem.md](designsystem.md) (chữ ký composable dùng chung).
 
@@ -796,7 +796,7 @@ interface ShellOverlay {
 }
 ```
 
-Shell đo chiều cao các overlay chiếm và phát qua `LocalShellOverlayPadding` (`:ui:common`, mặc định 0): danh sách của tab gốc cộng vào khoảng cuối, snackbar nằm trên nó. Vì vậy overlay **giữ nguyên chỗ** khi chỉ ẩn tạm (màn khác ở trên, bàn phím mở) và **không vẽ gì** khi không dùng (cờ tắt).
+Shell đo chiều cao các overlay chiếm và phát qua `LocalShellOverlayPadding` (`:ui:designsystem`, mặc định 0): danh sách của tab gốc cộng vào khoảng cuối, snackbar nằm trên nó. Vì vậy overlay **giữ nguyên chỗ** khi chỉ ẩn tạm (màn khác ở trên, bàn phím mở) và **không vẽ gì** khi không dùng (cờ tắt).
 
 `ShellCover` (`:feature:main:api`, T55) là phần phủ **cả khung app, gồm thanh điều hướng**: `interface ShellCover { @Composable fun Content() }`, `@IntoSet`; được cho trọn màn, không dùng thì không vẽ gì.
 
@@ -1127,7 +1127,7 @@ fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<Stri
 - Chỉ vẽ `effective`. `ObserveThemeIdUseCase` = `effective.themeId` của bản lưu, `null` khi đăng xuất hoặc cờ `appearance` tắt. `:app` (`theme/AppThemeViewModel`) và `:feature:crossplatform:impl` dùng.
 - Phụ thuộc thêm `:feature:main:api`: `AppearanceSyncShellEffect` + `AppearanceSyncViewModel` làm mới khi app ra trước / đăng nhập / bật cờ / gói đổi.
 - `:feature:payment:api` thêm `ObservePlanChangesUseCase: () -> Flow<AppResult<Int>>` (đếm tăng khi `planId` / `status` đọc được khác lần trước của cùng user, hoặc một thanh toán gói kết thúc). Sau khi gói đổi, request phải được gửi **sau** lúc đổi, không dùng chung request cũ.
-- `:ui:common`: `Avatar(imageUrl, initial, frameId, size)` — tab Me và màn avatar dùng chung; id khung lạ → không vẽ khung.
+- `:ui:designsystem`: `Avatar(imageUrl, initial, frameId, size)` — tab Me và màn avatar dùng chung; id khung lạ → không vẽ khung.
 - `:feature:payment:api` thêm `PlanTier { NONE, MONTHLY, YEARLY }` và `GetPlanTierUseCase: suspend () -> AppResult<PlanTier?>` (hỏi `GET v1/payments/subscription`; `null` = gói / trạng thái lạ). `canceled`, `past_due` vẫn tính là có gói.
 - `:impl`: `AppearanceRepository` (singleton) giữ bản trả lời cuối kèm `userId` trong KeyValueStore `appearance`; câu trả lời của user trước hoặc cũ hơn bản đã lưu bị bỏ; `SessionCleaner` xóa.
 - Lưu = `GET` rồi `PUT` **đủ bốn field** (`null` ghi rõ), chỉ đổi một field; field còn lại (`iconId`, id lạ) gửi lại nguyên. `403 plan_required` → đọc `error.requiredPlan`, trả `SaveOutcome.PlanRequired`.

@@ -8,10 +8,10 @@ import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiState
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PurchaseFailure
-import com.khangtm.pokepoke.ui.common.asString
-import com.khangtm.pokepoke.ui.common.messageText
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.asString
+import com.khangtm.pokepoke.ui.state.messageText
 import com.khangtm.pokepoke.ui.translation.R
 
 /** How the last payment ended, the one still pending, and the press that got none; only with [hasSections]. */

@@ -19,12 +19,12 @@ import androidx.compose.ui.text.style.TextAlign
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatCompareSide
-import com.khangtm.pokepoke.ui.common.pokemonHeight
-import com.khangtm.pokepoke.ui.common.pokemonWeight
-import com.khangtm.pokepoke.ui.common.statLabelRes
-import com.khangtm.pokepoke.ui.designsystem.PokeCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeCard
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonHeight
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonWeight
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.statLabelRes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 /** Placeholder for a stat one side lacks; not a translatable word. */

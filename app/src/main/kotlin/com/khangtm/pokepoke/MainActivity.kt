@@ -32,7 +32,7 @@ import com.khangtm.pokepoke.feature.push.api.PushConfig
 import com.khangtm.pokepoke.feature.push.api.RecordCrmPushOpenedUseCase
 import com.khangtm.pokepoke.network.currentAppLanguage
 import com.khangtm.pokepoke.theme.AppThemeViewModel
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch

@@ -31,7 +31,7 @@ import com.khangtm.pokepoke.feature.me.impl.domain.usecase.SetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.payment.api.ObserveKnownPlanTierUseCase
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

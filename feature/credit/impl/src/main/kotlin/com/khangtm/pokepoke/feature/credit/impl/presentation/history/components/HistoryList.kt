@@ -17,12 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.credit.impl.presentation.history.CreditHistoryContent
 import com.khangtm.pokepoke.feature.credit.impl.presentation.history.CreditHistoryUiAction
-import com.khangtm.pokepoke.ui.common.EmptyState
-import com.khangtm.pokepoke.ui.common.LoadMoreFooter
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.creditGold
+import com.khangtm.pokepoke.ui.designsystem.component.state.EmptyState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadMoreFooter
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.creditGold
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 import com.khangtm.pokepoke.ui.translation.R
 
 /** The list asks for the next page when the last visible row is within this many rows of the end. */

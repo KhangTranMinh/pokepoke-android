@@ -16,7 +16,7 @@ import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
 import com.khangtm.pokepoke.feature.main.impl.presentation.MainShell
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 /**
  * Root composable of [MainActivity]: theme, shell (bottom bar / rail) and the `NavDisplay` showing

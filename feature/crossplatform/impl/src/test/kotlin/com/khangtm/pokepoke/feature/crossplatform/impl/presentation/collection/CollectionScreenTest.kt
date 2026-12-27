@@ -9,7 +9,7 @@ import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import com.khangtm.pokepoke.collection_host.CollectionConfig
 import com.khangtm.pokepoke.collection_host.CollectionHostApi
 import com.khangtm.pokepoke.collection_host.CollectionHostResponse
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

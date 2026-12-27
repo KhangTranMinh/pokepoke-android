@@ -15,11 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.home.impl.presentation.components.ListContent
 import com.khangtm.pokepoke.feature.home.impl.presentation.components.SearchContent
-import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
-import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.common.OfflineBanner
-import com.khangtm.pokepoke.ui.designsystem.PokeSearchField
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.LocalShellOverlayPadding
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSearchField
+import com.khangtm.pokepoke.ui.designsystem.component.state.OfflineBanner
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.MessageEffect
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

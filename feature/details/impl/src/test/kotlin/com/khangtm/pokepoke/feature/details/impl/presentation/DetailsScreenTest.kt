@@ -18,10 +18,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
 import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
-import com.khangtm.pokepoke.ui.common.UiMessage
-import com.khangtm.pokepoke.ui.common.pokemonTypeLabelRes
-import com.khangtm.pokepoke.ui.common.statLabelRes
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonTypeLabelRes
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.statLabelRes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.state.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

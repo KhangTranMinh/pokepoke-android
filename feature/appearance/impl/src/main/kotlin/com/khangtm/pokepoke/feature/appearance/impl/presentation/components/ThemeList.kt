@@ -17,8 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.khangtm.pokepoke.ui.common.pokemonTypeLabelRes
-import com.khangtm.pokepoke.ui.designsystem.pokeColorScheme
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonTypeLabelRes
+import com.khangtm.pokepoke.ui.designsystem.theme.pokeColorScheme
 import com.khangtm.pokepoke.ui.translation.R
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.AppearanceContent
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.AppearanceUiAction

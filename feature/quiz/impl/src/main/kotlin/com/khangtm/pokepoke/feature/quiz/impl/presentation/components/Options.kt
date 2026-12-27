@@ -17,7 +17,7 @@ import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizOption
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.AnswerState
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizContent
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizUiAction
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 /** From this font scale the names get a column each, or they would be cut. */
 private const val ONE_COLUMN_FONT_SCALE = 1.5f

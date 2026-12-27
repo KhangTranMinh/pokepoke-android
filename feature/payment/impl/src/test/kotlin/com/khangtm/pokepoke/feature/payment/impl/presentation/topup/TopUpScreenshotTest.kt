@@ -15,8 +15,8 @@ import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiState
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PurchaseFailure
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R
 import org.junit.Test
 import org.junit.runner.RunWith

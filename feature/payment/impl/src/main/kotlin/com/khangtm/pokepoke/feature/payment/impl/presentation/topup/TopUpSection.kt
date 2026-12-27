@@ -16,11 +16,11 @@ import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.PaymentSections
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSections
 import com.khangtm.pokepoke.feature.payment.impl.presentation.topup.components.PackList
-import com.khangtm.pokepoke.ui.common.asString
-import com.khangtm.pokepoke.ui.common.messageText
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSectionHeader
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSectionHeader
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.asString
+import com.khangtm.pokepoke.ui.state.messageText
 import com.khangtm.pokepoke.ui.translation.R
 
 /** The news about a payment, then the packs under their header while they are on sale. */

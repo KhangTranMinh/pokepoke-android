@@ -24,7 +24,7 @@ import com.khangtm.pokepoke.debugtool.storage.SecureEntriesScreen
 import com.khangtm.pokepoke.debugtool.storage.SecureStorageUiState
 import com.khangtm.pokepoke.debugtool.storage.StorageEntriesScreen
 import com.khangtm.pokepoke.debugtool.storage.StorageEntry
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 /** Sample data shared by the previews and the screenshot tests (preview data only, not app UI). */
 internal object DebugSamples {

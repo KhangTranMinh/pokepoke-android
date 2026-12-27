@@ -5,7 +5,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.Subscription
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionPlan
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiState
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 
 internal sealed interface SubscriptionContent {
     data object Loading : SubscriptionContent

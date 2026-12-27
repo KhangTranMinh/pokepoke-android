@@ -8,7 +8,7 @@ import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchOutcome
 import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCase
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
-import com.khangtm.pokepoke.ui.common.LoadMoreState
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf

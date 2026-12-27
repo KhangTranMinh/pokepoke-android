@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.auth.impl.presentation
 
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 
 internal data class LoginUiState(
     /** From the tap on the Google button until the backend answered (the button shows the loading indicator). */
