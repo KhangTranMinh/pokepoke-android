@@ -9,6 +9,7 @@ import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
+import java.util.concurrent.CompletableFuture
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -51,6 +52,22 @@ class FeatureFlagE2eTest : E2eTest() {
     private fun waitForNotice() = waitFor("the paused notice") {
         shadowOf(Looper.getMainLooper()).idle()
         ShadowToast.getTextOfLatestToast() == string(R.string.featureflag_paused)
+    }
+
+    /**
+     * Calls [url] away from the main thread, as the app does. The first read of a DataStore holds a lock until its caller
+     * continues; when that caller is on the main thread and the main thread waits here for a header out of the same
+     * store, neither ever ends.
+     */
+    private fun statusOf(url: String): Int {
+        val status = CompletableFuture.supplyAsync {
+            client.newCall(Request.Builder().url(url).build()).execute().use { it.code }
+        }
+        waitFor("the answer of $url") {
+            shadowOf(Looper.getMainLooper()).idle()
+            status.isDone
+        }
+        return status.get()
     }
 
     /** The screen was open: it is left, and the Me tab below it stays. */
@@ -108,7 +125,7 @@ class FeatureFlagE2eTest : E2eTest() {
         backend.disabledApi = FLAG
 
         val url = BackendServerRule.baseUrl + "v1/quizzes/random"
-        client.newCall(Request.Builder().url(url).build()).execute().use { assertEquals(403, it.code) }
+        assertEquals(403, statusOf(url))
 
         waitForMeWithNotice()
         assertEquals(false, savedFlag())
