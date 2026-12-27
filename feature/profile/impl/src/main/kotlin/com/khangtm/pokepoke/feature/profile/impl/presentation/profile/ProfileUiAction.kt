@@ -6,6 +6,7 @@ internal sealed interface ProfileUiAction {
     data object Login : ProfileUiAction
     data object OpenSessions : ProfileUiAction
     data object OpenShop : ProfileUiAction
+    data object OpenAppearance : ProfileUiAction
 
     /** The tab came to the front: the balance is loaded again. */
     data object Shown : ProfileUiAction

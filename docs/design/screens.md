@@ -379,7 +379,7 @@ sealed interface ProfileUiAction {
 - `auth == null` → nội dung phần tài khoản hiện `LoadingState` nhỏ (cao 72.dp).
 - `interface AppLocaleController { fun current(): AppLanguage; fun set(language: AppLanguage) }` (internal trong impl) — bản thật: `AppCompatDelegate.getApplicationLocales()` rỗng → SYSTEM, tag `en` → ENGLISH, `vi` → VIETNAMESE; `set` gọi `AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("" | "en" | "vi"))` trên main thread. Test dùng fake.
 - Layout: `PokeTopAppBar(profile_title "Me"/"Tôi")`, nội dung `LazyColumn` rộng tối đa `maxContentWidth`:
-  - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa; `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `profile_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
+  - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa (T52, cờ `appearance` bật: ảnh và khung theo §7l); `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `profile_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
   - LoggedOut: `EmptyState(icon Person, profile_login_title "You're not signed in" / "Bạn chưa đăng nhập", actionText profile_login_action Sign in/Đăng nhập)` (không chiếm hết màn).
   - Hàng credit, ngay dưới phần tài khoản: `PokeListItem(leadingIcon Credit, headline credit_title, supporting = số dư, hoặc credit_balance_stale "%1$d · Not updated" / "%1$d · Chưa cập nhật", hoặc không có khi chưa lưu số nào, trailing Forward, onClick OpenCredit)`.
   - LoggedIn: một hàng trên hàng thiết bị khi cờ `topup` hoặc `subscription` bật: `shop_title` (chỉ nạp), `shop_subscription_title` (chỉ gói, mở §7j), `profile_shop_all` (cả hai, mở §7i).
@@ -579,6 +579,17 @@ Danh sách mới nhất trước, đầu danh sách là dòng mô phỏng. Mỗi
 | Đăng xuất / đổi user | xóa danh sách, về tab Me; câu trả lời của user cũ bị bỏ |
 
 ---
+
+## 7l. Avatar và khung (`:feature:appearance`, T52)
+
+`AppearanceNavKey`: cần đăng nhập, cờ `appearance`, toàn màn; mở từ hàng "Avatar" của tab Me. Không deeplink.
+
+- **Tab Me:** cờ bật và đã đăng nhập → đầu trang vẽ `Avatar` theo `effective` (chưa chọn: chữ cái đầu) và có hàng "Avatar". Cờ tắt → chữ cái đầu, không hàng, không gọi server, bản lưu giữ nguyên. Ra trước → làm mới.
+- **Màn:** `PokeTopAppBar("Avatar", Back)`; avatar 96.dp, tên, "Chọn avatar"; mục "Khung": Không khung, Khung cơ bản, Khung vàng (thứ tự server, id lạ không liệt kê), mỗi dòng có avatar thu nhỏ, gói cần, ✓ cho mục đang dùng (`effective`), 🔒 cho mục gói hiện tại không đủ, "Dùng lại khi có gói" cho mục đã chọn nhưng không hiệu lực.
+- Bấm mục khóa → màn gói (cờ `subscription` tắt: không bấm được). Không đọc được gói → không khóa gì, server quyết định.
+- `plan_required` → hộp thoại "Cần gói tháng / năm" + "Chưa có gì thay đổi", nút **Xem gói** chỉ khi cờ `subscription` bật.
+- **Chọn avatar** phủ lên màn (không có `NavKey`, không có tên màn riêng): lưới phân trang + tìm kiếm như Home, "Dùng chữ cái đầu" để bỏ avatar; Back đóng.
+- Có bản lưu mà làm mới lỗi → vẫn vẽ, báo snackbar. Chưa có bản lưu → `ErrorState` + thử lại.
 
 ## 8. Debugtool (`:debugtool`)
 

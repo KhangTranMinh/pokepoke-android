@@ -62,6 +62,8 @@ include(
     ":business:data",
     ":feature:onboarding:api",
     ":feature:onboarding:impl",
+    ":feature:appearance:api",
+    ":feature:appearance:impl",
     ":feature:auth:api",
     ":feature:auth:impl",
     ":feature:main:api",

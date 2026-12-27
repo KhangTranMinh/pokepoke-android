@@ -50,6 +50,8 @@ dependencies {
     implementation(projects.business.data)
     implementation(projects.feature.onboarding.api)
     implementation(projects.feature.onboarding.impl)
+    implementation(projects.feature.appearance.api)
+    implementation(projects.feature.appearance.impl)
     implementation(projects.feature.auth.api)
     implementation(projects.feature.auth.impl)
     implementation(projects.feature.main.api)

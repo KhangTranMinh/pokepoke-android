@@ -1,0 +1,39 @@
+package com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance
+
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.v2.runComposeUiTest
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.khangtm.pokepoke.core.testing.ScreenshotDevices
+import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = ScreenshotDevices.PHONE)
+class AppearanceScreenshotTest {
+
+    @Test
+    fun locked() = capture("appearance_locked", lockedPreviewState)
+
+    @Test
+    fun unlocked() = capture("appearance_unlocked", unlockedPreviewState)
+
+    private fun capture(name: String, state: AppearanceUiState) {
+        for ((suffix, dark) in listOf("light" to false, "dark" to true)) {
+            runComposeUiTest {
+                setContent { PokeTheme(dark) { AppearanceScreen(state, onAction = {}, SnackbarHostState()) } }
+                waitForIdle()
+                onRoot().captureToImage().asAndroidBitmap().captureRoboImage("${name}_$suffix.png")
+            }
+        }
+    }
+}

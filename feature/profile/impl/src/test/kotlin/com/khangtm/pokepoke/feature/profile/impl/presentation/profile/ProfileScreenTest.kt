@@ -194,6 +194,6 @@ class ProfileScreenTest {
 
     @Test
     fun `previews provide every sample state`() {
-        assertEquals(8, ProfileStateProvider().values.toList().size)
+        assertEquals(9, ProfileStateProvider().values.toList().size)
     }
 }

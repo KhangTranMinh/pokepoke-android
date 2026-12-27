@@ -338,4 +338,24 @@
     <string name="shop_transaction_pack">%1$s credit pack</string>
     <string name="shop_transaction_failed">Failed</string>
     <string name="shop_transaction_failed_reason">Failed: %1$s</string>
+
+    <!-- appearance_ -->
+    <string name="appearance_title">Avatar</string>
+    <string name="appearance_pick_avatar">Choose avatar</string>
+    <string name="appearance_no_avatar">Use initial</string>
+    <string name="appearance_search_hint">Search by name or number</string>
+    <string name="appearance_no_results">No Pokémon found</string>
+    <string name="appearance_close">Close</string>
+    <string name="appearance_frames">Frame</string>
+    <string name="appearance_frame_none">No frame</string>
+    <string name="appearance_frame_basic">Basic frame</string>
+    <string name="appearance_frame_gold">Gold frame</string>
+    <string name="appearance_in_use">In use</string>
+    <string name="appearance_locked">Locked</string>
+    <string name="appearance_requires_monthly">Needs the monthly plan</string>
+    <string name="appearance_requires_yearly">Needs the yearly plan</string>
+    <string name="appearance_requires_plan">Needs a subscription</string>
+    <string name="appearance_waiting">Comes back with the plan</string>
+    <string name="appearance_plan_required_message">Your current plan does not include this. Nothing was changed.</string>
+    <string name="appearance_see_plans">See plans</string>
 </resources>

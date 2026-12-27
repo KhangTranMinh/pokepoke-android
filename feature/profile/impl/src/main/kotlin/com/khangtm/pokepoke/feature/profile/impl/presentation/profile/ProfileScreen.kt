@@ -62,7 +62,7 @@ internal fun ProfileScreen(
                 contentPadding = PaddingValues(bottom = LocalShellOverlayPadding.current),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.xs),
             ) {
-                item(key = "account") { Account(state.auth, onAction) }
+                item(key = "account") { Account(state.auth, state.appearance, onAction) }
                 if (state.auth is AuthState.LoggedIn && state.credit != null) {
                     item(key = "credit") { Credit(state.credit, onAction) }
                 }
@@ -79,6 +79,16 @@ internal fun ProfileScreen(
                             leadingIcon = PokeIcons.Credit,
                             trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
                             onClick = { onAction(ProfileUiAction.OpenShop) },
+                        )
+                    }
+                }
+                if (state.auth is AuthState.LoggedIn && state.appearance != null) {
+                    item(key = "appearance") {
+                        PokeListItem(
+                            headline = stringResource(R.string.appearance_title),
+                            leadingIcon = PokeIcons.Profile,
+                            trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
+                            onClick = { onAction(ProfileUiAction.OpenAppearance) },
                         )
                     }
                 }

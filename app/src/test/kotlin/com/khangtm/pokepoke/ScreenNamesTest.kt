@@ -1,6 +1,7 @@
 package com.khangtm.pokepoke
 
 import androidx.navigation3.runtime.NavKey
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.analytics.api.ScreenView
@@ -67,6 +68,7 @@ class ScreenNamesTest {
             ShopNavKey to ScreenView("store"),
             SubscriptionNavKey to ScreenView("subscription"),
             TransactionsNavKey to ScreenView("transactions"),
+            AppearanceNavKey to ScreenView("appearance"),
             CrossPlatformDemoNavKey to ScreenView("cross_platform_demo"),
         )
 
