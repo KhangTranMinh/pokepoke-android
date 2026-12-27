@@ -18,7 +18,6 @@ dependencies {
     implementation(projects.feature.home.api)
     implementation(projects.feature.main.api)
     implementation(projects.feature.quiz.api)
-    implementation(projects.feature.shop.api)
     implementation(projects.core.deeplink)
     implementation(projects.core.network)
     testImplementation(testFixtures(projects.core.commonKotlin))

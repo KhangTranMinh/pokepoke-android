@@ -14,7 +14,6 @@ dependencies {
     implementation(projects.feature.credit.api)
     implementation(projects.feature.explore.api)
     implementation(projects.feature.home.api)
-    implementation(projects.feature.shop.api)
     implementation(projects.core.deeplink)
     implementation(projects.core.network)
     // The Compose Multiplatform page, from the file repository libs-repo/ (libs-repo/README.md).

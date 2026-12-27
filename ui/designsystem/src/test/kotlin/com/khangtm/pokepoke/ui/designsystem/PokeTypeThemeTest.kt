@@ -41,6 +41,8 @@ class PokeTypeThemeTest {
     private fun ColorScheme.textPairs(): List<Triple<String, Color, Color>> = listOf(
         Triple("onPrimary", onPrimary, primary),
         Triple("onPrimaryContainer", onPrimaryContainer, primaryContainer),
+        // The "not updated" line of the balance card.
+        Triple("error on primaryContainer", error, primaryContainer),
         Triple("onSecondary", onSecondary, secondary),
         Triple("onSecondaryContainer", onSecondaryContainer, secondaryContainer),
         Triple("onTertiary", onTertiary, tertiary),

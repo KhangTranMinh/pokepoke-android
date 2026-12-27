@@ -19,7 +19,7 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.RefreshAccountUseCase
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.credit.api.CreditBalance
-import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
@@ -32,8 +32,10 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.SetAppLanguageUseCase
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
+import com.khangtm.pokepoke.feature.shop.api.ObserveKnownPlanTierUseCase
+import com.khangtm.pokepoke.feature.shop.api.PlanTier
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.CompletableDeferred
@@ -67,6 +69,7 @@ class ProfileViewModelTest {
     private val subscriptionEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private val creditBalance = MutableStateFlow<AppResult<CreditBalance?>>(AppResult.Success(null))
     private var creditRefreshCount = 0
+    private val knownPlan = MutableStateFlow<AppResult<PlanTier?>>(AppResult.Success(null))
     private val tracking = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(true))
     private var setTrackingResult: AppResult<Unit> = AppResult.Success(Unit)
     private val setTrackingCalls = mutableListOf<Boolean>()
@@ -110,6 +113,7 @@ class ProfileViewModelTest {
             }
         },
         observeCreditBalance = ObserveCreditBalanceUseCase { creditBalance },
+        observeKnownPlanTier = ObserveKnownPlanTierUseCase { knownPlan },
         refreshCredit = RefreshCreditUseCase {
             creditRefreshCount++
             AppResult.Success(Unit)
@@ -478,38 +482,59 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun `the Shop row needs a signed-in user and the topup flag, and opens the Shop`() = runTest {
-        val vm = viewModel()
-        topupEnabled.value = AppResult.Success(true)
-        advanceUntilIdle()
-        assertNull(vm.uiState.value.shop)
-
-        signedIn()
-        advanceUntilIdle()
-        assertEquals(ShopEntry.CREDITS, vm.uiState.value.shop)
-        vm.onAction(ProfileUiAction.OpenShop)
-        assertEquals(listOf<NavRequest>(NavRequest.Push(ShopNavKey)), navigator.requests)
-
-        topupEnabled.value = AppResult.Success(false)
-        advanceUntilIdle()
-        assertNull(vm.uiState.value.shop)
-    }
-
-    @Test
-    fun `the Shop row leads by the two flags`() = runTest {
-        signedIn()
+    fun `the subscription row needs a signed-in user and its flag, names a known plan and opens the plans`() = runTest {
         subscriptionEnabled.value = AppResult.Success(true)
         val vm = viewModel()
         advanceUntilIdle()
+        assertNull(vm.uiState.value.subscription)
 
-        assertEquals(ShopEntry.SUBSCRIPTION, vm.uiState.value.shop)
-        vm.onAction(ProfileUiAction.OpenShop)
-        topupEnabled.value = AppResult.Success(true)
+        signedIn()
         advanceUntilIdle()
-        assertEquals(ShopEntry.ALL, vm.uiState.value.shop)
-        vm.onAction(ProfileUiAction.OpenShop)
+        assertEquals(SubscriptionRow(plan = null), vm.uiState.value.subscription)
+        knownPlan.value = AppResult.Success(PlanTier.YEARLY)
+        advanceUntilIdle()
+        assertEquals(SubscriptionRow(PlanTier.YEARLY), vm.uiState.value.subscription)
+        vm.onAction(ProfileUiAction.OpenSubscription)
+        assertEquals(listOf<NavRequest>(NavRequest.Push(SubscriptionNavKey)), navigator.requests)
 
-        assertEquals(listOf<NavRequest>(NavRequest.Push(SubscriptionNavKey), NavRequest.Push(ShopNavKey)), navigator.requests)
+        subscriptionEnabled.value = AppResult.Success(false)
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.subscription)
+    }
+
+    @Test
+    fun `the payment history is there with either flag and opens the history`() = runTest {
+        signedIn()
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.showsPaymentHistory)
+
+        for ((topUp, plans) in listOf(true to false, false to true, true to true)) {
+            topupEnabled.value = AppResult.Success(topUp)
+            subscriptionEnabled.value = AppResult.Success(plans)
+            advanceUntilIdle()
+            assertTrue(vm.uiState.value.showsPaymentHistory)
+        }
+        vm.onAction(ProfileUiAction.OpenPaymentHistory)
+
+        assertEquals(listOf<NavRequest>(NavRequest.Push(TransactionsNavKey)), navigator.requests)
+    }
+
+    @Test
+    fun `with only topup on the credit row has no number and no balance is loaded`() = runTest {
+        signedIn()
+        topupEnabled.value = AppResult.Success(true)
+        creditBalance.value = AppResult.Success(CreditBalance(70, isStale = false))
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+
+        assertEquals(CreditRow(null), vm.uiState.value.credit)
+        assertEquals(0, creditRefreshCount)
+
+        creditEnabled.value = AppResult.Success(true)
+        advanceUntilIdle()
+        assertEquals(CreditRow(CreditBalance(70, isStale = false)), vm.uiState.value.credit)
     }
 
     @Test
@@ -568,12 +593,12 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun `OpenCredit pushes the history`() = runTest {
+    fun `OpenCredit pushes the Credit page`() = runTest {
         val vm = viewModel()
 
         vm.onAction(ProfileUiAction.OpenCredit)
 
-        assertEquals(NavRequest.Push(CreditHistoryNavKey), navigator.requests.last())
+        assertEquals(NavRequest.Push(CreditNavKey), navigator.requests.last())
     }
 
     @Test

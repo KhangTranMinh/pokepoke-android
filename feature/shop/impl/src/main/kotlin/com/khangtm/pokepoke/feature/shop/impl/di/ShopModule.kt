@@ -7,6 +7,10 @@ import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import com.khangtm.pokepoke.feature.credit.api.CreditTopUp
+import com.khangtm.pokepoke.feature.shop.api.ObserveKnownPlanTierUseCase
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObserveKnownPlanTierUseCaseImpl
+import com.khangtm.pokepoke.feature.shop.impl.presentation.topup.TopUpRoute
 import com.khangtm.pokepoke.feature.shop.api.GetPlanTierUseCase
 import com.khangtm.pokepoke.feature.shop.api.ObservePlanChangesUseCase
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.ShopApi
@@ -78,6 +82,9 @@ internal abstract class ShopBindingsModule {
     abstract fun bindGetTransactions(impl: GetTransactionsUseCaseImpl): GetTransactionsUseCase
 
     @Binds
+    abstract fun bindObserveKnownPlanTier(impl: ObserveKnownPlanTierUseCaseImpl): ObserveKnownPlanTierUseCase
+
+    @Binds
     abstract fun bindGetPlanTier(impl: GetPlanTierUseCaseImpl): GetPlanTierUseCase
 
     @Binds
@@ -136,6 +143,9 @@ internal object ShopProvidesModule {
 
     @Provides
     fun provideTransactionApi(factory: ApiServiceFactory): TransactionApi = factory.create()
+
+    @Provides
+    fun provideCreditTopUp(): CreditTopUp = TopUpRoute
 
     @Provides
     @IntoSet

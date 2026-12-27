@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.feature.credit.api)
     implementation(projects.feature.analytics.api)
     implementation(projects.feature.auth.api)
+    implementation(projects.feature.featureflag.api)
     implementation(projects.feature.profile.api)
     implementation(projects.core.deeplink)
     implementation(projects.core.network)

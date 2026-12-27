@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 import androidx.compose.material3.SnackbarHostState
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.core.testing.runComposeScreenshotLightDark
+import com.khangtm.pokepoke.feature.shop.api.PlanTier
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import java.util.Locale
 import java.util.TimeZone
@@ -54,5 +55,8 @@ class ProfileScreenshotTest {
     fun loggedInCreditStale() = capture("profile_logged_in_credit_stale", ProfileSamples.creditStale)
 
     @Test
-    fun loggedInShop() = capture("profile_logged_in_shop", ProfileSamples.credit.copy(shop = ShopEntry.ALL))
+    fun loggedInPayments() = capture(
+        "profile_logged_in_payments",
+        ProfileSamples.credit.copy(subscription = SubscriptionRow(PlanTier.MONTHLY), showsPaymentHistory = true),
+    )
 }

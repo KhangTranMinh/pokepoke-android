@@ -1,5 +1,6 @@
 package com.khangtm.pokepoke.feature.credit.impl.di
 
+import com.khangtm.pokepoke.feature.credit.api.CreditTopUp
 import com.khangtm.pokepoke.core.deeplink.DeepLinkHandler
 import com.khangtm.pokepoke.core.navigation.EntryProviderInstaller
 import com.khangtm.pokepoke.core.network.ApiServiceFactory
@@ -19,7 +20,7 @@ import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.ObserveCreditBala
 import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.RefreshCreditUseCaseImpl
 import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.UpdateCreditBalanceUseCaseImpl
 import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditDeepLinkHandler
-import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditEntryInstaller
+import com.khangtm.pokepoke.feature.credit.impl.navigation.creditEntryInstaller
 import com.khangtm.pokepoke.feature.credit.impl.navigation.CreditScreenNameMapper
 import dagger.Binds
 import dagger.Module
@@ -64,7 +65,7 @@ internal object CreditProvidesModule {
 
     @Provides
     @IntoSet
-    fun provideEntryInstaller(): EntryProviderInstaller = CreditEntryInstaller
+    fun provideEntryInstaller(topUp: CreditTopUp): EntryProviderInstaller = creditEntryInstaller(topUp)
 
     @Provides
     @IntoSet

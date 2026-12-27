@@ -18,10 +18,15 @@ private data object QuizKey : NavKey, FeatureGated {
     override val feature = AppFeature.QUIZ
 }
 
+private data object EitherKey : NavKey, FeatureGated {
+    override val feature = AppFeature.QUIZ
+    override val alternativeFeatures = setOf(AppFeature.REWARDS)
+}
+
 class FeatureNavigationInterceptorTest {
 
     private var enabled = false
-    private val checked = mutableListOf<Set<AppFeature>>()
+    private val checked = mutableListOf<Set<Set<AppFeature>>>()
     private var notices = 0
     private val interceptor = FeatureNavigationInterceptor(
         CheckFeatureAccessUseCase { checked += it; AppResult.Success(enabled) },
@@ -39,7 +44,7 @@ class FeatureNavigationInterceptorTest {
     fun `keys without a flag are not checked, so existing destinations stay as they are`() = runTest {
         assertEquals(InterceptResult.Proceed, interceptor.intercept(NavRequest.Push(HomeNavKey), emptyList()))
 
-        assertEquals(emptyList<Set<AppFeature>>(), checked)
+        assertEquals(emptyList<Set<Set<AppFeature>>>(), checked)
         assertEquals(0, notices)
     }
 
@@ -48,7 +53,7 @@ class FeatureNavigationInterceptorTest {
         enabled = true
 
         assertEquals(InterceptResult.Proceed, interceptor.intercept(NavRequest.Push(QuizKey), emptyList()))
-        assertEquals(listOf(setOf(AppFeature.QUIZ)), checked)
+        assertEquals(listOf(setOf(setOf(AppFeature.QUIZ))), checked)
         assertEquals(0, notices)
     }
 
@@ -61,5 +66,14 @@ class FeatureNavigationInterceptorTest {
         ).forEach { assertEquals(toHome, interceptor.intercept(it, emptyList())) }
 
         assertEquals(3, notices)
+    }
+
+    @Test
+    fun `a key with another flag that keeps it open is asked about as one gate`() = runTest {
+        enabled = true
+
+        interceptor.intercept(NavRequest.Push(EitherKey), emptyList())
+
+        assertEquals(listOf(setOf(setOf(AppFeature.QUIZ, AppFeature.REWARDS))), checked)
     }
 }

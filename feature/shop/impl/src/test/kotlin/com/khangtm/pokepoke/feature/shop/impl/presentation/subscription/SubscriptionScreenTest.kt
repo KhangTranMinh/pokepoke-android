@@ -86,8 +86,8 @@ class SubscriptionScreenTest {
     fun `the way to the history is there even when the plans did not load`() = runComposeUiTest {
         show(SubscriptionUiState(content = SubscriptionContent.Error(AppError.NoConnection)))
 
-        scrollTo("Transaction history")
-        onNodeWithText("Transaction history").performClick()
+        scrollTo("Payment history")
+        onNodeWithText("Payment history").performClick()
 
         assertEquals(listOf<SubscriptionUiAction>(SubscriptionUiAction.OpenTransactions), actions)
     }

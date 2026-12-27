@@ -1,13 +1,13 @@
 package com.khangtm.pokepoke
 
 import androidx.navigation3.runtime.NavKey
-import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.analytics.api.ScreenView
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
-import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.CollectionNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
@@ -18,7 +18,6 @@ import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -63,8 +62,7 @@ class ScreenNamesTest {
             FavouriteNavKey to ScreenView("favourite"),
             ProfileNavKey to ScreenView("profile"),
             SessionsNavKey to ScreenView("sessions"),
-            CreditHistoryNavKey to ScreenView("credit_history"),
-            ShopNavKey to ScreenView("store"),
+            CreditNavKey to ScreenView("credit_history"),
             SubscriptionNavKey to ScreenView("subscription"),
             TransactionsNavKey to ScreenView("transactions"),
             AppearanceNavKey to ScreenView("appearance"),

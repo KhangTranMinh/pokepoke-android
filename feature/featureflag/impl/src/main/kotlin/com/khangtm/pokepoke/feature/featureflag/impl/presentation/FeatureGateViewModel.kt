@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -47,8 +48,11 @@ internal class FeatureGateViewModel @Inject constructor(
         viewModelScope.launch {
             // The size too: two equal keys on top of each other are two screens.
             snapshotFlow { navigator.backStack.lastOrNull() to navigator.backStack.size }.collectLatest { (top, _) ->
-                val feature = (top as? FeatureGated)?.feature ?: return@collectLatest
-                observeFeatureEnabled(feature).first { (it as? AppResult.Success)?.value == false }
+                val gated = top as? FeatureGated ?: return@collectLatest
+                val features = gated.alternativeFeatures + gated.feature
+                combine(features.map { observeFeatureEnabled(it) }) { flags ->
+                    flags.all { (it as? AppResult.Success)?.value == false }
+                }.first { allOff -> allOff }
                 reportFeaturePaused()
                 if (!navigator.goBack()) navigator.execute(NavRequest.ResetTo(listOf(HomeNavKey)))
             }

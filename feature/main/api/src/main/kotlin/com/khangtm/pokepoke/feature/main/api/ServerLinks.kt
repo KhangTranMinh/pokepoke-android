@@ -7,8 +7,8 @@ package com.khangtm.pokepoke.feature.main.api
 object ServerLinks {
 
     private val paths = setOf(
-        "home", "explore", "quiz", "chat", "rewards", "rewards/cart", "collection", "store", "store/subscription",
-        "me", "me/credit", "favourite",
+        "home", "explore", "quiz", "chat", "rewards", "rewards/cart", "collection", "me/credit", "me/subscription",
+        "me", "favourite",
     )
     private val pokemon = Regex("pokemon/[1-9][0-9]{0,5}")
 

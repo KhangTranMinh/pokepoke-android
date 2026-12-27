@@ -80,7 +80,6 @@
     <string name="profile_logout_confirm_title">Sign out?</string>
     <string name="profile_logout_confirm_message">Your favourites will be removed from this device.</string>
     <string name="profile_logout_error">Signed out, but some data couldn\'t be cleared.</string>
-    <string name="profile_shop_all">Credits &amp; subscription</string>
     <string name="profile_sessions_title">Signed-in devices</string>
     <string name="profile_sessions_last_active">Last active %1$s</string>
     <string name="profile_sessions_this_device">This device</string>
@@ -256,10 +255,7 @@
     <string name="collection_card_action">Open collection</string>
 
     <!-- Shop (:feature:shop:impl; the title is also the row of the Me tab) -->
-    <string name="shop_title">Buy credit</string>
     <string name="shop_simulated_subtitle">Simulated · don\'t enter a real card</string>
-    <string name="shop_balance">Credit: %1$s</string>
-    <string name="shop_balance_stale">Credit: %1$s (may be out of date)</string>
     <string name="shop_pack_credits">%1$s credits</string>
     <string name="shop_empty">No credit pack is on sale right now.</string>
     <string name="shop_load_failed">Could not load the credit packs</string>
@@ -328,7 +324,8 @@
     <string name="shop_value_none">None</string>
     <string name="shop_value_percent">%1$s%%</string>
     <string name="shop_not_available">Not available</string>
-    <string name="shop_transactions_title">Transaction history</string>
+    <string name="shop_transactions_title">Payment history</string>
+    <string name="shop_top_up_title">Top up</string>
     <string name="shop_transactions_empty">No transactions yet</string>
     <string name="shop_transaction_topup">Credit top-up</string>
     <string name="shop_transaction_subscription_purchase">Plan purchase</string>
