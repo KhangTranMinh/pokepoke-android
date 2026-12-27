@@ -1,5 +1,6 @@
 package com.khangtm.pokepoke.feature.main.impl.di
 
+import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
 import dagger.Module
@@ -17,4 +18,7 @@ internal abstract class MainModule {
 
     @Multibinds
     abstract fun shellOverlays(): Set<ShellOverlay>
+
+    @Multibinds
+    abstract fun shellCovers(): Set<ShellCover>
 }

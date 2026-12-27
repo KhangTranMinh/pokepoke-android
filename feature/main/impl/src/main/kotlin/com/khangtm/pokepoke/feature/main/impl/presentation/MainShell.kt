@@ -32,6 +32,7 @@ import com.khangtm.pokepoke.core.navigation.FullScreen
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
+import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
 import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
@@ -52,6 +53,7 @@ import kotlinx.coroutines.flow.map
  * - Every [ShellEffect] is composed once, told whether the bar is visible.
  * - Every [ShellOverlay] is drawn in the bottom end corner of [content]; the height they take there is given to
  *   [content] as [LocalShellOverlayPadding].
+ * - Every [ShellCover] is drawn over the whole shell, the navigation bar included.
  */
 @Composable
 fun MainShell(
@@ -60,6 +62,7 @@ fun MainShell(
     effects: Set<ShellEffect> = emptySet(),
     modifier: Modifier = Modifier,
     overlays: Set<ShellOverlay> = emptySet(),
+    covers: Set<ShellCover> = emptySet(),
     content: @Composable () -> Unit,
 ) {
     val sorted = remember(destinations) { destinations.sortedBy { it.order } }
@@ -106,6 +109,9 @@ fun MainShell(
         navigationSuiteType = navigationType,
         content = { ContentWithOverlays(overlays, showNavigation, content) },
     )
+
+    // After the scaffold, so they are above it.
+    covers.forEach { cover -> key(cover) { cover.Content() } }
 }
 
 /** The overlays are above [content] and clear of the system bars the shell has not taken. */

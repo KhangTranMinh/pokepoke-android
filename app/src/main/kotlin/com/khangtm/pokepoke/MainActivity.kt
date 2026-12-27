@@ -22,6 +22,7 @@ import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
 import com.khangtm.pokepoke.feature.appupdate.impl.presentation.AppUpdateRoute
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
+import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
 import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
@@ -43,6 +44,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var destinations: Set<@JvmSuppressWildcards TopLevelDestination>
     @Inject lateinit var shellEffects: Set<@JvmSuppressWildcards ShellEffect>
     @Inject lateinit var shellOverlays: Set<@JvmSuppressWildcards ShellOverlay>
+    @Inject lateinit var shellCovers: Set<@JvmSuppressWildcards ShellCover>
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryProviderInstaller>
     @Inject lateinit var trackEvent: TrackEventUseCase
     @Inject lateinit var pushConfig: PushConfig
@@ -82,7 +84,8 @@ class MainActivity : AppCompatActivity() {
                 // Outside the app: when an update is required nothing of the app is composed.
                 AppUpdateRoute {
                     PokePokeApp(
-                        navigator, destinations, shellEffects, installers, onFinish = ::finish, shellOverlays = shellOverlays,
+                        navigator, destinations, shellEffects, installers, onFinish = ::finish,
+                        shellOverlays = shellOverlays, shellCovers = shellCovers,
                     )
                 }
             }

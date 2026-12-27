@@ -464,7 +464,7 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 ## Giai đoạn 17 — Đợt 5: tin in-app và push
 
-- [ ] **T55 — Tin in-app (mock).** Đọc phase3.md §11; api.md §21.1, §21.2. Module `:feature:inapp`.
+- [x] **T55 — Tin in-app (mock).** Đọc phase3.md §11; api.md §21.1, §21.2. Module `:feature:inapp`. Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. Công tắc "tin khuyến khích" (§21.3) để ở T56. **Chưa chạy trên thiết bị** (kể cả ảnh thật, TalkBack).
   Test: không hiện ở màn cấm, hiện khi rời đi; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng; nhiều header liên tiếp chỉ tải một lần.
 - [ ] **T56 — Push theo user + tùy chọn nhận tin (mock).** Đọc phase3.md §11; api.md §21.3, §21.4.
   Test: đổi user cùng máy; đăng xuất gỡ token trước, lỗi vẫn đăng xuất được; `onNewToken`; push khi chưa đăng nhập bị bỏ; push Pokémon ngẫu nhiên không đổi.

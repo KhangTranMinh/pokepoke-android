@@ -360,4 +360,5 @@
     <string name="appearance_waiting">Comes back with the plan</string>
     <string name="appearance_plan_required_message">Your current plan does not include this. Nothing was changed.</string>
     <string name="appearance_see_plans">See plans</string>
+    <string name="inapp_close">Close message</string>
 </resources>

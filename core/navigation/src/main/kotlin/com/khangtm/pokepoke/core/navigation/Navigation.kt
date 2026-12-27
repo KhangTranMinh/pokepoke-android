@@ -13,6 +13,9 @@ interface RequiresAuth
 /** Key shown full screen: the shell hides the bottom bar / navigation rail. */
 interface FullScreen
 
+/** Marker: the user is in the middle of something here, so nothing unasked is drawn over it (in-app messages). */
+interface NoInterruption
+
 sealed interface NavRequest {
     data class Push(val key: NavKey) : NavRequest
 

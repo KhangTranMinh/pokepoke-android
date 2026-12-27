@@ -66,6 +66,8 @@ include(
     ":feature:appearance:impl",
     ":feature:auth:api",
     ":feature:auth:impl",
+    ":feature:inapp:api",
+    ":feature:inapp:impl",
     ":feature:main:api",
     ":feature:main:impl",
     ":feature:home:api",

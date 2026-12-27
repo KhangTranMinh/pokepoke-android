@@ -4,6 +4,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
@@ -122,6 +123,12 @@ class AppearanceE2eTest : E2eTest() {
         // No plan: the locked frame leads to the plans.
         waitForText(string(R.string.appearance_frame_gold))
         waitForDescription(string(R.string.appearance_locked))
+        // Rows are disabled until the save above is answered: a tap before that is lost.
+        waitFor("the rows to be tappable") {
+            runMainLooper()
+            compose.onAllNodes(hasText(string(R.string.appearance_frame_gold)) and isEnabled())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         // Below the fold on the small screen of this test.
         text(string(R.string.appearance_frame_gold)).performScrollTo().performClick()
         waitFor("the plans") {

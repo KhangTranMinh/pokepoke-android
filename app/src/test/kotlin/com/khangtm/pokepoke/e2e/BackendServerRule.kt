@@ -94,6 +94,17 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var themeId: String? = "fire"
 
+    /** The items of `GET v1/me/inapp-messages`, as JSON objects. */
+    @Volatile
+    var inAppMessages: List<String> = emptyList()
+
+    /** Set = every other signed-in response says that a message is waiting. */
+    @Volatile
+    var inAppPending: Boolean = false
+
+    /** `"<id> <body>"` of every `POST v1/me/inapp-messages/{id}/actions`. */
+    val inAppActions = CopyOnWriteArrayList<String>()
+
     /** `v1/me/appearance` is a server error while set. */
     @Volatile
     var appearanceDown: Boolean = false
@@ -147,6 +158,9 @@ class BackendServerRule : ExternalResource() {
         avatarPokemonId = null
         themeId = "fire"
         appearanceDown = false
+        inAppMessages = emptyList()
+        inAppPending = false
+        inAppActions.clear()
         appearanceBodies.clear()
         paymentProductId = "credit_300"
         shopAnswer = null
@@ -188,7 +202,11 @@ class BackendServerRule : ExternalResource() {
     private fun respond(request: RecordedRequest): MockResponse {
         val url = request.url
         val path = url.encodedPath
-        if (path == "/v1/me" || path.startsWith("/v1/me/")) return respondMe(request)
+        if (path.startsWith("/v1/me/inapp-messages")) return respondInApp(request)
+        if (path == "/v1/me" || path.startsWith("/v1/me/")) {
+            val response = respondMe(request)
+            return if (inAppPending) response.newBuilder().addHeader("X-InApp-Pending", "1").build() else response
+        }
         if (path == "/v1/store" || path.startsWith("/v1/payments")) return respondShop(request)
         if (path == "/v1/app-config") {
             val min = minVersion ?: return MockResponse.Builder().code(404).body("{}").build()
@@ -232,6 +250,17 @@ class BackendServerRule : ExternalResource() {
             else -> ROUTES[path]?.let(::sample)
         } ?: return MockResponse.Builder().code(404).body("{}").build()
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
+    }
+
+    /** api.md §21.1, §21.2. */
+    private fun respondInApp(request: RecordedRequest): MockResponse {
+        if (request.method == "POST") {
+            val id = request.url.pathSegments.dropLast(1).last()
+            inAppActions += "$id ${request.body!!.utf8()}"
+            return MockResponse.Builder().code(204).build()
+        }
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+            .body("""{"items":[${inAppMessages.joinToString(",")}]}""").build()
     }
 
     /** The quiz of api.md §16, from the samples of `:feature:quiz:impl`; a correct answer changes the balance. */
