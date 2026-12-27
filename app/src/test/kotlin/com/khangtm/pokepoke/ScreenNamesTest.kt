@@ -9,7 +9,6 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.CollectionNavKey
-import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
@@ -69,7 +68,6 @@ class ScreenNamesTest {
             SubscriptionNavKey to ScreenView("subscription"),
             TransactionsNavKey to ScreenView("transactions"),
             AppearanceNavKey to ScreenView("appearance"),
-            CrossPlatformDemoNavKey to ScreenView("cross_platform_demo"),
         )
 
         expected.forEach { (key, view) -> assertEquals("$key", listOf(view), mappers.mapNotNull { it.map(key) }) }

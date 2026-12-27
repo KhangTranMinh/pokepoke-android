@@ -31,7 +31,6 @@ class DeeplinkViewModelTest {
                 "pokepoke-dev://chat",
                 "pokepoke-dev://favourite",
                 "pokepoke-dev://me",
-                "pokepoke-dev://debug/cross-platform",
                 "pokepoke-dev://pokemon/25",
                 "pokepoke-dev://pokemon/133",
                 "https://dev.pokepoke.com/pokemon/6",

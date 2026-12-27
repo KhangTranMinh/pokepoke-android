@@ -437,10 +437,6 @@ sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
 
 ---
 
-## 7c. Màn thử CMP (`:feature:crossplatform`, T39)
-
-`CrossPlatformDemoNavKey` (`FullScreen`), mở bằng `debug/cross-platform` (chip trong Deeplink tester). Cả màn là `RewardsPage` của thư viện, `startPath = "rewards"`, `themeId = null`. Từ thư viện 0.2.0 trang thử đã bỏ, nên lối này mở đúng kho quà thật (§7g) sau cờ `cross_platform_demo`.
-
 ## 7d. Explore (`:feature:explore:impl`, T40a)
 
 Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); hiện có thẻ quiz (§7e), kho quà (§7g) và bộ sưu tập (§7h), nên tab hiện khi cờ `quiz`, `rewards` hoặc `collection` bật.
@@ -589,7 +585,7 @@ Danh sách mới nhất trước, đầu danh sách là dòng mô phỏng. Mỗi
 - **Tab Me:** cờ bật và đã đăng nhập → đầu trang vẽ `Avatar` theo `effective` (chưa chọn: chữ cái đầu) và có hàng "Avatar & giao diện". Cờ tắt → chữ cái đầu, không hàng, giao diện mặc định, không gọi server, bản lưu giữ nguyên. Ra trước → làm mới.
 - **Màn:** `PokeTopAppBar("Avatar & giao diện", Back)`; avatar 96.dp, tên, "Chọn avatar"; mục "Khung": Không khung, Khung cơ bản, Khung vàng (thứ tự server, id lạ không liệt kê), mỗi dòng có avatar thu nhỏ, gói cần, ✓ cho mục đang dùng (`effective`), 🔒 cho mục gói hiện tại không đủ, "Dùng lại khi có gói" cho mục đã chọn nhưng không hiệu lực.
 - Mục "Giao diện theo hệ" (T53) dưới "Khung": Mặc định + các theme server liệt kê mà app vẽ được, mỗi dòng có mẫu hai màu (chế độ sáng / tối đang dùng) **và tên hệ**, khóa / ✓ / "Dùng lại khi có gói" như khung. Chọn → cả app đổi ngay khi server nhận; avatar, khung, icon giữ nguyên.
-- **Giao diện toàn app:** vẽ `effective.themeId` của bản lưu user đang đăng nhập; cờ tắt, đã đăng xuất, id lạ → mặc định. Mở app: splash giữ tới khi đọc xong bản lưu (tối đa 0,5 s), không chặn main thread. Trang kho quà, bộ sưu tập và demo CMP nhận cùng `themeId`.
+- **Giao diện toàn app:** vẽ `effective.themeId` của bản lưu user đang đăng nhập; cờ tắt, đã đăng xuất, id lạ → mặc định. Mở app: splash giữ tới khi đọc xong bản lưu (tối đa 0,5 s), không chặn main thread. Trang kho quà và bộ sưu tập nhận cùng `themeId`.
 - **Làm mới toàn app:** khi app ra trước (`ON_START`), sau đăng nhập / bật cờ, và khi gói đổi (thanh toán gói xong hoặc đọc gói thấy khác). Lần gọi chồng nhau dùng chung một request. Gói hết hạn lúc app ở nền → thấy ở lần làm mới sau.
 - Bấm mục khóa → màn gói (cờ `subscription` tắt: không bấm được). Không đọc được gói → không khóa gì, server quyết định.
 - `plan_required` → hộp thoại "Cần gói tháng / năm" + "Chưa có gì thay đổi", nút **Xem gói** chỉ khi cờ `subscription` bật.
@@ -602,7 +598,7 @@ Cờ `inapp`, chỉ khi đăng nhập. Không có màn / `NavKey`: phủ lên ap
 
 - **Tải:** app ra trước, sau đăng nhập, cờ bật, và header `X-InApp-Pending: 1` (tối đa 1 lần / 10 giây; đã hiện tin trong lần mở này thì bỏ qua).
 - **Một tin mỗi lần mở app** (tính lại khi app xuống nền; xoay màn hình / đổi ngôn ngữ không tính).
-- **Chờ** khi key trên cùng là `NoInterruption` (onboarding, đăng nhập, quiz, kho quà / giỏ, demo CMP, cửa hàng, gói), khi cửa sổ app mất focus (dialog, bottom sheet, menu, hộp thoại hệ thống), khi màn bắt buộc cập nhật. Bộ sưu tập, chat, lịch sử giao dịch **được chen** (như iOS). Đang hiện mà sang màn cấm → gỡ, không báo thêm.
+- **Chờ** khi key trên cùng là `NoInterruption` (onboarding, đăng nhập, quiz, kho quà / giỏ, cửa hàng, gói), khi cửa sổ app mất focus (dialog, bottom sheet, menu, hộp thoại hệ thống), khi màn bắt buộc cập nhật. Bộ sưu tập, chat, lịch sử giao dịch **được chen** (như iOS). Đang hiện mà sang màn cấm → gỡ, không báo thêm.
 - **`popup`:** `Dialog`; back và nút × đóng, chạm ngoài không đóng. **`banner`:** thẻ trên cùng, màn dưới vẫn dùng được, TalkBack đọc `polite`.
 - Thẻ: tiêu đề (heading), nút × ("Đóng tin"), ảnh trang trí (popup 180.dp, banner 96.dp; chỉ khi tải được), nội dung, nút. Chữ lớn thì cuộn. Theo giao diện đang chọn.
 - **Nút:** gửi `clicked`, đóng, mở link như deeplink (cùng luật đăng nhập, cờ); `null` / lạ → chỉ đóng.
@@ -623,7 +619,7 @@ Package `com.khangtm.pokepoke.debugtool`. Điều hướng nội bộ bằng bac
 | `StorageList` / `StorageEntries` | Store từ `KeyValueStoreFactory.storeNames()` → `observeAll()` (key, kiểu, giá trị) |
 | `SecureStorageList` / `SecureEntries` | Store từ `SecureStorageFactory.storeNames()` → `observeKeys()`; giá trị hiện `••••••`, bấm từng dòng để hiện (`get`) |
 | `MockApi` | Công tắc chung "Use mock API" (**mặc định tắt**); mỗi route một dòng `METHOD path` + chip kịch bản (mờ khi công tắc tắt); không có route nào thì hiện dòng "No mocked routes: every request goes to the server." Lưu store `debug_mock` (`enabled`, `scenario:<METHOD path>`), có tác dụng từ request kế tiếp |
-| `DeeplinkTester` | Ô nhập URI + chip mẫu (deeplinks.md §3, thêm `debug/cross-platform`; scheme / host lấy từ `DeepLinkConfig` inject, không hardcode); nút "Open" (`Intent(ACTION_VIEW, uri).setPackage(packageName)`), nút "Send notification" (xin `POST_NOTIFICATIONS` nếu cần, channel `debugtool` , `DeepLinkIntentFactory.pendingIntent`) |
+| `DeeplinkTester` | Ô nhập URI + chip mẫu (deeplinks.md §3; scheme / host lấy từ `DeepLinkConfig` inject, không hardcode); nút "Open" (`Intent(ACTION_VIEW, uri).setPackage(packageName)`), nút "Send notification" (xin `POST_NOTIFICATIONS` nếu cần, channel `debugtool` , `DeepLinkIntentFactory.pendingIntent`) |
 
 - Network log: `DebugNetworkInterceptor` (`@IntoSet @NetworkObservers`, nằm trong cùng nên thấy cả lần gửi bị `401` và lần gửi lại) ghi vào `NetworkLogStore` (singleton, ring buffer 500, `StateFlow<List<NetworkLogEntry>>`); body tối đa 250 KB (`peekBody`), chỉ body dạng text; header `Authorization`, `Cookie` hiện `••••`; trong body, giá trị chuỗi của key `accessToken`, `refreshToken`, `idToken` cũng thành `••••` (che trước khi vào store nên list, chi tiết và Copy đều không thấy; kể cả JSON bị cắt).
 - Mock API (T36a, phase3.md §1): `MockBackendInterceptor` (`@IntoSet @NetworkMocks`) khớp method + **cả** đường dẫn (`{name}` khớp một đoạn bất kỳ, query bỏ qua) với `MOCK_ROUTES`; bật thì trả JSON trong `assets/mock/` sau 400 ms, header `X-Mock: 1` (network log hiện `MOCK`); tắt, không khớp hoặc đọc store lỗi → `proceed`. Kịch bản đầu là mặc định. `MOCK_ROUTES` hiện rỗng (mock đợt 0 xóa ở T40, phase3.md §1): không request nào được trả lời trên máy, kể cả khi công tắc còn bật từ trước.

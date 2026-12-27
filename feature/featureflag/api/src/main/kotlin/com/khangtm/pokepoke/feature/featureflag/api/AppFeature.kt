@@ -4,7 +4,6 @@ package com.khangtm.pokepoke.feature.featureflag.api
 enum class AppFeature(val key: String) {
     CREDIT_BALANCE("credit_balance"),
     EVENT_TRACKING("event_tracking"),
-    CROSS_PLATFORM_DEMO("cross_platform_demo"),
     QUIZ("quiz"),
     CHATBOT("chatbot"),
     REWARDS("rewards"),

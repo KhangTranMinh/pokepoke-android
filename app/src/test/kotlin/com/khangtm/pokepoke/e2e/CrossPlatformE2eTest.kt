@@ -5,7 +5,8 @@ import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
-import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
+import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
+import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -23,18 +24,20 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowToast
 
 /**
- * The Compose Multiplatform page in the whole app (docs/tasks.md T39): the real library, the real `HostApi` over the
- * app's OkHttp. The texts of the page are the library's own.
+ * The Compose Multiplatform page in the whole app (docs/tasks.md T39), through the reward shop: the real library, the
+ * real `HostApi` over the app's OkHttp. The texts of the page are the library's own.
  */
 @HiltAndroidTest
 class CrossPlatformE2eTest : E2eTest() {
 
     @Inject lateinit var client: OkHttpClient
 
-    private val pageStack = listOf(HomeNavKey, CrossPlatformDemoNavKey)
+    private val pageKey = RewardsNavKey(RewardsNavKey.START_SHOP)
+
+    private val pageStack = listOf(ExploreNavKey, pageKey)
 
     private val loginStack
-        get() = listOf(HomeNavKey, LoginNavKey(pending = NavRequest.ResetTo(pageStack)))
+        get() = listOf(ExploreNavKey, LoginNavKey(pending = NavRequest.ResetTo(pageStack)))
 
     private fun openPage() {
         markOnboardingSeen()
@@ -43,7 +46,7 @@ class CrossPlatformE2eTest : E2eTest() {
         // most 3 s for the server, on a clock the test runs ahead of the real network.
         runBlocking { keyValueStores.create("feature_flags").putBoolean(FLAG, true) }
         backend.features = mapOf(FLAG to true)
-        launch(deepLink("debug/cross-platform"))
+        launch(deepLink("rewards"))
         // The load of the flags that the gate started must be over, or a later one would be counted with it.
         waitFor("the flags to be loaded") {
             runMainLooper()
@@ -106,8 +109,8 @@ class CrossPlatformE2eTest : E2eTest() {
 
         openCart()
 
-        val pending = LoginNavKey(pending = NavRequest.Push(CrossPlatformDemoNavKey))
-        waitForStack(listOf(HomeNavKey, pending))
+        val pending = LoginNavKey(pending = NavRequest.Push(pageKey))
+        waitForStack(listOf(ExploreNavKey, pending))
 
         signIn()
 
@@ -143,7 +146,7 @@ class CrossPlatformE2eTest : E2eTest() {
         scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
         waitForCancellation(call)
-        assertEquals(listOf<NavKey>(HomeNavKey), backStack())
+        assertEquals(listOf<NavKey>(ExploreNavKey), backStack())
     }
 
     @Test
@@ -153,7 +156,7 @@ class CrossPlatformE2eTest : E2eTest() {
         description("Close").performClick()
 
         waitForCancellation(call)
-        assertEquals(listOf<NavKey>(HomeNavKey), backStack())
+        assertEquals(listOf<NavKey>(ExploreNavKey), backStack())
     }
 
     @Test
@@ -163,7 +166,7 @@ class CrossPlatformE2eTest : E2eTest() {
 
         runBlocking { keyValueStores.create("feature_flags").putBoolean(FLAG, true) }
 
-        launch(deepLink("debug/cross-platform"))
+        launch(deepLink("rewards"))
         waitForStack(loginStack)
         signIn()
 
@@ -177,7 +180,7 @@ class CrossPlatformE2eTest : E2eTest() {
         seedSession()
         backend.features = mapOf(FLAG to false)
 
-        launch(deepLink("debug/cross-platform"))
+        launch(deepLink("rewards"))
 
         waitForText("Bulbasaur")
         waitFor("the paused notice") {
@@ -188,7 +191,7 @@ class CrossPlatformE2eTest : E2eTest() {
     }
 
     private companion object {
-        const val FLAG = "cross_platform_demo"
+        const val FLAG = "rewards"
         const val OPEN_CART = "Open cart, 1 items"
         const val CART_NOTE = "Nothing is reserved. Items in your cart can still be redeemed by someone else."
     }

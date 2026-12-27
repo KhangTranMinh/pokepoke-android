@@ -10,7 +10,6 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.data.repository.HostReque
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.repository.HostRequestRepository
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCaseImpl
-import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformDeepLinkHandler
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CollectionDeepLinkHandler
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CollectionExploreCard
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.crossPlatformEntryInstaller
@@ -36,10 +35,6 @@ internal abstract class CrossPlatformBindingsModule {
 
     @Binds
     abstract fun bindSendHostRequest(impl: SendHostRequestUseCaseImpl): SendHostRequestUseCase
-
-    @Binds
-    @IntoSet
-    abstract fun bindDeepLinkHandler(impl: CrossPlatformDeepLinkHandler): DeepLinkHandler
 }
 
 @Module

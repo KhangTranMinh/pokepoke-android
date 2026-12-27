@@ -84,8 +84,12 @@ class CrmPushE2eTest : E2eTest() {
         assertTrue(calls.toString(), calls.indexOfFirst { it.endsWith("/push-token") && it.startsWith("DELETE") } < calls.indexOf("POST /v1/auth/logout"))
 
         waitForText(string(R.string.profile_login_action))
+        // Signed out on screen. The sign-out resets the Me tab only after the last cleaner, at a time the test cannot
+        // see, and that reset would cancel a sign-in already started: a new activity has no reset on its way.
         waitForText(string(R.string.profile_login_action))
-        settle()
+        checkNotNull(scenario).close()
+        launch(deepLink("me"))
+        waitForText(string(R.string.profile_login_action))
         text(string(R.string.profile_login_action)).performClick()
         signIn()
         waitForTokenCalls(put, "DELETE", put)
