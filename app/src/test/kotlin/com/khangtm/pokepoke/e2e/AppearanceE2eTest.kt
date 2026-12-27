@@ -10,7 +10,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import com.khangtm.pokepoke.theme.AppThemeViewModel
 import com.khangtm.pokepoke.ui.translation.R
@@ -35,7 +35,7 @@ class AppearanceE2eTest : E2eTest() {
         backend.features = flags
         launch(deepLink("home"))
         waitForText("Bulbasaur")
-        tab(R.string.profile_tab).performClick()
+        tab(R.string.me_tab).performClick()
         waitForText(string(R.string.payment_transactions_title))
     }
 
@@ -70,10 +70,10 @@ class AppearanceE2eTest : E2eTest() {
 
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitForText(string(R.string.appearance_title))
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(string(R.string.profile_logout)))
-        text(string(R.string.profile_logout)).performClick()
-        waitForText(string(R.string.profile_logout_confirm_title))
-        compose.onNode(hasText(string(R.string.profile_logout)) and hasAnyAncestor(isDialog())).performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(string(R.string.me_logout)))
+        text(string(R.string.me_logout)).performClick()
+        waitForText(string(R.string.me_logout_confirm_title))
+        compose.onNode(hasText(string(R.string.me_logout)) and hasAnyAncestor(isDialog())).performClick()
 
         waitForTheme(null)
     }
@@ -103,7 +103,7 @@ class AppearanceE2eTest : E2eTest() {
         text(string(R.string.appearance_title)).performClick()
         waitFor("the appearance screen") {
             runMainLooper()
-            backStack() == listOf(ProfileNavKey, AppearanceNavKey)
+            backStack() == listOf(MeNavKey, AppearanceNavKey)
         }
         waitForText(string(R.string.appearance_pick_avatar))
 
@@ -133,7 +133,7 @@ class AppearanceE2eTest : E2eTest() {
         text(string(R.string.appearance_frame_gold)).performScrollTo().performClick()
         waitFor("the plans") {
             runMainLooper()
-            backStack() == listOf(ProfileNavKey, AppearanceNavKey, SubscriptionNavKey)
+            backStack() == listOf(MeNavKey, AppearanceNavKey, SubscriptionNavKey)
         }
     }
 

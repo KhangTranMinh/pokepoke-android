@@ -12,8 +12,8 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
@@ -163,13 +163,13 @@ class AppE2eTest : E2eTest() {
         waitForText("Pikachu")
         assertEquals(listOf(FavouriteNavKey), backStack())
 
-        tab(R.string.profile_tab).performClick()
-        waitForText(string(R.string.profile_language)) // the Me list is up; "Sign out" may be below the fold
-        scrollToText(string(R.string.profile_logout)).performClick()
+        tab(R.string.me_tab).performClick()
+        waitForText(string(R.string.me_language)) // the Me list is up; "Sign out" may be below the fold
+        scrollToText(string(R.string.me_logout)).performClick()
         // The confirm dialog repeats the label; the dialog button is the last one.
-        waitForText(string(R.string.profile_logout_confirm_title))
-        compose.onNode(hasText(string(R.string.profile_logout)) and hasAnyAncestor(isDialog())).performClick()
-        waitForText(string(R.string.profile_login_title))
+        waitForText(string(R.string.me_logout_confirm_title))
+        compose.onNode(hasText(string(R.string.me_logout)) and hasAnyAncestor(isDialog())).performClick()
+        waitForText(string(R.string.me_login_title))
         waitForLogoutToFinish(pokemonId = 25)
 
         // The Me tab is reset once the last cleaner is done, which can be after a first tap: tap until it holds.
@@ -268,13 +268,13 @@ class AppE2eTest : E2eTest() {
     fun `picking a language in Me switches the texts and keeps the screen`() {
         markOnboardingSeen()
         launch(deepLink("me"))
-        waitForText(string(R.string.profile_login_title))
+        waitForText(string(R.string.me_login_title))
 
-        text(string(R.string.profile_language)).performClick()
-        text(string(R.string.profile_language_vi)).performClick()
+        text(string(R.string.me_language)).performClick()
+        text(string(R.string.me_language_vi)).performClick()
         applyLanguageLikeTheSystem("vi")
 
-        waitForText(viString(R.string.profile_login_title))
-        assertEquals(listOf(ProfileNavKey), backStack())
+        waitForText(viString(R.string.me_login_title))
+        assertEquals(listOf(MeNavKey), backStack())
     }
 }

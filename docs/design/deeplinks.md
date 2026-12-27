@@ -49,10 +49,10 @@ Manifest `MainActivity`:
 | `rewards/cart` | crossplatform | `ResetTo([ExploreNavKey, RewardsNavKey("rewards/cart")])` | Như trên |
 | `collection` | crossplatform | `ResetTo([ExploreNavKey, CollectionNavKey])` | **Có**; cờ `collection` tắt → Home + "Tính năng tạm dừng" |
 | `chat` | chat | `ResetTo([HomeNavKey, ChatNavKey])` | **Có**; cờ `chatbot` tắt → Home + "Tính năng tạm dừng" |
-| `me` | profile | `ResetTo([ProfileNavKey])` | Không (tab tự hiện nút đăng nhập) |
-| `me/sessions` | profile | `ResetTo([ProfileNavKey, SessionsNavKey])` | **Có** (`SessionsNavKey` là `RequiresAuth`) |
-| `me/credit` | credit | `ResetTo([ProfileNavKey, CreditNavKey])` | **Có**; cả `credit_balance` và `topup` tắt → Home + "Tính năng tạm dừng" |
-| `me/subscription` | payment | `ResetTo([ProfileNavKey, SubscriptionNavKey])` | **Có**; cờ `subscription` tắt → Home + "Tính năng tạm dừng" |
+| `me` | me | `ResetTo([MeNavKey])` | Không (tab tự hiện nút đăng nhập) |
+| `me/sessions` | me | `ResetTo([MeNavKey, SessionsNavKey])` | **Có** (`SessionsNavKey` là `RequiresAuth`) |
+| `me/credit` | credit | `ResetTo([MeNavKey, CreditNavKey])` | **Có**; cả `credit_balance` và `topup` tắt → Home + "Tính năng tạm dừng" |
+| `me/subscription` | payment | `ResetTo([MeNavKey, SubscriptionNavKey])` | **Có**; cờ `subscription` tắt → Home + "Tính năng tạm dừng" |
 | `pokemon/{id}` (id nguyên dương) | details | `ResetTo([HomeNavKey, DetailsNavKey(id)])` | **Có** (`DetailsNavKey` là `RequiresAuth`) |
 | khác / id không hợp lệ | — | `dispatch` trả `false` | — |
 

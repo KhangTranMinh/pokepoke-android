@@ -23,12 +23,12 @@ class ExploreHiddenE2eTest : E2eTest() {
     }
 
     private fun assertFourTabs() {
-        listOf(R.string.home_tab, R.string.explore_tab, R.string.favourite_tab, R.string.profile_tab)
+        listOf(R.string.home_tab, R.string.explore_tab, R.string.favourite_tab, R.string.me_tab)
             .forEach { tab(it).assertExists() }
     }
 
     private fun assertThreeTabs() {
-        listOf(R.string.home_tab, R.string.favourite_tab, R.string.profile_tab).forEach { tab(it).assertExists() }
+        listOf(R.string.home_tab, R.string.favourite_tab, R.string.me_tab).forEach { tab(it).assertExists() }
         assertEquals(0, compose.onAllNodesWithText(string(R.string.explore_tab)).fetchSemanticsNodes().size)
     }
 

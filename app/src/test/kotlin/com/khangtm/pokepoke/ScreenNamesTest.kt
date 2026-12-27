@@ -16,8 +16,8 @@ import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.favourite.api.FavouriteNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.onboarding.api.OnboardingNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
-import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
+import com.khangtm.pokepoke.feature.me.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
@@ -61,7 +61,7 @@ class ScreenNamesTest {
             QuizNavKey to ScreenView("quiz"),
             ChatNavKey to ScreenView("chat"),
             FavouriteNavKey to ScreenView("favourite"),
-            ProfileNavKey to ScreenView("profile"),
+            MeNavKey to ScreenView("me"),
             SessionsNavKey to ScreenView("sessions"),
             CreditNavKey to ScreenView("credit"),
             CreditHistoryNavKey to ScreenView("credit_history"),

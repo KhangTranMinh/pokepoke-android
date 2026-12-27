@@ -48,7 +48,7 @@ Yêu cầu JDK và Android SDK (xem `docs/design/build.md` §1 cho version). Có
 - `:ui:*` — UI riêng của app: `designsystem`, `common` (UiText, UiMessage...), `translation` (mọi string en / vi).
 - `:business:domain` — model, repository interface, use case của Pokémon (Clean Architecture); dữ liệu khác nằm ở feature sở hữu.
 - `:business:data` — API, DTO, Room, cài đặt repository (mọi thứ `internal`).
-- `:feature:<tên>:api` / `:impl` — onboarding, auth, home, details, favourite, profile, main; `api` chỉ có `NavKey` và hợp đồng, `impl` có màn hình, ViewModel.
+- `:feature:<tên>:api` / `:impl` — onboarding, auth, home, details, favourite, me, main; `api` chỉ có `NavKey` và hợp đồng, `impl` có màn hình, ViewModel.
 - `:app` — ghép các module, flavor, signing, Hilt; module duy nhất được phụ thuộc `:impl`, `:business:data`, `:debugtool`.
 - `:debugtool` — network log, xem DB / storage, thử deeplink (nút con bọ).
 - `:konsist` — test kiểm tra kiến trúc và layer tự động.

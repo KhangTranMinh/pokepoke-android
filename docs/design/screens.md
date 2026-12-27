@@ -336,13 +336,13 @@ sealed interface FavouriteUiAction {
 
 ---
 
-## 7. Profile — tab Me (`:feature:profile:impl`)
+## 7. Me — tab Me (`:feature:me:impl`)
 
-Key: `ProfileNavKey` (tab order 2, label `profile_tab` Me/Tôi, icon Profile).
+Key: `MeNavKey` (tab order 2, label `me_tab` Me/Tôi, icon Me).
 
 ```kotlin
-enum class AppLanguage { SYSTEM, ENGLISH, VIETNAMESE }   // trong profile:impl
-data class ProfileUiState(
+enum class AppLanguage { SYSTEM, ENGLISH, VIETNAMESE }   // trong me:impl
+data class MeUiState(
     val auth: AuthState? = null,          // null = đang tải
     val credit: CreditRow? = null,        // null = không có hàng; CreditRow(balance: CreditBalance?) (T37)
     val subscription: SubscriptionRow? = null,   // hàng "Gói thành viên"; SubscriptionRow(plan: PlanTier?), null = không có (T60)
@@ -354,22 +354,22 @@ data class ProfileUiState(
     val showLogoutConfirm: Boolean = false,
     val message: UiMessage? = null,
 )
-sealed interface ProfileUiAction {
-    data object Login : ProfileUiAction                 // Push(LoginNavKey(null))
-    data object OpenSessions : ProfileUiAction          // Push(SessionsNavKey) (T25e)
-    data object Shown : ProfileUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
-    data object OpenCredit : ProfileUiAction            // Push(CreditNavKey) (T37, T60)
-    data object OpenSubscription : ProfileUiAction      // Push(SubscriptionNavKey) (T60)
-    data object OpenPaymentHistory : ProfileUiAction    // Push(TransactionsNavKey) (T60)
-    data class SetPromotions(val enabled: Boolean) : ProfileUiAction   // T56
-    data class SetShareUsage(val enabled: Boolean) : ProfileUiAction   // SetTrackingEnabledUseCase; lỗi → message (T38)
-    data object OpenLanguagePicker : ProfileUiAction
-    data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
-    data object DismissLanguagePicker : ProfileUiAction
-    data object Logout : ProfileUiAction                // showLogoutConfirm = true
-    data object ConfirmLogout : ProfileUiAction         // đóng dialog → logout() (LogoutUseCase) → luôn ResetTo(listOf(ProfileNavKey)); Failure → message profile_logout_error "Signed out, but some data couldn't be cleared." / "Đã đăng xuất nhưng chưa xóa hết dữ liệu."
-    data object DismissLogout : ProfileUiAction
-    data object MessageShown : ProfileUiAction
+sealed interface MeUiAction {
+    data object Login : MeUiAction                 // Push(LoginNavKey(null))
+    data object OpenSessions : MeUiAction          // Push(SessionsNavKey) (T25e)
+    data object Shown : MeUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
+    data object OpenCredit : MeUiAction            // Push(CreditNavKey) (T37, T60)
+    data object OpenSubscription : MeUiAction      // Push(SubscriptionNavKey) (T60)
+    data object OpenPaymentHistory : MeUiAction    // Push(TransactionsNavKey) (T60)
+    data class SetPromotions(val enabled: Boolean) : MeUiAction   // T56
+    data class SetShareUsage(val enabled: Boolean) : MeUiAction   // SetTrackingEnabledUseCase; lỗi → message (T38)
+    data object OpenLanguagePicker : MeUiAction
+    data class SelectLanguage(val language: AppLanguage) : MeUiAction
+    data object DismissLanguagePicker : MeUiAction
+    data object Logout : MeUiAction                // showLogoutConfirm = true
+    data object ConfirmLogout : MeUiAction         // đóng dialog → logout() (LogoutUseCase) → luôn ResetTo(listOf(MeNavKey)); Failure → message me_logout_error "Signed out, but some data couldn't be cleared." / "Đã đăng xuất nhưng chưa xóa hết dữ liệu."
+    data object DismissLogout : MeUiAction
+    data object MessageShown : MeUiAction
 }
 ```
 
@@ -378,27 +378,27 @@ sealed interface ProfileUiAction {
 - Domain (internal): `GetAppLanguageUseCase(): AppResult<AppLanguage>`, `SetAppLanguageUseCase(language): AppResult<Unit>`, `GetAppVersionUseCase(): AppResult<AppVersion>` (từ `AppInfo`). Các use case này dùng thẳng `AppLocaleController` / `AppInfo` (không ném lỗi, layers.md §1) và trả `Success`.
 - Mỗi lần `auth` chuyển sang `LoggedIn` (cờ `accountRefreshed`, đặt lại khi `LoggedOut`; session đổi vì chính lần refresh không gọi lại) ViewModel gọi `refreshAccount()` ở nền, bỏ qua kết quả: lỗi thì vẫn hiện tên / email đã lưu (T25e).
 - `auth` = `observeAuthState()`: `Success(s)` → `s`; `Failure` → `LoggedOut`. `language` = `getAppLanguage()` (Failure → SYSTEM). `appVersion` = `"${name} (${code})"` (Failure → "").
-- SelectLanguage → `setAppLanguage(l)`: `Success` → `language = l`, đóng picker; `Failure(e)` → `message = UiMessage(R.string.profile_language_error)` "Couldn't change language." / "Không đổi được ngôn ngữ.".
+- SelectLanguage → `setAppLanguage(l)`: `Success` → `language = l`, đóng picker; `Failure(e)` → `message = UiMessage(R.string.me_language_error)` "Couldn't change language." / "Không đổi được ngôn ngữ.".
 - `auth == null` → nội dung phần tài khoản hiện `LoadingState` nhỏ (cao 72.dp).
 - `interface AppLocaleController { fun current(): AppLanguage; fun set(language: AppLanguage) }` (internal trong impl) — bản thật: `AppCompatDelegate.getApplicationLocales()` rỗng → SYSTEM, tag `en` → ENGLISH, `vi` → VIETNAMESE; `set` gọi `AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("" | "en" | "vi"))` trên main thread. Test dùng fake.
-- Layout: `PokeTopAppBar(profile_title "Me"/"Tôi")`, nội dung `LazyColumn` rộng tối đa `maxContentWidth`:
-  - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa (T52, cờ `appearance` bật: ảnh và khung theo §7l); `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `profile_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
-  - LoggedOut: `EmptyState(icon Person, profile_login_title "You're not signed in" / "Bạn chưa đăng nhập", actionText profile_login_action Sign in/Đăng nhập)` (không chiếm hết màn).
+- Layout: `PokeTopAppBar(me_title "Me"/"Tôi")`, nội dung `LazyColumn` rộng tối đa `maxContentWidth`:
+  - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa (T52, cờ `appearance` bật: ảnh và khung theo §7l); `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `me_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
+  - LoggedOut: `EmptyState(icon Person, me_login_title "You're not signed in" / "Bạn chưa đăng nhập", actionText me_login_action Sign in/Đăng nhập)` (không chiếm hết màn).
   - Hàng credit, ngay dưới phần tài khoản: `PokeListItem(leadingIcon Credit, headline credit_title, supporting = số dư, hoặc credit_balance_stale "%1$d · Not updated" / "%1$d · Chưa cập nhật", hoặc không có khi chưa lưu số nào, trailing Forward, onClick OpenCredit)`.
   - LoggedIn, cờ `subscription` bật: hàng `payment_subscription_title` (icon Subscription), dòng phụ là tên gói khi app **đã biết** (không gọi server cho riêng hàng này), mở §7j.
   - LoggedIn, cờ `topup` hoặc `subscription` bật: hàng `payment_transactions_title` "Payment history" / "Lịch sử thanh toán" (icon Transactions), mở §7k.
-  - LoggedIn: `PokeListItem(leadingIcon Lock, headline profile_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
-  - `PokeListItem(leadingIcon Language, headline profile_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `profile_language_system` "System default"/"Theo hệ thống", `profile_language_en` "English" (cả 2 ngôn ngữ), `profile_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
-  - Công tắc "tin khuyến khích" (T56), ngay trên công tắc chia sẻ, chỉ khi đăng nhập và cờ `inapp` bật: `profile_promotions` "Promotional messages" / "Tin khuyến khích". Chưa biết giá trị → công tắc bị khóa; hỏi lại mỗi lần tab ra trước. Bấm → đổi ngay; lỗi → trả về và báo `profile_promotions_error`.
-  - Công tắc (T38), luôn hiện kể cả chưa đăng nhập: `PokeListItem(leadingIcon Analytics, headline profile_share_usage "Share usage data" / "Chia sẻ dữ liệu sử dụng", supporting profile_share_usage_description "Which screens you open, to help improve the app." / "Các màn bạn mở, để giúp cải thiện app.", trailing `Switch`)`; cả hàng `toggleable` (`Role.Switch`). Không đọc được lựa chọn → tắt. Lỗi lưu → `profile_share_usage_error`.
-  - `PokeListItem(leadingIcon Info, headline profile_version Version/Phiên bản, supporting = appVersion)`.
-  - LoggedIn: `PokeSecondaryButton(profile_logout "Sign out"/"Đăng xuất")` màu error.
-  - Dialog: `PokeRadioDialog` chọn ngôn ngữ; `PokeDialog(profile_logout_confirm_title "Sign out?"/"Đăng xuất?", profile_logout_confirm_message "Your favourites will be removed from this device." / "Danh sách yêu thích sẽ bị xóa khỏi thiết bị.")`.
-- Deeplink: `["me"]` → `ResetTo(listOf(ProfileNavKey))`; `["me","sessions"]` → `ResetTo(listOf(ProfileNavKey, SessionsNavKey))` (§7a).
+  - LoggedIn: `PokeListItem(leadingIcon Lock, headline me_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
+  - `PokeListItem(leadingIcon Language, headline me_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `me_language_system` "System default"/"Theo hệ thống", `me_language_en` "English" (cả 2 ngôn ngữ), `me_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
+  - Công tắc "tin khuyến khích" (T56), ngay trên công tắc chia sẻ, chỉ khi đăng nhập và cờ `inapp` bật: `me_promotions` "Promotional messages" / "Tin khuyến khích". Chưa biết giá trị → công tắc bị khóa; hỏi lại mỗi lần tab ra trước. Bấm → đổi ngay; lỗi → trả về và báo `me_promotions_error`.
+  - Công tắc (T38), luôn hiện kể cả chưa đăng nhập: `PokeListItem(leadingIcon Analytics, headline me_share_usage "Share usage data" / "Chia sẻ dữ liệu sử dụng", supporting me_share_usage_description "Which screens you open, to help improve the app." / "Các màn bạn mở, để giúp cải thiện app.", trailing `Switch`)`; cả hàng `toggleable` (`Role.Switch`). Không đọc được lựa chọn → tắt. Lỗi lưu → `me_share_usage_error`.
+  - `PokeListItem(leadingIcon Info, headline me_version Version/Phiên bản, supporting = appVersion)`.
+  - LoggedIn: `PokeSecondaryButton(me_logout "Sign out"/"Đăng xuất")` màu error.
+  - Dialog: `PokeRadioDialog` chọn ngôn ngữ; `PokeDialog(me_logout_confirm_title "Sign out?"/"Đăng xuất?", me_logout_confirm_message "Your favourites will be removed from this device." / "Danh sách yêu thích sẽ bị xóa khỏi thiết bị.")`.
+- Deeplink: `["me"]` → `ResetTo(listOf(MeNavKey))`; `["me","sessions"]` → `ResetTo(listOf(MeNavKey, SessionsNavKey))` (§7a).
 
-### 7a. Sessions — thiết bị đã đăng nhập (`:feature:profile:impl`, T25e)
+### 7a. Sessions — thiết bị đã đăng nhập (`:feature:me:impl`, T25e)
 
-Key: `SessionsNavKey` (`profile:api`, `RequiresAuth`, **không** `FullScreen`: push trên tab Me nên thanh tab còn, Back về Me). Package `presentation/sessions`.
+Key: `SessionsNavKey` (`me:api`, `RequiresAuth`, **không** `FullScreen`: push trên tab Me nên thanh tab còn, Back về Me). Package `presentation/sessions`.
 
 ```kotlin
 sealed interface SessionsContent { Loading; Error(error: AppError); Empty; Items(sessions: List<DeviceSession>) }
@@ -417,9 +417,9 @@ sealed interface SessionsUiAction {
 
 - ViewModel inject: `GetSessionsUseCase`, `RevokeSessionUseCase`, `ObserveAuthStateUseCase` (từ `auth:api`), `Navigator`. Tải khi tạo; `Retry` → `Loading` rồi tải lại. Rỗng → `Empty`; `Failure` → `Error`.
 - `ConfirmRevoke`: đóng dialog, `revokingId = id` → `revokeSession(id)`. `Success` (kể cả `404 not_found`) → bỏ phiên đó khỏi list ngay rồi tải lại list từ server (im lặng: lỗi tải lại bỏ qua, list đã đúng); `Failure(e)` → `message = e.toUiMessage()`, list giữ nguyên.
-- `Back` → `navigator.goBack()`. Khi `observeAuthState` thành `LoggedOut` (vd. backend trả 401, interceptor đã đăng xuất cục bộ, T25c) → `ResetTo(listOf(ProfileNavKey))`.
-- Layout: `PokeTopAppBar(profile_sessions_title, onBack)`; `LazyColumn` rộng tối đa `maxContentWidth`, mỗi phiên một `PokeListItem`: headline `deviceName` (rỗng → `profile_sessions_unknown_device` "Unknown device" / "Thiết bị không rõ"), supporting `profile_sessions_last_active` "Last active %1$s" / "Hoạt động lần cuối %1$s" (`DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)` của `lastUsedAt`, như "Signed in …"); trailing: phiên hiện tại = chữ `profile_sessions_this_device` "This device" / "Thiết bị này" (primary, không có nút); phiên khác = `PokeTextButton(profile_logout "Sign out" / "Đăng xuất")`, hoặc spinner khi `revokingId`. `Loading` = `LoadingState`; `Error` = `ErrorState` + Retry; `Empty` = `EmptyState(profile_sessions_empty "No signed-in devices" / "Chưa có thiết bị nào đăng nhập")`.
-- Dialog `PokeDialog`: title `profile_sessions_revoke_title` "Sign out %1$s?" / "Đăng xuất %1$s?", message `profile_sessions_revoke_message` "%1$s will need to sign in again." / "%1$s sẽ cần đăng nhập lại." (`%1$s` = tên thiết bị), confirm `profile_logout`, cancel `designsystem_cancel`.
+- `Back` → `navigator.goBack()`. Khi `observeAuthState` thành `LoggedOut` (vd. backend trả 401, interceptor đã đăng xuất cục bộ, T25c) → `ResetTo(listOf(MeNavKey))`.
+- Layout: `PokeTopAppBar(me_sessions_title, onBack)`; `LazyColumn` rộng tối đa `maxContentWidth`, mỗi phiên một `PokeListItem`: headline `deviceName` (rỗng → `me_sessions_unknown_device` "Unknown device" / "Thiết bị không rõ"), supporting `me_sessions_last_active` "Last active %1$s" / "Hoạt động lần cuối %1$s" (`DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)` của `lastUsedAt`, như "Signed in …"); trailing: phiên hiện tại = chữ `me_sessions_this_device` "This device" / "Thiết bị này" (primary, không có nút); phiên khác = `PokeTextButton(me_logout "Sign out" / "Đăng xuất")`, hoặc spinner khi `revokingId`. `Loading` = `LoadingState`; `Error` = `ErrorState` + Retry; `Empty` = `EmptyState(me_sessions_empty "No signed-in devices" / "Chưa có thiết bị nào đăng nhập")`.
+- Dialog `PokeDialog`: title `me_sessions_revoke_title` "Sign out %1$s?" / "Đăng xuất %1$s?", message `me_sessions_revoke_message` "%1$s will need to sign in again." / "%1$s sẽ cần đăng nhập lại." (`%1$s` = tên thiết bị), confirm `me_logout`, cancel `designsystem_cancel`.
 - Deeplink: `["me","sessions"]` (deeplinks.md §2).
 
 ### 7b. Trang Credit và Lịch sử credit (`:feature:credit:impl`, T37, T60, T68)
@@ -448,8 +448,8 @@ sealed interface CreditHistoryUiAction { Back; Retry; Refresh; ReachEnd; RetryLo
 - Phân trang: `ReachEnd` (còn 5 hàng tới cuối) tải trang sau với `nextCursor` nguyên văn; mỗi lúc một trang; `nextCursor = null` → hết; lỗi → footer Retry. Hàng trùng `id` bị bỏ.
 - Kéo để làm mới: thay cả danh sách; lỗi thì giữ danh sách và báo snackbar.
 - Mỗi dòng hai hàng (`PokeSplitRow`): lý do (`credit_reason_*`, lạ → "Other" / "Khác") và `+10` (`creditGain`, xanh lá) / `-1` (trung tính; màu lỗi chỉ dành cho thất bại); giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`. `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
-- `LoggedOut` → `ResetTo(listOf(ProfileNavKey))` (cả hai màn).
-- Deeplink: `["me","credit"]` → `ResetTo(listOf(ProfileNavKey, CreditNavKey))`.
+- `LoggedOut` → `ResetTo(listOf(MeNavKey))` (cả hai màn).
+- Deeplink: `["me","credit"]` → `ResetTo(listOf(MeNavKey, CreditNavKey))`.
 
 ---
 

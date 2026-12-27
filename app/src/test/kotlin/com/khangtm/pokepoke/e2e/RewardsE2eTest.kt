@@ -161,7 +161,7 @@ class RewardsE2eTest : E2eTest() {
             balanceLoads() > loads
         }
 
-        tab(R.string.profile_tab).performClick()
+        tab(R.string.me_tab).performClick()
         waitForText("45")
     }
 

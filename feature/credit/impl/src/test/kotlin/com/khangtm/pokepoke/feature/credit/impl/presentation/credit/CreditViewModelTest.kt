@@ -14,7 +14,7 @@ import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -36,7 +36,7 @@ class CreditViewModelTest {
     private val balance = MutableStateFlow<AppResult<CreditBalance?>>(AppResult.Success(null))
     private var refreshCount = 0
     private val creditFlag = MutableStateFlow(true)
-    private val navigator = FakeNavigator(listOf(ProfileNavKey, CreditNavKey))
+    private val navigator = FakeNavigator(listOf(MeNavKey, CreditNavKey))
 
     private fun viewModel() = CreditViewModel(
         observeCreditBalance = ObserveCreditBalanceUseCase { balance },
@@ -109,6 +109,6 @@ class CreditViewModelTest {
         auth.state.value = AppResult.Success(AuthState.LoggedOut)
         advanceUntilIdle()
 
-        assertEquals(NavRequest.ResetTo(listOf(ProfileNavKey)), navigator.requests.last())
+        assertEquals(NavRequest.ResetTo(listOf(MeNavKey)), navigator.requests.last())
     }
 }

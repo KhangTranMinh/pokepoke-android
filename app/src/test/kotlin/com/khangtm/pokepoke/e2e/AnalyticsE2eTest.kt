@@ -55,9 +55,9 @@ class AnalyticsE2eTest : E2eTest() {
         checkNotNull(scenario).moveToState(Lifecycle.State.CREATED)
         checkNotNull(scenario).moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
-        tab(R.string.profile_tab).performClick()
+        tab(R.string.me_tab).performClick()
 
-        waitForQueue("app_opened {}", screen("home"), screen("profile"))
+        waitForQueue("app_opened {}", screen("home"), screen("me"))
     }
 
     @Test
@@ -79,7 +79,7 @@ class AnalyticsE2eTest : E2eTest() {
         checkNotNull(scenario).onActivity { it.navigator.goBack() }
         waitForText("Bulbasaur")
         repeat(18) { step ->
-            tab(if (step % 2 == 0) R.string.profile_tab else R.string.home_tab).performClick()
+            tab(if (step % 2 == 0) R.string.me_tab else R.string.home_tab).performClick()
             compose.waitForIdle()
         }
         waitFor("the events to be sent") {
@@ -104,10 +104,10 @@ class AnalyticsE2eTest : E2eTest() {
         markOnboardingSeen()
         startAnalytics()
         launch(deepLink("me"))
-        waitForText(string(R.string.profile_login_action))
-        waitForQueue("app_opened {}", screen("profile"))
+        waitForText(string(R.string.me_login_action))
+        waitForQueue("app_opened {}", screen("me"))
 
-        scrollToText(string(R.string.profile_share_usage)).performClick()
+        scrollToText(string(R.string.me_share_usage)).performClick()
         waitFor("sharing to be off and the queue empty") {
             shadowOf(Looper.getMainLooper()).idle()
             sharingDisabled() && queued().isEmpty()

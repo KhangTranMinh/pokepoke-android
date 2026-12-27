@@ -635,11 +635,11 @@ sealed interface AuthState {
     data class LoggedIn(val session: Session) : AuthState
 }
 
-/** Dùng bởi favourite, profile (và interceptor của auth). Phát lại mỗi khi login / logout. */
+/** Dùng bởi favourite, me (và interceptor của auth). Phát lại mỗi khi login / logout. */
 fun interface ObserveAuthStateUseCase { operator fun invoke(): Flow<AppResult<AuthState>> }
 
 /**
- * Dùng bởi profile. Gọi `POST v1/auth/logout` (lỗi / offline bỏ qua), rồi xóa session + gọi mọi SessionCleaner.
+ * Dùng bởi me. Gọi `POST v1/auth/logout` (lỗi / offline bỏ qua), rồi xóa session + gọi mọi SessionCleaner.
  * Xóa session trước; dù bước nào lỗi vẫn chạy hết các bước còn lại; trả Failure(lỗi đầu tiên) nếu có (lỗi của API logout không tính).
  */
 fun interface LogoutUseCase { suspend operator fun invoke(): AppResult<Unit> }
@@ -647,10 +647,10 @@ fun interface LogoutUseCase { suspend operator fun invoke(): AppResult<Unit> }
 /** Một thiết bị đang đăng nhập (`GET v1/me/sessions`, T25e). Thời gian là epoch ms. `isCurrent` = phiên của máy này (không có nút "Sign out"). */
 data class DeviceSession(val id: String, val deviceName: String, val createdAtEpochMillis: Long, val lastUsedAtEpochMillis: Long, val isCurrent: Boolean)
 
-/** Dùng bởi profile khi tab Me chuyển sang "đã đăng nhập": `GET v1/me` rồi thay `displayName` / `email` đã lưu. Failure (offline, lỗi server) giữ dữ liệu đã lưu; người gọi bỏ qua. */
+/** Dùng bởi tab Me khi tab Me chuyển sang "đã đăng nhập": `GET v1/me` rồi thay `displayName` / `email` đã lưu. Failure (offline, lỗi server) giữ dữ liệu đã lưu; người gọi bỏ qua. */
 fun interface RefreshAccountUseCase { suspend operator fun invoke(): AppResult<Unit> }
 
-/** Dùng bởi màn Sessions (profile). `GET v1/me/sessions`; phiên của máy này đứng đầu, rồi phiên dùng gần nhất. */
+/** Dùng bởi màn Sessions (me). `GET v1/me/sessions`; phiên của máy này đứng đầu, rồi phiên dùng gần nhất. */
 fun interface GetSessionsUseCase { suspend operator fun invoke(): AppResult<List<DeviceSession>> }
 
 /** Dùng bởi màn Sessions. `DELETE v1/me/sessions/{id}`; `404 not_found` (phiên đã mất) cũng là `Success`. */
@@ -741,7 +741,7 @@ interface GoogleIdTokenSource { suspend fun request(activity: Activity): GoogleI
   Bản thật `CredentialManagerGoogleIdTokenSource(webClientId)`: `GetGoogleIdOption(serverClientId = webClientId, filterByAuthorizedAccounts = false)` → `CredentialManager.create(activity).getCredential(activity, request)` (mọi tài khoản Google trên máy được đề nghị, kể cả tài khoản chưa từng vào app). Hilt module công khai `GoogleIdTokenModule` (`@Provides @Singleton GoogleIdTokenSource`). `LoginRoute` lấy source bằng Hilt EntryPoint (`LoginEntryPoint`), gọi `request(LocalActivity.current)` khi nhận action `GoogleClicked` rồi đưa kết quả vào ViewModel bằng `GoogleTokenReceived(idToken)` / `GoogleCancelled` / `GoogleNoAccount` / `GoogleFailed` (screens.md §3). Test e2e thay `GoogleIdTokenModule` bằng module fake (`@TestInstallIn`).
 - testFixtures (`auth:api`): `FakeAuthSession` implement `ObserveAuthStateUseCase` + `LogoutUseCase`: `val state = MutableStateFlow<AppResult<AuthState>>(Success(LoggedOut))`, `var logoutResult: AppResult<Unit> = Success(Unit)`, `var logoutCount = 0`; logout thành công → `state = Success(LoggedOut)`.
 
-## 11. `:feature:home:api`, `:feature:favourite:api`, `:feature:profile:api`, `:feature:details:api`
+## 11. `:feature:home:api`, `:feature:favourite:api`, `:feature:me:api`, `:feature:details:api`
 
 ```kotlin
 package com.khangtm.pokepoke.feature.home.api
@@ -750,8 +750,8 @@ data object HomeNavKey : NavKey
 package com.khangtm.pokepoke.feature.favourite.api
 data object FavouriteNavKey : NavKey
 
-package com.khangtm.pokepoke.feature.profile.api
-data object ProfileNavKey : NavKey
+package com.khangtm.pokepoke.feature.me.api
+data object MeNavKey : NavKey
 /** T25e: thiết bị đã đăng nhập, push trên tab Me (không FullScreen, thanh tab còn). */
 data object SessionsNavKey : NavKey, RequiresAuth
 
@@ -1105,7 +1105,7 @@ fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResul
 | `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ thanh toán dùng chung; `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
 | `presentation/topup/`, `presentation/subscription/` | Phần nạp của trang Credit (`TopUpRoute : CreditTopUp`, ViewModel riêng) và màn gói |
 | `presentation/components/` | `openCheckout` (Custom Tab, `false` khi không có app nào mở được), định dạng tiền / ngày |
-| `navigation/` | deeplink `me/subscription` → `ResetTo([ProfileNavKey, SubscriptionNavKey])`; tên màn `subscription`, `transactions` |
+| `navigation/` | deeplink `me/subscription` → `ResetTo([MeNavKey, SubscriptionNavKey])`; tên màn `subscription`, `transactions` |
 
 Hỏi kết quả: chỉ `succeeded` / `canceled` / `expired` là xong (`status` lạ = `pending`). Trang đang mở: mỗi 3 giây. Trang đóng (`ON_RESUME`): một lần; `processing` thì hỏi tiếp. `processing` hỏi tối đa 20 lần (60 giây), sau đó chỉ khi bấm "Kiểm tra lại". Một lần bấm mua = một `requestId`, "Thử lại" gửi lại đúng nó; đang tạo / trang đang mở / đang `processing` thì không mua được.
 
@@ -1149,12 +1149,12 @@ Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi ngườ
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz, chat, payment (T49), appearance (T52) (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43), payment (T49), appearance (T52) |
-| `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), profile (3) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, me, credit, crossplatform, explore, quiz, chat, payment (T49), appearance (T52) (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, me, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43), payment (T49), appearance (T52) |
+| `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), me (3) |
 | `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
-| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), payment (T49) |
+| `Set<DeepLinkHandler>` | home, favourite, me, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), payment (T49) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), payment (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
 | `Set<ShellCover>` | inapp (tin in-app, T55) |

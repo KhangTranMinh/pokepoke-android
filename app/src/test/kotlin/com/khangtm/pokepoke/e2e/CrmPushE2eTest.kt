@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performClick
 import com.google.firebase.messaging.RemoteMessage
 import com.khangtm.pokepoke.MainActivity
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.push.impl.message.RandomPokemonMessagingService
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -72,9 +72,9 @@ class CrmPushE2eTest : E2eTest() {
         openSignedIn()
         waitForTokenCalls(put)
 
-        scrollToText(string(R.string.profile_logout)).performClick()
-        waitForText(string(R.string.profile_logout_confirm_title))
-        compose.onNode(hasText(string(R.string.profile_logout)) and hasAnyAncestor(isDialog())).performClick()
+        scrollToText(string(R.string.me_logout)).performClick()
+        waitForText(string(R.string.me_logout_confirm_title))
+        compose.onNode(hasText(string(R.string.me_logout)) and hasAnyAncestor(isDialog())).performClick()
         waitForTokenCalls(put, "DELETE")
         waitFor("the logout call") {
             runMainLooper()
@@ -83,14 +83,14 @@ class CrmPushE2eTest : E2eTest() {
         val calls = backend.calls.toList()
         assertTrue(calls.toString(), calls.indexOfFirst { it.endsWith("/push-token") && it.startsWith("DELETE") } < calls.indexOf("POST /v1/auth/logout"))
 
-        waitForText(string(R.string.profile_login_action))
+        waitForText(string(R.string.me_login_action))
         // Signed out on screen. The sign-out resets the Me tab only after the last cleaner, at a time the test cannot
         // see, and that reset would cancel a sign-in already started: a new activity has no reset on its way.
-        waitForText(string(R.string.profile_login_action))
+        waitForText(string(R.string.me_login_action))
         checkNotNull(scenario).close()
         launch(deepLink("me"))
-        waitForText(string(R.string.profile_login_action))
-        text(string(R.string.profile_login_action)).performClick()
+        waitForText(string(R.string.me_login_action))
+        text(string(R.string.me_login_action)).performClick()
         signIn()
         waitForTokenCalls(put, "DELETE", put)
     }
@@ -126,7 +126,7 @@ class CrmPushE2eTest : E2eTest() {
 
         waitFor("the link") {
             runMainLooper()
-            backStack() == listOf(ProfileNavKey)
+            backStack() == listOf(MeNavKey)
         }
         waitFor("push_opened, got ${queued()}") {
             runMainLooper()
@@ -164,7 +164,7 @@ class CrmPushE2eTest : E2eTest() {
             runMainLooper()
             backend.calls.any { it == "GET /v1/me/message-preferences" }
         }
-        scrollToText(string(R.string.profile_promotions)).performClick()
+        scrollToText(string(R.string.me_promotions)).performClick()
 
         waitFor("the save") {
             runMainLooper()

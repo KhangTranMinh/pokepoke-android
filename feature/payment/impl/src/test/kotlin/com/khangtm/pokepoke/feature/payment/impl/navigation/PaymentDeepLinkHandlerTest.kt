@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.payment.impl.navigation
 
 import com.khangtm.pokepoke.core.deeplink.DeepLink
 import com.khangtm.pokepoke.core.navigation.NavRequest
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -14,7 +14,7 @@ class PaymentDeepLinkHandlerTest {
 
     @Test
     fun `me subscription opens the plans above the Me tab`() {
-        assertEquals(NavRequest.ResetTo(listOf(ProfileNavKey, SubscriptionNavKey)), handle("me", "subscription"))
+        assertEquals(NavRequest.ResetTo(listOf(MeNavKey, SubscriptionNavKey)), handle("me", "subscription"))
     }
 
     @Test

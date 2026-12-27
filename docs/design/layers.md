@@ -74,7 +74,7 @@ Giống nhau ở mọi `:feature:*:impl` (gốc `com.khangtm.pokepoke.feature.<x
 ```
 presentation/                      feature có MỘT màn: XxxScreen, XxxRoute, XxxViewModel, XxxUiState, XxxUiAction, XxxPreviews
 presentation/components/           composable con của màn: mỗi file một composable chính, helper private đi kèm
-presentation/<screen>/[components/]  feature có TỪ HAI màn (vd. profile: `profile/`, `sessions/`): mỗi màn một thư mục như trên,
+presentation/<screen>/[components/]  feature có TỪ HAI màn (vd. me: `me/`, `sessions/`): mỗi màn một thư mục như trên,
                                    không file nào nằm trực tiếp trong presentation/; composable dùng chung ở presentation/components/
 domain/                            phần domain không phải ba loại dưới: SessionCleaner, SessionInitializer, UsageRecorder,
                                    extension dùng chung, port platform (AppLocaleController)

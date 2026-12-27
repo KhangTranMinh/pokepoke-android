@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.credit.impl.navigation
 import com.khangtm.pokepoke.core.deeplink.DeepLink
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -14,7 +14,7 @@ class CreditDeepLinkHandlerTest {
 
     @Test
     fun `me credit opens the Credit page above the Me tab`() {
-        assertEquals(NavRequest.ResetTo(listOf(ProfileNavKey, CreditNavKey)), handle("me", "credit"))
+        assertEquals(NavRequest.ResetTo(listOf(MeNavKey, CreditNavKey)), handle("me", "credit"))
     }
 
     @Test

@@ -26,7 +26,7 @@ import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
@@ -185,14 +185,14 @@ class ChatE2eTest : E2eTest() {
         waitForText("Ash")
         waitForDescription(string(R.string.chat_open))
 
-        listOf(R.string.explore_tab, R.string.favourite_tab, R.string.home_tab, R.string.profile_tab).forEach {
+        listOf(R.string.explore_tab, R.string.favourite_tab, R.string.home_tab, R.string.me_tab).forEach {
             tab(it).performClick()
             compose.waitForIdle()
             waitForDescription(string(R.string.chat_open))
         }
-        waitForStack(ProfileNavKey)
+        waitForStack(MeNavKey)
 
-        val last = scrollToText(string(R.string.profile_logout))
+        val last = scrollToText(string(R.string.me_logout))
         // All the way to the end of the list.
         repeat(3) { compose.onNode(hasScrollToNodeAction()).performTouchInput { swipeUp() } }
         compose.waitForIdle()

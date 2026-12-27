@@ -32,8 +32,8 @@ object PokeIcons {
     val HomeSelected: ImageVector = Icons.Filled.Home
     val Favourite: ImageVector = Icons.Outlined.FavoriteBorder
     val FavouriteSelected: ImageVector = Icons.Filled.Favorite
-    val Profile: ImageVector = Icons.Outlined.Person
-    val ProfileSelected: ImageVector = Icons.Filled.Person
+    val Me: ImageVector = Icons.Outlined.Person
+    val MeSelected: ImageVector = Icons.Filled.Person
     val Search: ImageVector = Icons.Filled.Search
     val Clear: ImageVector = Icons.Filled.Clear
     val Close: ImageVector = Icons.Filled.Close

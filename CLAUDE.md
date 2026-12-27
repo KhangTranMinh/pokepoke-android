@@ -40,6 +40,7 @@
 
 ## Quy ước code
 
+- **App đang trong giai đoạn phát triển, chưa có người dùng: không cần quan tâm migration hay tương thích bản cũ (dữ liệu DataStore / Room đã lưu, deeplink, key, tên sự kiện). Đổi thẳng, không giữ tên cũ, không viết code chuyển dữ liệu. Bỏ quy tắc này khi phát hành prod lần đầu.**
 - Package = namespace module: `com.khangtm.pokepoke.<core|ui|business|feature>.<name>[.api|.impl]` (vd. `:ui:translation` → `com.khangtm.pokepoke.ui.translation`); `:app` → `com.khangtm.pokepoke`; `:debugtool` → `com.khangtm.pokepoke.debugtool`.
 - **Đặt tên:** `Store` chỉ dùng cho khái niệm trong code (nơi giữ trạng thái / lưu trữ, vd. `KeyValueStore`); những gì trả bằng tiền thật là **Payment** (`:feature:payment`, `payment_*`); kho quà đổi bằng credit vẫn là **Rewards**.
 - **Nhóm module** (`docs/design/build.md` §11): `:core:*` = hạ tầng **dùng chung, sẽ publish** — chỉ phụ thuộc `:core:*`, thư viện ngoài chỉ lấy từ catalog `pokepoke` / `coreLibs` (không `libs.*`), không string / resource riêng của app; `:ui:*` = UI riêng của app (`designsystem`, `common`, `translation`); `:business:*`, `:feature:*`, `:app`, `:debugtool`.

@@ -8,7 +8,7 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.payment.impl.domain.awaitOwnerGone
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.CurrentPlan
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentPlans
@@ -73,7 +73,7 @@ internal class SubscriptionViewModel @Inject constructor(
             observeAuthState.awaitOwnerGone()
             payments.stop()
             deadline?.cancel()
-            navigator.execute(NavRequest.ResetTo(listOf(ProfileNavKey)))
+            navigator.execute(NavRequest.ResetTo(listOf(MeNavKey)))
         }
         viewModelScope.launch {
             payments.state.collect { payment -> _uiState.update { it.copy(payment = payment) } }

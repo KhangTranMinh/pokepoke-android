@@ -14,7 +14,7 @@ import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.auth.api.AuthState
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.ui.common.toUiMessage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -213,7 +213,7 @@ class SubscriptionViewModelTest {
         gate.complete(Unit)
         runCurrent()
 
-        assertEquals(listOf<NavRequest>(NavRequest.ResetTo(listOf(ProfileNavKey))), payments.navigator.requests)
+        assertEquals(listOf<NavRequest>(NavRequest.ResetTo(listOf(MeNavKey))), payments.navigator.requests)
         assertEquals(SubscriptionContent.Loading, viewModel.uiState.value.content)
 
         payments.auth.state.value = AppResult.Success(AuthState.LoggedOut)

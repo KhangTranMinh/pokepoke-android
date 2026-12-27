@@ -138,7 +138,7 @@ versionCode=200
 :feature:home:api / :impl         ← tab Home (HomeNavKey): list + search (use case của :business:domain)
 :feature:details:api / :impl      ← màn Details (:business:domain)
 :feature:favourite:api / :impl    ← tab Favourite + dữ liệu favourite (API, Room cache, use case); auth:api: chỉ hiện khi đã đăng nhập, xóa khi logout
-:feature:profile:api / :impl      ← tab Me: thông tin đăng nhập, phiên bản, đổi ngôn ngữ, logout
+:feature:me:api / :impl      ← tab Me: thông tin đăng nhập, phiên bản, đổi ngôn ngữ, logout
 :feature:heartbeat:api / :impl    ← heartbeat gửi backend (T29): POST v1/heartbeat khi vào foreground (≥ 15 phút) và ngay khi đăng nhập / đăng xuất / đổi ngôn ngữ / đổi quyền notification; installationId lưu cục bộ; chỉ :app phụ thuộc impl
 :feature:appupdate:impl           ← phiên bản app tối thiểu (T35): GET v1/app-config, chặn khi 426 update_required, banner có bản mới; không có api; chỉ :app phụ thuộc
 :feature:push:api / :impl         ← push FCM Pokémon ngẫu nhiên (T26): đăng ký topic theo flavor, dựng notification từ tin data-only, xin quyền POST_NOTIFICATIONS một lần (ShellEffect của main:api); chỉ module này biết Firebase Messaging
@@ -170,7 +170,7 @@ Phụ thuộc giữa các feature:
 | `feature:home` | `:business:domain`, `details:api` (mở Details qua `DetailsNavKey`) |
 | `feature:details` | `:business:domain`, `favourite:api` (nút add/remove favourite), `home:api` (deeplink dựng back stack `[HomeNavKey, DetailsNavKey]`) |
 | `feature:favourite` | `:business:domain` (Pokémon), `details:api`, `auth:api` |
-| `feature:profile` | `auth:api` |
+| `feature:me` | `auth:api` |
 | `feature:heartbeat` | `auth:api` (AuthState), `core:network`, `core:storage:api`, `lifecycle-process` |
 | `feature:appupdate` | `core:network`, `core:storage:api` |
 | `feature:push` | `main:api` (ShellEffect), `:business:domain` (định dạng tên), `core:deeplink`, `core:storage:api` |
@@ -320,7 +320,7 @@ Dùng **Navigation 3** (đã chốt).
 
 ### 6.4. Feature tự quyết định
 
-- **`:api`** khai báo `NavKey` public (vd. `DetailsNavKey(id)`, `LoginNavKey(pending)`, `HomeNavKey`, `FavouriteNavKey`, `ProfileNavKey`); feature khác navigate bằng key này. Mỗi tab là một key gốc của back stack; đổi tab = `ResetTo([tabKey])`.
+- **`:api`** khai báo `NavKey` public (vd. `DetailsNavKey(id)`, `LoginNavKey(pending)`, `HomeNavKey`, `FavouriteNavKey`, `MeNavKey`); feature khác navigate bằng key này. Mỗi tab là một key gốc của back stack; đổi tab = `ResetTo([tabKey])`.
 - **`:impl`** đăng ký:
   - Màn hình cho từng key.
   - Deeplink handler của chính feature (vd. `pokepoke://pokemon/25` → `DetailsNavKey(25)`).
@@ -425,7 +425,7 @@ Công cụ cho dev / QA, **chỉ có trong debug build**, độc lập với fea
 ## 9. Đa ngôn ngữ
 
 Chuỗi giao diện nằm ở `:ui:translation` (mục 9a); việc đổi ngôn ngữ không cần module riêng:
-- `profile:impl` gọi thẳng `AppCompatDelegate.setApplicationLocales(...)`.
+- `me:impl` gọi thẳng `AppCompatDelegate.setApplicationLocales(...)`.
 - Lựa chọn được lưu tự động: Android 13+ do hệ thống; Android 11–12 do AppCompat (`autoStoreLocales` trong manifest). Không lưu vào `core:storage`.
 - Chưa chọn → theo ngôn ngữ máy (không phải en/vi → en). Đã chọn → giữ nguyên dù đổi ngôn ngữ máy.
 - `locales_config.xml` + cấu hình manifest ở `:app`.
@@ -487,7 +487,7 @@ Chuỗi giao diện nằm ở `:ui:translation` (mục 9a); việc đổi ngôn 
 - [x] Tên module: `core:storage` / `core:securestorage`.
 - [x] Không có `core:locale`; ngôn ngữ do AppCompat lưu.
 - [x] ~~`data:pokemon` là kho dữ liệu, không gọi network; feature tự fetch rồi save~~ → thay bằng: core business gom một chỗ — `:business:domain` (Kotlin thuần: model, repository interface, use case) / `:business:data` (API, DTO, Room, internal) cho Pokémon + Favourite; feature chỉ phụ thuộc `:business:domain` (2026-11-26).
-- [x] Module feature: `main` (khung tab), `home`, `details`, `favourite`, `profile`, `onboarding`, `auth`.
+- [x] Module feature: `main` (khung tab), `home`, `details`, `favourite`, `me`, `onboarding`, `auth`.
 - [x] Team Core sở hữu `core:*`, `business:*`, `build-logic`, `debugtool`; các team Feature sở hữu `feature:*`.
 - [x] Network-first: fetch trước, chỉ dùng cache khi xác nhận không có network; UI cập nhật một lần.
 - [x] List không dùng thư viện Paging; giới hạn ở tầng view.

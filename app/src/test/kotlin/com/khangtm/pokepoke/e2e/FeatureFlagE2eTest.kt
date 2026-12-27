@@ -6,7 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureFlagStarter
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import java.util.concurrent.CompletableFuture
@@ -73,7 +73,7 @@ class FeatureFlagE2eTest : E2eTest() {
     /** The screen was open: it is left, and the Me tab below it stays. */
     private fun waitForMeWithNotice() {
         waitForNotice()
-        assertEquals(listOf<NavKey>(ProfileNavKey), backStack())
+        assertEquals(listOf<NavKey>(MeNavKey), backStack())
     }
 
     @Test
@@ -98,7 +98,7 @@ class FeatureFlagE2eTest : E2eTest() {
         signIn()
 
         waitForText(gatedText)
-        assertEquals(listOf(ProfileNavKey, CreditNavKey), backStack())
+        assertEquals(listOf(MeNavKey, CreditNavKey), backStack())
         assertEquals(true, savedFlag())
     }
 
@@ -106,7 +106,7 @@ class FeatureFlagE2eTest : E2eTest() {
     fun `a saved flag opens the screen offline from the server`() {
         openGatedScreen()
 
-        assertEquals(listOf(ProfileNavKey, CreditNavKey), backStack())
+        assertEquals(listOf(MeNavKey, CreditNavKey), backStack())
     }
 
     @Test

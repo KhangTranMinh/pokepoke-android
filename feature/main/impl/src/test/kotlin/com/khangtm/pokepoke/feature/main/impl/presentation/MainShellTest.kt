@@ -45,7 +45,7 @@ class MainShellTest {
     fun `shows every tab and the content`() = runComposeUiTest {
         setContent { PokeTheme { ShellWithContent(FakeNavigator(listOf(HomeKey))) } }
 
-        listOf(R.string.home_tab, R.string.favourite_tab, R.string.profile_tab).forEach {
+        listOf(R.string.home_tab, R.string.favourite_tab, R.string.me_tab).forEach {
             onNodeWithText(string(it)).assertIsDisplayed()
         }
         onNodeWithText(CONTENT_TEXT).assertIsDisplayed()
@@ -57,7 +57,7 @@ class MainShellTest {
 
         onNodeWithText(string(R.string.favourite_tab)).assertIsSelected()
         onNodeWithText(string(R.string.home_tab)).assertIsNotSelected()
-        onNodeWithText(string(R.string.profile_tab)).assertIsNotSelected()
+        onNodeWithText(string(R.string.me_tab)).assertIsNotSelected()
     }
 
     @Test
@@ -65,10 +65,10 @@ class MainShellTest {
         val navigator = FakeNavigator(listOf(HomeKey))
         setContent { PokeTheme { ShellWithContent(navigator) } }
 
-        onNodeWithText(string(R.string.profile_tab)).performClick()
+        onNodeWithText(string(R.string.me_tab)).performClick()
 
-        assertEquals(listOf<NavRequest>(NavRequest.ResetTo(listOf(ProfileKey))), navigator.requests)
-        onNodeWithText(string(R.string.profile_tab)).assertIsSelected()
+        assertEquals(listOf<NavRequest>(NavRequest.ResetTo(listOf(MeKey))), navigator.requests)
+        onNodeWithText(string(R.string.me_tab)).assertIsSelected()
     }
 
     @Test
@@ -85,7 +85,7 @@ class MainShellTest {
     fun `tabs are hidden while the top key is full screen`() = runComposeUiTest {
         setContent { PokeTheme { ShellWithContent(FakeNavigator(listOf(HomeKey, FullScreenKey))) } }
 
-        listOf(R.string.home_tab, R.string.favourite_tab, R.string.profile_tab).forEach {
+        listOf(R.string.home_tab, R.string.favourite_tab, R.string.me_tab).forEach {
             onAllNodesWithText(string(it)).assertCountEquals(0)
         }
         onNodeWithText(CONTENT_TEXT).assertIsDisplayed()
@@ -137,7 +137,7 @@ class MainShellTest {
         runOnIdle { assertEquals(true, seen.last()) }
     }
 
-    private val fourTabs = listOf(R.string.home_tab, R.string.explore_tab, R.string.favourite_tab, R.string.profile_tab)
+    private val fourTabs = listOf(R.string.home_tab, R.string.explore_tab, R.string.favourite_tab, R.string.me_tab)
 
     @Test
     fun `shows a tab that is visible, between Home and Favourites`() = runComposeUiTest {
@@ -219,7 +219,7 @@ class MainShellTest {
         }
 
         val button = onNodeWithText(OVERLAY_TEXT).getUnclippedBoundsInRoot()
-        val tab = onNodeWithText(string(R.string.profile_tab)).getUnclippedBoundsInRoot()
+        val tab = onNodeWithText(string(R.string.me_tab)).getUnclippedBoundsInRoot()
         val root = onRoot().getUnclippedBoundsInRoot()
         assertTrue("above the bar", button.bottom < tab.top)
         assertTrue("at the end", button.right > root.right - 48.dp)
@@ -237,7 +237,7 @@ class MainShellTest {
         }
 
         val button = onNodeWithText(OVERLAY_TEXT).getUnclippedBoundsInRoot()
-        val tab = onNodeWithText(string(R.string.profile_tab)).getUnclippedBoundsInRoot()
+        val tab = onNodeWithText(string(R.string.me_tab)).getUnclippedBoundsInRoot()
         val root = onRoot().getUnclippedBoundsInRoot()
         assertTrue("beside the rail", button.left > tab.right)
         assertTrue("at the bottom", button.bottom > root.bottom - 48.dp)

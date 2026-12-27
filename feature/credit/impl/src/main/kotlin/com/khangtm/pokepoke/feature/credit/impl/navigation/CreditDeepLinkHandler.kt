@@ -4,7 +4,7 @@ import com.khangtm.pokepoke.core.deeplink.DeepLinkHandler
 import com.khangtm.pokepoke.core.deeplink.DeepLinkPattern
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 
 private val CreditPattern = DeepLinkPattern("me/credit")
 
@@ -13,5 +13,5 @@ private val CreditPattern = DeepLinkPattern("me/credit")
  * (login first, Home with a notice when the flag is off).
  */
 internal val CreditDeepLinkHandler = DeepLinkHandler { link ->
-    CreditPattern.match(link)?.let { NavRequest.ResetTo(listOf(ProfileNavKey, CreditNavKey)) }
+    CreditPattern.match(link)?.let { NavRequest.ResetTo(listOf(MeNavKey, CreditNavKey)) }
 }
