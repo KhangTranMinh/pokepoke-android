@@ -257,7 +257,7 @@
 
     <!-- Shop (:feature:shop:impl; the title is also the row of the Me tab) -->
     <string name="shop_title">Nạp credit</string>
-    <string name="shop_simulated">Thanh toán mô phỏng: không có tiền thật. Đừng nhập thẻ thật.</string>
+    <string name="shop_simulated_subtitle">Mô phỏng · đừng nhập thẻ thật</string>
     <string name="shop_balance">Credit: %1$s</string>
     <string name="shop_balance_stale">Credit: %1$s (có thể đã cũ)</string>
     <string name="shop_pack_credits">%1$s credit</string>

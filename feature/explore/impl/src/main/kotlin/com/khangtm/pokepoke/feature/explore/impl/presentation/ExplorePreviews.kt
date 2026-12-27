@@ -20,6 +20,7 @@ internal object ExploreSamples {
         cards = listOf(
             card("quiz", "Who's that Pokémon?", "Look at the silhouette, guess the name and earn credits.", "Play quiz"),
             card("rewards", "Rewards shop", "Trade your credits for trading cards.", "Open the shop"),
+            card("collection", "My collection", "The cards you have traded for.", "See collection"),
         ),
         showsLoginHint = true,
     )
@@ -27,6 +28,7 @@ internal object ExploreSamples {
         cards = listOf(
             card("quiz", "Đố bạn Pokémon nào?", "Nhìn bóng đen, đoán tên, nhận credit.", "Chơi quiz"),
             card("rewards", "Kho quà", "Dùng credit đổi thẻ bài.", "Mở kho quà"),
+            card("collection", "Bộ sưu tập", "Những thẻ bạn đã đổi được.", "Xem bộ sưu tập"),
         ),
         showsLoginHint = true,
     )

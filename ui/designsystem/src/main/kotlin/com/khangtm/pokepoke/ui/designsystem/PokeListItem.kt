@@ -16,11 +16,13 @@ fun PokeListItem(
     leadingIcon: ImageVector? = null,
     trailing: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    /** In place of [leadingIcon] when an icon has a look of its own, e.g. [CreditIcon]. */
+    leading: (@Composable () -> Unit)? = null,
 ) {
     ListItem(
         modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
         supportingContent = supporting?.let { { Text(it) } },
-        leadingContent = leadingIcon?.let { { Icon(it, contentDescription = null) } },
+        leadingContent = leading ?: leadingIcon?.let { { Icon(it, contentDescription = null) } },
         trailingContent = trailing,
     ) {
         Text(headline)

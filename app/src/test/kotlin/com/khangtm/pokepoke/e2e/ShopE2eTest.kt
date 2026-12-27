@@ -94,7 +94,7 @@ class ShopE2eTest : E2eTest() {
         waitForText(string(R.string.shop_title))
         text(string(R.string.shop_title)).performClick()
         waitForStack(ProfileNavKey, ShopNavKey)
-        waitForText(string(R.string.shop_simulated))
+        waitForText(string(R.string.shop_simulated_subtitle))
         waitForText(packs())
 
         text(packs()).performClick()

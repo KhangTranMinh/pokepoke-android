@@ -69,3 +69,10 @@ class ExploreScreenshot4Test : ExploreScreenshotBase() {
     @Test
     fun loading() = capture("explore_loading", ExploreSamples.loading)
 }
+
+@Config(qualifiers = ScreenshotDevices.PHONE, fontScale = 2f)
+class ExploreScreenshot5Test : ExploreScreenshotBase() {
+
+    @Test
+    fun largeFont() = capture("explore_cards_large_font", ExploreSamples.cards)
+}

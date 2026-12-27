@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.khangtm.pokepoke.feature.shop.impl.presentation.components.SimulatedNotice
 import com.khangtm.pokepoke.feature.shop.impl.presentation.transactions.TransactionsContent
 import com.khangtm.pokepoke.feature.shop.impl.presentation.transactions.TransactionsUiAction
 import com.khangtm.pokepoke.ui.common.EmptyState
@@ -51,13 +50,12 @@ internal fun TransactionList(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(vertical = PokeSpacing.md),
         ) {
-            item(key = "simulated") { SimulatedNotice() }
             if (items == null) {
                 item(key = "empty") {
                     EmptyState(
                         title = stringResource(R.string.shop_transactions_empty),
                         modifier = Modifier.fillParentMaxSize(),
-                        icon = PokeIcons.Credit,
+                        icon = PokeIcons.Transactions,
                     )
                 }
             } else {

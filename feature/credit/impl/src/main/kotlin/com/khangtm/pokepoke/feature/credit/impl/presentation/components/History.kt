@@ -19,6 +19,7 @@ import com.khangtm.pokepoke.ui.common.ErrorState
 import com.khangtm.pokepoke.ui.common.LoadMoreFooter
 import com.khangtm.pokepoke.ui.common.LoadingState
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.creditGold
 import com.khangtm.pokepoke.ui.translation.R
 
 /** The list asks for the next page when the last visible row is within this many rows of the end. */
@@ -30,7 +31,7 @@ internal fun History(content: CreditHistoryContent, onAction: (CreditHistoryUiAc
         CreditHistoryContent.Loading -> LoadingState()
         is CreditHistoryContent.Error ->
             ErrorState(error = content.error, onRetry = { onAction(CreditHistoryUiAction.Retry) })
-        CreditHistoryContent.Empty -> EmptyState(title = stringResource(R.string.credit_empty), icon = PokeIcons.Credit)
+        CreditHistoryContent.Empty -> EmptyState(title = stringResource(R.string.credit_empty), icon = PokeIcons.Credit, iconTint = creditGold)
         is CreditHistoryContent.Items -> {
             val listState = rememberLazyListState()
             ReachEndEffect(listState, content.entries.size) { onAction(CreditHistoryUiAction.ReachEnd) }

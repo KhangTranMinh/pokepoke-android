@@ -26,6 +26,7 @@ import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.ShareUsage
 import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.common.MessageEffect
+import com.khangtm.pokepoke.ui.designsystem.CreditIcon
 import com.khangtm.pokepoke.ui.designsystem.PokeDialog
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
 import com.khangtm.pokepoke.ui.designsystem.PokeListItem
@@ -77,9 +78,10 @@ internal fun ProfileScreen(
                                     ShopEntry.ALL -> R.string.profile_shop_all
                                 },
                             ),
-                            leadingIcon = PokeIcons.Credit,
+                            leadingIcon = PokeIcons.Subscription.takeIf { state.shop == ShopEntry.SUBSCRIPTION },
                             trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
                             onClick = { onAction(ProfileUiAction.OpenShop) },
+                            leading = if (state.shop == ShopEntry.SUBSCRIPTION) null else ({ CreditIcon() }),
                         )
                     }
                 }
@@ -87,7 +89,7 @@ internal fun ProfileScreen(
                     item(key = "appearance") {
                         PokeListItem(
                             headline = stringResource(R.string.appearance_title),
-                            leadingIcon = PokeIcons.Profile,
+                            leadingIcon = PokeIcons.Appearance,
                             trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
                             onClick = { onAction(ProfileUiAction.OpenAppearance) },
                         )

@@ -257,7 +257,7 @@
 
     <!-- Shop (:feature:shop:impl; the title is also the row of the Me tab) -->
     <string name="shop_title">Buy credit</string>
-    <string name="shop_simulated">Simulated payment: no real money. Do not enter a real card.</string>
+    <string name="shop_simulated_subtitle">Simulated · don\'t enter a real card</string>
     <string name="shop_balance">Credit: %1$s</string>
     <string name="shop_balance_stale">Credit: %1$s (may be out of date)</string>
     <string name="shop_pack_credits">%1$s credits</string>

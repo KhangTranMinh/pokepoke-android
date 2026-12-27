@@ -78,6 +78,21 @@ class PokeTypeThemeTest {
     }
 
     @Test
+    fun `the credit gold shows on every surface of every theme`() {
+        val failures = themeIds.flatMap { id ->
+            listOf(false, true).flatMap { dark ->
+                val scheme = pokeColorScheme(id, dark)
+                val gold = if (dark) DarkCreditGold else LightCreditGold
+                (scheme.surfaces() + ("primaryContainer" to scheme.primaryContainer))
+                    .filter { contrast(gold, it.second) < MIN_GRAPHIC_CONTRAST }
+                    .map { "$id dark=$dark gold on ${it.first}: ${contrast(gold, it.second)}" }
+            }
+        }
+
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
     fun `no theme and an unknown one are the default scheme itself`() {
         for (id in listOf(null, "shadow")) {
             assertSame(PokeLightColorScheme, pokeColorScheme(id, darkTheme = false))
@@ -117,5 +132,8 @@ class PokeTypeThemeTest {
 
     private companion object {
         const val MIN_CONTRAST = 4.5f
+
+        /** For icons and other graphics (WCAG 1.4.11). */
+        const val MIN_GRAPHIC_CONTRAST = 3f
     }
 }

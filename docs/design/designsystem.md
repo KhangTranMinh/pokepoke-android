@@ -88,7 +88,7 @@ Icon launcher / splash (T32, resource của `:app`, build.md §4a): Pokéball n�
 ### 1.5. Icon (`PokeIcons.kt`)
 
 Dùng `material-icons-core` (`Icons.Filled` / `Icons.Outlined` / `Icons.AutoMirrored.Filled`): Home, Favorite, FavoriteBorder, Person, Search, Clear, Close, ArrowBack, ArrowForward, Delete, Lock, Info, Star. Chỉ khai báo icon đang dùng; cần icon mới thì thêm vào `PokeIcons` (không dùng `Icons.*` trực tiếp ở feature).
-Icon không có trong core → **vector drawable** copy từ Material Symbols (Apache 2.0) trong `res/drawable` của designsystem: `ic_language`, `ic_cloud_off`, `ic_toll` (`PokeIcons.Credit`, T37), `ic_visibility`, `ic_visibility_off`, `ic_catching_pokemon` (icon minh họa onboarding / placeholder). `ic_bug_report` đặt trong `:debugtool`.
+Icon không có trong core → **vector drawable** copy từ Material Symbols (Apache 2.0) trong `res/drawable` của designsystem: `ic_language`, `ic_cloud_off`, `ic_visibility`, `ic_visibility_off`, `ic_catching_pokemon` (icon minh họa onboarding / placeholder). `ic_bug_report` đặt trong `:debugtool`.
 
 ```kotlin
 object PokeIcons {
@@ -99,17 +99,32 @@ object PokeIcons {
     val Back = Icons.AutoMirrored.Filled.ArrowBack; val Forward = Icons.AutoMirrored.Filled.ArrowForward  // Forward: mũi tên cây tiến hóa (T19)
     val Delete = Icons.Outlined.Delete; val Lock = Icons.Outlined.Lock; val Info = Icons.Outlined.Info
     val Language: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_language)
-    val Credit: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_toll)  // hàng credit (T37)
+    val Credit; val Subscription; val Transactions; val ChatBot; val Promotions; val Appearance  // path data, bảng dưới (T59)
     val CloudOff: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_cloud_off)
     val Visibility / VisibilityOff / Pokeball  // tương tự
 }
 ```
 
+**Mỗi khái niệm một icon** (T59). Icon trang trí có `contentDescription = null`.
+
+| Khái niệm | `PokeIcons` | Hình | Chỗ dùng |
+|---|---|---|---|
+| Credit | `Credit`, luôn vẽ bằng `CreditIcon` | Poké Ball (`ic_catching_pokemon`) **vàng**: sáng `#A87200`, tối `#FFC72C`, không theo màu theme, ≥ 3:1 trên mọi nền; số bên cạnh giữ màu chữ thường | hàng credit ở Me, lịch sử credit |
+| Chatbot | `ChatBot` | robot (Material `smart_toy`, iOS dùng cùng path; even-odd) | nút nổi |
+| Gói thành viên | `Subscription` | ngôi sao viền (Material `star_outline`; iOS SF Symbol `star`) | Me, màn Shop |
+| Giao dịch | `Transactions` | hóa đơn (Material `receipt`) | hàng lịch sử giao dịch, trạng thái trống |
+| Nhận khuyến mãi | `Promotions` | loa (Material `campaign`) | công tắc ở Me |
+| Avatar & giao diện | `Appearance` | bảng màu (Material `palette`) | hàng ở Me |
+
+Poké Ball không phải vàng (đăng nhập, placeholder, onboarding, trạng thái trống) là hình trang trí: **vàng nghĩa là credit**.
+
+`Info` chỉ còn cho hàng Phiên bản và thông tin thật sự.
+
 ### 1.6. Component (prefix `Poke`)
 
 | Component | Chữ ký | Ghi chú |
 |---|---|---|
-| `PokeTopAppBar` | `(title: String, modifier, onBack: (() -> Unit)? = null, navigationIcon: ImageVector = PokeIcons.Back, navigationContentDescription: String = designsystem_back, actions: @Composable RowScope.() -> Unit = {})` | `TopAppBar`; title **một dòng**, quá dài thì cắt `…` (`maxLines = 1`, `TextOverflow.Ellipsis`; vd. path dài trong debugtool, Fix T21); có `onBack` → icon (mặc định back, contentDescription `R.string.designsystem_back`; màn modal truyền icon Close + contentDescription riêng, T16) |
+| `PokeTopAppBar` | `(title: String, modifier, onBack: (() -> Unit)? = null, navigationIcon: ImageVector = PokeIcons.Back, navigationContentDescription: String = designsystem_back, actions: @Composable RowScope.() -> Unit = {}, subtitle: String? = null)` | `TopAppBar`; `subtitle` (T59): `bodySmall`, `onSurfaceVariant`, dưới title, được xuống dòng, thanh cao thêm để không cắt chữ khi cỡ chữ lớn; title **một dòng**, quá dài thì cắt `…` (`maxLines = 1`, `TextOverflow.Ellipsis`; vd. path dài trong debugtool, Fix T21); có `onBack` → icon (mặc định back, contentDescription `R.string.designsystem_back`; màn modal truyền icon Close + contentDescription riêng, T16) |
 | `PokePrimaryButton` | `(text: String, onClick, modifier, enabled = true, loading = false)` | `Button` full width, cao 52.dp; `loading` → `CircularProgressIndicator` 20.dp thay text, disable click |
 | `PokeSecondaryButton` | như trên | `OutlinedButton` |
 | `PokeTextButton` | `(text, onClick, modifier)` | `TextButton` |
@@ -121,7 +136,7 @@ Ghi chú cài đặt (T06): `loading` không disable nút mà bỏ qua click (gi
 | `PokeChip` | `(text: String, containerColor: Color, contentColor: Color, modifier)` | nhãn tĩnh bo `small`, padding ngang `md` |
 | `PokeDialog` | `(title: String, text: String, confirmText: String, onConfirm, dismissText: String, onDismiss)` | `AlertDialog` |
 | `PokeRadioDialog<T>` | `(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, onDismiss)` | chọn ngôn ngữ |
-| `PokeListItem` | `(headline: String, modifier, supporting: String? = null, leadingIcon: ImageVector? = null, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null)` | `ListItem` |
+| `PokeListItem` | `(headline: String, modifier, supporting: String? = null, leadingIcon: ImageVector? = null, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null, leading: @Composable (() -> Unit)? = null)` | `ListItem` |
 
 Mọi component có `@Preview` light + dark và screenshot test Roborazzi.
 

@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.khangtm.pokepoke.feature.shop.impl.presentation.components.SimulatedNotice
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.TransactionsLink
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.countText
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
@@ -41,7 +40,11 @@ internal fun ShopScreen(state: ShopUiState, onAction: (ShopUiAction) -> Unit, mo
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            PokeTopAppBar(title = stringResource(R.string.shop_title), onBack = { onAction(ShopUiAction.Back) })
+            PokeTopAppBar(
+                title = stringResource(R.string.shop_title),
+                subtitle = stringResource(R.string.shop_simulated_subtitle),
+                onBack = { onAction(ShopUiAction.Back) },
+            )
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -50,7 +53,6 @@ internal fun ShopScreen(state: ShopUiState, onAction: (ShopUiAction) -> Unit, mo
                 contentPadding = PaddingValues(vertical = PokeSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
             ) {
-                item(key = "simulated") { SimulatedNotice() }
                 state.balance?.let { balance ->
                     item(key = "balance") {
                         val count = countText(balance.balance)
@@ -70,6 +72,7 @@ internal fun ShopScreen(state: ShopUiState, onAction: (ShopUiAction) -> Unit, mo
                     item(key = "subscription") {
                         PokeListItem(
                             headline = stringResource(R.string.shop_subscription_title),
+                            leadingIcon = PokeIcons.Subscription,
                             trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
                             onClick = { onAction(ShopUiAction.OpenSubscription) },
                         )
