@@ -6,7 +6,9 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.Lifecycle
 import androidx.navigation3.runtime.NavKey
@@ -229,18 +231,20 @@ class PaymentE2eTest : E2eTest() {
         waitForStack(ProfileNavKey, SubscriptionNavKey)
         waitForText(string(R.string.payment_no_plan))
 
-        tapInList(string(R.string.payment_plan_monthly))
+        compose.onNodeWithContentDescription(
+            string(R.string.payment_a11y_pair, string(R.string.payment_plan_monthly), string(R.string.payment_action_subscribe)),
+        ).performScrollTo().performClick()
         waitForPaymentPage()
         check(backend.paymentBodies.single().contains("monthly"))
         backend.paymentStatus = "succeeded"
         backend.planStatus = "active"
         leaveAndComeBack()
 
-        waitForText(string(R.string.payment_status_active))
-        tapInList(string(R.string.payment_cancel))
+        waitForText(string(R.string.payment_cancel_short))
+        text(string(R.string.payment_cancel_short)).performClick()
         waitForText(string(R.string.payment_cancel_title))
         compose.onNode(hasText(string(R.string.payment_cancel)) and hasAnyAncestor(isDialog())).performClick()
-        waitForText(string(R.string.payment_status_canceled))
+        waitForText(string(R.string.payment_resume))
 
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitForStack(ProfileNavKey)

@@ -16,6 +16,7 @@ import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditEntry
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditReason
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.designsystem.PokeSplitRow
+import com.khangtm.pokepoke.ui.designsystem.creditGain
 import com.khangtm.pokepoke.ui.translation.R
 import java.text.DateFormat
 import java.util.Date
@@ -39,7 +40,7 @@ internal fun EntryRow(entry: CreditEntry) {
                 Text(
                     text = if (entry.amount > 0) "+${entry.amount}" else entry.amount.toString(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (entry.amount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    color = if (entry.amount > 0) creditGain else MaterialTheme.colorScheme.onSurface,
                 )
             },
         )

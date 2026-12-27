@@ -95,6 +95,20 @@ class PokeTypeThemeTest {
     }
 
     @Test
+    fun `the green of gained credit reads on every surface of every theme`() {
+        val failures = themeIds.flatMap { id ->
+            listOf(false, true).flatMap { dark ->
+                val gain = if (dark) DarkCreditGain else LightCreditGain
+                pokeColorScheme(id, dark).surfaces()
+                    .filter { contrast(gain, it.second) < MIN_CONTRAST }
+                    .map { "$id dark=$dark gain on ${it.first}: ${contrast(gain, it.second)}" }
+            }
+        }
+
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
     fun `no theme and an unknown one are the default scheme itself`() {
         for (id in listOf(null, "shadow")) {
             assertSame(PokeLightColorScheme, pokeColorScheme(id, darkTheme = false))

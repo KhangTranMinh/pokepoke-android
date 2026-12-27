@@ -433,7 +433,7 @@ data class CreditUiState(val balance: CreditBalance? = null, val showsHistory: B
 sealed interface CreditUiAction { Back; OpenHistory }
 ```
 
-1. **Thẻ số dư** (cờ `credit_balance`, khi có bản lưu): nền `primaryContainer`, `credit_your_balance`, `CreditIcon` 36 dp + số lớn, `credit_not_updated` khi stale.
+1. **Thẻ số dư** (cờ `credit_balance`, khi có bản lưu): nền `primaryContainer`; `CreditIcon` 40 dp ở đầu, cạnh đó số lớn, dưới số là `credit_your_balance`, rồi `credit_not_updated` khi stale.
 2. **Phần nạp** (`CreditTopUp`, do `:feature:payment` đóng góp, §7i): tin về thanh toán, rồi tiêu đề "Nạp credit" và các gói. Chỉ khi phần này hiện, thanh trên mới có phụ đề `payment_simulated_subtitle`.
 3. **Hàng "Lịch sử credit"** có mũi tên (cờ `credit_balance`) → `Push(CreditHistoryNavKey)`. Trang này không tải lịch sử.
 
@@ -447,7 +447,7 @@ sealed interface CreditHistoryUiAction { Back; Retry; Refresh; ReachEnd; RetryLo
 
 - Phân trang: `ReachEnd` (còn 5 hàng tới cuối) tải trang sau với `nextCursor` nguyên văn; mỗi lúc một trang; `nextCursor = null` → hết; lỗi → footer Retry. Hàng trùng `id` bị bỏ.
 - Kéo để làm mới: thay cả danh sách; lỗi thì giữ danh sách và báo snackbar.
-- Mỗi dòng hai hàng (`PokeSplitRow`): lý do (`credit_reason_*`, lạ → "Other" / "Khác") và `+10` (primary) / `-1` (error); giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`. `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
+- Mỗi dòng hai hàng (`PokeSplitRow`): lý do (`credit_reason_*`, lạ → "Other" / "Khác") và `+10` (`creditGain`, xanh lá) / `-1` (trung tính; màu lỗi chỉ dành cho thất bại); giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`. `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
 - `LoggedOut` → `ResetTo(listOf(ProfileNavKey))` (cả hai màn).
 - Deeplink: `["me","credit"]` → `ResetTo(listOf(ProfileNavKey, CreditNavKey))`.
 
@@ -558,35 +558,36 @@ Hiện khi cờ `topup` bật, **hoặc** còn thanh toán chưa xong / kết qu
 
 ---
 
-## 7j. Gói subscription (`:feature:payment`, T50)
+## 7j. Gói subscription (`:feature:payment`, T50, T69)
 
-`SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ hàng "Gói thành viên" ở tab Me, deeplink `me/subscription`.
+`SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ hàng `payment_subscription_title` ở tab Me, deeplink `me/subscription`.
 
-Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện tại", "Các gói", "Quyền lợi".
+Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện tại", "Các gói". Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán. Thanh trên có phụ đề `payment_simulated_subtitle`.
 
-| Trạng thái gói | Hiện | Nút |
+**Gói hiện tại** (một thẻ gọn): hàng 1 "Gói tháng · •••• 0103" + nút chữ ở cuối; hàng 2 theo trạng thái. Ngày chỉ ghi ngày; `testMode` thì đủ giờ giây.
+
+| Trạng thái gói | Hàng 2 | Nút |
 |---|---|---|
-| Chưa mua | "Chưa có gói" | — |
-| `active` | Tự gia hạn lúc | Hủy gia hạn |
-| `canceled` | Dùng được đến | Nối lại gia hạn |
-| `past_due` | Thanh toán trước hạn chờ (chữ đỏ) | Hủy gia hạn (hộp thoại nói gói hết ngay) |
-| `expired` | Hết hạn lúc | — |
+| Chưa mua | (một hàng "Chưa có gói") | — |
+| `active` | "Gia hạn …" | Hủy (màu lỗi; hộp thoại xác nhận) |
+| `canceled` | "Đã hủy · dùng đến …" | Nối lại |
+| `past_due` | "Gia hạn lỗi · trả trước …" (màu lỗi) | Hủy (hộp thoại nói gói hết ngay) |
+| `expired` | "Đã hết hạn …" | — |
 | lạ | "Chưa rõ trạng thái" | — |
 
-- Đang chờ đổi gói: "Kỳ sau chuyển sang …" + "Giữ gói hiện tại". `testMode`: giờ đủ giây + giải thích.
-- Bấm một gói: Đăng ký / Đổi ngay (tháng → năm) / Thanh toán lại (`past_due`) / Đổi từ kỳ sau (năm → tháng, không trả tiền) / không làm gì (gói đang dùng).
-- Quyền lợi: ba mức Miễn phí / Tháng / Năm; `platforms` không có `android` → làm mờ, "Not available".
-- `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói `canceled` không có lý do: "Bạn không bị trừ tiền".
+Đang chờ đổi gói: vạch ngăn, "Kỳ sau chuyển sang …" + "Giữ gói hiện tại". `testMode`: thêm dòng giải thích.
 
-- Thanh trên có phụ đề `payment_simulated_subtitle`; màn Lịch sử giao dịch cũng vậy.
+**Các gói:** một thẻ chứa bảng: cột đầu tên quyền lợi, rồi "Tháng" | "Năm" (giá dưới tên), mỗi quyền lợi một hàng, vạch ngăn giữa hàng; cột gói đang dùng tô nhạt; không có cột Miễn phí; quyền lợi `platforms` không có `android` không hiện. Cuối mỗi cột: Đăng ký / Nâng cấp / Đổi khi hết kỳ / Trả tiền, hoặc chữ "Đang dùng" / "Từ kỳ sau". Dòng "không hoàn phần còn lại của kỳ" dưới bảng khi có nút Nâng cấp. Bề rộng bảng < 300 dp × cỡ chữ (vd. máy 320 dp): xếp chồng mỗi gói một thẻ. TalkBack đọc ô: quyền lợi, gói, giá trị. Bấm gói làm gì: api.md §19.2.
+
+- `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói `canceled` không có lý do: "Bạn không bị trừ tiền".
 
 ## 7k. Lịch sử thanh toán (`:feature:payment`, T51, T60)
 
-`TransactionsNavKey` (`FullScreen`, cần đăng nhập, không cờ). Mọi giao dịch bằng tiền thật (nạp credit và gói). Vào từ hàng `payment_transactions_title` ở tab Me (§7) và màn gói (§7j, hiện cả khi gói đang tải hoặc lỗi). Cả hai cờ `topup`, `subscription` tắt thì không còn lối vào.
+`TransactionsNavKey` (`FullScreen`, cần đăng nhập, không cờ). Mọi giao dịch bằng tiền thật (nạp credit và gói). Vào từ hàng `payment_transactions_title` ở tab Me (§7). Cả hai cờ `topup`, `subscription` tắt thì không còn lối vào.
 
 Hai tab `payment_tab_top_ups` "Nạp credit" và `payment_tab_plans` "Gói" (`PrimaryTabRow`). Mỗi tab một danh sách, cursor, loading, lỗi, rỗng và làm mới riêng; tải khi hiện lần đầu; gọi `GET v1/payments/transactions?type=topup|subscription` (backend B54; hoàn tiền nằm ở tab của thứ được hoàn). Đầu màn có dòng mô phỏng.
 
-Mỗi dòng hai hàng (`PokeSplitRow`): sản phẩm ("Gói 300 credit", "Gói tháng", "Gói tháng · gia hạn", "… · hoàn tiền"; không nhận ra thì tên loại) và số tiền (âm khi hoàn); ngày · •••• 4 số cuối và "+300 credit" khi số credit đổi. Thất bại: số tiền mờ, thêm hàng ba ghi lý do màu lỗi. Không hiện kỳ gói.
+Mỗi dòng hai hàng (`PokeSplitRow`): sản phẩm ("Gói 300 credit", "Gói tháng", "Gói tháng · gia hạn", "… · hoàn tiền"; không nhận ra thì tên loại) và số tiền (âm khi hoàn); ngày · •••• 4 số cuối và "+300 credit" khi số credit đổi (cộng: `creditGain`; trừ: trung tính). Thất bại: số tiền mờ, thêm hàng ba ghi lý do màu lỗi. Không hiện kỳ gói.
 
 | Trạng thái (từng tab) | Hiện |
 |---|---|

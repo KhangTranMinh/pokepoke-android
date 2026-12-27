@@ -1089,7 +1089,7 @@ Hợp đồng server: backend `docs/api.md` §19.1–§19.4 (thanh toán mô ph�
 package com.khangtm.pokepoke.feature.payment.api
 /** Gói subscription (cờ SUBSCRIPTION). */
 data object SubscriptionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
-/** Lịch sử thanh toán; không cờ nào chặn, mở từ tab Me và màn gói. Tên màn `transactions`, không deeplink. */
+/** Lịch sử thanh toán; không cờ nào chặn, mở từ tab Me. Tên màn `transactions`, không deeplink. */
 data object TransactionsNavKey : NavKey, RequiresAuth, FullScreen
 /** Gói đã biết sẵn trong app (không gọi server); null = chưa biết. */
 fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResult<PlanTier?>> }

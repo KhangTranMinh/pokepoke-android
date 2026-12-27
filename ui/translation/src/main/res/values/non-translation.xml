@@ -2,4 +2,7 @@
 <resources>
     <!-- Not translated: same in every language. -->
     <string name="app_name" translatable="false">PokePoke</string>
+    <!-- How TalkBack reads a plan and what belongs to it (:feature:payment:impl). -->
+    <string name="payment_a11y_pair" translatable="false">%1$s, %2$s</string>
+    <string name="payment_a11y_cell" translatable="false">%1$s, %2$s, %3$s</string>
 </resources>

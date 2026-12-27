@@ -41,8 +41,12 @@ class SubscriptionVariantScreenshotTest {
         captureSubscription("payment_plan_large_font", planState(SubscriptionStatus.ACTIVE))
     }
 
-    /** Tall enough for the plans and the benefits under the current plan. */
+    /** Too narrow for the two columns at this font size. */
     @Test
-    @Config(qualifiers = "w411dp-h1400dp-420dpi")
-    fun wholeScreen() = captureSubscription("payment_plan_whole", planState(SubscriptionStatus.ACTIVE))
+    @Config(qualifiers = "w320dp-h1400dp-xhdpi")
+    fun narrowWithLargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureSubscription("payment_plan_stacked", planState(SubscriptionStatus.ACTIVE))
+    }
+
 }
