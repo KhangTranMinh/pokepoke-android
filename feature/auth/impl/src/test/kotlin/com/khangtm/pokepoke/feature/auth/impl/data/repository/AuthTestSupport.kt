@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.auth.impl.data.repository
 import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import mockwebserver3.MockResponse
 
-/** Same format as the backend parser of `:business:data`: `{"error":{"code":"..."}}`. */
+/** Same format as the backend parser the app supplies: `{"error":{"code":"..."}}`. */
 internal val TestErrorCodeParser = HttpErrorCodeParser { body ->
     Regex("\"code\"\\s*:\\s*\"([a-z_]+)\"").find(body)?.groupValues?.get(1)
 }

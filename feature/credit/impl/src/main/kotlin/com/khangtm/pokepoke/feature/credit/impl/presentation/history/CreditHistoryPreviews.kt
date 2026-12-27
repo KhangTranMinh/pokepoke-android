@@ -18,7 +18,7 @@ internal object CreditHistorySamples {
 
     val entries = listOf(
         CreditEntry(42, 50, 69, CreditReason.ADMIN_ADJUST, BASE),
-        CreditEntry(30, -1, 19, CreditReason.CHAT_QUESTION, BASE - 3_600_000L),
+        CreditEntry(30, -1, 19, CreditReason.CHATBOT_QUESTION, BASE - 3_600_000L),
         CreditEntry(17, 20, 20, CreditReason.WELCOME, BASE - 86_400_000L),
     )
 

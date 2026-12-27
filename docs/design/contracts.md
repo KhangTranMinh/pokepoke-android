@@ -1068,25 +1068,25 @@ data object QuizNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 | `presentation/` | Màn quiz (screens.md §7e) |
 | `navigation/` | `QuizEntryInstaller`, `QuizDeepLinkHandler` (`quiz` → `[ExploreNavKey, QuizNavKey]`), tên màn `quiz`, `QuizExploreCard` (`id = "quiz"`, `order = 100`) |
 
-## 12j. `:feature:chat` — chatbot (T43)
+## 12j. `:feature:chatbot` — chatbot (T43)
 
 Backend `docs/api.md` §17.
 
 ```kotlin
-package com.khangtm.pokepoke.feature.chat.api
-data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CHATBOT
+package com.khangtm.pokepoke.feature.chatbot.api
+data object ChatbotNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CHATBOT
 ```
 
-`:feature:chat:impl` (chỉ `:app` phụ thuộc):
+`:feature:chatbot:impl` (chỉ `:app` phụ thuộc):
 
 | Phần | Nội dung |
 |---|---|
-| `data/` | `ChatApi` (`GET v1/chat/intro`, `POST v1/chat`), `ChatRepositoryImpl`; `ChatBubbleMapper`: mỗi bubble giải mã riêng, loại lạ / thiếu field / sai kiểu / rỗng (`pokemon_list`, `stats`) → `Unknown(fallbackText)`, không có `fallbackText` → bỏ. Action lạ → bỏ. `context` đầu tiên là `""` |
-| `domain/` | `ChatRepository`; `ChatBubble` (`Text`, `Image`, `PokemonCard`, `PokemonList`, `Stats`, `EvolutionChain`, `Compare`, `Unknown`; `description` = `fallbackText`), `ChatPokemon` (`PokemonSummary` + `types`), `ChatCompareSide`, `ChatAction`; `GetChatIntroUseCase`, `SendChatMessageUseCase(messageId, text, context)`; `SenderBalanceSaver` lưu `creditBalance` nếu vẫn là user đã gửi |
+| `data/` | `ChatbotApi` (`GET v1/chatbot/intro`, `POST v1/chatbot`), `ChatbotRepositoryImpl`; `ChatbotBubbleMapper`: mỗi bubble giải mã riêng, loại lạ / thiếu field / sai kiểu / rỗng (`pokemon_list`, `stats`) → `Unknown(fallbackText)`, không có `fallbackText` → bỏ. Action lạ → bỏ. `context` đầu tiên là `""` |
+| `domain/` | `ChatbotRepository`; `ChatbotBubble` (`Text`, `Image`, `PokemonCard`, `PokemonList`, `Stats`, `EvolutionChain`, `Compare`, `Unknown`; `description` = `fallbackText`), `ChatbotPokemon` (`PokemonSummary` + `types`), `ChatbotCompareSide`, `ChatbotAction`; `GetChatbotIntroUseCase`, `SendChatbotMessageUseCase(messageId, text, context)`; `SenderBalanceSaver` lưu `creditBalance` nếu vẫn là user đã gửi |
 | `presentation/` | Màn chat và nút nổi (screens.md §7f) |
-| `navigation/` | `ChatEntryInstaller`, `ChatDeepLinkHandler` (`chat` → `[HomeNavKey, ChatNavKey]`), tên màn `chat` |
+| `navigation/` | `ChatbotEntryInstaller`, `ChatbotDeepLinkHandler` (`chatbot` → `[HomeNavKey, ChatbotNavKey]`), tên màn `chatbot` |
 
-**Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Nạp credit (T49, T60):** `ChatAction.target()` trong `ChatViewModel.kt` trả `CreditNavKey` cho `OPEN_TOPUP`.
+**Thêm loại bubble:** một class trong `ChatbotBubble`, DTO trong `data/remote/ChatbotBubbleDtos.kt`, một nhánh trong `decode` của `ChatbotBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Nạp credit (T49, T60):** `ChatbotAction.target()` trong `ChatbotViewModel.kt` trả `CreditNavKey` cho `OPEN_TOPUP`.
 
 ## 12k. `:feature:payment` — nạp credit, gói, lịch sử giao dịch (T49–T51)
 
@@ -1117,7 +1117,7 @@ fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResul
 
 Hỏi kết quả: chỉ `succeeded` / `canceled` / `expired` là xong (`status` lạ = `pending`). Trang đang mở: mỗi 3 giây. Trang đóng (`ON_RESUME`): một lần; `processing` thì hỏi tiếp. `processing` hỏi tối đa 20 lần (60 giây), sau đó chỉ khi bấm "Kiểm tra lại". Một lần bấm mua = một `requestId`, "Thử lại" gửi lại đúng nó; đang tạo / trang đang mở / đang `processing` thì không mua được.
 
-Lối vào (T60): tab Me có hàng Credit (cờ `credit_balance` / `topup` → `CreditNavKey`), "Gói thành viên" (cờ `subscription`) và "Lịch sử thanh toán" (cờ `topup` hoặc `subscription`); `ChatAction.OPEN_TOPUP` và nút nạp của trang kho quà → `CreditNavKey` (cờ `topup`). `:feature:chat|crossplatform:impl` chỉ cần `:feature:credit:api`.
+Lối vào (T60): tab Me có hàng Credit (cờ `credit_balance` / `topup` → `CreditNavKey`), "Gói thành viên" (cờ `subscription`) và "Lịch sử thanh toán" (cờ `topup` hoặc `subscription`); `ChatbotAction.OPEN_TOPUP` và nút nạp của trang kho quà → `CreditNavKey` (cờ `topup`). `:feature:chatbot|crossplatform:impl` chỉ cần `:feature:credit:api`.
 
 ## 12l. `:feature:appearance` — avatar, khung, giao diện (T52, T53)
 
@@ -1157,14 +1157,14 @@ Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi ngườ
 
 | Set | Đóng góp bởi |
 |---|---|
-| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, me, credit, crossplatform, explore, quiz, chat, payment (T49), appearance (T52) (impl) |
-| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, me, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43), payment (T49), appearance (T52) |
+| `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, me, credit, crossplatform, explore, quiz, chatbot, payment (T49), appearance (T52) (impl) |
+| `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, me, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chatbot (T43), payment (T49), appearance (T52) |
 | `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), me (3) |
 | `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
-| `Set<DeepLinkHandler>` | home, favourite, me, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), payment (T49) |
+| `Set<DeepLinkHandler>` | home, favourite, me, details, credit, crossplatform (T39), quiz (T41), chatbot (T43), crossplatform (kho quà T46, bộ sưu tập T48), payment (T49) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), payment (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
-| `Set<ShellOverlay>` | chat (nút nổi, T43) |
+| `Set<ShellOverlay>` | chatbot (nút nổi, T43) |
 | `Set<ShellCover>` | inappmessage (tin in-app, T55) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), payment (T49), appearance (T52), push (T56) |
 | `Set<SessionInitializer>` | favourite (T25d), push (T56) |

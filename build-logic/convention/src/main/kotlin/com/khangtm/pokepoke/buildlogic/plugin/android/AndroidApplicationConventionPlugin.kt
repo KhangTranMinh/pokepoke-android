@@ -5,6 +5,7 @@ import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.TestComponent
 import com.khangtm.pokepoke.buildlogic.android.configureAndroidCommon
+import com.khangtm.pokepoke.buildlogic.android.configureUnitTestTasks
 import com.khangtm.pokepoke.buildlogic.android.orderTestLintAfterSourceGeneration
 import com.khangtm.pokepoke.buildlogic.android.readAppVersion
 import com.khangtm.pokepoke.buildlogic.android.signingConfigInfo
@@ -169,6 +170,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         }
         registerVerifyModuleDependencies()
         orderTestLintAfterSourceGeneration()
+        configureUnitTestTasks()
         registerVerifyReleaseHasNoDebugTool()
     }
 }

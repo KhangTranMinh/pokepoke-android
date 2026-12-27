@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.credit.impl.domain.model
 
 /** Why the balance changed; [OTHER] is a reason this version does not know. */
 internal enum class CreditReason {
-    WELCOME, ADMIN_ADJUST, QUIZ_CORRECT, QUIZ_RETRY_CORRECT, CHAT_QUESTION, REWARD_REDEEM, TOPUP, REFUND, OTHER,
+    WELCOME, ADMIN_ADJUST, QUIZ_CORRECT, QUIZ_RETRY_CORRECT, CHATBOT_QUESTION, REWARD_REDEEM, TOPUP, REFUND, OTHER,
 }
 
 /** [amount] is positive when credit is added, negative when it is spent. */

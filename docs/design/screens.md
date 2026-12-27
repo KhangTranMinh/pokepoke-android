@@ -490,16 +490,16 @@ Screenshot: `explore_cards` (+ `_vi_narrow`, `_wide`, `_large_font`), `explore_l
 
 Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,playing_large_text,correct_wide,playing_foldable}`, `quiz_{playing,wrong}_vi_narrow` (light / dark).
 
-## 7f. Chatbot (`:feature:chat:impl`, T43)
+## 7f. Chatbot (`:feature:chatbot:impl`, T43)
 
-**Nút nổi** (`ShellOverlay`): góc dưới phải, trên thanh tab / cạnh rail. Hiện khi cờ `chatbot` bật, đang ở chính 4 tab gốc (back stack một key, thanh tab hiện) và bàn phím đóng. Chưa đăng nhập vẫn hiện: bấm → `Push(ChatNavKey)`, auth interceptor mở Login rồi vào thẳng chat. Cờ bật thì danh sách Home, Explore, Favourite, Me chừa khoảng cuối và snackbar nằm trên nút.
+**Nút nổi** (`ShellOverlay`): góc dưới phải, trên thanh tab / cạnh rail. Hiện khi cờ `chatbot` bật, đang ở chính 4 tab gốc (back stack một key, thanh tab hiện) và bàn phím đóng. Chưa đăng nhập vẫn hiện: bấm → `Push(ChatbotNavKey)`, auth interceptor mở Login rồi vào thẳng chat. Cờ bật thì danh sách Home, Explore, Favourite, Me chừa khoảng cuối và snackbar nằm trên nút.
 
-**Màn chat:** `ChatNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`), deeplink `chat`. Thanh trên `chat_title`, Back, số dư `chat_balance` (ẩn khi cờ `credit_balance` tắt).
+**Màn chat:** `ChatbotNavKey` (`RequiresAuth`, `FeatureGated`, `FullScreen`), deeplink `chatbot`. Thanh trên `chatbot_title`, Back, số dư `chatbot_balance` (ẩn khi cờ `credit_balance` tắt).
 
-| Trạng thái (`ChatUiState.intro`) | Hiển thị |
+| Trạng thái (`ChatbotUiState.intro`) | Hiển thị |
 |---|---|
 | `Loading` / `Error` | `LoadingState` / `ErrorState` (Thử lại tải lại intro) |
-| `Ready` | Dòng giá `chat_cost`, hội thoại, hàng gợi ý (của câu trả lời mới nhất), ô nhập + nút Gửi |
+| `Ready` | Dòng giá `chatbot_cost`, hội thoại, hàng gợi ý (của câu trả lời mới nhất), ô nhập + nút Gửi |
 
 - Tin của user bên phải, của bot bên trái (rộng tối đa 600 dp). Đang chờ: "Đang nhập…", gợi ý và nút Gửi khóa (mỗi lúc một câu).
 - Ô nhập: 1–200 **code point** sau trim; bộ đếm hiện khi quá 150, đỏ khi quá 200 (không gửi được). Phím Send của bàn phím = nút Gửi. Bấm gợi ý gửi nguyên văn, không xóa chữ đang gõ.
@@ -512,7 +512,7 @@ Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,p
 - **Cảm giác gõ:** "Đang nhập…" ít nhất 1 giây, bubble hiện lần lượt (cách 250 ms), chữ chạy khoảng 100 chữ/giây theo grapheme. Bubble chiếm đủ chỗ ngay từ đầu nên danh sách không nhảy; TalkBack đọc cả câu một lần (bubble không phải chữ đọc bằng `fallbackText`; hàng so sánh đọc kèm hai tên). Nút theo action hiện khi xong. Hỏi câu mới hoặc mở màn khác thì hiện hết ngay; xoay màn không chạy lại. Hệ thống tắt animation (`ANIMATOR_DURATION_SCALE = 0`) thì không có hiệu ứng, không chờ.
 - Danh sách chỉ giữ đáy khi **bàn phím** lấy chỗ (thanh tab của màn mở chồng lên cũng làm chat thấp đi).
 
-Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,conversation_wide,error,button}`, `chat_{out_of_credit,too_long}_vi_narrow`, `chat_bubble_<loại>{,_foldable}`, `chat_bubble_{compare,pokemon_card,evolution_chain}_vi_narrow`, `chat_bubble_{compare,stats,evolution_chain}_large_text`, `chat_bubble_text_typing`, `main_shell_overlay{,_wide}` (light / dark).
+Screenshot: `chatbot_{conversation,sending,failed,out_of_credit,failed_large_text,conversation_wide,error,button}`, `chatbot_{out_of_credit,too_long}_vi_narrow`, `chatbot_bubble_<loại>{,_foldable}`, `chatbot_bubble_{compare,pokemon_card,evolution_chain}_vi_narrow`, `chatbot_bubble_{compare,stats,evolution_chain}_large_text`, `chatbot_bubble_text_typing`, `main_shell_overlay{,_wide}` (light / dark).
 
 ## 7g. Kho quà (`:feature:crossplatform`, T46)
 

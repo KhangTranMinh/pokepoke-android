@@ -1,6 +1,7 @@
 package com.khangtm.pokepoke.buildlogic.plugin.jvm
 
 import com.khangtm.pokepoke.buildlogic.android.configureJvmToolchain
+import com.khangtm.pokepoke.buildlogic.android.configureUnitTestTasks
 import com.khangtm.pokepoke.buildlogic.catalog.addDep
 import com.khangtm.pokepoke.buildlogic.verify.registerVerifyModuleDependencies
 import org.gradle.api.Plugin
@@ -16,6 +17,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
 
         configureJvmToolchain()
         registerVerifyModuleDependencies()
+        configureUnitTestTasks()
         tasks.withType<Test>().configureEach { failOnNoDiscoveredTests.set(false) }
 
         addDep("testImplementation", "junit")

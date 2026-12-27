@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.Flow
  * Pokémon repository (single source of truth). `observe*` only reads local data, `refresh*` calls the network and
  * then saves (one-shot, layers.md §1.2). Every function returns a [DataResult] and never throws.
  * "No data" when observing a single record is `Failure(DataError.NotFound)`.
- * There is no public `save*`: how data is stored (merge rules) is the job of `:business:data`.
+ * There is no public `save*`: how data is stored (merge rules) is the job of `data/`.
  */
-interface PokemonRepository {
+internal interface PokemonRepository {
     /** Pokémon that have a list position, ordered by position, at most [limit] (empty when nothing is stored yet). */
     fun observeList(limit: Int): Flow<DataResult<List<PokemonSummary>>>
 
