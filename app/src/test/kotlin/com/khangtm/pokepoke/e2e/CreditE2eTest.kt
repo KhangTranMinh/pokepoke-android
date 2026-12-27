@@ -6,7 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
-import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -36,7 +36,7 @@ class CreditE2eTest : E2eTest() {
         assertEquals("70|0190d0f2-aaaa", savedBalance())
         text(string(R.string.credit_title)).performClick()
         waitForText(string(R.string.credit_reason_welcome))
-        assertEquals(listOf<NavKey>(ProfileNavKey, CreditHistoryNavKey), backStack())
+        assertEquals(listOf<NavKey>(ProfileNavKey, CreditNavKey), backStack())
 
         scenario?.onActivity { it.navigator.goBack() }
         waitForText(string(R.string.profile_sessions_title))

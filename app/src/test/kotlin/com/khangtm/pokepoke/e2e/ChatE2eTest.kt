@@ -23,7 +23,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
-import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
@@ -103,8 +103,8 @@ class ChatE2eTest : E2eTest() {
 
         checkNotNull(scenario).recreate()
         waitForText("Pichu")
-        scenario?.onActivity { it.navigator.execute(NavRequest.Push(CreditHistoryNavKey)) }
-        waitForStack(HomeNavKey, ChatNavKey, CreditHistoryNavKey)
+        scenario?.onActivity { it.navigator.execute(NavRequest.Push(CreditNavKey)) }
+        waitForStack(HomeNavKey, ChatNavKey, CreditNavKey)
         waitForText(string(R.string.credit_history_title))
         scenario?.onActivity { it.navigator.goBack() }
         waitForText("Pichu")

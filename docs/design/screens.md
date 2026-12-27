@@ -345,7 +345,8 @@ enum class AppLanguage { SYSTEM, ENGLISH, VIETNAMESE }   // trong profile:impl
 data class ProfileUiState(
     val auth: AuthState? = null,          // null = đang tải
     val credit: CreditRow? = null,        // null = không có hàng; CreditRow(balance: CreditBalance?) (T37)
-    val shop: ShopEntry? = null,          // hàng Shop: CREDITS / SUBSCRIPTION / ALL theo cờ topup, subscription; null = không có (T50)
+    val subscription: SubscriptionRow? = null,   // hàng "Gói thành viên"; SubscriptionRow(plan: PlanTier?), null = không có (T60)
+    val showsPaymentHistory: Boolean = false,    // hàng "Lịch sử thanh toán" (T60)
     val shareUsage: Boolean = true,       // công tắc chia sẻ dữ liệu (T38)
     val language: AppLanguage = AppLanguage.SYSTEM,
     val appVersion: String = "",          // "1.0.0 (1)"
@@ -357,8 +358,9 @@ sealed interface ProfileUiAction {
     data object Login : ProfileUiAction                 // Push(LoginNavKey(null))
     data object OpenSessions : ProfileUiAction          // Push(SessionsNavKey) (T25e)
     data object Shown : ProfileUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
-    data object OpenCredit : ProfileUiAction            // Push(CreditHistoryNavKey) (T37)
-    data object OpenShop : ProfileUiAction              // Push(ShopNavKey), chỉ có gói thì Push(SubscriptionNavKey)
+    data object OpenCredit : ProfileUiAction            // Push(CreditNavKey) (T37, T60)
+    data object OpenSubscription : ProfileUiAction      // Push(SubscriptionNavKey) (T60)
+    data object OpenPaymentHistory : ProfileUiAction    // Push(TransactionsNavKey) (T60)
     data class SetPromotions(val enabled: Boolean) : ProfileUiAction   // T56
     data class SetShareUsage(val enabled: Boolean) : ProfileUiAction   // SetTrackingEnabledUseCase; lỗi → message (T38)
     data object OpenLanguagePicker : ProfileUiAction
@@ -371,8 +373,8 @@ sealed interface ProfileUiAction {
 }
 ```
 
-- ViewModel inject: `ObserveAuthStateUseCase`, `LogoutUseCase`, `RefreshAccountUseCase` (từ `auth:api`), `GetAppLanguageUseCase`, `SetAppLanguageUseCase`, `GetAppVersionUseCase` (internal), `Navigator`, `ObserveFeatureEnabledUseCase` (`featureflag:api`), `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase` (`credit:api`), `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase` (`analytics:api`, T38).
-- Hàng credit (T37): chỉ khi `LoggedIn` **và** cờ `credit_balance` bật. Số dư tải lại mỗi `Shown` và khi vừa đủ điều kiện sau đó (vd. vừa đăng nhập). Lỗi tải không có thông báo, chỉ có dấu "chưa cập nhật".
+- ViewModel inject: `ObserveAuthStateUseCase`, `LogoutUseCase`, `RefreshAccountUseCase` (từ `auth:api`), `GetAppLanguageUseCase`, `SetAppLanguageUseCase`, `GetAppVersionUseCase` (internal), `Navigator`, `ObserveFeatureEnabledUseCase` (`featureflag:api`), `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase` (`credit:api`), `ObserveKnownPlanTierUseCase` (`shop:api`), `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase` (`analytics:api`, T38).
+- Hàng credit (T37, T60): khi `LoggedIn` **và** cờ `credit_balance` hoặc `topup` bật; chỉ `topup` thì không có số. Số dư chỉ tải khi `credit_balance` bật: mỗi `Shown` và khi vừa đủ điều kiện sau đó (vd. vừa đăng nhập). Lỗi tải không có thông báo, chỉ có dấu "chưa cập nhật".
 - Domain (internal): `GetAppLanguageUseCase(): AppResult<AppLanguage>`, `SetAppLanguageUseCase(language): AppResult<Unit>`, `GetAppVersionUseCase(): AppResult<AppVersion>` (từ `AppInfo`). Các use case này dùng thẳng `AppLocaleController` / `AppInfo` (không ném lỗi, layers.md §1) và trả `Success`.
 - Mỗi lần `auth` chuyển sang `LoggedIn` (cờ `accountRefreshed`, đặt lại khi `LoggedOut`; session đổi vì chính lần refresh không gọi lại) ViewModel gọi `refreshAccount()` ở nền, bỏ qua kết quả: lỗi thì vẫn hiện tên / email đã lưu (T25e).
 - `auth` = `observeAuthState()`: `Success(s)` → `s`; `Failure` → `LoggedOut`. `language` = `getAppLanguage()` (Failure → SYSTEM). `appVersion` = `"${name} (${code})"` (Failure → "").
@@ -383,7 +385,8 @@ sealed interface ProfileUiAction {
   - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa (T52, cờ `appearance` bật: ảnh và khung theo §7l); `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `profile_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
   - LoggedOut: `EmptyState(icon Person, profile_login_title "You're not signed in" / "Bạn chưa đăng nhập", actionText profile_login_action Sign in/Đăng nhập)` (không chiếm hết màn).
   - Hàng credit, ngay dưới phần tài khoản: `PokeListItem(leadingIcon Credit, headline credit_title, supporting = số dư, hoặc credit_balance_stale "%1$d · Not updated" / "%1$d · Chưa cập nhật", hoặc không có khi chưa lưu số nào, trailing Forward, onClick OpenCredit)`.
-  - LoggedIn: một hàng trên hàng thiết bị khi cờ `topup` hoặc `subscription` bật: `shop_title` (chỉ nạp), `shop_subscription_title` (chỉ gói, mở §7j), `profile_shop_all` (cả hai, mở §7i).
+  - LoggedIn, cờ `subscription` bật: hàng `shop_subscription_title` (icon Subscription), dòng phụ là tên gói khi app **đã biết** (không gọi server cho riêng hàng này), mở §7j.
+  - LoggedIn, cờ `topup` hoặc `subscription` bật: hàng `shop_transactions_title` "Payment history" / "Lịch sử thanh toán" (icon Transactions), mở §7k.
   - LoggedIn: `PokeListItem(leadingIcon Lock, headline profile_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
   - `PokeListItem(leadingIcon Language, headline profile_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `profile_language_system` "System default"/"Theo hệ thống", `profile_language_en` "English" (cả 2 ngôn ngữ), `profile_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
   - Công tắc "tin khuyến khích" (T56), ngay trên công tắc chia sẻ, chỉ khi đăng nhập và cờ `inapp` bật: `profile_promotions` "Promotional messages" / "Tin khuyến khích". Chưa biết giá trị → công tắc bị khóa; hỏi lại mỗi lần tab ra trước. Bấm → đổi ngay; lỗi → trả về và báo `profile_promotions_error`.
@@ -419,21 +422,29 @@ sealed interface SessionsUiAction {
 - Dialog `PokeDialog`: title `profile_sessions_revoke_title` "Sign out %1$s?" / "Đăng xuất %1$s?", message `profile_sessions_revoke_message` "%1$s will need to sign in again." / "%1$s sẽ cần đăng nhập lại." (`%1$s` = tên thiết bị), confirm `profile_logout`, cancel `designsystem_cancel`.
 - Deeplink: `["me","sessions"]` (deeplinks.md §2).
 
-### 7b. Lịch sử credit (`:feature:credit:impl`, T37)
+### 7b. Trang Credit (`:feature:credit:impl`, T37, T60)
 
-Key: `CreditHistoryNavKey` (`credit:api`; `RequiresAuth`, `FeatureGated(CREDIT_BALANCE)`, `FullScreen`). Package `presentation`.
+Key: `CreditNavKey` (`credit:api`; `RequiresAuth`, `FeatureGated(CREDIT_BALANCE, hoặc TOPUP)`, `FullScreen`, `NoInterruption`). Vào từ hàng Credit ở Me, nút nạp của chatbot / kho quà, deeplink `me/credit`. Tên màn `credit_history`. Package `presentation`.
 
 ```kotlin
 sealed interface CreditHistoryContent { Loading; Error(error: AppError); Empty; Items(entries: List<CreditEntry>, loadMore: LoadMoreState) }
-data class CreditHistoryUiState(val balance: CreditBalance? = null, val content: CreditHistoryContent = Loading)
-sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
+data class CreditUiState(val balance: CreditBalance? = null, val history: CreditHistoryContent? = null)   // null = cờ credit_balance tắt
+sealed interface CreditUiAction { Back; Retry; ReachEnd; RetryLoadMore }
 ```
 
-- ViewModel inject: `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `GetCreditEntriesUseCase`, `ObserveAuthStateUseCase`, `Navigator`. Tạo màn (và `Retry` khi đang `Error`): tải số dư và trang đầu.
+Một danh sách, từ trên xuống:
+
+1. **Thẻ số dư** (cờ `credit_balance`, khi có bản lưu): nền `primaryContainer`, `credit_your_balance`, `CreditIcon` 36 dp + số lớn, `credit_not_updated` khi stale.
+2. **Phần nạp** (`CreditTopUp`, do `:feature:shop` đóng góp, §7i): tin về thanh toán, rồi tiêu đề "Nạp credit" và các gói. Chỉ khi phần này hiện, thanh trên mới có phụ đề `shop_simulated_subtitle`.
+3. **Lịch sử** (cờ `credit_balance`): tiêu đề `credit_history_title`, các dòng, phân trang khi cuộn.
+
+- ViewModel inject: `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `GetCreditEntriesUseCase`, `ObserveAuthStateUseCase`, `ObserveFeatureEnabledUseCase`, `Navigator`.
+- **Số dư đổi** (nạp xong, trả lời quiz, hỏi chatbot) → tải lại trang đầu; dòng cũ giữ trên màn tới khi có câu trả lời, lỗi thì giữ.
 - Phân trang: `ReachEnd` (còn 5 hàng tới cuối) tải trang sau với `nextCursor` nguyên văn; mỗi lúc một trang; `nextCursor = null` → hết; lỗi → footer Retry (`ReachEnd` không tự gọi lại). Hàng trùng `id` bị bỏ.
+- Gói và lịch sử tải độc lập: bên này lỗi không ẩn bên kia.
 - `LoggedOut` → `ResetTo(listOf(ProfileNavKey))`.
-- Layout: `PokeTopAppBar(credit_history_title, onBack)`, rộng tối đa `maxContentWidth`. Đầu màn (khi có bản lưu): `credit_your_balance`, số dư, `credit_not_updated` khi stale. Mỗi dòng `PokeListItem`: headline = lý do (`credit_reason_*`, lạ → "Other" / "Khác"), supporting = giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`, trailing `+10` (primary) / `-1` (error). `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
-- Deeplink: `["me","credit"]` → `ResetTo(listOf(ProfileNavKey, CreditHistoryNavKey))`.
+- Mỗi dòng `PokeListItem`: headline = lý do (`credit_reason_*`, lạ → "Other" / "Khác"), supporting = giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`, trailing `+10` (primary) / `-1` (error). `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
+- Deeplink: `["me","credit"]` → `ResetTo(listOf(ProfileNavKey, CreditNavKey))`.
 
 ---
 
@@ -506,7 +517,7 @@ Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,c
 |---|---|
 | ✕ / back hệ thống ở kho | Về màn dưới (Explore) |
 | Back ở giỏ hoặc bước đổi quà | Trang tự lùi |
-| Nạp credit | Cờ `topup` bật: mở Shop (§7i); tắt: snackbar `rewards_topup_unavailable` |
+| Nạp credit | Cờ `topup` bật: mở trang Credit (§7b); tắt: snackbar `rewards_topup_unavailable` |
 | Mất phiên | Login, đăng nhập xong quay lại màn đã mở |
 | Cờ tắt khi đang mở | Về màn dưới + "Tính năng tạm dừng" (contracts.md §12d) |
 
@@ -526,11 +537,11 @@ Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,c
 
 ---
 
-## 7i. Shop — nạp credit (`:feature:shop`, T49)
+## 7i. Phần nạp credit của trang Credit (`:feature:shop`, T49, T60)
 
-`ShopNavKey` (`FullScreen`, cần đăng nhập, cờ `topup`). Vào từ hàng Shop trong tab Me (§7), nút nạp của chatbot / kho quà, deeplink `store`.
+Không phải một màn: `shop:impl` cài `CreditTopUp` (`credit:api`) với ViewModel riêng (`presentation/topup/`), trang Credit (§7b) đặt nó giữa số dư và lịch sử. Effect (mở trang thanh toán, hỏi lại khi quay về) sống cùng trang.
 
-Từ trên xuống: dòng "thanh toán mô phỏng, đừng nhập thẻ thật", số dư (khi cờ `credit_balance` bật), thẻ kết quả, thẻ thanh toán đang chờ, thẻ lỗi tạo thanh toán, hàng sang màn gói (khi cờ `subscription` bật), các gói credit (mỗi gói một thẻ bấm được: số credit, giá VND).
+Hiện khi cờ `topup` bật, **hoặc** còn thanh toán chưa xong / kết quả / lỗi chưa đóng (cờ tắt thì chỉ còn các thẻ đó). Từ trên xuống: thẻ kết quả, thẻ thanh toán đang chờ, thẻ lỗi tạo thanh toán; tiêu đề "Top up" / "Nạp credit"; một thẻ chứa các gói, mỗi gói một dòng (`CreditIcon`, "100 credits", giá ở cuối; chữ lớn thì giá xuống dòng), đang mua thì có vòng xoay.
 
 | Tình huống | Hiện |
 |---|---|
@@ -538,15 +549,13 @@ Từ trên xuống: dòng "thanh toán mô phỏng, đừng nhập thẻ thật"
 | Không hỏi được | Thêm "Không kiểm tra được thanh toán" |
 | Không có trình duyệt | Thêm thông báo trong thẻ đang chờ |
 | Xong | "Thành công" + số dư mới / "Đã hủy" / "Đã hết hạn", nút đóng |
-| Mất phiên | Về tab Me |
+| Mất phiên | Trang về tab Me |
 
 ---
 
-- Thanh trên: `shop_title`, phụ đề `shop_simulated_subtitle` (mô phỏng, đừng nhập thẻ thật). Hàng gói thành viên và lịch sử giao dịch có icon (designsystem.md §1.5).
-
 ## 7j. Gói subscription (`:feature:shop`, T50)
 
-`SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ Shop, tab Me (khi chỉ bán gói), deeplink `store/subscription`.
+`SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ hàng "Gói thành viên" ở tab Me, deeplink `me/subscription`.
 
 Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện tại", "Các gói", "Quyền lợi".
 
@@ -566,9 +575,9 @@ Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện t�
 
 - Thanh trên có phụ đề `shop_simulated_subtitle`; màn Lịch sử giao dịch cũng vậy.
 
-## 7k. Lịch sử giao dịch (`:feature:shop`, T51)
+## 7k. Lịch sử thanh toán (`:feature:shop`, T51, T60)
 
-`TransactionsNavKey` (`FullScreen`, cần đăng nhập, không cờ). Vào từ hàng `shop_transactions_title` ở màn Shop (§7i) và màn gói (§7j, hiện cả khi gói đang tải hoặc lỗi). Cả hai cờ `topup`, `subscription` tắt thì không còn lối vào.
+`TransactionsNavKey` (`FullScreen`, cần đăng nhập, không cờ). Mọi giao dịch bằng tiền thật (nạp credit và gói). Vào từ hàng `shop_transactions_title` ở tab Me (§7) và màn gói (§7j, hiện cả khi gói đang tải hoặc lỗi). Cả hai cờ `topup`, `subscription` tắt thì không còn lối vào.
 
 Danh sách mới nhất trước, đầu danh sách là dòng mô phỏng. Mỗi dòng: loại (`kind` lạ: "Khác"), sản phẩm ("Gói N credit" / tên gói), số tiền (âm khi hoàn tiền), credit đã cộng / trừ (chỉ khi `succeeded`), "Thất bại: lý do", kỳ gói, ngày · 4 số cuối thẻ.
 

@@ -38,10 +38,13 @@ class FeatureGateViewModelTest {
     val main = MainDispatcherRule()
 
     private val quizOn = MutableStateFlow(true)
+    private val rewardsOn = MutableStateFlow(true)
     private val pending = MutableStateFlow(false)
 
     private fun viewModel(navigator: FakeNavigator) = FeatureGateViewModel(
-        ObserveFeatureEnabledUseCase { quizOn.map { AppResult.Success(it) } },
+        ObserveFeatureEnabledUseCase { feature ->
+            (if (feature == AppFeature.REWARDS) rewardsOn else quizOn).map { AppResult.Success(it) }
+        },
         ObserveFeaturePausedUseCase { pending.map { AppResult.Success(it) } },
         ReportFeaturePausedUseCase { pending.value = true; AppResult.Success(Unit) },
         ConsumeFeaturePausedUseCase { pending.value = false; AppResult.Success(Unit) },
@@ -97,6 +100,25 @@ class FeatureGateViewModelTest {
         quizOn.value = false
         settle()
 
+        assertEquals(listOf<NavKey>(HomeNavKey), navigator.backStack)
+    }
+
+    @Test
+    fun `a screen that either of two flags keeps open is left only when both are off`() = runTest(main.testDispatcher) {
+        val either = object : NavKey, FeatureGated {
+            override val feature = AppFeature.QUIZ
+            override val alternativeFeatures = setOf(AppFeature.REWARDS)
+        }
+        val navigator = FakeNavigator(listOf(HomeNavKey, either))
+        viewModel(navigator)
+        settle()
+
+        quizOn.value = false
+        settle()
+        assertEquals(0, navigator.backCount)
+
+        rewardsOn.value = false
+        settle()
         assertEquals(listOf<NavKey>(HomeNavKey), navigator.backStack)
     }
 

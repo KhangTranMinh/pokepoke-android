@@ -22,11 +22,12 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Account
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Credit
+import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.PaymentHistory
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Promotions
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.ShareUsage
+import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Subscription
 import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.designsystem.CreditIcon
 import com.khangtm.pokepoke.ui.designsystem.PokeDialog
 import com.khangtm.pokepoke.ui.designsystem.PokeIcons
 import com.khangtm.pokepoke.ui.designsystem.PokeListItem
@@ -68,22 +69,11 @@ internal fun ProfileScreen(
                 if (state.auth is AuthState.LoggedIn && state.credit != null) {
                     item(key = "credit") { Credit(state.credit, onAction) }
                 }
-                if (state.auth is AuthState.LoggedIn && state.shop != null) {
-                    item(key = "shop") {
-                        PokeListItem(
-                            headline = stringResource(
-                                when (state.shop) {
-                                    ShopEntry.CREDITS -> R.string.shop_title
-                                    ShopEntry.SUBSCRIPTION -> R.string.shop_subscription_title
-                                    ShopEntry.ALL -> R.string.profile_shop_all
-                                },
-                            ),
-                            leadingIcon = PokeIcons.Subscription.takeIf { state.shop == ShopEntry.SUBSCRIPTION },
-                            trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
-                            onClick = { onAction(ProfileUiAction.OpenShop) },
-                            leading = if (state.shop == ShopEntry.SUBSCRIPTION) null else ({ CreditIcon() }),
-                        )
-                    }
+                if (state.auth is AuthState.LoggedIn && state.subscription != null) {
+                    item(key = "subscription") { Subscription(state.subscription, onAction) }
+                }
+                if (state.auth is AuthState.LoggedIn && state.showsPaymentHistory) {
+                    item(key = "payment_history") { PaymentHistory(onAction) }
                 }
                 if (state.auth is AuthState.LoggedIn && state.appearance != null) {
                     item(key = "appearance") {

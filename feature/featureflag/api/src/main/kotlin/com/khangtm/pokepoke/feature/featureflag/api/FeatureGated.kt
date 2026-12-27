@@ -6,4 +6,7 @@ package com.khangtm.pokepoke.feature.featureflag.api
  */
 interface FeatureGated {
     val feature: AppFeature
+
+    /** Flags that keep the screen open as well: it is paused only when [feature] and all of these are off. */
+    val alternativeFeatures: Set<AppFeature> get() = emptySet()
 }

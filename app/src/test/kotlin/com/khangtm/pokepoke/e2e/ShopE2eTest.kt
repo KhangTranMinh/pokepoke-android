@@ -13,10 +13,11 @@ import androidx.navigation3.runtime.NavKey
 import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
+import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
 import com.khangtm.pokepoke.ui.translation.R
@@ -26,21 +27,28 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 
 /**
- * The Shop in the whole app (docs/tasks.md T49). The payment page is a browser's: here the test sees the intent that
+ * Paying and the Credit page in the whole app (docs/tasks.md T49, T60). The payment page is a browser's: here the test sees the intent that
  * opens it, and leaving and coming back are the Activity being stopped and resumed.
  */
 @HiltAndroidTest
 class ShopE2eTest : E2eTest() {
 
-    private val shopStack = listOf(ProfileNavKey, ShopNavKey)
+    private val creditStack = listOf(ProfileNavKey, CreditNavKey)
 
-    private fun start(path: String, signedIn: Boolean = true, topup: Boolean = true, subscription: Boolean = false) {
+    private fun start(
+        path: String,
+        signedIn: Boolean = true,
+        topup: Boolean = true,
+        subscription: Boolean = false,
+        creditBalance: Boolean = true,
+    ) {
         markOnboardingSeen()
         if (signedIn) seedSession()
         // Tests run without the application class, so nothing loads the flags at start: save them.
-        val flags = mapOf("topup" to topup, "subscription" to subscription, "rewards" to true, "credit_balance" to true)
+        val flags = mapOf("topup" to topup, "subscription" to subscription, "rewards" to true, "credit_balance" to creditBalance)
         runBlocking {
             flags.forEach { (flag, enabled) -> keyValueStores.create("feature_flags").putBoolean(flag, enabled) }
         }
@@ -84,18 +92,21 @@ class ShopE2eTest : E2eTest() {
         checkNotNull(scenario).moveToState(Lifecycle.State.RESUMED)
     }
 
+    private fun requests(path: String) = backend.calls.count { it.substringBefore('?') == "GET $path" }
+
     private fun savedPayment(): String? =
         runBlocking { keyValueStores.create("shop").observeAll().first()["pending_payment"] as String? }
 
     @Test
-    fun `the Me tab opens the Shop, one payment is made, and closing the page asks the server`() {
+    fun `the Credit row opens the page, one payment is made, and balance and history follow`() {
         start("home")
         openMeTab()
-        waitForText(string(R.string.shop_title))
-        text(string(R.string.shop_title)).performClick()
-        waitForStack(ProfileNavKey, ShopNavKey)
+        waitForText(string(R.string.credit_title))
+        text(string(R.string.credit_title)).performClick()
+        waitForStack(ProfileNavKey, CreditNavKey)
         waitForText(string(R.string.shop_simulated_subtitle))
         waitForText(packs())
+        waitForText("520")
 
         text(packs()).performClick()
         waitForPaymentPage()
@@ -108,31 +119,47 @@ class ShopE2eTest : E2eTest() {
 
         // While the check of coming back runs, the button is a spinner with no text.
         waitForText(string(R.string.shop_check_again))
+        val history = requests("/v1/me/credit/entries")
         backend.paymentStatus = "succeeded"
         backend.creditBalance = 820
         tapInList(string(R.string.shop_check_again))
 
         waitForText(string(R.string.shop_succeeded))
+        waitForText("820")
+        waitFor("the history to be loaded again") {
+            runMainLooper()
+            requests("/v1/me/credit/entries") > history
+        }
         waitFor("the pending payment to be forgotten") {
             runMainLooper()
             savedPayment() == null
         }
-        waitFor("the new balance to be saved") {
-            runMainLooper()
-            runBlocking { keyValueStores.create("credit").observeString("balance").first() } == "820|0190d0f2-aaaa"
-        }
     }
 
     @Test
-    fun `from the reward shop the top up button opens the Shop, and Back shows the new balance there`() {
+    fun `a payment left open is asked for again after the screen is recreated`() {
+        start("me/credit")
+        waitForText(packs())
+        text(packs()).performClick()
+        waitForPaymentPage()
+
+        backend.paymentStatus = "succeeded"
+        checkNotNull(scenario).recreate()
+
+        waitForText(string(R.string.shop_succeeded))
+        assertEquals(creditStack, backStack())
+    }
+
+    @Test
+    fun `from the reward shop the top up button opens the Credit page, and Back shows the new balance there`() {
         start("rewards")
         waitForText("Charizard")
 
         text("Top up").performClick()
 
-        waitForStack(ExploreNavKey, RewardsNavKey(RewardsNavKey.START_SHOP), ShopNavKey)
+        waitForStack(ExploreNavKey, RewardsNavKey(RewardsNavKey.START_SHOP), CreditNavKey)
         waitForText(packs())
-        val before = backend.calls.count { it == "GET /v1/rewards" }
+        val before = requests("/v1/rewards")
         text(packs()).performClick()
         waitForPaymentPage()
         backend.paymentStatus = "succeeded"
@@ -145,31 +172,63 @@ class ShopE2eTest : E2eTest() {
         waitForStack(ExploreNavKey, RewardsNavKey(RewardsNavKey.START_SHOP))
         waitFor("the reward shop to load again") {
             runMainLooper()
-            backend.calls.count { it == "GET /v1/rewards" } > before
+            requests("/v1/rewards") > before
         }
     }
 
     @Test
-    fun `the deeplink store asks to sign in first and then shows the Shop`() {
-        start("store", signedIn = false)
-        waitForStack(ProfileNavKey, LoginNavKey(pending = NavRequest.ResetTo(shopStack)))
+    fun `the deeplink me credit asks to sign in first and then shows the page`() {
+        start("me/credit", signedIn = false)
+        waitForStack(ProfileNavKey, LoginNavKey(pending = NavRequest.ResetTo(creditStack)))
 
         signIn()
 
         waitForText(packs())
-        assertEquals(shopStack, backStack())
+        assertEquals(creditStack, backStack())
     }
 
     @Test
-    fun `with both flags the Me tab leads through the Shop to the plans, where a plan is bought and canceled`() {
+    fun `with credit_balance off the page sells credit and asks for no balance or history`() {
+        start("me/credit", creditBalance = false)
+
+        waitForText(packs())
+
+        assertEquals(creditStack, backStack())
+        assertEquals(false, shows(R.string.credit_history_title))
+        assertEquals(0, requests("/v1/me/credit/entries"))
+    }
+
+    @Test
+    fun `with topup off the page has the history and nothing on sale`() {
+        start("me/credit", topup = false)
+
+        waitForText(string(R.string.credit_reason_welcome))
+
+        assertEquals(false, shows(R.string.shop_top_up_title))
+        assertEquals(false, shows(R.string.shop_simulated_subtitle))
+        assertEquals(false, backend.calls.any { it.contains("/v1/store") || it.contains("/v1/payments") })
+    }
+
+    @Test
+    fun `with both flags off the page is paused`() {
+        start("me/credit", topup = false, creditBalance = false)
+
+        waitForText("Bulbasaur")
+        waitFor("the paused notice") {
+            runMainLooper()
+            ShadowToast.getTextOfLatestToast() == string(R.string.featureflag_paused)
+        }
+
+        assertEquals(listOf<NavKey>(HomeNavKey), backStack())
+    }
+
+    @Test
+    fun `the Subscription row opens the plans, where a plan is bought and canceled, and Me then names it`() {
         start("home", subscription = true)
         openMeTab()
-        waitForText(string(R.string.profile_shop_all))
-        text(string(R.string.profile_shop_all)).performClick()
-        waitForStack(ProfileNavKey, ShopNavKey)
         waitForText(string(R.string.shop_subscription_title))
         text(string(R.string.shop_subscription_title)).performClick()
-        waitForStack(ProfileNavKey, ShopNavKey, SubscriptionNavKey)
+        waitForStack(ProfileNavKey, SubscriptionNavKey)
         waitForText(string(R.string.shop_no_plan))
 
         tapInList(string(R.string.shop_plan_monthly))
@@ -184,11 +243,15 @@ class ShopE2eTest : E2eTest() {
         waitForText(string(R.string.shop_cancel_title))
         compose.onNode(hasText(string(R.string.shop_cancel)) and hasAnyAncestor(isDialog())).performClick()
         waitForText(string(R.string.shop_status_canceled))
+
+        checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitForStack(ProfileNavKey)
+        waitForText(string(R.string.shop_plan_monthly))
     }
 
     @Test
-    fun `the deeplink store slash subscription opens the plans above the Me tab`() {
-        start("store/subscription", topup = false, subscription = true)
+    fun `the deeplink me subscription opens the plans above the Me tab`() {
+        start("me/subscription", topup = false, subscription = true)
 
         waitForText(string(R.string.shop_no_plan))
 
@@ -196,28 +259,41 @@ class ShopE2eTest : E2eTest() {
     }
 
     @Test
-    fun `the Shop opens the transaction history, and Back returns to the Shop`() {
-        start("store")
-        waitForText(packs())
+    fun `the Payment history row opens the history, and Back returns to Me`() {
+        start("home")
+        openMeTab()
+        waitForText(string(R.string.shop_transactions_title))
 
-        tapInList(string(R.string.shop_transactions_title))
+        text(string(R.string.shop_transactions_title)).performClick()
 
-        waitForStack(ProfileNavKey, ShopNavKey, TransactionsNavKey)
+        waitForStack(ProfileNavKey, TransactionsNavKey)
         waitForText(string(R.string.shop_transaction_topup))
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        waitForStack(ProfileNavKey, ShopNavKey)
+        waitForStack(ProfileNavKey)
     }
 
     @Test
-    fun `with the flag off the Me tab has no row and the app asks nothing about payments`() {
+    fun `the old store link is an unknown link`() {
+        start("store")
+
+        waitForText("Bulbasaur")
+
+        assertEquals(listOf<NavKey>(HomeNavKey), backStack())
+    }
+
+    @Test
+    fun `with both payment flags off the Me tab has no payment rows and nothing is asked`() {
         start("home", topup = false)
         openMeTab()
         waitForText(string(R.string.profile_sessions_title))
 
-        assertEquals(false, runCatching { text(string(R.string.shop_title)).assertExists() }.isSuccess)
+        assertEquals(false, shows(R.string.shop_subscription_title))
+        assertEquals(false, shows(R.string.shop_transactions_title))
         assertEquals(
             false,
             backend.calls.any { it.contains("/v1/store") || it.contains("/v1/payments") || it.contains("subscription") },
         )
     }
+
+    private fun shows(label: Int): Boolean = runCatching { text(string(label)).assertExists() }.isSuccess
 }

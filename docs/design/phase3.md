@@ -27,13 +27,13 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | Module | Đợt | `api` | `impl` |
 |---|---|---|---|
 | `:feature:featureflag` | 0 | `AppFeature`, `ObserveFeatureEnabledUseCase`, `RefreshFeaturesUseCase`, `FeatureGated` | API, bản lưu, trigger, interceptor `403`, interceptor điều hướng |
-| `:feature:credit` | 0 | `CreditHistoryNavKey`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, màn lịch sử |
+| `:feature:credit` | 0 | `CreditNavKey`, `CreditTopUp`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, trang Credit |
 | `:feature:analytics` | 0 | `AnalyticsEvent`, `TrackEventUseCase`, `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase`, `ScreenNameMapper`, `AnalyticsStarter`, `UsageSessionIdProvider` | Room `analytics.db`, phiên, gửi |
 | `:feature:crossplatform` | 0 | từ đợt 3: `RewardsNavKey(startPath)`, `CollectionNavKey` | Cầu nối `HostApi`, trang kho quà và bộ sưu tập (màn thử của đợt 0 đã bỏ ở T58) |
 | `:feature:explore` | 1 | `ExploreNavKey`, `ExploreCard` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
 | `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
-| `:feature:shop` | 4 | `ShopNavKey`, `TransactionsNavKey` (T51) | Nạp credit, gói, thanh toán |
+| `:feature:shop` | 4 | `SubscriptionNavKey`, `TransactionsNavKey` (T51) | Phần nạp của trang Credit (T60), gói, thanh toán |
 | `:feature:appearance` | 4 | `AppearanceNavKey`, `ObserveAppearanceUseCase` | |
 | `:feature:inapp` | 5 | – | Tin in-app, tùy chọn nhận tin |
 
@@ -54,7 +54,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 | Hàng | Mở | Cờ |
 |---|---|---|
-| Nạp credit | `ShopNavKey` | `topup` |
+| Nạp credit | `CreditNavKey` | `topup` |
 | Gói subscription (T50) | `SubscriptionNavKey` | `subscription` |
 | Avatar và giao diện | `AppearanceNavKey` | `appearance` |
 
@@ -68,7 +68,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
 
-Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở `ShopNavKey` khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
+Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở trang nạp (từ T60: `CreditNavKey`) khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
 
 Bộ sưu tập (Flutter) đã làm ở T48: contracts.md §12g, màn: screens.md §7h.
 
@@ -84,7 +84,7 @@ Explore    → Quiz*  → (Details*, Store*)
            → Kho quà* (danh sách → giỏ → checkout) → (Store*)
            → Bộ sưu tập*
 Favourite  → Details*
-Me         → Lịch sử credit* · Nạp credit và gói* → Lịch sử giao dịch* · Avatar và giao diện* · Thiết bị*
+Me         → Credit (nạp + lịch sử)* · Gói thành viên* → Lịch sử thanh toán* · Lịch sử thanh toán* · Avatar và giao diện* · Thiết bị*
 Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đăng nhập
 ```
 
@@ -93,7 +93,7 @@ Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đă
 - Màn mở từ Explore và Me là `FullScreen` (ẩn thanh tab), có nút Back; Back luôn về nơi đã bấm. Mở nạp credit từ quiz, chat, kho quà cũng là `Push`, nên nạp xong Back về đúng chỗ. Riêng Thiết bị giữ như hiện nay.
 - Thẻ có cờ tắt thì ẩn. **Mọi thẻ đều tắt thì ẩn cả tab**: `TopLevelDestination` thêm `val isVisible: Flow<Boolean>` (mặc định `flowOf(true)`), `MainShell` lọc theo đó; đang đứng ở Explore mà tab bị ẩn → về Home.
 - Chưa đăng nhập thì cờ xét theo bản cài: cờ chỉ bật riêng cho tài khoản test sẽ chưa hiện thẻ cho tới khi đăng nhập.
-- Deeplink dựng đủ stack để Back hợp lý: `quiz` → `[Explore, Quiz]`; `rewards`, `rewards/cart` → `[Explore, Rewards]`; `collection` → `[Explore, Collection]`; `store` → `[Me, Shop]`; `store/subscription` → `[Me, Subscription]`; `me/credit` → `[Me, CreditHistory]`; `chat` → `[Home, Chat]`.
+- Deeplink dựng đủ stack để Back hợp lý: `quiz` → `[Explore, Quiz]`; `rewards`, `rewards/cart` → `[Explore, Rewards]`; `collection` → `[Explore, Collection]`; `me/credit` → `[Me, Credit]`; `me/subscription` → `[Me, Subscription]`; `chat` → `[Home, Chat]`.
 
 ## 7. Quiz (T41)
 
@@ -109,9 +109,9 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 - `StartPaymentUseCase(productId)` → tạo `requestId`, gọi API, **lưu thanh toán đang chờ** (`KeyValueStore` tên `shop`), mở `checkoutUrl` bằng Custom Tab (không có trình duyệt hỗ trợ → `ACTION_VIEW`).
 - Trang thanh toán không gọi lại app. Đóng Custom Tab (nút X hoặc Back) thì activity của app nhận `ON_RESUME`; sự kiện này **không cho biết kết quả**, nên `PendingPaymentViewModel` hỏi `GET v1/payments/{id}` ở `ON_RESUME` và khi mở lại app còn thanh toán chờ. `processing` → hỏi lại mỗi 3 giây, tối đa 60 giây. Trạng thái cuối → xóa bản chờ, làm mới credit / gói.
 - Vẫn `pending` sau khi quay lại: "Chưa thanh toán xong", nút **Tiếp tục** (mở lại `checkoutUrl`) và **Kiểm tra lại**.
-- Hai màn riêng, không chia tab: `ShopNavKey` nạp credit (T49), `SubscriptionNavKey` gói (T50, mở từ Shop và tab Me); contracts.md §12k, screens.md §7i, §7j. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
+- T60: credit là số dư để tiêu, gói là quyền lợi và không cho credit, nên tách: trang Credit (`CreditNavKey`: số dư, nạp, lịch sử credit) và màn gói (`SubscriptionNavKey`); không còn màn "mua credit" riêng. contracts.md §12k, screens.md §7b, §7i, §7j. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
 - Gói hiện tại: trạng thái, ngày gia hạn (chế độ test: đủ giây + nhãn), hủy gia hạn có hộp thoại xác nhận (nối lại / đổi gói thì không, như iOS).
-- Lịch sử giao dịch (T51): `TransactionsNavKey`, mở từ màn Shop và màn gói; contracts.md §12k, screens.md §7k.
+- Lịch sử giao dịch (T51): `TransactionsNavKey`, mở từ tab Me và màn gói; contracts.md §12k, screens.md §7k.
 - Mọi màn ghi rõ thanh toán là mô phỏng.
 
 ## 10. Avatar, khung, giao diện (T52, T53)

@@ -11,16 +11,16 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
+import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatAction
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
-import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
+import com.khangtm.pokepoke.feature.chat.impl.domain.usecase.GetChatIntroUseCase
+import com.khangtm.pokepoke.feature.chat.impl.domain.usecase.SendChatMessageUseCase
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
+import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
-import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatAction
-import com.khangtm.pokepoke.feature.chat.impl.domain.usecase.GetChatIntroUseCase
-import com.khangtm.pokepoke.feature.chat.impl.domain.usecase.SendChatMessageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
@@ -267,7 +267,7 @@ internal class ChatViewModel @Inject constructor(
 /** The screen of each action button. */
 private fun ChatAction.target(): NavKey = when (this) {
     ChatAction.OPEN_QUIZ -> QuizNavKey
-    ChatAction.OPEN_TOPUP -> ShopNavKey
+    ChatAction.OPEN_TOPUP -> CreditNavKey
 }
 
 private fun ChatAction.feature(): AppFeature = when (this) {

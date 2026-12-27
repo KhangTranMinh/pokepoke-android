@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.e2e
 import android.os.Looper
 import androidx.navigation3.runtime.NavKey
 import androidx.test.platform.app.InstrumentationRegistry
-import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureFlagStarter
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
@@ -98,7 +98,7 @@ class FeatureFlagE2eTest : E2eTest() {
         signIn()
 
         waitForText(gatedText)
-        assertEquals(listOf(ProfileNavKey, CreditHistoryNavKey), backStack())
+        assertEquals(listOf(ProfileNavKey, CreditNavKey), backStack())
         assertEquals(true, savedFlag())
     }
 
@@ -106,7 +106,7 @@ class FeatureFlagE2eTest : E2eTest() {
     fun `a saved flag opens the screen offline from the server`() {
         openGatedScreen()
 
-        assertEquals(listOf(ProfileNavKey, CreditHistoryNavKey), backStack())
+        assertEquals(listOf(ProfileNavKey, CreditNavKey), backStack())
     }
 
     @Test

@@ -23,9 +23,9 @@ internal class FeatureNavigationInterceptor @Inject constructor(
     override val priority: Int = PRIORITY
 
     override suspend fun intercept(request: NavRequest, currentStack: List<NavKey>): InterceptResult {
-        val features = request.keys().filterIsInstance<FeatureGated>().map { it.feature }.toSet()
-        if (features.isEmpty()) return InterceptResult.Proceed
-        if ((checkFeatureAccess(features) as? AppResult.Success)?.value == true) return InterceptResult.Proceed
+        val gates = request.keys().filterIsInstance<FeatureGated>().map { it.alternativeFeatures + it.feature }.toSet()
+        if (gates.isEmpty()) return InterceptResult.Proceed
+        if ((checkFeatureAccess(gates) as? AppResult.Success)?.value == true) return InterceptResult.Proceed
         reportFeaturePaused()
         return InterceptResult.Redirect(NavRequest.ResetTo(listOf(HomeNavKey)))
     }

@@ -477,3 +477,6 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 - [x] **T59 — Một icon cho mỗi khái niệm, phụ đề thanh trên, thẻ Explore gọn.** `PokeTopAppBar` có `subtitle` (ba màn thanh toán); icon credit (Poké Ball vàng, `CreditIcon`), robot, gói, hóa đơn, loa, bảng màu trong `PokeIcons`; thẻ Explore thu nhỏ.
   Test: ảnh sáng / tối, tiếng Việt, cỡ chữ 2.0.
+
+- [x] **T60 — Một trang Credit, ba hàng ở Me.** Trang Credit (`CreditNavKey`): số dư, phần nạp (`CreditTopUp` do shop cài), lịch sử credit; mở khi `credit_balance` hoặc `topup` bật. Me: Credit, Gói thành viên, Lịch sử thanh toán. Bỏ `ShopNavKey`; deeplink `me/credit`, `me/subscription`, bỏ `store`.
+  Test: bốn tổ hợp cờ, hai deeplink, lối vào từ chat / kho quà, tải lại sau khi trả tiền, một phần lỗi phần kia vẫn hiện, quay về từ trang thanh toán, tạo lại màn, các hàng ở Me.

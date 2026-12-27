@@ -24,7 +24,7 @@ class CheckFeatureAccessUseCaseTest {
     private val auth = FakeAuthSession()
     private val check = CheckFeatureAccessUseCaseImpl(repository, auth.observeAuthState, ObserveFeatureEnabledUseCaseImpl(repository))
 
-    private val quiz = setOf(AppFeature.QUIZ)
+    private val quiz = setOf(setOf(AppFeature.QUIZ))
 
     private fun signIn() {
         auth.state.value = AppResult.Success(loggedIn("u1"))
@@ -42,7 +42,9 @@ class CheckFeatureAccessUseCaseTest {
     fun `every feature must be on`() = runTest {
         repository.saved.value = mapOf(AppFeature.QUIZ to true)
 
-        assertEquals(AppResult.Success(false), check(setOf(AppFeature.QUIZ, AppFeature.REWARDS)))
+        assertEquals(AppResult.Success(false), check(setOf(setOf(AppFeature.QUIZ), setOf(AppFeature.REWARDS))))
+        // One gate with two flags, as the Credit page has: either is enough.
+        assertEquals(AppResult.Success(true), check(setOf(setOf(AppFeature.REWARDS, AppFeature.QUIZ))))
     }
 
     @Test

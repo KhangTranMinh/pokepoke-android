@@ -13,6 +13,7 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.Session
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
@@ -21,7 +22,6 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostReques
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -116,7 +116,7 @@ class RewardsViewModelTest {
 
         viewModel.onAction(RewardsUiAction.OpenTopup)
 
-        assertEquals(listOf<NavRequest>(NavRequest.Push(ShopNavKey)), navigator.requests)
+        assertEquals(listOf<NavRequest>(NavRequest.Push(CreditNavKey)), navigator.requests)
         assertNull(viewModel.uiState.value.message)
     }
 

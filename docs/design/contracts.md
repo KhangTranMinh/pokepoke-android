@@ -910,7 +910,10 @@ Backend `docs/api.md` §14.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.credit.api
-data object CreditHistoryNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CREDIT_BALANCE
+/** Trang Credit (T60): mở khi cờ CREDIT_BALANCE **hoặc** TOPUP bật (`alternativeFeatures`). */
+data object CreditNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen, NoInterruption
+/** Phần nạp của trang, do feature thu tiền cài (bind đúng một lần); null = không có gì để hiện. */
+interface CreditTopUp { @Composable fun content(): (@Composable () -> Unit)? }
 /** Số của server, app không tự cộng trừ. [isStale]: lần tải gần nhất lỗi, đây là số đã lưu. */
 data class CreditBalance(val balance: Int, val isStale: Boolean)
 /** Bản lưu của user đang đăng nhập rồi mỗi thay đổi; `null` khi chưa đăng nhập hoặc chưa có bản của user này. */
@@ -999,7 +1002,7 @@ Back: ở giỏ (và bước đổi quà) trang tự bắt back; ở kho back l�
 - `onCreditChanged` → `UpdateCreditBalanceUseCase`, chỉ khi người đăng nhập vẫn là người đã mở trang.
 - Key rời back stack (nút đóng, back hệ thống, deeplink) → `RefreshCreditUseCase` (`NonCancellable`): request đổi quà bị hủy giữa chừng có thể đã trừ credit mà trang không báo. Bị đè bởi màn khác thì chưa tải.
 - `onScreenViewed` → ghi `screen_viewed` chỉ khi tên là `rewards` / `cart` và khác lần trước; màn khác đè lên rồi quay lại thì ghi lại.
-- `onOpenTopup`: cờ `topup` bật → `Push(ShopNavKey)` (§12k; quay lại thì trang tải lại, thấy số dư mới); tắt → snackbar `rewards_topup_unavailable`. Nút do trang vẽ, `HostConfig` chưa có cách ẩn.
+- `onOpenTopup`: cờ `topup` bật → `Push(CreditNavKey)` (§12k; quay lại thì trang tải lại, thấy số dư mới); tắt → snackbar `rewards_topup_unavailable`. Nút do trang vẽ, `HostConfig` chưa có cách ẩn.
 - Mất phiên (đăng xuất hoặc đổi user) → `ReplaceTop(LoginNavKey(pending = Push(key)))` khi màn ở trên cùng; đang bị đè thì làm khi quay lại.
 
 `CollectionViewModel`: `onClose` → `goBack()` (chỉ khi đang ở trên cùng); `onScreenViewed` và mất phiên như `RewardsViewModel`. Trang không tiêu credit nên không có callback số dư.
@@ -1074,7 +1077,7 @@ data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 | `presentation/` | Màn chat và nút nổi (screens.md §7f) |
 | `navigation/` | `ChatEntryInstaller`, `ChatDeepLinkHandler` (`chat` → `[HomeNavKey, ChatNavKey]`), tên màn `chat` |
 
-**Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Thêm màn nạp credit (T49):** `ChatAction.target()` trong `ChatViewModel.kt` trả `ShopNavKey` cho `OPEN_TOPUP`.
+**Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Nạp credit (T49, T60):** `ChatAction.target()` trong `ChatViewModel.kt` trả `CreditNavKey` cho `OPEN_TOPUP`.
 
 ## 12k. `:feature:shop` — nạp credit, gói, lịch sử giao dịch (T49–T51)
 
@@ -1082,12 +1085,12 @@ Hợp đồng server: backend `docs/api.md` §19.1–§19.4 (thanh toán mô ph�
 
 ```kotlin
 package com.khangtm.pokepoke.feature.shop.api
-/** Nạp credit (cờ TOPUP). */
-data object ShopNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 /** Gói subscription (cờ SUBSCRIPTION). */
 data object SubscriptionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
-/** Lịch sử giao dịch; không cờ nào chặn, chỉ mở được từ hai màn trên. Tên màn `transactions`, không deeplink. */
+/** Lịch sử thanh toán; không cờ nào chặn, mở từ tab Me và màn gói. Tên màn `transactions`, không deeplink. */
 data object TransactionsNavKey : NavKey, RequiresAuth, FullScreen
+/** Gói đã biết sẵn trong app (không gọi server); null = chưa biết. */
+fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResult<PlanTier?>> }
 ```
 
 | Trong `:impl` | Việc |
@@ -1099,13 +1102,13 @@ data object TransactionsNavKey : NavKey, RequiresAuth, FullScreen
 | `domain/model/PlanOffer` | Bấm một gói làm gì (bảng api.md §19.2) |
 | `domain/ShopSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
 | `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ thanh toán dùng chung; `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
-| `presentation/shop/`, `presentation/subscription/` | Hai màn |
+| `presentation/topup/`, `presentation/subscription/` | Phần nạp của trang Credit (`TopUpRoute : CreditTopUp`, ViewModel riêng) và màn gói |
 | `presentation/components/` | `openCheckout` (Custom Tab, `false` khi không có app nào mở được), định dạng tiền / ngày |
-| `navigation/` | deeplink `store`, `store/subscription` → `ResetTo([ProfileNavKey, <key>])`; tên màn `store`, `subscription` |
+| `navigation/` | deeplink `me/subscription` → `ResetTo([ProfileNavKey, SubscriptionNavKey])`; tên màn `subscription`, `transactions` |
 
 Hỏi kết quả: chỉ `succeeded` / `canceled` / `expired` là xong (`status` lạ = `pending`). Trang đang mở: mỗi 3 giây. Trang đóng (`ON_RESUME`): một lần; `processing` thì hỏi tiếp. `processing` hỏi tối đa 20 lần (60 giây), sau đó chỉ khi bấm "Kiểm tra lại". Một lần bấm mua = một `requestId`, "Thử lại" gửi lại đúng nó; đang tạo / trang đang mở / đang `processing` thì không mua được.
 
-Lối vào: hàng trong tab Me (đăng nhập; cờ `topup` / `subscription` quyết định chữ và đích: chỉ gói thì vào thẳng `SubscriptionNavKey`), `ChatAction.OPEN_TOPUP`, nút nạp của trang kho quà (`RewardsViewModel.topupTarget()`). `:feature:profile|chat|crossplatform:impl` chỉ phụ thuộc `:feature:shop:api`.
+Lối vào (T60): tab Me có hàng Credit (cờ `credit_balance` / `topup` → `CreditNavKey`), "Gói thành viên" (cờ `subscription`) và "Lịch sử thanh toán" (cờ `topup` hoặc `subscription`); `ChatAction.OPEN_TOPUP` và nút nạp của trang kho quà → `CreditNavKey` (cờ `topup`). `:feature:chat|crossplatform:impl` chỉ cần `:feature:credit:api`.
 
 ## 12l. `:feature:appearance` — avatar, khung, giao diện (T52, T53)
 

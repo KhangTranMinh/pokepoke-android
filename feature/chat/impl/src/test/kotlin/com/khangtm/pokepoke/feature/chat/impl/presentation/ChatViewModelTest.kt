@@ -10,13 +10,6 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
-import com.khangtm.pokepoke.feature.credit.api.CreditBalance
-import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
-import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
-import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
-import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatAction
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatIntro
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatReply
@@ -25,6 +18,13 @@ import com.khangtm.pokepoke.feature.chat.impl.domain.usecase.SendChatMessageUseC
 import com.khangtm.pokepoke.feature.chat.impl.intro
 import com.khangtm.pokepoke.feature.chat.impl.reply
 import com.khangtm.pokepoke.feature.chat.impl.signIn
+import com.khangtm.pokepoke.feature.credit.api.CreditBalance
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
+import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
+import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
+import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
+import com.khangtm.pokepoke.feature.home.api.HomeNavKey
+import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -292,7 +292,7 @@ class ChatViewModelTest {
 
         act(vm, ChatUiAction.Open(ChatAction.OPEN_TOPUP))
 
-        assertEquals(listOf<NavRequest>(NavRequest.Push(ShopNavKey)), navigator.requests)
+        assertEquals(listOf<NavRequest>(NavRequest.Push(CreditNavKey)), navigator.requests)
     }
 
     @Test

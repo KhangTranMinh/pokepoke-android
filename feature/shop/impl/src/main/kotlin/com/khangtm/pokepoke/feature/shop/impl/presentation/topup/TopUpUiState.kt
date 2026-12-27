@@ -1,0 +1,22 @@
+package com.khangtm.pokepoke.feature.shop.impl.presentation.topup
+
+import com.khangtm.pokepoke.core.common.AppError
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.CreditPack
+import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiState
+import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.hasSections
+
+internal sealed interface TopUpPacks {
+    data object Loading : TopUpPacks
+    data class Error(val error: AppError) : TopUpPacks
+    data class Loaded(val packs: List<CreditPack>) : TopUpPacks
+}
+
+internal data class TopUpUiState(
+    /** The `topup` flag: the packs are on sale. */
+    val isEnabled: Boolean = false,
+    val packs: TopUpPacks = TopUpPacks.Loading,
+    val payment: PaymentUiState = PaymentUiState(),
+) {
+    /** An unfinished or just ended payment stays on the page with the flag off. */
+    val isShown: Boolean get() = isEnabled || payment.hasSections
+}

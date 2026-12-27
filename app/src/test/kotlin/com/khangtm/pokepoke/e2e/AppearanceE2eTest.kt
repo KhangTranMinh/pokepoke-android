@@ -36,7 +36,7 @@ class AppearanceE2eTest : E2eTest() {
         launch(deepLink("home"))
         waitForText("Bulbasaur")
         tab(R.string.profile_tab).performClick()
-        waitForText(string(R.string.profile_sessions_title))
+        waitForText(string(R.string.shop_transactions_title))
     }
 
     private fun drawnTheme(): String? {
@@ -69,7 +69,7 @@ class AppearanceE2eTest : E2eTest() {
         )
 
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        waitForText(string(R.string.profile_sessions_title))
+        waitForText(string(R.string.appearance_title))
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(string(R.string.profile_logout)))
         text(string(R.string.profile_logout)).performClick()
         waitForText(string(R.string.profile_logout_confirm_title))

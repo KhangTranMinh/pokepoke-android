@@ -29,7 +29,8 @@ import com.khangtm.pokepoke.feature.shop.impl.presentation.components.Transactio
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.planDateText
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.components.PaymentCard
-import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.components.paymentSections
+import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.components.PaymentSections
+import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.hasSections
 import com.khangtm.pokepoke.feature.shop.impl.presentation.subscription.components.BenefitRow
 import com.khangtm.pokepoke.feature.shop.impl.presentation.subscription.components.CurrentPlanSection
 import com.khangtm.pokepoke.feature.shop.impl.presentation.subscription.components.PlanOfferRow
@@ -73,7 +74,11 @@ internal fun SubscriptionScreen(
                 contentPadding = PaddingValues(vertical = PokeSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
             ) {
-                paymentSections(state.payment) { onAction(SubscriptionUiAction.Payment(it)) }
+                if (state.payment.hasSections) {
+                    item(key = "payment") {
+                        PaymentSections(state.payment) { onAction(SubscriptionUiAction.Payment(it)) }
+                    }
+                }
                 when (val content = state.content) {
                     SubscriptionContent.Loading -> item(key = "loading") {
                         Box(Modifier.fillMaxWidth().padding(PokeSpacing.xl), contentAlignment = Alignment.Center) {

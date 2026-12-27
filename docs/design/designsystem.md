@@ -137,6 +137,7 @@ Ghi chú cài đặt (T06): `loading` không disable nút mà bỏ qua click (gi
 | `PokeDialog` | `(title: String, text: String, confirmText: String, onConfirm, dismissText: String, onDismiss)` | `AlertDialog` |
 | `PokeRadioDialog<T>` | `(title: String, options: List<T>, selected: T, label: @Composable (T) -> String, onSelect: (T) -> Unit, onDismiss)` | chọn ngôn ngữ |
 | `PokeListItem` | `(headline: String, modifier, supporting: String? = null, leadingIcon: ImageVector? = null, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null, leading: @Composable (() -> Unit)? = null)` | `ListItem` |
+| `PokeSectionHeader` | `(text: String, modifier)` | Tiêu đề một phần của màn, TalkBack đọc là heading (T60) |
 
 Mọi component có `@Preview` light + dark và screenshot test Roborazzi.
 

@@ -25,3 +25,7 @@ internal data class PaymentUiState(
             progress.latest?.status != PaymentStatus.PROCESSING &&
             !(progress.pending != null && progress.latest == null && isChecking)
 }
+
+/** There is news about a payment to show. */
+internal val PaymentUiState.hasSections: Boolean
+    get() = progress.result != null || progress.pending != null || failure != null

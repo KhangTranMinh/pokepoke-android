@@ -1,6 +1,7 @@
 package com.khangtm.pokepoke.feature.shop.impl.presentation.payment.components
 
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -10,15 +11,17 @@ import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PurchaseFailu
 import com.khangtm.pokepoke.ui.common.asString
 import com.khangtm.pokepoke.ui.common.messageText
 import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
-/** How the last payment ended, the one still pending, and the press that got none; both screens of the Shop. */
-internal fun LazyListScope.paymentSections(state: PaymentUiState, onAction: (PaymentUiAction) -> Unit) {
-    state.progress.result?.let { item(key = "result") { PaymentResult(it, onAction) } }
-    if (state.progress.pending != null) {
-        item(key = "pending") { PendingPaymentStatus(state, onAction) }
+/** How the last payment ended, the one still pending, and the press that got none; only with [hasSections]. */
+@Composable
+internal fun PaymentSections(state: PaymentUiState, onAction: (PaymentUiAction) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(PokeSpacing.md)) {
+        state.progress.result?.let { PaymentResult(it, onAction) }
+        if (state.progress.pending != null) PendingPaymentStatus(state, onAction)
+        state.failure?.let { Failure(it, state.canBuy, onAction) }
     }
-    state.failure?.let { item(key = "failure") { Failure(it, state.canBuy, onAction) } }
 }
 
 @Composable

@@ -5,7 +5,8 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 internal sealed interface ProfileUiAction {
     data object Login : ProfileUiAction
     data object OpenSessions : ProfileUiAction
-    data object OpenShop : ProfileUiAction
+    data object OpenSubscription : ProfileUiAction
+    data object OpenPaymentHistory : ProfileUiAction
     data object OpenAppearance : ProfileUiAction
 
     /** The tab came to the front: the balance is loaded again. */

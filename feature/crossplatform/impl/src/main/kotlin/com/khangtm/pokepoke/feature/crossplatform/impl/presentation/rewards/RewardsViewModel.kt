@@ -10,6 +10,7 @@ import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
 import com.khangtm.pokepoke.feature.appearance.api.ObserveThemeIdUseCase
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
@@ -19,7 +20,6 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.P
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.PageSession
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
 import com.khangtm.pokepoke.rewards.HostApi
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
@@ -107,7 +107,7 @@ internal class RewardsViewModel @AssistedInject constructor(
         }
     }
 
-    private fun topupTarget(): NavKey? = ShopNavKey.takeIf { isTopupEnabled }
+    private fun topupTarget(): NavKey? = CreditNavKey.takeIf { isTopupEnabled }
 
     /** Only for the user who opened the page: the balance of an answer for someone else is not saved. */
     private fun saveBalance(balance: Int) {

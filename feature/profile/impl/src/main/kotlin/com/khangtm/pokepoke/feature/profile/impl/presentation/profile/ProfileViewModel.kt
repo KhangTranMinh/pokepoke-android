@@ -15,7 +15,7 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.LogoutUseCase
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.auth.api.RefreshAccountUseCase
-import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
@@ -28,8 +28,9 @@ import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.SetAppLanguageUseCase
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
+import com.khangtm.pokepoke.feature.shop.api.ObserveKnownPlanTierUseCase
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
 import com.khangtm.pokepoke.ui.common.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -60,6 +61,7 @@ internal class ProfileViewModel @Inject constructor(
     getAppVersion: GetAppVersionUseCase,
     observeFeatureEnabled: ObserveFeatureEnabledUseCase,
     observeCreditBalance: ObserveCreditBalanceUseCase,
+    observeKnownPlanTier: ObserveKnownPlanTierUseCase,
     private val refreshCredit: RefreshCreditUseCase,
     observeAppearance: ObserveAppearanceUseCase,
     private val refreshAppearance: RefreshAppearanceUseCase,
@@ -118,36 +120,31 @@ internal class ProfileViewModel @Inject constructor(
                 }
             }
         }
-        // The user who has a credit row: signed in and the flag on.
-        val creditUser = combine(
-            observeAuthState().map { ((it as? AppResult.Success)?.value as? AuthState.LoggedIn)?.session?.userId },
-            observeFeatureEnabled(AppFeature.CREDIT_BALANCE).map { (it as? AppResult.Success)?.value == true },
-        ) { userId, enabled -> userId.takeIf { enabled } }.distinctUntilChanged()
-        viewModelScope.launch {
-            creditUser
-                .flatMapLatest { userId ->
-                    if (userId == null) {
-                        flowOf(null)
-                    } else {
-                        observeCreditBalance().map { CreditRow((it as? AppResult.Success)?.value) }
-                    }
-                }
-                .collect { row -> _uiState.update { it.copy(credit = row) } }
+        val signedInUser = observeAuthState().map { ((it as? AppResult.Success)?.value as? AuthState.LoggedIn)?.session?.userId }
+        fun flag(feature: AppFeature) = observeFeatureEnabled(feature).map { (it as? AppResult.Success)?.value == true }
+        // The user whose balance is shown: signed in and the flag on.
+        val creditUser = combine(signedInUser, flag(AppFeature.CREDIT_BALANCE)) { userId, enabled ->
+            userId.takeIf { enabled }
+        }.distinctUntilChanged()
+        val balance = creditUser.flatMapLatest { userId ->
+            if (userId == null) flowOf(null) else observeCreditBalance().map { (it as? AppResult.Success)?.value }
         }
         viewModelScope.launch {
-            combine(
-                observeAuthState().map { (it as? AppResult.Success)?.value is AuthState.LoggedIn },
-                observeFeatureEnabled(AppFeature.TOPUP).map { (it as? AppResult.Success)?.value == true },
-                observeFeatureEnabled(AppFeature.SUBSCRIPTION).map { (it as? AppResult.Success)?.value == true },
-            ) { isSignedIn, credits, subscription ->
-                when {
-                    !isSignedIn -> null
-                    credits && subscription -> ShopEntry.ALL
-                    credits -> ShopEntry.CREDITS
-                    subscription -> ShopEntry.SUBSCRIPTION
-                    else -> null
-                }
-            }.collect { entry -> _uiState.update { it.copy(shop = entry) } }
+            combine(signedInUser, flag(AppFeature.CREDIT_BALANCE), flag(AppFeature.TOPUP), balance) {
+                    userId, hasBalance, hasTopUp, saved ->
+                if (userId != null && (hasBalance || hasTopUp)) CreditRow(saved.takeIf { hasBalance }) else null
+            }.collect { row -> _uiState.update { it.copy(credit = row) } }
+        }
+        val plan = observeKnownPlanTier().map { (it as? AppResult.Success)?.value }
+        viewModelScope.launch {
+            combine(signedInUser, flag(AppFeature.SUBSCRIPTION), plan) { userId, enabled, tier ->
+                if (userId != null && enabled) SubscriptionRow(tier) else null
+            }.collect { row -> _uiState.update { it.copy(subscription = row) } }
+        }
+        viewModelScope.launch {
+            combine(signedInUser, flag(AppFeature.TOPUP), flag(AppFeature.SUBSCRIPTION)) { userId, topUp, plans ->
+                userId != null && (topUp || plans)
+            }.collect { shows -> _uiState.update { it.copy(showsPaymentHistory = shows) } }
         }
         // The user whose avatar is drawn: signed in and the flag on. Off: nothing is drawn or asked, the copy stays.
         val appearanceUser = combine(
@@ -236,14 +233,11 @@ internal class ProfileViewModel @Inject constructor(
         when (action) {
             ProfileUiAction.Login -> navigator.execute(NavRequest.Push(LoginNavKey(pending = null)))
             ProfileUiAction.OpenSessions -> navigator.execute(NavRequest.Push(SessionsNavKey))
-            ProfileUiAction.OpenShop -> navigator.execute(
-                NavRequest.Push(
-                    if (_uiState.value.shop == ShopEntry.SUBSCRIPTION) SubscriptionNavKey else ShopNavKey,
-                ),
-            )
+            ProfileUiAction.OpenSubscription -> navigator.execute(NavRequest.Push(SubscriptionNavKey))
+            ProfileUiAction.OpenPaymentHistory -> navigator.execute(NavRequest.Push(TransactionsNavKey))
             ProfileUiAction.OpenAppearance -> navigator.execute(NavRequest.Push(AppearanceNavKey))
             ProfileUiAction.Shown -> shown.update { it + 1 }
-            ProfileUiAction.OpenCredit -> navigator.execute(NavRequest.Push(CreditHistoryNavKey))
+            ProfileUiAction.OpenCredit -> navigator.execute(NavRequest.Push(CreditNavKey))
             is ProfileUiAction.SetShareUsage -> setShareUsage(action.enabled)
             is ProfileUiAction.SetPromotions -> changePromotions(action.enabled)
             ProfileUiAction.OpenLanguagePicker -> _uiState.update { it.copy(showLanguagePicker = true) }
