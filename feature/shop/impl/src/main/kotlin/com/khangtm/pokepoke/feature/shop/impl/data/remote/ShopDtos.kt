@@ -1,10 +1,21 @@
 package com.khangtm.pokepoke.feature.shop.impl.data.remote
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
-/** The plans and benefits of the same answer are not read yet (T50). */
 @Serializable
-internal data class ShopCatalogDto(val creditPacks: List<CreditPackDto>)
+internal data class ShopCatalogDto(
+    val creditPacks: List<CreditPackDto>,
+    val plans: List<PlanDto> = emptyList(),
+    val benefits: List<BenefitDto> = emptyList(),
+)
+
+/** A plan or a benefit of a later version may have another shape: it is dropped, not the whole answer. */
+@Serializable
+internal data class PlanDto(val id: String? = null, val priceVnd: JsonElement? = null)
+
+@Serializable
+internal data class BenefitDto(val key: String? = null, val platforms: JsonElement? = null, val values: JsonElement? = null)
 
 @Serializable
 internal data class CreditPackDto(val id: String, val credits: Int, val priceVnd: Long)

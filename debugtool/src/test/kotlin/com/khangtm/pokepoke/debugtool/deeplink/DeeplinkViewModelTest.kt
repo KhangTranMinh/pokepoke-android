@@ -27,6 +27,7 @@ class DeeplinkViewModelTest {
                 "pokepoke-dev://rewards/cart",
                 "pokepoke-dev://collection",
                 "pokepoke-dev://store",
+                "pokepoke-dev://store/subscription",
                 "pokepoke-dev://chat",
                 "pokepoke-dev://favourite",
                 "pokepoke-dev://me",

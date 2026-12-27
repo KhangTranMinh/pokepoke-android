@@ -13,7 +13,7 @@ class ShopSessionCleanerTest {
         val shop = ShopHarness()
         shop.start("r1", "credit_300")
 
-        ShopSessionCleaner(shop.repository).clear()
+        ShopSessionCleaner(shop.repository, shop.subscriptions).clear()
 
         assertEquals(DataResult.Success(null), shop.repository.getPending("u1"))
     }

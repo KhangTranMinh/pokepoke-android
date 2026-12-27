@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -75,6 +76,14 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var paymentStatus: String = "pending"
 
+    /** The plan of the signed-in user (api.md §19.3): none until [paymentStatus] of a plan is `succeeded`. */
+    @Volatile
+    var planStatus: String? = null
+
+    /** What the payment of the Shop is about. */
+    @Volatile
+    private var paymentProductId: String = "credit_300"
+
     /** Every body of `POST v1/payments`, as sent. */
     val paymentBodies = CopyOnWriteArrayList<String>()
 
@@ -117,6 +126,8 @@ class BackendServerRule : ExternalResource() {
         collectionUnauthorizedOnce = null
         paymentStatus = "pending"
         paymentBodies.clear()
+        planStatus = null
+        paymentProductId = "credit_300"
         shopAnswer = null
         cartAnswer = null
         checkoutBodies.clear()
@@ -288,16 +299,35 @@ class BackendServerRule : ExternalResource() {
         }
         fun json(body: String, code: Int = 200) =
             MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
+        if (request.url.encodedPath == "/v1/payments") {
+            val body = request.body?.utf8().orEmpty()
+            paymentBodies += body
+            paymentProductId = Json.parseToJsonElement(body).jsonObject.getValue("productId").jsonPrimitive.content
+        }
         val balance = if (paymentStatus == "succeeded") ""","creditBalance":$creditBalance""" else ""
-        val payment = """{"id":"pay-1","productId":"credit_300","amountVnd":25000,"status":"$paymentStatus"$balance}"""
+        val payment =
+            """{"id":"pay-1","productId":"$paymentProductId","amountVnd":25000,"status":"$paymentStatus"$balance}"""
         return when (request.url.encodedPath) {
-            "/v1/store" -> json("""{"creditPacks":[{"id":"credit_300","credits":300,"priceVnd":25000}],"plans":[],"benefits":[]}""")
-            "/v1/payments" -> {
-                paymentBodies += request.body?.utf8().orEmpty()
-                json("""{"payment":$payment,"checkoutUrl":"https://pay.example/1"}""", code = 201)
-            }
+            "/v1/store" -> json(
+                """{"creditPacks":[{"id":"credit_300","credits":300,"priceVnd":25000}],""" +
+                    """"plans":[{"id":"monthly","period":"month","priceVnd":99000}],""" +
+                    """"benefits":[{"key":"quiz_retries","platforms":["android","ios"],""" +
+                    """"values":{"free":0,"monthly":1,"yearly":2}}]}""",
+            )
+            "/v1/payments" -> json("""{"payment":$payment,"checkoutUrl":"https://pay.example/1"}""", code = 201)
             else -> json("""{"payment":$payment}""")
         }
+    }
+
+    private fun respondSubscription(request: RecordedRequest): MockResponse {
+        if (request.url.encodedPath.endsWith("/cancel")) planStatus = "canceled"
+        val plan = planStatus?.let {
+            """{"planId":"monthly","status":"$it","currentPeriodStart":"2027-01-20T08:01:00Z",""" +
+                """"currentPeriodEnd":"2099-02-20T08:01:00Z","graceEndsAt":null,"nextPlanId":null,""" +
+                """"cardLast4":"0103","testMode":false}"""
+        } ?: "null"
+        return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+            .body("""{"subscription":$plan,"entitlements":{}}""").build()
     }
 
     private fun respondMe(request: RecordedRequest): MockResponse {
@@ -311,6 +341,7 @@ class BackendServerRule : ExternalResource() {
         val path = request.url.encodedPath
         if (path.startsWith("/v1/me/cart") || path == "/v1/me/checkout") return respondRewards(request)
         if (path == "/v1/me/rewards") return respondCollection()
+        if (path.startsWith("/v1/me/subscription")) return respondSubscription(request)
         if (path == "/v1/me") {
             return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
                 .body("""{"id":"0190d0f2-aaaa","email":"ash@example.com","displayName":"Ash","emailVerified":true}""").build()

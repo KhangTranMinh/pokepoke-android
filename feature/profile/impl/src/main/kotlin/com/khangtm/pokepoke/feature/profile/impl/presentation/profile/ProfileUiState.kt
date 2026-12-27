@@ -8,13 +8,16 @@ import com.khangtm.pokepoke.ui.common.UiMessage
 /** The credit row; [balance] is `null` until one is saved. */
 internal data class CreditRow(val balance: CreditBalance?)
 
+/** What the Shop row leads to, by the `topup` and `subscription` flags. */
+internal enum class ShopEntry { CREDITS, SUBSCRIPTION, ALL }
+
 internal data class ProfileUiState(
     /** `null` while the sign-in state is loading. */
     val auth: AuthState? = null,
     /** `null` = no row: signed out, or the `credit_balance` flag is off. */
     val credit: CreditRow? = null,
-    /** The row of the Shop: signed in and the `topup` flag on. */
-    val showShop: Boolean = false,
+    /** `null` = no row: signed out, or both flags of the Shop off. */
+    val shop: ShopEntry? = null,
     /** The "share usage data" switch; shown signed in or not. */
     val shareUsage: Boolean = true,
     val language: AppLanguage = AppLanguage.SYSTEM,

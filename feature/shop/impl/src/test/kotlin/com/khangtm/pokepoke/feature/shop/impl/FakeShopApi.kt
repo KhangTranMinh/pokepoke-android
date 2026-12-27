@@ -1,14 +1,17 @@
 package com.khangtm.pokepoke.feature.shop.impl
 
+import com.khangtm.pokepoke.feature.shop.impl.data.remote.BenefitDto
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.CreditPackDto
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.PaymentBody
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.PaymentCheckoutDto
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.PaymentDto
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.PaymentResponseDto
+import com.khangtm.pokepoke.feature.shop.impl.data.remote.PlanDto
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.ShopApi
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.ShopCatalogDto
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.HttpException
 import retrofit2.Response
@@ -19,6 +22,10 @@ internal class FakeShopApi : ShopApi {
     val asked = mutableListOf<String>()
 
     var status = "pending"
+    var plans = listOf(PlanDto("monthly", JsonPrimitive(99_000)), PlanDto("yearly", JsonPrimitive(990_000)))
+    var benefits = emptyList<BenefitDto>()
+    /** The product `GET payment` answers about. */
+    var productId = "credit_300"
     var failureCode: String? = null
 
     /** Thrown by the next calls while set. */
@@ -29,7 +36,11 @@ internal class FakeShopApi : ShopApi {
 
     override suspend fun catalog(): ShopCatalogDto {
         failWith?.let { throw it }
-        return ShopCatalogDto(listOf(CreditPackDto("credit_100", 100, 10_000), CreditPackDto("credit_300", 300, 25_000)))
+        return ShopCatalogDto(
+            listOf(CreditPackDto("credit_100", 100, 10_000), CreditPackDto("credit_300", 300, 25_000)),
+            plans,
+            benefits,
+        )
     }
 
     override suspend fun createPayment(body: PaymentBody): PaymentCheckoutDto {
@@ -43,7 +54,7 @@ internal class FakeShopApi : ShopApi {
         asked += id
         gate?.await()
         failWith?.let { throw it }
-        return PaymentResponseDto(payment(id, "credit_300"))
+        return PaymentResponseDto(payment(id, productId))
     }
 
     private fun payment(id: String, productId: String) =
@@ -52,6 +63,8 @@ internal class FakeShopApi : ShopApi {
     companion object {
         val offline: Exception get() = IOException("offline")
 
-        fun http(code: Int): Exception = HttpException(Response.error<Any>(code, "".toResponseBody()))
+        /** [errorCode] is the whole body: the harness reads it back as the code. */
+        fun http(code: Int, errorCode: String = ""): Exception =
+            HttpException(Response.error<Any>(code, errorCode.toResponseBody()))
     }
 }

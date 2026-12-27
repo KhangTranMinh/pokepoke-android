@@ -345,7 +345,7 @@ enum class AppLanguage { SYSTEM, ENGLISH, VIETNAMESE }   // trong profile:impl
 data class ProfileUiState(
     val auth: AuthState? = null,          // null = đang tải
     val credit: CreditRow? = null,        // null = không có hàng; CreditRow(balance: CreditBalance?) (T37)
-    val showShop: Boolean = false,        // hàng Shop: đăng nhập và cờ topup bật (T49)
+    val shop: ShopEntry? = null,          // hàng Shop: CREDITS / SUBSCRIPTION / ALL theo cờ topup, subscription; null = không có (T50)
     val shareUsage: Boolean = true,       // công tắc chia sẻ dữ liệu (T38)
     val language: AppLanguage = AppLanguage.SYSTEM,
     val appVersion: String = "",          // "1.0.0 (1)"
@@ -358,7 +358,7 @@ sealed interface ProfileUiAction {
     data object OpenSessions : ProfileUiAction          // Push(SessionsNavKey) (T25e)
     data object Shown : ProfileUiAction                 // tab ra trước (ON_RESUME): tải lại số dư (T37)
     data object OpenCredit : ProfileUiAction            // Push(CreditHistoryNavKey) (T37)
-    data object OpenShop : ProfileUiAction              // Push(ShopNavKey) (T49)
+    data object OpenShop : ProfileUiAction              // Push(ShopNavKey), chỉ có gói thì Push(SubscriptionNavKey)
     data class SetShareUsage(val enabled: Boolean) : ProfileUiAction   // SetTrackingEnabledUseCase; lỗi → message (T38)
     data object OpenLanguagePicker : ProfileUiAction
     data class SelectLanguage(val language: AppLanguage) : ProfileUiAction
@@ -382,7 +382,7 @@ sealed interface ProfileUiAction {
   - LoggedIn: avatar tròn 72.dp nền `primaryContainer` chữ cái đầu `displayName` in hoa; `displayName` (titleLarge); `email` (bodyLarge, onSurfaceVariant); `profile_logged_in_at` "Signed in %1$s" / "Đăng nhập lúc %1$s" (format `DateFormat.getDateTimeInstance(MEDIUM, SHORT, locale hiện tại)`).
   - LoggedOut: `EmptyState(icon Person, profile_login_title "You're not signed in" / "Bạn chưa đăng nhập", actionText profile_login_action Sign in/Đăng nhập)` (không chiếm hết màn).
   - Hàng credit, ngay dưới phần tài khoản: `PokeListItem(leadingIcon Credit, headline credit_title, supporting = số dư, hoặc credit_balance_stale "%1$d · Not updated" / "%1$d · Chưa cập nhật", hoặc không có khi chưa lưu số nào, trailing Forward, onClick OpenCredit)`.
-  - LoggedIn và cờ `topup` bật: hàng `shop_title` mở Shop (§7i), trên hàng thiết bị (T49).
+  - LoggedIn: một hàng trên hàng thiết bị khi cờ `topup` hoặc `subscription` bật: `shop_title` (chỉ nạp), `shop_subscription_title` (chỉ gói, mở §7j), `profile_shop_all` (cả hai, mở §7i).
   - LoggedIn: `PokeListItem(leadingIcon Lock, headline profile_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
   - `PokeListItem(leadingIcon Language, headline profile_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `profile_language_system` "System default"/"Theo hệ thống", `profile_language_en` "English" (cả 2 ngôn ngữ), `profile_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
   - Công tắc (T38), luôn hiện kể cả chưa đăng nhập: `PokeListItem(leadingIcon Analytics, headline profile_share_usage "Share usage data" / "Chia sẻ dữ liệu sử dụng", supporting profile_share_usage_description "Which screens you open, to help improve the app." / "Các màn bạn mở, để giúp cải thiện app.", trailing `Switch`)`; cả hàng `toggleable` (`Role.Switch`). Không đọc được lựa chọn → tắt. Lỗi lưu → `profile_share_usage_error`.
@@ -530,9 +530,9 @@ Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,c
 
 ## 7i. Shop — nạp credit (`:feature:shop`, T49)
 
-`ShopNavKey` (`FullScreen`, cần đăng nhập, cờ `topup`). Vào từ hàng `shop_title` trong tab Me (chỉ khi đăng nhập và cờ bật), nút nạp của chatbot / kho quà, deeplink `store`.
+`ShopNavKey` (`FullScreen`, cần đăng nhập, cờ `topup`). Vào từ hàng Shop trong tab Me (§7), nút nạp của chatbot / kho quà, deeplink `store`.
 
-Từ trên xuống: dòng "thanh toán là mô phỏng", số dư (khi cờ `credit_balance` bật), thẻ kết quả, thẻ thanh toán đang chờ, thẻ lỗi tạo thanh toán, các gói (mỗi gói một thẻ bấm được: số credit, giá VND).
+Từ trên xuống: dòng "thanh toán mô phỏng, đừng nhập thẻ thật", số dư (khi cờ `credit_balance` bật), thẻ kết quả, thẻ thanh toán đang chờ, thẻ lỗi tạo thanh toán, hàng sang màn gói (khi cờ `subscription` bật), các gói credit (mỗi gói một thẻ bấm được: số credit, giá VND).
 
 | Tình huống | Hiện |
 |---|---|
@@ -541,6 +541,28 @@ Từ trên xuống: dòng "thanh toán là mô phỏng", số dư (khi cờ `cre
 | Không có trình duyệt | Thêm thông báo trong thẻ đang chờ |
 | Xong | "Thành công" + số dư mới / "Đã hủy" / "Đã hết hạn", nút đóng |
 | Mất phiên | Về tab Me |
+
+---
+
+## 7j. Gói subscription (`:feature:shop`, T50)
+
+`SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ Shop, tab Me (khi chỉ bán gói), deeplink `store/subscription`.
+
+Từ trên xuống: dòng mô phỏng, thẻ thanh toán (dùng chung với §7i), "Gói hiện tại", "Các gói", "Quyền lợi".
+
+| Trạng thái gói | Hiện | Nút |
+|---|---|---|
+| Chưa mua | "Chưa có gói" | — |
+| `active` | Tự gia hạn lúc | Hủy gia hạn |
+| `canceled` | Dùng được đến | Nối lại gia hạn |
+| `past_due` | Thanh toán trước hạn chờ (chữ đỏ) | Hủy gia hạn (hộp thoại nói gói hết ngay) |
+| `expired` | Hết hạn lúc | — |
+| lạ | "Chưa rõ trạng thái" | — |
+
+- Đang chờ đổi gói: "Kỳ sau chuyển sang …" + "Giữ gói hiện tại". `testMode`: giờ đủ giây + giải thích.
+- Bấm một gói: Đăng ký / Đổi ngay (tháng → năm) / Thanh toán lại (`past_due`) / Đổi từ kỳ sau (năm → tháng, không trả tiền) / không làm gì (gói đang dùng).
+- Quyền lợi: ba mức Miễn phí / Tháng / Năm; `platforms` không có `android` → làm mờ, "Not available".
+- `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói `canceled` không có lý do: "Bạn không bị trừ tiền".
 
 ---
 

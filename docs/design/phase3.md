@@ -54,7 +54,8 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 | Hàng | Mở | Cờ |
 |---|---|---|
-| Nạp credit (gói: T50) | `ShopNavKey` | `topup` (T50 thêm `subscription`) |
+| Nạp credit | `ShopNavKey` | `topup` |
+| Gói subscription (T50) | `SubscriptionNavKey` | `subscription` |
 | Avatar và giao diện | `AppearanceNavKey` | `appearance` |
 
 **Chưa đăng nhập: không thấy hàng nào** (credit và hai hàng trên), kể cả nạp và mua gói. Hàng nào chưa có màn thì chưa thêm. Quiz và kho quà không nằm ở Me mà ở tab Explore (§6a). ViewModel của Profile chỉ thêm use case từ các `api`.
@@ -67,7 +68,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, màn thử: screens.md §7c, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
 
-Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở `StoreNavKey` khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
+Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở `ShopNavKey` khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
 
 Bộ sưu tập (Flutter) đã làm ở T48: contracts.md §12g, màn: screens.md §7h.
 
@@ -92,7 +93,7 @@ Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đă
 - Màn mở từ Explore và Me là `FullScreen` (ẩn thanh tab), có nút Back; Back luôn về nơi đã bấm. Mở nạp credit từ quiz, chat, kho quà cũng là `Push`, nên nạp xong Back về đúng chỗ. Riêng Thiết bị giữ như hiện nay.
 - Thẻ có cờ tắt thì ẩn. **Mọi thẻ đều tắt thì ẩn cả tab**: `TopLevelDestination` thêm `val isVisible: Flow<Boolean>` (mặc định `flowOf(true)`), `MainShell` lọc theo đó; đang đứng ở Explore mà tab bị ẩn → về Home.
 - Chưa đăng nhập thì cờ xét theo bản cài: cờ chỉ bật riêng cho tài khoản test sẽ chưa hiện thẻ cho tới khi đăng nhập.
-- Deeplink dựng đủ stack để Back hợp lý: `quiz` → `[Explore, Quiz]`; `rewards`, `rewards/cart` → `[Explore, Rewards]`; `collection` → `[Explore, Collection]`; `store` → `[Me, Store]`; `me/credit` → `[Me, CreditHistory]`; `chat` → `[Home, Chat]`.
+- Deeplink dựng đủ stack để Back hợp lý: `quiz` → `[Explore, Quiz]`; `rewards`, `rewards/cart` → `[Explore, Rewards]`; `collection` → `[Explore, Collection]`; `store` → `[Me, Shop]`; `store/subscription` → `[Me, Subscription]`; `me/credit` → `[Me, CreditHistory]`; `chat` → `[Home, Chat]`.
 
 ## 7. Quiz (T41)
 
@@ -108,8 +109,8 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 - `StartPaymentUseCase(productId)` → tạo `requestId`, gọi API, **lưu thanh toán đang chờ** (`KeyValueStore` tên `shop`), mở `checkoutUrl` bằng Custom Tab (không có trình duyệt hỗ trợ → `ACTION_VIEW`).
 - Trang thanh toán không gọi lại app. Đóng Custom Tab (nút X hoặc Back) thì activity của app nhận `ON_RESUME`; sự kiện này **không cho biết kết quả**, nên `PendingPaymentViewModel` hỏi `GET v1/payments/{id}` ở `ON_RESUME` và khi mở lại app còn thanh toán chờ. `processing` → hỏi lại mỗi 3 giây, tối đa 60 giây. Trạng thái cuối → xóa bản chờ, làm mới credit / gói.
 - Vẫn `pending` sau khi quay lại: "Chưa thanh toán xong", nút **Tiếp tục** (mở lại `checkoutUrl`) và **Kiểm tra lại**.
-- `ShopNavKey`: phần Nạp credit (T49, contracts.md §12k, screens.md §7i); T50 thêm phần Gói. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
-- Gói hiện tại: trạng thái, ngày gia hạn (chế độ test: đủ giây + nhãn), hủy / nối lại / đổi gói có hộp thoại xác nhận.
+- Hai màn riêng, không chia tab: `ShopNavKey` nạp credit (T49), `SubscriptionNavKey` gói (T50, mở từ Shop và tab Me); contracts.md §12k, screens.md §7i, §7j. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
+- Gói hiện tại: trạng thái, ngày gia hạn (chế độ test: đủ giây + nhãn), hủy gia hạn có hộp thoại xác nhận (nối lại / đổi gói thì không, như iOS).
 - Mọi màn ghi rõ thanh toán là mô phỏng.
 
 ## 10. Avatar, khung, giao diện (T52, T53)
@@ -117,12 +118,12 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 - `ObserveAppearanceUseCase` phát bản đã lưu (vẽ ngay khi mở app), làm mới sau đăng nhập và sau mua gói. Vẽ theo `effective`.
 - `PokeTheme(themeId: String?)`: `null` hoặc id lạ → màu hiện tại. 6 bộ màu sáng + tối trong `:ui:designsystem`; test kiểm tương phản chữ / nền ≥ 4,5:1 cho mọi cặp `on*`.
 - Khung avatar vẽ bằng Compose, không ảnh. Chọn avatar: dùng lại lưới + tìm kiếm của Home.
-- Mục cần gói cao hơn: hiện khóa, bấm mở tab Gói. Đổi icon app: không có trên Android.
+- Mục cần gói cao hơn: hiện khóa, bấm mở màn Gói. Đổi icon app: không có trên Android.
 
 ## 11. Tin in-app và push CRM (T55, T56)
 
 - `InAppMessageInterceptor` (`@AppInterceptors`): response có `X-InApp-Pending: 1` → tải tin (gộp 1 lần / 10 giây).
-- Hiện bằng `ShellOverlay`; popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là Onboarding, Login, Quiz, Store hoặc kho quà → chờ.
+- Hiện bằng `ShellOverlay`; popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là Onboarding, Login, Quiz, Shop, Subscription hoặc kho quà → chờ.
 - `shown` / `clicked` / `dismissed` gửi qua §21.2 **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
 - FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua.
 - `CrmPushParser` cạnh `RandomPokemonPushParser`; channel `crm_promotion`, `crm_service`; chưa đăng nhập thì bỏ qua.

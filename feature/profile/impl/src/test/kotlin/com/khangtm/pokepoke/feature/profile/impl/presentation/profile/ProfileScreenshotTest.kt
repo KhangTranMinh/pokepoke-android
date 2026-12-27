@@ -52,4 +52,7 @@ class ProfileScreenshotTest {
 
     @Test
     fun loggedInCreditStale() = capture("profile_logged_in_credit_stale", ProfileSamples.creditStale)
+
+    @Test
+    fun loggedInShop() = capture("profile_logged_in_shop", ProfileSamples.credit.copy(shop = ShopEntry.ALL))
 }

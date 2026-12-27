@@ -453,8 +453,9 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T49 — Nạp credit + Custom Tab (mock).** Đọc phase3.md §9; api.md §19.1, §19.2. Module `:feature:shop`, hàng trong tab Me (**chỉ khi đã đăng nhập**), thanh toán đang chờ. Mock `checkoutUrl` trỏ tới một trang bất kỳ, kịch bản cho từng `status`.
   Test: đóng trang → hỏi server; app bị tắt giữa chừng → mở lại vẫn hỏi; `processing` dừng sau 60 giây; bấm mua hai lần chỉ tạo một; không có trình duyệt.
   Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị**, chưa thử trang thanh toán thật.
-- [ ] **T50 — Gói subscription (mock).** Đọc api.md §19.3. Bảng quyền lợi, mua, hủy, nối lại, đổi gói, chế độ test.
+- [x] **T50 — Gói subscription (mock).** Đọc api.md §19.3. Bảng quyền lợi, mua, hủy, nối lại, đổi gói, chế độ test.
   Test: đủ 4 trạng thái; "Not available"; quyền lợi lạ bị bỏ qua; `409 subscription_exists`.
+  Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị**, chưa thử gia hạn ở chế độ test.
 - [ ] **T51 — Lịch sử giao dịch (mock).** Đọc api.md §19.4. Test: thất bại, hoàn tiền (số âm), `kind` lạ, phân trang.
 - [ ] **T52 — Avatar + khung (mock).** Đọc phase3.md §10; api.md §20. Test: `effective` khác `selected`; id lạ; `plan_required`; mở app offline vẫn vẽ bản lưu.
 - [ ] **T53 — Giao diện theo hệ (mock).** Đọc phase3.md §10; designsystem.md. Test: tương phản mọi bộ màu; đổi ngay không khởi động lại; đăng xuất về mặc định; truyền `themeId` cho trang CMP. Thêm ảnh một màn đại diện cho mỗi bộ màu, không chụp lại mọi màn.

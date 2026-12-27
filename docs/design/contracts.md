@@ -1056,29 +1056,35 @@ data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 | `presentation/` | Màn chat và nút nổi (screens.md §7f) |
 | `navigation/` | `ChatEntryInstaller`, `ChatDeepLinkHandler` (`chat` → `[HomeNavKey, ChatNavKey]`), tên màn `chat` |
 
-**Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Thêm màn nạp credit (T49):** `ChatAction.target()` trong `ChatViewModel.kt` trả `StoreNavKey` cho `OPEN_TOPUP`.
+**Thêm loại bubble:** một class trong `ChatBubble`, DTO trong `data/remote/ChatBubbleDtos.kt`, một nhánh trong `decode` của `ChatBubbleMapper`, một composable và một nhánh trong `BubbleContent` (`BotMessage.kt`). **Thêm màn nạp credit (T49):** `ChatAction.target()` trong `ChatViewModel.kt` trả `ShopNavKey` cho `OPEN_TOPUP`.
 
-## 12k. `:feature:shop` — nạp credit (T49)
+## 12k. `:feature:shop` — nạp credit và gói (T49, T50)
 
-Hợp đồng server: backend `docs/api.md` §19.1, §19.2 (thanh toán mô phỏng). Hành vi theo bản iOS.
+Hợp đồng server: backend `docs/api.md` §19.1–§19.3 (thanh toán mô phỏng). Hành vi theo bản iOS.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.shop.api
-/** Shop (cờ TOPUP; T50 thêm phần gói). */
+/** Nạp credit (cờ TOPUP). */
 data object ShopNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
+/** Gói subscription (cờ SUBSCRIPTION). */
+data object SubscriptionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 ```
 
 | Trong `:impl` | Việc |
 |---|---|
-| `data/` | `ShopApi` (`GET v1/store` chỉ đọc `creditPacks`, `POST v1/payments`, `GET v1/payments/{id}`); `ShopRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `shop`, key `pending_payment` (JSON có `userId`, chỉ chủ của nó đọc được); câu trả lời gần nhất và kết quả ở RAM |
+| `data/` | `ShopApi` (`GET v1/store`, `POST v1/payments`, `GET v1/payments/{id}`), `SubscriptionApi` (`GET v1/me/subscription`, `cancel`, `resume`, `plan-change`); `ShopRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `shop`, key `pending_payment` (JSON có `userId`, chỉ chủ của nó đọc được); câu trả lời gần nhất và kết quả ở RAM. `SubscriptionRepositoryImpl` (`@Singleton`): gói chỉ ở RAM, theo user; câu trả lời của user đã đổi hoặc cũ hơn câu đang giữ bị bỏ; gói / quyền lợi lạ hoặc lạ dạng bị bỏ |
 | `domain/usecase/` | `GetCreditPacksUseCase`; `StartPaymentUseCase(requestId, productId)`: tạo, **lưu trước khi mở trang**, trả URL; `CheckPaymentUseCase`: hỏi server về thanh toán đang chờ, kết quả cuối thì xóa bản chờ, thành công thì `RefreshCreditUseCase`, `404` thì quên; `ObservePaymentProgressUseCase` (theo user đang đăng nhập); `DismissPaymentResultUseCase` |
+| `domain/usecase/` (gói) | `GetPlansUseCase`, `ObserveSubscriptionUseCase`, `RefreshSubscriptionUseCase`, `Cancel` / `Resume` / `ChangePlan...UseCase` (`409` thì tải lại), `FollowPlanDeadlineUseCase` (hỏi lại 2 giây sau mốc hết kỳ / hết hạn chờ, ít nhất 10 giây một lần, không tự coi là hết). `CheckPaymentUseCase` / `StartPaymentUseCase` tải lại gói khi thanh toán gói xong hoặc bị `subscription_exists` |
+| `domain/model/PlanOffer` | Bấm một gói làm gì (bảng api.md §19.2) |
 | `domain/ShopSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
-| `presentation/` | `ShopViewModel`, `ShopScreen`, `openCheckout` (Custom Tab, `false` khi không có app nào mở được); `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
-| `navigation/` | deeplink `store` → `ResetTo([ProfileNavKey, ShopNavKey])`; tên màn `store` |
+| `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ thanh toán dùng chung; `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
+| `presentation/shop/`, `presentation/subscription/` | Hai màn |
+| `presentation/components/` | `openCheckout` (Custom Tab, `false` khi không có app nào mở được), định dạng tiền / ngày |
+| `navigation/` | deeplink `store`, `store/subscription` → `ResetTo([ProfileNavKey, <key>])`; tên màn `store`, `subscription` |
 
 Hỏi kết quả: chỉ `succeeded` / `canceled` / `expired` là xong (`status` lạ = `pending`). Trang đang mở: mỗi 3 giây. Trang đóng (`ON_RESUME`): một lần; `processing` thì hỏi tiếp. `processing` hỏi tối đa 20 lần (60 giây), sau đó chỉ khi bấm "Kiểm tra lại". Một lần bấm mua = một `requestId`, "Thử lại" gửi lại đúng nó; đang tạo / trang đang mở / đang `processing` thì không mua được.
 
-Lối vào: hàng trong tab Me (đăng nhập + cờ `topup`), `ChatAction.OPEN_TOPUP`, nút nạp của trang kho quà (`RewardsViewModel.topupTarget()`). `:feature:profile|chat|crossplatform:impl` chỉ phụ thuộc `:feature:shop:api`.
+Lối vào: hàng trong tab Me (đăng nhập; cờ `topup` / `subscription` quyết định chữ và đích: chỉ gói thì vào thẳng `SubscriptionNavKey`), `ChatAction.OPEN_TOPUP`, nút nạp của trang kho quà (`RewardsViewModel.topupTarget()`). `:feature:profile|chat|crossplatform:impl` chỉ phụ thuộc `:feature:shop:api`.
 
 ## 13. Hilt multibinding tổng hợp
 
