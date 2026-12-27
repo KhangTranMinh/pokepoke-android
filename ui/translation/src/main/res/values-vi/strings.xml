@@ -80,6 +80,7 @@
     <string name="profile_logout_confirm_title">Đăng xuất?</string>
     <string name="profile_logout_confirm_message">Danh sách yêu thích sẽ bị xóa khỏi thiết bị.</string>
     <string name="profile_logout_error">Đã đăng xuất nhưng chưa xóa hết dữ liệu.</string>
+    <string name="profile_shop_all">Nạp credit &amp; gói</string>
     <string name="profile_sessions_title">Thiết bị đã đăng nhập</string>
     <string name="profile_sessions_last_active">Hoạt động lần cuối %1$s</string>
     <string name="profile_sessions_this_device">Thiết bị này</string>
@@ -152,6 +153,12 @@
     <string name="error_invalid_google_token_message">Không xác minh được đăng nhập Google. Vui lòng thử lại.</string>
     <string name="error_account_conflict_title">Xung đột tài khoản</string>
     <string name="error_account_conflict_message">Tài khoản này đang xung đột. Hãy thử lại hoặc đăng nhập bằng cách khác.</string>
+    <string name="error_subscription_exists_title">Đã có gói này</string>
+    <string name="error_subscription_exists_message">Bạn đã có gói này. Không trừ tiền.</string>
+    <string name="error_no_active_subscription_title">Không có gói</string>
+    <string name="error_no_active_subscription_message">Không có gói đang dùng để thay đổi.</string>
+    <string name="error_payment_required_title">Cần thanh toán</string>
+    <string name="error_payment_required_message">Đổi sang gói này cần thanh toán. Hãy chọn lại gói.</string>
 
     <!-- push_ -->
     <string name="push_channel_name">Pokémon ngẫu nhiên</string>
@@ -250,7 +257,7 @@
 
     <!-- Shop (:feature:shop:impl; the title is also the row of the Me tab) -->
     <string name="shop_title">Nạp credit</string>
-    <string name="shop_simulated">Thanh toán là mô phỏng: không trừ tiền thật.</string>
+    <string name="shop_simulated">Thanh toán mô phỏng: không có tiền thật. Đừng nhập thẻ thật.</string>
     <string name="shop_balance">Credit: %1$s</string>
     <string name="shop_balance_stale">Credit: %1$s (có thể đã cũ)</string>
     <string name="shop_pack_credits">%1$s credit</string>
@@ -275,4 +282,50 @@
     <string name="shop_failure_card_expired">Thẻ đã hết hạn.</string>
     <string name="shop_failure_otp_failed">Sai mã OTP.</string>
     <string name="shop_failure_other">Thanh toán không thành công.</string>
+    <string name="shop_subscription_title">Gói subscription</string>
+    <string name="shop_subscription_load_failed">Không tải được gói</string>
+    <string name="shop_current_plan">Gói hiện tại</string>
+    <string name="shop_no_plan">Chưa có gói</string>
+    <string name="shop_plan_monthly">Gói tháng</string>
+    <string name="shop_plan_yearly">Gói năm</string>
+    <string name="shop_plan_other">Gói khác</string>
+    <string name="shop_status_active">Đang dùng</string>
+    <string name="shop_status_canceled">Đã hủy gia hạn</string>
+    <string name="shop_status_past_due">Gia hạn lỗi</string>
+    <string name="shop_status_expired">Đã hết hạn</string>
+    <string name="shop_status_unknown">Chưa rõ trạng thái</string>
+    <string name="shop_renews_at">Tự gia hạn lúc %1$s</string>
+    <string name="shop_ends_at">Dùng được đến %1$s</string>
+    <string name="shop_grace_until">Thanh toán trước %1$s để giữ quyền lợi.</string>
+    <string name="shop_expired_at">Hết hạn lúc %1$s</string>
+    <string name="shop_next_plan">Kỳ sau chuyển sang %1$s.</string>
+    <string name="shop_keep_plan">Giữ gói hiện tại</string>
+    <string name="shop_card">Thẻ •••• %1$s</string>
+    <string name="shop_test_mode">Chế độ test: 1 tháng = 3 phút, 1 năm = 10 phút. Gia hạn 6 lần rồi tự hủy.</string>
+    <string name="shop_cancel">Hủy gia hạn</string>
+    <string name="shop_cancel_title">Hủy gia hạn?</string>
+    <string name="shop_cancel_message">Bạn vẫn dùng được quyền lợi đến %1$s.</string>
+    <string name="shop_cancel_message_past_due">Gói hết ngay và không thu tiền lại.</string>
+    <string name="shop_resume">Nối lại gia hạn</string>
+    <string name="shop_plans">Các gói</string>
+    <string name="shop_plans_empty">Hiện chưa bán gói nào.</string>
+    <string name="shop_price_month">%1$s / tháng</string>
+    <string name="shop_price_year">%1$s / năm</string>
+    <string name="shop_action_subscribe">Đăng ký</string>
+    <string name="shop_action_upgrade">Đổi ngay, không hoàn phần còn lại của kỳ</string>
+    <string name="shop_action_pay">Thanh toán lại bằng thẻ mới</string>
+    <string name="shop_action_change">Đổi từ kỳ sau</string>
+    <string name="shop_plan_not_charged">Bạn không bị trừ tiền.</string>
+    <string name="shop_benefits">Quyền lợi</string>
+    <string name="shop_benefit_reward_discount_percent">Giảm giá đổi quà</string>
+    <string name="shop_benefit_quiz_retries">Lượt làm lại quiz</string>
+    <string name="shop_benefit_avatar_frames">Khung avatar</string>
+    <string name="shop_benefit_themes">Giao diện theo hệ</string>
+    <string name="shop_benefit_app_icons">Icon ứng dụng</string>
+    <string name="shop_tier">%1$s: %2$s</string>
+    <string name="shop_tier_free">Miễn phí</string>
+    <string name="shop_value_all">Tất cả</string>
+    <string name="shop_value_none">Không</string>
+    <string name="shop_value_percent">%1$s%%</string>
+    <string name="shop_not_available">Không hỗ trợ trên Android</string>
 </resources>

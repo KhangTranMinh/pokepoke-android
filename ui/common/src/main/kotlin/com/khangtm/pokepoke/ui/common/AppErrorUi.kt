@@ -35,6 +35,12 @@ private fun serverStrings(errorCode: String?): ErrorStrings? = when (errorCode) 
     "invalid_google_token" ->
         ErrorStrings(R.string.error_invalid_google_token_title, R.string.error_invalid_google_token_message)
     "account_conflict" -> ErrorStrings(R.string.error_account_conflict_title, R.string.error_account_conflict_message)
+    "subscription_exists" ->
+        ErrorStrings(R.string.error_subscription_exists_title, R.string.error_subscription_exists_message)
+    "no_active_subscription" ->
+        ErrorStrings(R.string.error_no_active_subscription_title, R.string.error_no_active_subscription_message)
+    "payment_required" ->
+        ErrorStrings(R.string.error_payment_required_title, R.string.error_payment_required_message)
     else -> null
 }
 

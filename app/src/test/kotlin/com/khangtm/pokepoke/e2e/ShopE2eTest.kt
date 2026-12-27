@@ -2,8 +2,10 @@ package com.khangtm.pokepoke.e2e
 
 import android.app.Application
 import android.content.Intent
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.Lifecycle
@@ -15,6 +17,7 @@ import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
+import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
@@ -32,11 +35,11 @@ class ShopE2eTest : E2eTest() {
 
     private val shopStack = listOf(ProfileNavKey, ShopNavKey)
 
-    private fun start(path: String, signedIn: Boolean = true, topup: Boolean = true) {
+    private fun start(path: String, signedIn: Boolean = true, topup: Boolean = true, subscription: Boolean = false) {
         markOnboardingSeen()
         if (signedIn) seedSession()
         // Tests run without the application class, so nothing loads the flags at start: save them.
-        val flags = mapOf("topup" to topup, "rewards" to true, "credit_balance" to true)
+        val flags = mapOf("topup" to topup, "subscription" to subscription, "rewards" to true, "credit_balance" to true)
         runBlocking {
             flags.forEach { (flag, enabled) -> keyValueStores.create("feature_flags").putBoolean(flag, enabled) }
         }
@@ -155,12 +158,50 @@ class ShopE2eTest : E2eTest() {
     }
 
     @Test
+    fun `with both flags the Me tab leads through the Shop to the plans, where a plan is bought and canceled`() {
+        start("home", subscription = true)
+        openMeTab()
+        waitForText(string(R.string.profile_shop_all))
+        text(string(R.string.profile_shop_all)).performClick()
+        waitForStack(ProfileNavKey, ShopNavKey)
+        waitForText(string(R.string.shop_subscription_title))
+        text(string(R.string.shop_subscription_title)).performClick()
+        waitForStack(ProfileNavKey, ShopNavKey, SubscriptionNavKey)
+        waitForText(string(R.string.shop_no_plan))
+
+        tapInList(string(R.string.shop_plan_monthly))
+        waitForPaymentPage()
+        check(backend.paymentBodies.single().contains("monthly"))
+        backend.paymentStatus = "succeeded"
+        backend.planStatus = "active"
+        leaveAndComeBack()
+
+        waitForText(string(R.string.shop_status_active))
+        tapInList(string(R.string.shop_cancel))
+        waitForText(string(R.string.shop_cancel_title))
+        compose.onNode(hasText(string(R.string.shop_cancel)) and hasAnyAncestor(isDialog())).performClick()
+        waitForText(string(R.string.shop_status_canceled))
+    }
+
+    @Test
+    fun `the deeplink store slash subscription opens the plans above the Me tab`() {
+        start("store/subscription", topup = false, subscription = true)
+
+        waitForText(string(R.string.shop_no_plan))
+
+        assertEquals(listOf(ProfileNavKey, SubscriptionNavKey), backStack())
+    }
+
+    @Test
     fun `with the flag off the Me tab has no row and the app asks nothing about payments`() {
         start("home", topup = false)
         openMeTab()
         waitForText(string(R.string.profile_sessions_title))
 
         assertEquals(false, runCatching { text(string(R.string.shop_title)).assertExists() }.isSuccess)
-        assertEquals(false, backend.calls.any { it.contains("/v1/store") || it.contains("/v1/payments") })
+        assertEquals(
+            false,
+            backend.calls.any { it.contains("/v1/store") || it.contains("/v1/payments") || it.contains("subscription") },
+        )
     }
 }

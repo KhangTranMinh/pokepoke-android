@@ -7,6 +7,8 @@ import com.khangtm.pokepoke.core.common.toAppResult
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.currentUserId
+import com.khangtm.pokepoke.feature.shop.impl.domain.isOutdatedPlan
+import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.shop.impl.domain.repository.ShopRepository
 import javax.inject.Inject
@@ -24,18 +26,25 @@ internal class StartPaymentUseCaseImpl @Inject constructor(
     private val repository: ShopRepository,
     private val observeAuthState: ObserveAuthStateUseCase,
     private val refreshCredit: RefreshCreditUseCase,
+    private val refreshSubscription: RefreshSubscriptionUseCase,
 ) : StartPaymentUseCase {
 
     override suspend fun invoke(requestId: String, productId: String): AppResult<String?> {
         val userId = observeAuthState.currentUserId() ?: return AppResult.Success(null)
         val checkout = when (val created = repository.createPayment(requestId, productId)) {
             is DataResult.Success -> created.value
-            is DataResult.Failure -> return created.toAppResult().map { null }
+            is DataResult.Failure -> {
+                val refused = created.toAppResult().map { null }
+                // "Already subscribed": the plan on screen is old.
+                if (refused.isOutdatedPlan) refreshSubscription()
+                return refused
+            }
         }
         if (observeAuthState.currentUserId() != userId) return AppResult.Success(null)
         if (checkout.payment.status.isFinal) {
             val saved = repository.saveResult(userId, checkout.payment)
             if (checkout.payment.status == PaymentStatus.SUCCEEDED) refreshCredit()
+            if (PlanId.of(checkout.payment.productId) != null) refreshSubscription()
             return saved.toAppResult().map { null }
         }
         return repository.savePending(userId, checkout) { observeAuthState.currentUserId() }.toAppResult()

@@ -45,6 +45,11 @@ class AppErrorUiTest {
             "invalid_google_token" to
                 (R.string.error_invalid_google_token_title to R.string.error_invalid_google_token_message),
             "account_conflict" to (R.string.error_account_conflict_title to R.string.error_account_conflict_message),
+            "subscription_exists" to
+                (R.string.error_subscription_exists_title to R.string.error_subscription_exists_message),
+            "no_active_subscription" to
+                (R.string.error_no_active_subscription_title to R.string.error_no_active_subscription_message),
+            "payment_required" to (R.string.error_payment_required_title to R.string.error_payment_required_message),
         )
         expected.forEach { (code, strings) ->
             val error = AppError.Server(409, code)

@@ -80,6 +80,7 @@
     <string name="profile_logout_confirm_title">Sign out?</string>
     <string name="profile_logout_confirm_message">Your favourites will be removed from this device.</string>
     <string name="profile_logout_error">Signed out, but some data couldn\'t be cleared.</string>
+    <string name="profile_shop_all">Credits &amp; subscription</string>
     <string name="profile_sessions_title">Signed-in devices</string>
     <string name="profile_sessions_last_active">Last active %1$s</string>
     <string name="profile_sessions_this_device">This device</string>
@@ -152,6 +153,12 @@
     <string name="error_invalid_google_token_message">Google sign-in couldn\'t be verified. Please try again.</string>
     <string name="error_account_conflict_title">Account conflict</string>
     <string name="error_account_conflict_message">There\'s a conflict with this account. Please try again or sign in another way.</string>
+    <string name="error_subscription_exists_title">Already subscribed</string>
+    <string name="error_subscription_exists_message">You already have this plan. Nothing was charged.</string>
+    <string name="error_no_active_subscription_title">No active plan</string>
+    <string name="error_no_active_subscription_message">There is no active plan to change.</string>
+    <string name="error_payment_required_title">Payment required</string>
+    <string name="error_payment_required_message">This change needs a payment. Choose the plan again.</string>
 
     <!-- push_ -->
     <string name="push_channel_name">Random Pokémon</string>
@@ -250,7 +257,7 @@
 
     <!-- Shop (:feature:shop:impl; the title is also the row of the Me tab) -->
     <string name="shop_title">Buy credit</string>
-    <string name="shop_simulated">Payments are simulated: no real money is charged.</string>
+    <string name="shop_simulated">Simulated payment: no real money. Do not enter a real card.</string>
     <string name="shop_balance">Credit: %1$s</string>
     <string name="shop_balance_stale">Credit: %1$s (may be out of date)</string>
     <string name="shop_pack_credits">%1$s credits</string>
@@ -275,4 +282,50 @@
     <string name="shop_failure_card_expired">The card has expired.</string>
     <string name="shop_failure_otp_failed">The one-time code was wrong.</string>
     <string name="shop_failure_other">The payment did not go through.</string>
+    <string name="shop_subscription_title">Subscription</string>
+    <string name="shop_subscription_load_failed">Could not load the subscription</string>
+    <string name="shop_current_plan">Current plan</string>
+    <string name="shop_no_plan">No plan yet</string>
+    <string name="shop_plan_monthly">Monthly plan</string>
+    <string name="shop_plan_yearly">Yearly plan</string>
+    <string name="shop_plan_other">Other plan</string>
+    <string name="shop_status_active">Active</string>
+    <string name="shop_status_canceled">Renewal canceled</string>
+    <string name="shop_status_past_due">Renewal failed</string>
+    <string name="shop_status_expired">Expired</string>
+    <string name="shop_status_unknown">Status unknown</string>
+    <string name="shop_renews_at">Renews on %1$s</string>
+    <string name="shop_ends_at">Benefits last until %1$s</string>
+    <string name="shop_grace_until">Pay before %1$s to keep your benefits.</string>
+    <string name="shop_expired_at">Ended on %1$s</string>
+    <string name="shop_next_plan">Switches to %1$s next period.</string>
+    <string name="shop_keep_plan">Keep current plan</string>
+    <string name="shop_card">Card •••• %1$s</string>
+    <string name="shop_test_mode">Test mode: a month lasts 3 minutes, a year 10 minutes. Renewal stops after 6 times.</string>
+    <string name="shop_cancel">Cancel renewal</string>
+    <string name="shop_cancel_title">Cancel renewal?</string>
+    <string name="shop_cancel_message">You keep your benefits until %1$s.</string>
+    <string name="shop_cancel_message_past_due">The plan ends right away and you will not be charged again.</string>
+    <string name="shop_resume">Resume renewal</string>
+    <string name="shop_plans">Plans</string>
+    <string name="shop_plans_empty">No plan is on sale right now.</string>
+    <string name="shop_price_month">%1$s / month</string>
+    <string name="shop_price_year">%1$s / year</string>
+    <string name="shop_action_subscribe">Subscribe</string>
+    <string name="shop_action_upgrade">Switch now, the rest of the current period is not refunded</string>
+    <string name="shop_action_pay">Pay again with a new card</string>
+    <string name="shop_action_change">Switch from the next period</string>
+    <string name="shop_plan_not_charged">Nothing was charged.</string>
+    <string name="shop_benefits">Benefits</string>
+    <string name="shop_benefit_reward_discount_percent">Reward discount</string>
+    <string name="shop_benefit_quiz_retries">Quiz retries</string>
+    <string name="shop_benefit_avatar_frames">Avatar frames</string>
+    <string name="shop_benefit_themes">Themes</string>
+    <string name="shop_benefit_app_icons">App icons</string>
+    <string name="shop_tier">%1$s: %2$s</string>
+    <string name="shop_tier_free">Free</string>
+    <string name="shop_value_all">All</string>
+    <string name="shop_value_none">None</string>
+    <string name="shop_value_percent">%1$s%%</string>
+    <string name="shop_not_available">Not available</string>
 </resources>

@@ -22,6 +22,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
+import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
@@ -53,6 +54,7 @@ class ProfileViewModelTest {
     private var refreshCount = 0
     private val creditEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private val topupEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
+    private val subscriptionEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private val creditBalance = MutableStateFlow<AppResult<CreditBalance?>>(AppResult.Success(null))
     private var creditRefreshCount = 0
     private val tracking = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(true))
@@ -77,6 +79,7 @@ class ProfileViewModelTest {
             when (feature) {
                 AppFeature.CREDIT_BALANCE -> creditEnabled
                 AppFeature.TOPUP -> topupEnabled
+                AppFeature.SUBSCRIPTION -> subscriptionEnabled
                 else -> error("$feature is not asked for")
             }
         },
@@ -349,17 +352,34 @@ class ProfileViewModelTest {
         val vm = viewModel()
         topupEnabled.value = AppResult.Success(true)
         advanceUntilIdle()
-        assertFalse(vm.uiState.value.showShop)
+        assertNull(vm.uiState.value.shop)
 
         signedIn()
         advanceUntilIdle()
-        assertTrue(vm.uiState.value.showShop)
+        assertEquals(ShopEntry.CREDITS, vm.uiState.value.shop)
         vm.onAction(ProfileUiAction.OpenShop)
         assertEquals(listOf<NavRequest>(NavRequest.Push(ShopNavKey)), navigator.requests)
 
         topupEnabled.value = AppResult.Success(false)
         advanceUntilIdle()
-        assertFalse(vm.uiState.value.showShop)
+        assertNull(vm.uiState.value.shop)
+    }
+
+    @Test
+    fun `the Shop row leads by the two flags`() = runTest {
+        signedIn()
+        subscriptionEnabled.value = AppResult.Success(true)
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(ShopEntry.SUBSCRIPTION, vm.uiState.value.shop)
+        vm.onAction(ProfileUiAction.OpenShop)
+        topupEnabled.value = AppResult.Success(true)
+        advanceUntilIdle()
+        assertEquals(ShopEntry.ALL, vm.uiState.value.shop)
+        vm.onAction(ProfileUiAction.OpenShop)
+
+        assertEquals(listOf<NavRequest>(NavRequest.Push(SubscriptionNavKey), NavRequest.Push(ShopNavKey)), navigator.requests)
     }
 
     @Test

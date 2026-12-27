@@ -424,3 +424,11 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T49 | `processing` dừng sau 20 lần hỏi (60 giây) kể cả khi trang còn mở (iOS chỉ đếm khi trang đóng) | Đúng chữ của api.md §19.2 "tối đa 60 giây" |
 | 2026-12-27 | T49 | Thành công thì chỉ `RefreshCreditUseCase`, không ghi `creditBalance` của payment vào số dư (chỉ hiện trên màn) | Lấy số mới nhất từ server, không lo ghi nhầm user |
 | 2026-12-27 | T49 | Mất phiên khi đang ở Shop → `ResetTo([ProfileNavKey])` như màn lịch sử credit, không mở Login | Cùng cách với màn của tab Me |
+| 2026-12-27 | T50 | Gói là màn riêng (`SubscriptionNavKey`), không phải tab của Shop; mở từ Shop, tab Me và `store/subscription` (dựng `[Me, Subscription]`). Hai màn nên package thành `presentation/{shop,subscription,payment}/` | Như iOS; mỗi màn một cờ nên key riêng được interceptor lo sẵn |
+| 2026-12-27 | T50 | Luồng thanh toán của T49 tách thành `PaymentFlow`, mỗi ViewModel của Shop giữ một cái; thẻ kết quả / đang chờ hiện ở cả hai màn, kể cả của loại kia. Lỗi tạo thanh toán ở lại màn đã bấm | Chỉ một bản chờ trong repository; ViewModel chỉ inject UseCase nên không dùng class chung qua Hilt |
+| 2026-12-27 | T50 | Một hàng ở tab Me cho cả hai cờ (`ShopEntry`); chỉ bán gói thì vào thẳng màn gói | Như iOS |
+| 2026-12-27 | T50 | Chỉ hủy gia hạn có hộp thoại xác nhận; nối lại, đổi gói, giữ gói hiện tại thì không (sửa phase3.md §9) | Như iOS; các việc đó đảo lại được và không trừ tiền ngay |
+| 2026-12-27 | T50 | Cờ `subscription` tắt thì không vào được màn gói, nên không hủy được trong app dù server cho phép | api.md §13: cờ tắt = ẩn tính năng; như iOS |
+| 2026-12-27 | T50 | Gói `id` lạ, quyền lợi `key` lạ hoặc `values` lạ dạng bị bỏ ở tầng data; `status` lạ: chỉ hiện; không đọc `entitlements` | App không gọi tên được thì không bán; chưa màn nào cần `entitlements` (T52) |
+| 2026-12-27 | T50 | Gói giữ ở RAM, không lưu trên máy; hỏi lại khi màn ra trước; qua mốc hết kỳ chỉ hỏi khi màn đang ở trước | Server là nguồn đúng duy nhất; không hỏi nền |
+| 2026-12-27 | T50 | Mã `subscription_exists`, `no_active_subscription`, `payment_required` có chữ riêng ở `:ui:common` (bảng mã lỗi chung) | Đúng chỗ các mã backend khác |
