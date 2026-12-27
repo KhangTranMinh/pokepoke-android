@@ -45,7 +45,8 @@ internal class DebugNetworkInterceptor @Inject constructor(
         url = request.url.toString(),
         path = request.url.encodedPath + request.url.encodedQuery?.let { "?$it" }.orEmpty(),
         requestHeaders = request.headers.redacted(),
-        requestBody = requestBody?.redactTokens(),
+        // The whole body of this one request is the FCM token.
+        requestBody = requestBody?.let { if (request.url.encodedPath.endsWith(PUSH_TOKEN_PATH)) MASK else it.redactTokens() },
         responseCode = response?.code,
         responseHeaders = response?.headers?.redacted().orEmpty(),
         responseBody = response?.let(::readResponseBody)?.redactTokens(),
@@ -73,6 +74,7 @@ internal class DebugNetworkInterceptor @Inject constructor(
     companion object {
         const val MAX_BODY_BYTES = 250L * 1024
         const val MASK = "••••"
+        private const val PUSH_TOKEN_PATH = "/push-token"
         private val SENSITIVE_HEADERS = setOf("authorization", "proxy-authorization", "cookie", "set-cookie")
 
         /**

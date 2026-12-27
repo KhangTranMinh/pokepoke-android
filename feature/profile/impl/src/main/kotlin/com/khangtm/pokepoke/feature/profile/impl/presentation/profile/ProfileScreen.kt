@@ -22,6 +22,7 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Account
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Credit
+import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.Promotions
 import com.khangtm.pokepoke.feature.profile.impl.presentation.profile.components.ShareUsage
 import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.common.MessageEffect
@@ -109,6 +110,9 @@ internal fun ProfileScreen(
                         leadingIcon = PokeIcons.Language,
                         onClick = { onAction(ProfileUiAction.OpenLanguagePicker) },
                     )
+                }
+                if (state.auth is AuthState.LoggedIn && state.promotions != null) {
+                    item(key = "promotions") { Promotions(state.promotions, onAction) }
                 }
                 item(key = "share_usage") { ShareUsage(state.shareUsage, onAction) }
                 item(key = "version") {

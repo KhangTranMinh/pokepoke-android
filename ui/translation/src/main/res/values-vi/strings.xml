@@ -361,4 +361,9 @@
     <string name="appearance_plan_required_message">Gói hiện tại không có mục này. Chưa có gì thay đổi.</string>
     <string name="appearance_see_plans">Xem gói</string>
     <string name="inapp_close">Đóng tin</string>
+    <string name="push_crm_promotion_channel_name">Ưu đãi và nhắc nhở</string>
+    <string name="push_crm_service_channel_name">Tài khoản và dịch vụ</string>
+    <string name="profile_promotions">Tin khuyến khích</string>
+    <string name="profile_promotions_description">Ưu đãi và nhắc nhở từ PokePoke.</string>
+    <string name="profile_promotions_error">Không lưu được lựa chọn. Vui lòng thử lại.</string>
 </resources>

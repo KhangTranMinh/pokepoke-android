@@ -361,4 +361,9 @@
     <string name="appearance_plan_required_message">Your current plan does not include this. Nothing was changed.</string>
     <string name="appearance_see_plans">See plans</string>
     <string name="inapp_close">Close message</string>
+    <string name="push_crm_promotion_channel_name">Offers and reminders</string>
+    <string name="push_crm_service_channel_name">Account and service</string>
+    <string name="profile_promotions">Promotional messages</string>
+    <string name="profile_promotions_description">Offers and reminders from PokePoke.</string>
+    <string name="profile_promotions_error">Couldn\'t save your choice. Please try again.</string>
 </resources>

@@ -3,6 +3,7 @@ package com.khangtm.pokepoke.feature.auth.impl.domain.usecase
 import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.core.network.createTestApiServiceFactory
 import com.khangtm.pokepoke.core.securestorage.api.FakeSecureStorageFactory
+import com.khangtm.pokepoke.feature.auth.api.BeforeLogoutAction
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.auth.impl.data.local.SessionTokenCache
@@ -48,7 +49,10 @@ abstract class AuthUseCaseTestBase {
 
     internal fun clearLocally(vararg cleaners: SessionCleaner) = ClearSessionLocallyUseCaseImpl(repository, cleaners.toSet())
 
-    internal fun logout(vararg cleaners: SessionCleaner) = LogoutUseCaseImpl(repository, clearLocally(*cleaners))
+    internal fun logout(vararg cleaners: SessionCleaner) = LogoutUseCaseImpl(repository, clearLocally(*cleaners), emptySet())
+
+    internal fun logoutAfter(vararg actions: BeforeLogoutAction) =
+        LogoutUseCaseImpl(repository, clearLocally(), actions.toSet())
 }
 
 /** [RefreshAccountUseCaseImpl], [GetSessionsUseCaseImpl], [RevokeSessionUseCaseImpl] over the real repository and a MockWebServer (T25e). */

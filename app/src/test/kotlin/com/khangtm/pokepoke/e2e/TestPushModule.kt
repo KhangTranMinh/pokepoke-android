@@ -1,5 +1,6 @@
 package com.khangtm.pokepoke.e2e
 
+import com.khangtm.pokepoke.feature.push.api.PushTokenSource
 import com.khangtm.pokepoke.feature.push.api.PushTopicSubscriber
 import com.khangtm.pokepoke.feature.push.impl.di.PushTopicModule
 import dagger.Module
@@ -19,6 +20,13 @@ internal object TestPushModule {
 
     @Provides
     fun provideSubscriberInterface(fake: FakePushTopicSubscriber): PushTopicSubscriber = fake
+
+    @Provides
+    @Singleton
+    fun provideTokens(): FakePushTokenSource = FakePushTokenSource()
+
+    @Provides
+    fun provideTokenSource(fake: FakePushTokenSource): PushTokenSource = fake
 }
 
 internal class FakePushTopicSubscriber : PushTopicSubscriber {
@@ -28,4 +36,11 @@ internal class FakePushTopicSubscriber : PushTopicSubscriber {
     override fun subscribe() {
         subscribeCalls++
     }
+}
+
+internal class FakePushTokenSource : PushTokenSource {
+    @Volatile
+    var token: String? = "fcm-token-1"
+
+    override suspend fun current(): String? = token
 }

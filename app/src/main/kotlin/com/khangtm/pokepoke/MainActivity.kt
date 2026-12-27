@@ -25,8 +25,11 @@ import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
+import com.khangtm.pokepoke.feature.push.api.EXTRA_CRM_MESSAGE_ID
+import com.khangtm.pokepoke.feature.push.api.EXTRA_CRM_USER_ID
 import com.khangtm.pokepoke.feature.push.api.EXTRA_PUSH_TOPIC
 import com.khangtm.pokepoke.feature.push.api.PushConfig
+import com.khangtm.pokepoke.feature.push.api.RecordCrmPushOpenedUseCase
 import com.khangtm.pokepoke.network.currentAppLanguage
 import com.khangtm.pokepoke.theme.AppThemeViewModel
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
@@ -48,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var installers: Set<@JvmSuppressWildcards EntryProviderInstaller>
     @Inject lateinit var trackEvent: TrackEventUseCase
     @Inject lateinit var pushConfig: PushConfig
+    @Inject lateinit var recordCrmPushOpened: RecordCrmPushOpenedUseCase
 
     private val themeViewModel: AppThemeViewModel by viewModels()
 
@@ -101,6 +105,13 @@ class MainActivity : AppCompatActivity() {
 
     /** `push_opened` (backend `docs/api.md` §15.3). Only the topic this build listens to: any app can send the extra. */
     private fun trackPushOpened(intent: Intent) {
+        val messageId = intent.getStringExtra(EXTRA_CRM_MESSAGE_ID)
+        if (messageId != null) {
+            // A CRM push (§21.4): counted by the feature, only for the user it was sent to.
+            val userId = intent.getStringExtra(EXTRA_CRM_USER_ID) ?: return
+            lifecycleScope.launch { recordCrmPushOpened(messageId, userId) }
+            return
+        }
         val topic = intent.getStringExtra(EXTRA_PUSH_TOPIC)?.takeIf { it == pushConfig.topic } ?: return
         lifecycleScope.launch { trackEvent(AnalyticsEvent("push_opened", mapOf("topic" to topic))) }
     }

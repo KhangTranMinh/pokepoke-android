@@ -129,6 +129,13 @@ class DebugNetworkInterceptorTest {
     }
 
     @Test
+    fun `masks the push token`() {
+        val entry = exchange("/v1/me/devices/x/push-token", """{"token":"fcm-secret"}""", "")
+
+        assertEquals(MASK, entry.requestBody)
+    }
+
+    @Test
     fun `masks the refresh token sent to logout`() {
         val entry = exchange("/v1/auth/logout", """{"refreshToken":"r-secret"}""", "")
 

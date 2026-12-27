@@ -14,6 +14,9 @@ internal enum class ShopEntry { CREDITS, SUBSCRIPTION, ALL }
 /** The row "Avatar", and what the header draws; both values null until a copy is saved. */
 internal data class AppearanceRow(val avatarImageUrl: String? = null, val frameId: String? = null)
 
+/** The promotional messages switch; [enabled] is null, and the switch off limits, while the value is not known. */
+internal data class PromotionsRow(val enabled: Boolean? = null, val isSaving: Boolean = false)
+
 internal data class ProfileUiState(
     /** `null` while the sign-in state is loading. */
     val auth: AuthState? = null,
@@ -23,6 +26,8 @@ internal data class ProfileUiState(
     val shop: ShopEntry? = null,
     /** `null` = no row and the initial only: signed out, or the `appearance` flag is off. */
     val appearance: AppearanceRow? = null,
+    /** `null` = no row: signed out, or the `inapp` flag is off. */
+    val promotions: PromotionsRow? = null,
     /** The "share usage data" switch; shown signed in or not. */
     val shareUsage: Boolean = true,
     val language: AppLanguage = AppLanguage.SYSTEM,

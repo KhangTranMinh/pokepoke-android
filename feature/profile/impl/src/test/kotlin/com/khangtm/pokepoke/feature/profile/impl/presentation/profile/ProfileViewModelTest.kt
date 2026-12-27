@@ -1,10 +1,5 @@
 package com.khangtm.pokepoke.feature.profile.impl.presentation.profile
 
-import com.khangtm.pokepoke.feature.appearance.api.RefreshAppearanceUseCase
-import com.khangtm.pokepoke.feature.appearance.api.ObserveAppearanceUseCase
-import com.khangtm.pokepoke.feature.appearance.api.AppearanceSelection
-import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
-import com.khangtm.pokepoke.feature.appearance.api.Appearance
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.AppVersion
@@ -13,6 +8,11 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.analytics.api.ObserveTrackingEnabledUseCase
 import com.khangtm.pokepoke.feature.analytics.api.SetTrackingEnabledUseCase
+import com.khangtm.pokepoke.feature.appearance.api.Appearance
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
+import com.khangtm.pokepoke.feature.appearance.api.AppearanceSelection
+import com.khangtm.pokepoke.feature.appearance.api.ObserveAppearanceUseCase
+import com.khangtm.pokepoke.feature.appearance.api.RefreshAppearanceUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
@@ -24,18 +24,22 @@ import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
+import com.khangtm.pokepoke.feature.inapp.api.GetPromotionsEnabledUseCase
+import com.khangtm.pokepoke.feature.inapp.api.SetPromotionsEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.profile.api.SessionsNavKey
-import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
-import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.profile.impl.domain.model.AppLanguage
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppLanguageUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.GetAppVersionUseCase
 import com.khangtm.pokepoke.feature.profile.impl.domain.usecase.SetAppLanguageUseCase
+import com.khangtm.pokepoke.feature.shop.api.ShopNavKey
+import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
 import com.khangtm.pokepoke.ui.common.UiText
 import com.khangtm.pokepoke.ui.translation.R
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -72,6 +76,11 @@ class ProfileViewModelTest {
     private val appearanceEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private var appearanceRefreshes = 0
 
+    private val inAppEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
+    private var getPromotions: suspend () -> AppResult<Boolean> = { AppResult.Success(true) }
+    private var setPromotions: suspend (Boolean) -> AppResult<Boolean> = { AppResult.Success(it) }
+    private val promotionChanges = mutableListOf<Boolean>()
+
     private fun viewModel() = ProfileViewModel(
         observeAuthState = session.observeAuthState,
         logout = session.logout,
@@ -96,6 +105,7 @@ class ProfileViewModelTest {
                 AppFeature.TOPUP -> topupEnabled
                 AppFeature.SUBSCRIPTION -> subscriptionEnabled
                 AppFeature.APPEARANCE -> appearanceEnabled
+                AppFeature.INAPP -> inAppEnabled
                 else -> error("$feature is not asked for")
             }
         },
@@ -109,8 +119,112 @@ class ProfileViewModelTest {
             setTrackingCalls += it
             setTrackingResult
         },
+        getPromotionsEnabled = GetPromotionsEnabledUseCase { getPromotions() },
+        setPromotionsEnabled = SetPromotionsEnabledUseCase {
+            promotionChanges += it
+            setPromotions(it)
+        },
         navigator = navigator,
     )
+
+    private fun TestScope.signedInWithPromotions(): ProfileViewModel {
+        inAppEnabled.value = AppResult.Success(true)
+        session.state.value = AppResult.Success(AuthState.LoggedIn(user))
+        val vm = viewModel()
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+        return vm
+    }
+
+    @Test
+    fun `no switch for promotional messages signed out or with the flag off`() = runTest {
+        inAppEnabled.value = AppResult.Success(true)
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.promotions)
+
+        inAppEnabled.value = AppResult.Success(false)
+        session.state.value = AppResult.Success(AuthState.LoggedIn(user))
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.promotions)
+    }
+
+    @Test
+    fun `an unknown value cannot be changed, and is asked again when the tab is shown`() = runTest {
+        getPromotions = { AppResult.Failure(AppError.NoConnection) }
+        val vm = signedInWithPromotions()
+        assertEquals(PromotionsRow(enabled = null), vm.uiState.value.promotions)
+        vm.onAction(ProfileUiAction.SetPromotions(true))
+        advanceUntilIdle()
+        assertEquals(emptyList<Boolean>(), promotionChanges)
+
+        getPromotions = { AppResult.Success(false) }
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+        assertEquals(PromotionsRow(enabled = false), vm.uiState.value.promotions)
+    }
+
+    @Test
+    fun `the switch changes at once and stays when saved`() = runTest {
+        val answer = CompletableDeferred<AppResult<Boolean>>()
+        setPromotions = { answer.await() }
+        val vm = signedInWithPromotions()
+
+        vm.onAction(ProfileUiAction.SetPromotions(false))
+        assertEquals(PromotionsRow(enabled = false, isSaving = true), vm.uiState.value.promotions)
+        vm.onAction(ProfileUiAction.SetPromotions(true))
+        answer.complete(AppResult.Success(false))
+        advanceUntilIdle()
+
+        assertEquals(PromotionsRow(enabled = false), vm.uiState.value.promotions)
+        assertEquals(listOf(false), promotionChanges)
+    }
+
+    @Test
+    fun `a failed save puts the switch back with a message`() = runTest {
+        setPromotions = { AppResult.Failure(AppError.NoConnection) }
+        val vm = signedInWithPromotions()
+
+        vm.onAction(ProfileUiAction.SetPromotions(false))
+        advanceUntilIdle()
+
+        assertEquals(PromotionsRow(enabled = true), vm.uiState.value.promotions)
+        assertEquals(UiText.Res(R.string.profile_promotions_error), vm.uiState.value.message?.text)
+    }
+
+    @Test
+    fun `an answer asked before a change does not undo it`() = runTest {
+        val vm = signedInWithPromotions()
+        val late = CompletableDeferred<AppResult<Boolean>>()
+        getPromotions = { late.await() }
+        vm.onAction(ProfileUiAction.Shown)
+        advanceUntilIdle()
+
+        vm.onAction(ProfileUiAction.SetPromotions(false))
+        advanceUntilIdle()
+        late.complete(AppResult.Success(true))
+        advanceUntilIdle()
+
+        assertEquals(PromotionsRow(enabled = false), vm.uiState.value.promotions)
+    }
+
+    @Test
+    fun `late answers for the user before are dropped`() = runTest {
+        val late = CompletableDeferred<AppResult<Boolean>>()
+        setPromotions = { late.await() }
+        val vm = signedInWithPromotions()
+        vm.onAction(ProfileUiAction.SetPromotions(false))
+        advanceUntilIdle()
+
+        getPromotions = { AppResult.Success(true) }
+        session.state.value = AppResult.Success(AuthState.LoggedIn(user.copy(userId = "u2")))
+        advanceUntilIdle()
+        late.complete(AppResult.Failure(AppError.NoConnection))
+        advanceUntilIdle()
+
+        assertEquals(PromotionsRow(enabled = true), vm.uiState.value.promotions)
+        assertNull(vm.uiState.value.message)
+    }
 
     @Test
     fun `the share usage switch follows the saved choice, signed out too`() = runTest {

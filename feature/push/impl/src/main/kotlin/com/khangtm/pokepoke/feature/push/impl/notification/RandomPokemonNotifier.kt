@@ -5,10 +5,8 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Context
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Build
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -49,7 +47,7 @@ internal class RandomPokemonNotifier @Inject constructor(
 ) {
 
     suspend fun show(push: RandomPokemonPush) {
-        val texts = localizedContext()
+        val texts = context.inAppLanguage()
         val image = push.imageUrl?.let { url -> withContext(dispatcher) { withTimeoutOrNull(IMAGE_TIMEOUT_MILLIS) { imageLoader.load(url) } } }
         notify(build(texts, push, image))
     }
@@ -88,7 +86,7 @@ internal class RandomPokemonNotifier @Inject constructor(
             return
         }
         val manager = NotificationManagerCompat.from(context)
-        manager.createNotificationChannel(channel(localizedContext()))
+        manager.createNotificationChannel(channel(context.inAppLanguage()))
         manager.notify(NOTIFICATION_ID, notification)
     }
 
@@ -97,14 +95,6 @@ internal class RandomPokemonNotifier @Inject constructor(
             .setName(texts.getString(Strings.string.push_channel_name))
             .setDescription(texts.getString(Strings.string.push_channel_description))
             .build()
-
-    /** A service has no activity, so the per-app language is applied by hand (Android 13+ does it for the whole app). */
-    private fun localizedContext(): Context {
-        val locales = AppCompatDelegate.getApplicationLocales()
-        val first = if (locales.isEmpty) null else locales[0]
-        if (first == null) return context
-        return context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(first) })
-    }
 
     internal companion object {
         const val CHANNEL_ID = "random_pokemon"
