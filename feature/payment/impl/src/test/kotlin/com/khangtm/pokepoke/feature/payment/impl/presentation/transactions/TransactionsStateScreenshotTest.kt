@@ -46,3 +46,31 @@ class TransactionsStateScreenshotTest {
         }
     }
 }
+
+/** The other tab. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = ScreenshotDevices.PHONE)
+class TransactionsPlansScreenshotTest {
+
+    @Test
+    fun plans() = capture("payment_transactions_plans", plansPreviewState)
+
+    private fun capture(name: String, state: TransactionsUiState) {
+        // The times on screen are the phone's: one zone for every machine.
+        val zone = TimeZone.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        try {
+            for ((suffix, dark) in listOf("light" to false, "dark" to true)) {
+                runComposeUiTest {
+                    setContent { PokeTheme(dark) { TransactionsScreen(state, onAction = {}, SnackbarHostState()) } }
+                    waitForIdle()
+                    onRoot().captureToImage().asAndroidBitmap().captureRoboImage("${name}_$suffix.png")
+                }
+            }
+        } finally {
+            TimeZone.setDefault(zone)
+        }
+    }
+}

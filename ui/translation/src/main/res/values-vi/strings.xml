@@ -327,6 +327,10 @@
     <string name="payment_transactions_title">Lịch sử thanh toán</string>
     <string name="payment_top_up_title">Nạp credit</string>
     <string name="payment_transactions_empty">Chưa có giao dịch nào</string>
+    <string name="payment_tab_top_ups">Nạp credit</string>
+    <string name="payment_tab_plans">Gói</string>
+    <string name="payment_transaction_renewal_of">%1$s · gia hạn</string>
+    <string name="payment_transaction_refund_of">%1$s · hoàn tiền</string>
     <string name="payment_transaction_topup">Nạp credit</string>
     <string name="payment_transaction_subscription_purchase">Mua gói</string>
     <string name="payment_transaction_subscription_renewal">Gia hạn gói</string>

@@ -1,6 +1,5 @@
 package com.khangtm.pokepoke.feature.payment.impl.presentation.transactions.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,12 +19,13 @@ import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planDat
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planName
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.priceText
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.PokeSplitRow
 import com.khangtm.pokepoke.ui.translation.R
 import kotlin.math.abs
 
 /**
- * One charge or refund. Everything is stacked, so a large font never squeezes the amount. A failed charge added no
- * credit, so it shows none.
+ * One charge or refund in two lines: what and how much; when, with which card, and the credit it added or took back. A
+ * failed charge added no credit and says why on a third line.
  */
 @Composable
 internal fun TransactionRow(item: PaymentTransaction) {
@@ -35,24 +35,38 @@ internal fun TransactionRow(item: PaymentTransaction) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {}
-            .padding(horizontal = PokeSpacing.lg, vertical = PokeSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(PokeSpacing.xs),
+            .padding(horizontal = PokeSpacing.lg, vertical = PokeSpacing.sm),
     ) {
-        Text(kindText(item.kind), style = MaterialTheme.typography.titleMedium)
-        productText(item)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        Text(
-            text = priceText(item.amountVnd),
-            style = MaterialTheme.typography.titleLarge,
-            color = if (isFailed) muted else MaterialTheme.colorScheme.onSurface,
+        PokeSplitRow(
+            start = { Text(productText(item), style = MaterialTheme.typography.bodyLarge) },
+            end = {
+                Text(
+                    text = priceText(item.amountVnd),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (isFailed) muted else MaterialTheme.colorScheme.onSurface,
+                )
+            },
         )
-        item.creditChange?.let { change ->
-            val signed = if (change > 0) "+" + countText(change) else countText(change)
-            Text(
-                text = stringResource(R.string.payment_pack_credits, signed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (change > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-            )
-        }
+        PokeSplitRow(
+            start = {
+                val date = planDateText(item.createdAt, testMode = false)
+                Text(
+                    text = item.cardLast4?.let { date + " ·\u00A0••••\u00A0" + it } ?: date,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = muted,
+                )
+            },
+            end = {
+                item.creditChange?.let { change ->
+                    val signed = if (change > 0) "+" + countText(change) else countText(change)
+                    Text(
+                        text = stringResource(R.string.payment_pack_credits, signed),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (change > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+        )
         if (isFailed) {
             val reason = item.failure?.let { failureText(it) }
             Text(
@@ -65,21 +79,24 @@ internal fun TransactionRow(item: PaymentTransaction) {
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        val start = item.periodStart
-        val end = item.periodEnd
-        if (start != null && end != null) {
-            Text(
-                text = planDateText(start, testMode = false) + " – " + planDateText(end, testMode = false),
-                style = MaterialTheme.typography.bodySmall,
-                color = muted,
-            )
-        }
-        val date = planDateText(item.createdAt, testMode = false)
-        Text(
-            text = item.cardLast4?.let { date + " · •••• " + it } ?: date,
-            style = MaterialTheme.typography.bodySmall,
-            color = muted,
-        )
+    }
+}
+
+/** What was bought, saying so when it is a renewal or a refund; the kind when this version cannot name the product. */
+@Composable
+private fun productText(item: PaymentTransaction): String {
+    val credits = item.credits
+    val product = if (credits != null) {
+        stringResource(R.string.payment_transaction_pack, countText(abs(credits)))
+    } else {
+        PlanId.of(item.productId)?.let { planName(it) }
+    }
+    return when {
+        product == null || item.kind == TransactionKind.OTHER -> kindText(item.kind)
+        item.kind == TransactionKind.SUBSCRIPTION_RENEWAL ->
+            stringResource(R.string.payment_transaction_renewal_of, product)
+        item.kind == TransactionKind.REFUND -> stringResource(R.string.payment_transaction_refund_of, product)
+        else -> product
     }
 }
 
@@ -93,11 +110,3 @@ private fun kindText(kind: TransactionKind): String = stringResource(
         TransactionKind.OTHER -> R.string.payment_transaction_other
     },
 )
-
-/** What was bought; null when this version cannot name it. */
-@Composable
-private fun productText(item: PaymentTransaction): String? {
-    val credits = item.credits
-    if (credits != null) return stringResource(R.string.payment_transaction_pack, countText(abs(credits)))
-    return PlanId.of(item.productId)?.let { planName(it) }
-}

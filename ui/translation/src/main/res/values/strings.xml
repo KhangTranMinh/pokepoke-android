@@ -327,6 +327,10 @@
     <string name="payment_transactions_title">Payment history</string>
     <string name="payment_top_up_title">Top up</string>
     <string name="payment_transactions_empty">No transactions yet</string>
+    <string name="payment_tab_top_ups">Top-ups</string>
+    <string name="payment_tab_plans">Plans</string>
+    <string name="payment_transaction_renewal_of">%1$s · renewal</string>
+    <string name="payment_transaction_refund_of">%1$s · refund</string>
     <string name="payment_transaction_topup">Credit top-up</string>
     <string name="payment_transaction_subscription_purchase">Plan purchase</string>
     <string name="payment_transaction_subscription_renewal">Plan renewal</string>

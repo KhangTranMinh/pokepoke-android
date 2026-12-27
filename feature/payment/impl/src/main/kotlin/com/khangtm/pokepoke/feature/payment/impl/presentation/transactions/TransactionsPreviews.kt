@@ -8,6 +8,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentTransaction
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionKind
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionStatus
+import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import java.time.Instant
@@ -34,13 +35,9 @@ private fun previewTransaction(
     createdAt = Instant.parse("2027-02-20T08:01:05Z"),
 )
 
-private val previewLines = listOf(
+private val previewTopUps = listOf(
     previewTransaction("1", TransactionKind.REFUND, -25_000, credits = -300),
     previewTransaction("2", TransactionKind.TOPUP, 25_000, credits = 300),
-    previewTransaction(
-        "3", TransactionKind.SUBSCRIPTION_RENEWAL, 99_000, productId = "monthly",
-        status = TransactionStatus.FAILED, failure = PaymentFailure.INSUFFICIENT_FUNDS,
-    ),
     previewTransaction(
         "4", TransactionKind.TOPUP, 70_000, credits = 1_000,
         status = TransactionStatus.FAILED, failure = PaymentFailure.CARD_DECLINED,
@@ -48,16 +45,32 @@ private val previewLines = listOf(
     previewTransaction("5", TransactionKind.OTHER, 10_000, productId = "gift"),
 )
 
-internal val itemsPreviewState =
-    TransactionsUiState(TransactionsContent.Items(previewLines, LoadMoreState.EndReached))
-
-internal val moreErrorPreviewState = TransactionsUiState(
-    TransactionsContent.Items(previewLines.take(2), LoadMoreState.Error(AppError.NoConnection)),
+private val previewPlans = listOf(
+    previewTransaction("6", TransactionKind.REFUND, -99_000, productId = "monthly"),
+    previewTransaction(
+        "3", TransactionKind.SUBSCRIPTION_RENEWAL, 99_000, productId = "monthly",
+        status = TransactionStatus.FAILED, failure = PaymentFailure.INSUFFICIENT_FUNDS,
+    ),
+    previewTransaction("7", TransactionKind.SUBSCRIPTION_RENEWAL, 99_000, productId = "monthly"),
+    previewTransaction("8", TransactionKind.SUBSCRIPTION_PURCHASE, 99_000, productId = "monthly"),
 )
 
-internal val emptyPreviewState = TransactionsUiState(TransactionsContent.Empty)
+private fun topUpsState(content: TransactionsContent) = TransactionsUiState(topUps = TransactionsTab(content))
 
-internal val errorPreviewState = TransactionsUiState(TransactionsContent.Error(AppError.NoConnection))
+internal val itemsPreviewState = topUpsState(TransactionsContent.Items(previewTopUps, LoadMoreState.EndReached))
+
+internal val plansPreviewState = TransactionsUiState(
+    selected = TransactionType.SUBSCRIPTION,
+    plans = TransactionsTab(TransactionsContent.Items(previewPlans, LoadMoreState.EndReached)),
+)
+
+internal val moreErrorPreviewState = topUpsState(
+    TransactionsContent.Items(previewTopUps.take(2), LoadMoreState.Error(AppError.NoConnection)),
+)
+
+internal val emptyPreviewState = topUpsState(TransactionsContent.Empty)
+
+internal val errorPreviewState = topUpsState(TransactionsContent.Error(AppError.NoConnection))
 
 @Composable
 private fun Preview(state: TransactionsUiState) = PokeTheme {
@@ -67,6 +80,10 @@ private fun Preview(state: TransactionsUiState) = PokeTheme {
 @PreviewLightDark
 @Composable
 private fun ItemsPreview() = Preview(itemsPreviewState)
+
+@PreviewLightDark
+@Composable
+private fun PlansPreview() = Preview(plansPreviewState)
 
 @PreviewLightDark
 @Composable

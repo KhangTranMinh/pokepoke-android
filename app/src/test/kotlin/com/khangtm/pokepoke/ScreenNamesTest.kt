@@ -7,6 +7,7 @@ import com.khangtm.pokepoke.feature.analytics.api.ScreenView
 import com.khangtm.pokepoke.feature.appearance.api.AppearanceNavKey
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.chat.api.ChatNavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.CollectionNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
@@ -62,7 +63,8 @@ class ScreenNamesTest {
             FavouriteNavKey to ScreenView("favourite"),
             ProfileNavKey to ScreenView("profile"),
             SessionsNavKey to ScreenView("sessions"),
-            CreditNavKey to ScreenView("credit_history"),
+            CreditNavKey to ScreenView("credit"),
+            CreditHistoryNavKey to ScreenView("credit_history"),
             SubscriptionNavKey to ScreenView("subscription"),
             TransactionsNavKey to ScreenView("transactions"),
             AppearanceNavKey to ScreenView("appearance"),

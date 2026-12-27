@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import com.khangtm.pokepoke.feature.payment.impl.presentation.transactions.TransactionsContent
 import com.khangtm.pokepoke.feature.payment.impl.presentation.transactions.TransactionsUiAction
 import com.khangtm.pokepoke.ui.common.EmptyState
@@ -31,18 +31,19 @@ private const val PREFETCH_DISTANCE = 5
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TransactionList(
+    type: TransactionType,
     content: TransactionsContent,
     isRefreshing: Boolean,
+    listState: LazyListState,
     onAction: (TransactionsUiAction) -> Unit,
 ) {
-    val listState = rememberLazyListState()
     val items = content as? TransactionsContent.Items
     if (items != null) {
-        ReachEndEffect(listState, items.transactions.size, items.loadMore) { onAction(TransactionsUiAction.ReachEnd) }
+        ReachEndEffect(listState, items.transactions.size, items.loadMore) { onAction(TransactionsUiAction.ReachEnd(type)) }
     }
     PullToRefreshBox(
         isRefreshing = isRefreshing,
-        onRefresh = { onAction(TransactionsUiAction.Refresh) },
+        onRefresh = { onAction(TransactionsUiAction.Refresh(type)) },
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyColumn(
@@ -61,7 +62,7 @@ internal fun TransactionList(
             } else {
                 items(items.transactions, key = { it.id }) { TransactionRow(it) }
                 item(key = "footer") {
-                    LoadMoreFooter(items.loadMore, onRetry = { onAction(TransactionsUiAction.RetryLoadMore) })
+                    LoadMoreFooter(items.loadMore, onRetry = { onAction(TransactionsUiAction.RetryLoadMore(type)) })
                 }
             }
         }

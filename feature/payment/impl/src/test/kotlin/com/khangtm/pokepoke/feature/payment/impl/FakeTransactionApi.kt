@@ -8,6 +8,7 @@ import kotlinx.coroutines.CompletableDeferred
 /** The history on the server, one page per cursor (null = the first); records every cursor asked. */
 internal class FakeTransactionApi : TransactionApi {
     val calls = mutableListOf<String?>()
+    val types = mutableListOf<String>()
     val pages = mutableMapOf<String?, TransactionPageDto>(null to TransactionPageDto(emptyList()))
 
     /** Thrown by the next calls while set. */
@@ -16,8 +17,9 @@ internal class FakeTransactionApi : TransactionApi {
     /** When set, every call waits for it, and then answers what was true when it was made. */
     var gate: CompletableDeferred<Unit>? = null
 
-    override suspend fun transactions(cursor: String?, limit: Int): TransactionPageDto {
+    override suspend fun transactions(type: String, cursor: String?, limit: Int): TransactionPageDto {
         calls += cursor
+        types += type
         failWith?.let { throw it }
         val page = pages.getValue(cursor)
         gate?.await()

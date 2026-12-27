@@ -912,6 +912,8 @@ Backend `docs/api.md` §14.
 package com.khangtm.pokepoke.feature.credit.api
 /** Trang Credit (T60): mở khi cờ CREDIT_BALANCE **hoặc** TOPUP bật (`alternativeFeatures`). */
 data object CreditNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen, NoInterruption
+/** Lịch sử credit, mở từ trang Credit; cờ CREDIT_BALANCE (T68). */
+data object CreditHistoryNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 /** Phần nạp của trang, do feature thu tiền cài (bind đúng một lần); null = không có gì để hiện. */
 interface CreditTopUp { @Composable fun content(): (@Composable () -> Unit)? }
 /** Số của server, app không tự cộng trừ. [isStale]: lần tải gần nhất lỗi, đây là số đã lưu. */
@@ -1098,7 +1100,7 @@ fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResul
 | `data/` | `PaymentApi` (`GET v1/payments/products`, `POST v1/payments/orders`, `GET v1/payments/orders/{id}`), `SubscriptionApi` (`GET v1/payments/subscription`, `cancel`, `resume`, `plan-change`); `PaymentRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `payment`, key `pending_payment` (JSON có `userId`, chỉ chủ của nó đọc được); câu trả lời gần nhất và kết quả ở RAM. `SubscriptionRepositoryImpl` (`@Singleton`): gói chỉ ở RAM, theo user; câu trả lời của user đã đổi hoặc cũ hơn câu đang giữ bị bỏ; gói / quyền lợi lạ hoặc lạ dạng bị bỏ |
 | `domain/usecase/` | `GetCreditPacksUseCase`; `StartPaymentUseCase(requestId, productId)`: tạo, **lưu trước khi mở trang**, trả URL; `CheckPaymentUseCase`: hỏi server về thanh toán đang chờ, kết quả cuối thì xóa bản chờ, thành công thì `RefreshCreditUseCase`, `404` thì quên; `ObservePaymentProgressUseCase` (theo user đang đăng nhập); `DismissPaymentResultUseCase` |
 | `domain/usecase/` (gói) | `GetPlansUseCase`, `ObserveSubscriptionUseCase`, `RefreshSubscriptionUseCase`, `Cancel` / `Resume` / `ChangePlan...UseCase` (`409` thì tải lại), `FollowPlanDeadlineUseCase` (hỏi lại 2 giây sau mốc hết kỳ / hết hạn chờ, ít nhất 10 giây một lần, không tự coi là hết). `CheckPaymentUseCase` / `StartPaymentUseCase` tải lại gói khi thanh toán gói xong hoặc bị `subscription_exists` |
-| Lịch sử (T51) | `TransactionApi` (`GET v1/payments/transactions?cursor&limit=20`), `TransactionRepository` (không lưu gì), `GetTransactionsUseCase`; model `PaymentTransaction` (`creditChange` chỉ có khi `succeeded`), `kind` lạ → `OTHER`, `status` lạ → `UNKNOWN`; `presentation/transactions/` |
+| Lịch sử (T51) | `TransactionApi` (`GET v1/payments/transactions?type&cursor&limit=20`, `type` = `topup` / `subscription`), `TransactionRepository` (không lưu gì), `GetTransactionsUseCase`; model `PaymentTransaction` (`creditChange` chỉ có khi `succeeded`), `kind` lạ → `OTHER`, `status` lạ → `UNKNOWN`; `presentation/transactions/` |
 | `domain/model/PlanOffer` | Bấm một gói làm gì (bảng api.md §19.2) |
 | `domain/PaymentSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
 | `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ thanh toán dùng chung; `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
