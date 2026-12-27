@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.SimulatedNotice
+import com.khangtm.pokepoke.feature.shop.impl.presentation.components.TransactionsLink
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.countText
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.components.PaymentCard
@@ -73,6 +74,9 @@ internal fun ShopScreen(state: ShopUiState, onAction: (ShopUiAction) -> Unit, mo
                             onClick = { onAction(ShopUiAction.OpenSubscription) },
                         )
                     }
+                }
+                item(key = "transactions") {
+                    TransactionsLink { onAction(ShopUiAction.OpenTransactions) }
                 }
                 when (val packs = state.packs) {
                     ShopPacks.Loading -> item(key = "loading") {

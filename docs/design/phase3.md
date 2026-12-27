@@ -111,6 +111,7 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 - Vẫn `pending` sau khi quay lại: "Chưa thanh toán xong", nút **Tiếp tục** (mở lại `checkoutUrl`) và **Kiểm tra lại**.
 - Hai màn riêng, không chia tab: `ShopNavKey` nạp credit (T49), `SubscriptionNavKey` gói (T50, mở từ Shop và tab Me); contracts.md §12k, screens.md §7i, §7j. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
 - Gói hiện tại: trạng thái, ngày gia hạn (chế độ test: đủ giây + nhãn), hủy gia hạn có hộp thoại xác nhận (nối lại / đổi gói thì không, như iOS).
+- Lịch sử giao dịch (T51): `TransactionsNavKey`, mở từ màn Shop và màn gói; contracts.md §12k, screens.md §7k.
 - Mọi màn ghi rõ thanh toán là mô phỏng.
 
 ## 10. Avatar, khung, giao diện (T52, T53)

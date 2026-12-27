@@ -328,4 +328,14 @@
     <string name="shop_value_none">Không</string>
     <string name="shop_value_percent">%1$s%%</string>
     <string name="shop_not_available">Không hỗ trợ trên Android</string>
+    <string name="shop_transactions_title">Lịch sử giao dịch</string>
+    <string name="shop_transactions_empty">Chưa có giao dịch nào</string>
+    <string name="shop_transaction_topup">Nạp credit</string>
+    <string name="shop_transaction_subscription_purchase">Mua gói</string>
+    <string name="shop_transaction_subscription_renewal">Gia hạn gói</string>
+    <string name="shop_transaction_refund">Hoàn tiền</string>
+    <string name="shop_transaction_other">Khác</string>
+    <string name="shop_transaction_pack">Gói %1$s credit</string>
+    <string name="shop_transaction_failed">Thất bại</string>
+    <string name="shop_transaction_failed_reason">Thất bại: %1$s</string>
 </resources>

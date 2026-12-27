@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.Subscription
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.planDateText
+import com.khangtm.pokepoke.feature.shop.impl.presentation.components.planName
 import com.khangtm.pokepoke.feature.shop.impl.presentation.subscription.SubscriptionUiAction
 import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing

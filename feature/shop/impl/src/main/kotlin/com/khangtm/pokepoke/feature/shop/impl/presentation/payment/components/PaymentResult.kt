@@ -10,6 +10,7 @@ import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.countText
+import com.khangtm.pokepoke.feature.shop.impl.presentation.components.failureText
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
 
 /** How the payment ended. */
@@ -35,14 +36,3 @@ internal fun PaymentResult(payment: Payment, onAction: (PaymentUiAction) -> Unit
         )
     }
 }
-
-@Composable
-internal fun failureText(failure: PaymentFailure): String = stringResource(
-    when (failure) {
-        PaymentFailure.CARD_DECLINED -> R.string.shop_failure_card_declined
-        PaymentFailure.INSUFFICIENT_FUNDS -> R.string.shop_failure_insufficient_funds
-        PaymentFailure.CARD_EXPIRED -> R.string.shop_failure_card_expired
-        PaymentFailure.OTP_FAILED -> R.string.shop_failure_otp_failed
-        PaymentFailure.OTHER -> R.string.shop_failure_other
-    },
-)

@@ -328,4 +328,14 @@
     <string name="shop_value_none">None</string>
     <string name="shop_value_percent">%1$s%%</string>
     <string name="shop_not_available">Not available</string>
+    <string name="shop_transactions_title">Transaction history</string>
+    <string name="shop_transactions_empty">No transactions yet</string>
+    <string name="shop_transaction_topup">Credit top-up</string>
+    <string name="shop_transaction_subscription_purchase">Plan purchase</string>
+    <string name="shop_transaction_subscription_renewal">Plan renewal</string>
+    <string name="shop_transaction_refund">Refund</string>
+    <string name="shop_transaction_other">Other</string>
+    <string name="shop_transaction_pack">%1$s credit pack</string>
+    <string name="shop_transaction_failed">Failed</string>
+    <string name="shop_transaction_failed_reason">Failed: %1$s</string>
 </resources>

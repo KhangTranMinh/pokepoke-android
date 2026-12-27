@@ -432,3 +432,7 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T50 | Gói `id` lạ, quyền lợi `key` lạ hoặc `values` lạ dạng bị bỏ ở tầng data; `status` lạ: chỉ hiện; không đọc `entitlements` | App không gọi tên được thì không bán; chưa màn nào cần `entitlements` (T52) |
 | 2026-12-27 | T50 | Gói giữ ở RAM, không lưu trên máy; hỏi lại khi màn ra trước; qua mốc hết kỳ chỉ hỏi khi màn đang ở trước | Server là nguồn đúng duy nhất; không hỏi nền |
 | 2026-12-27 | T50 | Mã `subscription_exists`, `no_active_subscription`, `payment_required` có chữ riêng ở `:ui:common` (bảng mã lỗi chung) | Đúng chỗ các mã backend khác |
+| 2026-12-27 | T51 | `TransactionsNavKey` không sau cờ và không có deeplink; chỉ mở từ màn Shop và màn gói, không thêm hàng ở tab Me hay lịch sử credit (iOS có). Hai cờ `topup`, `subscription` tắt thì app không còn lối vào | Task: thấy được khi một trong hai cờ bật, ẩn khi cả hai tắt; `FeatureGated` chỉ nhận một cờ. api.md không có deeplink cho màn này |
+| 2026-12-27 | T51 | Dòng xếp dọc (không để số tiền ở cột bên phải); `status` lạ không có nhãn riêng, chỉ không hiện credit | Chữ to không bóp số tiền; nhãn như iOS |
+| 2026-12-27 | T51 | Lịch sử không có cache và không lưu gì; kéo để làm mới, không tự tải lại khi quay lại màn | Server là nguồn đúng duy nhất (`no-store`) |
+| 2026-12-27 | T51 | `planName`, `failureText` chuyển lên `presentation/components` | Ba màn cùng dùng |

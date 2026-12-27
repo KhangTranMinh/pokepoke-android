@@ -67,4 +67,13 @@ class ShopScreenTest {
 
         assertEquals(listOf<ShopUiAction>(ShopUiAction.OpenSubscription), actions)
     }
+
+    @Test
+    fun `the way to the history is there, with or without plans`() = runComposeUiTest {
+        setContent { PokeTheme { ShopScreen(shopPreviewState, actions::add) } }
+
+        onNodeWithText("Transaction history").performClick()
+
+        assertEquals(listOf<ShopUiAction>(ShopUiAction.OpenTransactions), actions)
+    }
 }

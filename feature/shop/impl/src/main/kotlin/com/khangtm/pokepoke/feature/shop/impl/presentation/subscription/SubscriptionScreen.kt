@@ -26,6 +26,7 @@ import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanAction
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.planOffers
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.SimulatedNotice
+import com.khangtm.pokepoke.feature.shop.impl.presentation.components.TransactionsLink
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.planDateText
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.components.PaymentCard
@@ -90,6 +91,9 @@ internal fun SubscriptionScreen(
                         }
                     }
                     is SubscriptionContent.Loaded -> loaded(content, state, onAction)
+                }
+                item(key = "transactions") {
+                    TransactionsLink { onAction(SubscriptionUiAction.OpenTransactions) }
                 }
             }
         }

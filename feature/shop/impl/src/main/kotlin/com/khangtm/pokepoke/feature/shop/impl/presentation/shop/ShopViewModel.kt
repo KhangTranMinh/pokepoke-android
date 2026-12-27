@@ -2,13 +2,6 @@ package com.khangtm.pokepoke.feature.shop.impl.presentation.shop
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.khangtm.pokepoke.feature.shop.impl.domain.awaitOwnerGone
-import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.CheckPaymentUseCase
-import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.DismissPaymentResultUseCase
-import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetCreditPacksUseCase
-import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObservePaymentProgressUseCase
-import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.StartPaymentUseCase
-import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentFlow
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
@@ -19,6 +12,14 @@ import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.shop.api.SubscriptionNavKey
+import com.khangtm.pokepoke.feature.shop.api.TransactionsNavKey
+import com.khangtm.pokepoke.feature.shop.impl.domain.awaitOwnerGone
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.CheckPaymentUseCase
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.DismissPaymentResultUseCase
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetCreditPacksUseCase
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObservePaymentProgressUseCase
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.StartPaymentUseCase
+import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -82,6 +83,7 @@ internal class ShopViewModel @Inject constructor(
 
     fun onAction(action: ShopUiAction) {
         when (action) {
+            ShopUiAction.OpenTransactions -> navigator.execute(NavRequest.Push(TransactionsNavKey))
             ShopUiAction.Back -> navigator.goBack()
             ShopUiAction.Reload -> if (_uiState.value.packs is ShopPacks.Error) loadPacks()
             ShopUiAction.Resumed -> payments.onResumed()
