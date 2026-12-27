@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import com.khangtm.pokepoke.rewards.HostApi
 import com.khangtm.pokepoke.rewards.HostCallbacks
 import com.khangtm.pokepoke.rewards.HostConfig
@@ -28,8 +27,7 @@ internal fun EmbeddedRewardsPage(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
-    // The configuration has the per-app language.
-    val language = if (LocalConfiguration.current.locales[0].language == "vi") "vi" else "en"
+    val language = pageLanguage()
     val close by rememberUpdatedState(onClose)
     val openTopup by rememberUpdatedState(onOpenTopup)
     val creditChanged by rememberUpdatedState(onCreditChanged)

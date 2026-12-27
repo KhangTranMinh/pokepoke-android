@@ -1,0 +1,151 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.khangtm.pokepoke.collection_host",
+    "module": "collection_host_release",
+    "version": "0.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.5.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "io.flutter",
+          "module": "flutter_embedding_release",
+          "version": {
+            "requires": "1.0.0-9cd60c2018612c4602571f959abc20236181c996"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "collection_host_release-0.1.0.aar",
+          "url": "collection_host_release-0.1.0.aar",
+          "size": 20593,
+          "sha512": "e33ee7efab92f3c48694944671e290e2c662fe3abffd2a470a70a7b1bcbe3fa2573ae44794da9bf1329cb00eeb6a9b455d2926cf0a59348e6a88dbb347d5e7ab",
+          "sha256": "48f101e08e45813e32c1ca84808f21bfbfc99e85367a58d024cefba572d41946",
+          "sha1": "59829b4df50d9914614cca18fd816a71a8ee9b84",
+          "md5": "e3dff539a6e9fe7c11c3dc850193123b"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "io.flutter",
+          "module": "flutter_embedding_release",
+          "version": {
+            "requires": "1.0.0-9cd60c2018612c4602571f959abc20236181c996"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime",
+          "version": {
+            "requires": "2.9.4"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "collection_host_release-0.1.0.aar",
+          "url": "collection_host_release-0.1.0.aar",
+          "size": 20593,
+          "sha512": "e33ee7efab92f3c48694944671e290e2c662fe3abffd2a470a70a7b1bcbe3fa2573ae44794da9bf1329cb00eeb6a9b455d2926cf0a59348e6a88dbb347d5e7ab",
+          "sha256": "48f101e08e45813e32c1ca84808f21bfbfc99e85367a58d024cefba572d41946",
+          "sha1": "59829b4df50d9914614cca18fd816a71a8ee9b84",
+          "md5": "e3dff539a6e9fe7c11c3dc850193123b"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "collection_host_release-0.1.0-sources.jar",
+          "url": "collection_host_release-0.1.0-sources.jar",
+          "size": 5127,
+          "sha512": "84c9d08d2e7da957428348d7c3c25151b7836174284119ec2454d5c8666572920ee9ea5828131ee0445b63ff907326a8f0de095801e5daef85add393b0a885b6",
+          "sha256": "8ef5490063e00ff1df373b0e34aeeb57b760c7131b8dc493a980df75d683b0c2",
+          "sha1": "37b0b5e84f2ce9b4f5fe5ecc07256968da4b3c43",
+          "md5": "faf41ceb3887dfe59e5f6caae8ba5779"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseJavaDocPublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "collection_host_release-0.1.0-javadoc.jar",
+          "url": "collection_host_release-0.1.0-javadoc.jar",
+          "size": 437676,
+          "sha512": "8a4db0d8b710068d2a9a1ae7bf509b4d3aa26808715e10c3d43d229a28025b1216b70499e7da6a0194430e975f57fa4c6cd5bca2e8eeb1d19efccc7086adbdd2",
+          "sha256": "300e26d71065506d7985edc933d093fe3c75fa805a9a10095da3d09d5ec04f17",
+          "sha1": "729aba775c85ca5f456378bfa97990c8581fccaa",
+          "md5": "d9785a9defdc5fc122a445b52b27f2b6"
+        }
+      ]
+    }
+  ]
+}

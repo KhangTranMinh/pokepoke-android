@@ -438,7 +438,7 @@ sealed interface CreditHistoryUiAction { Back; Retry; ReachEnd; RetryLoadMore }
 
 ## 7d. Explore (`:feature:explore:impl`, T40a)
 
-Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); hiện có thẻ quiz (§7e) và kho quà (§7g), nên tab hiện khi cờ `quiz` hoặc `rewards` bật.
+Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Thẻ do feature khác đóng góp (contracts.md §12h); hiện có thẻ quiz (§7e), kho quà (§7g) và bộ sưu tập (§7h), nên tab hiện khi cờ `quiz`, `rewards` hoặc `collection` bật.
 
 | State (`ExploreUiState`) | Hiển thị |
 |---|---|
@@ -508,6 +508,20 @@ Screenshot: `chat_{conversation,sending,failed,out_of_credit,failed_large_text,c
 | Nạp credit | Snackbar `rewards_topup_unavailable` (chưa có màn nạp, T49) |
 | Mất phiên | Login, đăng nhập xong quay lại màn đã mở |
 | Cờ tắt khi đang mở | Về màn dưới + "Tính năng tạm dừng" (contracts.md §12d) |
+
+---
+
+## 7h. Bộ sưu tập (`:feature:crossplatform`, T48)
+
+`CollectionNavKey` (`FullScreen`, cờ `collection`, cần đăng nhập). Vào từ thẻ Explore (`collection_card_*`, minh họa ba lá bài, sau thẻ kho quà) hoặc deeplink `collection`. Cả màn là trang Flutter (repo `pokepoke-crossplatform`): lưới thẻ, xem lớn, tải lại; app truyền ngôn ngữ app, sáng / tối theo hệ thống.
+
+| Thao tác | Kết quả |
+|---|---|
+| Back hệ thống khi đang xem một thẻ | Trang đóng thẻ |
+| Back hệ thống / nút đóng ở lưới | Về màn dưới (Explore), engine bị hủy |
+| Xoay máy, đổi ngôn ngữ / sáng tối | Giữ trang, trang nhận cấu hình mới |
+| Mất phiên | Login, đăng nhập xong quay lại (trang mở mới) |
+| Cờ tắt khi đang mở | Về màn dưới + "Tính năng tạm dừng" |
 
 ---
 

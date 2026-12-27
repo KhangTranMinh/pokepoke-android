@@ -25,6 +25,8 @@ firebaseCrashlyticsPlugin = "3.0.8"
 
 # Trang Compose Multiplatform của repo pokepoke-crossplatform, lấy từ libs-repo/ (libs-repo/README.md)
 rewards = "0.3.0"
+# Trang bộ sưu tập Flutter của cùng repo, lấy từ libs-repo/ (engine io.flutter tải từ download.flutter.io)
+collection = "0.1.0"
 
 # Test
 konsist = "0.18.1"
@@ -38,6 +40,7 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 androidx-startup = { group = "androidx.startup", name = "startup-runtime", version.ref = "startup" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+androidx-compose-runtime-retain = { group = "androidx.compose.runtime", name = "runtime-retain" } # version từ Compose BOM
 androidx-compose-material3-navigation-suite = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite" } # version từ Compose BOM
 
 # Kotlin / network / image / security
@@ -52,6 +55,7 @@ firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashly
 
 # Cross-platform (libs-repo/)
 pokepoke-rewards = { group = "com.khangtm.pokepoke", name = "rewards", version.ref = "rewards" }
+pokepoke-collection = { group = "com.khangtm.pokepoke.collection", name = "flutter_release", version.ref = "collection" }
 
 # Test
 konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }

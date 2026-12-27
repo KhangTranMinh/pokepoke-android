@@ -11,10 +11,13 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.domain.repository.HostReq
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCaseImpl
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformDeepLinkHandler
-import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformEntryInstaller
+import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CollectionDeepLinkHandler
+import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CollectionExploreCard
+import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.crossPlatformEntryInstaller
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.CrossPlatformScreenNameMapper
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.RewardsDeepLinkHandler
 import com.khangtm.pokepoke.feature.crossplatform.impl.navigation.RewardsExploreCard
+import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.collection.CollectionPageFactory
 import com.khangtm.pokepoke.feature.explore.api.ExploreCard
 import dagger.Binds
 import dagger.Module
@@ -49,7 +52,16 @@ internal object CrossPlatformProvidesModule {
 
     @Provides
     @IntoSet
-    fun provideEntryInstaller(): EntryProviderInstaller = CrossPlatformEntryInstaller
+    fun provideEntryInstaller(collectionPages: CollectionPageFactory): EntryProviderInstaller =
+        crossPlatformEntryInstaller(collectionPages)
+
+    @Provides
+    @IntoSet
+    fun provideCollectionDeepLinkHandler(): DeepLinkHandler = CollectionDeepLinkHandler
+
+    @Provides
+    @IntoSet
+    fun provideCollectionExploreCard(): ExploreCard = CollectionExploreCard
 
     @Provides
     @IntoSet

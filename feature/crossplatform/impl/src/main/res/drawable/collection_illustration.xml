@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three cards fanned out, drawn for this app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M16,10h16a2,2 0,0 1,2 2v26a2,2 0,0 1,-2 2H16a2,2 0,0 1,-2 -2V12a2,2 0,0 1,2 -2zM24,18l2,5h5l-4,3.500l1.500,5.500l-4.500,-3.200l-4.500,3.200l1.500,-5.500l-4,-3.500h5zM11,13.500L11,37.500L4.200,35.700a2,2 0,0 1,-1.400 -2.450L8,13.900a2,2 0,0 1,2.450 -1.400zM37,13.500l0.550,-1a2,2 0,0 1,2.450 1.400l5.200,19.350a2,2 0,0 1,-1.400 2.450L37,37.500z" />
+</vector>

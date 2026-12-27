@@ -2,6 +2,7 @@ package com.khangtm.pokepoke.feature.crossplatform.impl.navigation
 
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.analytics.api.ScreenView
+import com.khangtm.pokepoke.feature.crossplatform.api.CollectionNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 
@@ -9,8 +10,9 @@ import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 internal val CrossPlatformScreenNameMapper = ScreenNameMapper { key ->
     when (key) {
         CrossPlatformDemoNavKey -> ScreenView("cross_platform_demo")
-        // The page reports `rewards` / `cart` itself: a name here would count the screen twice.
+        // The pages report `rewards` / `cart` / `collection` themselves: a name here would count the screen twice.
         is RewardsNavKey -> null
+        CollectionNavKey -> null
         else -> null
     }
 }

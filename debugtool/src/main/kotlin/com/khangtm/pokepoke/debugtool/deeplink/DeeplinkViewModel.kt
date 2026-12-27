@@ -55,6 +55,7 @@ internal class DeeplinkViewModel @Inject constructor(
                 "$scheme://quiz",
                 "$scheme://rewards",
                 "$scheme://rewards/cart",
+                "$scheme://collection",
                 "$scheme://chat",
                 "$scheme://favourite",
                 "$scheme://me",

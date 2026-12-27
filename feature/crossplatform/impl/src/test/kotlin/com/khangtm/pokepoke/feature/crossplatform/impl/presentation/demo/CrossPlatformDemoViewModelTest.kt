@@ -13,6 +13,7 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.crossplatform.api.CrossPlatformDemoNavKey
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostPage
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostRequestOutcome
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
@@ -41,7 +42,7 @@ class CrossPlatformDemoViewModelTest {
         auth.state.value = loggedIn("u1")
         return CrossPlatformDemoViewModel(
             sendHostRequest = object : SendHostRequestUseCase {
-                override suspend fun invoke(method: String, path: String, body: String?) =
+                override suspend fun invoke(page: HostPage, method: String, path: String, body: String?) =
                     AppResult.Success(HostRequestOutcome.Refused)
             },
             observeAuthState = auth.observeAuthState,

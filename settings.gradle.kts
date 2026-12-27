@@ -19,10 +19,15 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        // libs-repo/: file Maven repository committed with the app (libs-repo/README.md); the only source of that group.
+        // libs-repo/: file Maven repository committed with the app (libs-repo/README.md); the only source of these groups.
         exclusiveContent {
             forRepository { maven { url = uri("libs-repo") } }
-            filter { includeGroup("com.khangtm.pokepoke") }
+            filter { includeGroupByRegex("com\\.khangtm\\.pokepoke(\\..+)?") }
+        }
+        // The Flutter engine, which the AARs of the collection page depend on; only that group comes from here.
+        exclusiveContent {
+            forRepository { maven { url = uri("https://storage.googleapis.com/download.flutter.io") } }
+            filter { includeGroup("io.flutter") }
         }
         google()
         mavenCentral()

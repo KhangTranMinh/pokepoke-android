@@ -16,6 +16,9 @@ android {
 
     defaultConfig {
         applicationId = "com.khangtm.pokepoke"
+        // Real phones (arm64, 32-bit ARM) and the emulator (arm64, x86_64). The Flutter engine has no 32-bit x86, so an
+        // APK that keeps that ABI from other libraries would install there and fail to open the collection.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
     buildTypes {
@@ -96,6 +99,8 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
     testImplementation(libs.firebase.messaging)
+    // The fake collection page of the tests names the types of the Flutter library.
+    testImplementation(libs.pokepoke.collection)
     testImplementation(pokepoke.junit)
     testImplementation(pokepoke.robolectric)
     testImplementation(pokepoke.androidx.test.junit)

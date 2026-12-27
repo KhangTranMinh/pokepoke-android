@@ -943,12 +943,14 @@ Luật:
 - Gửi: đủ 20 (bỏ qua nếu đang gửi hoặc lần trước lỗi), 30 giây, `ON_STOP`. Kèm Bearer chỉ cho sự kiện của user đang đăng nhập và sự kiện chưa có user của phiên hiện tại; còn lại gửi với `X-Skip-Auth`. Mỗi request một loại.
 - `200`, `400`, `413` → xóa các sự kiện đã gửi; `403 feature_disabled` → xóa cả hàng; lỗi khác (mạng, `401`, `429`, `5xx`, …) → giữ.
 
-## 12g. `:feature:crossplatform` — trang Compose Multiplatform (T39, T46)
+## 12g. `:feature:crossplatform` — trang Compose Multiplatform và Flutter (T39, T46, T48)
 
-Thư viện `com.khangtm.pokepoke:rewards` (`libs-repo/`), hợp đồng `HostApi` ở `docs/host-api.md` của repo `pokepoke-crossplatform`; đường dẫn: backend `docs/api.md` §18.
+Thư viện `com.khangtm.pokepoke:rewards` (`libs-repo/`), hợp đồng `HostApi` ở `docs/host-api.md` của repo `pokepoke-crossplatform`; đường dẫn: backend `docs/api.md` §18. Bộ sưu tập là thư viện Flutter `com.khangtm.pokepoke.collection:flutter_release` (cùng repo, mục "Trang Flutter" của `docs/host-api.md`).
 
 ```kotlin
 package com.khangtm.pokepoke.feature.crossplatform.api
+/** Bộ sưu tập (cờ COLLECTION). */
+data object CollectionNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen
 /** Kho quà (cờ REWARDS). [startPath] = "rewards" | "rewards/cart": màn trang mở đầu; đi lại trong trang không đổi key. */
 data class RewardsNavKey(val startPath: String = "rewards") : NavKey, RequiresAuth, FeatureGated, FullScreen
 data object CrossPlatformDemoNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // cờ CROSS_PLATFORM_DEMO; lối vào thử
@@ -961,11 +963,13 @@ data class CrossPlatformConfig(val demoEnabled: Boolean)
 | Phần | Nội dung |
 |---|---|
 | `data/` | `HostRequestApi` (Retrofit, `@Url`; `GET` / `POST` / `PUT` / `DELETE`, trả `Response` nên mã lỗi là câu trả lời thường), `HostRequestRepositoryImpl`: đi qua OkHttp chung (Bearer, refresh, `426`, `403`, mock); body gửi đi và body trả về (kể cả field phụ trong `error`) giữ nguyên; `POST` / `PUT` không có body thì gửi body rỗng |
-| `domain/` | `HostRequestRepository`; `SendHostRequestUseCase(method, path, body): AppResult<HostRequestOutcome>` (`Answered(status, body)` / `Refused`). Chỉ cho đúng cặp trang kho quà gọi: `GET v1/rewards`, `GET v1/me/cart`, `PUT` / `DELETE v1/me/cart/items/{id}` (`id` là số nguyên dương, chữ số ASCII, tối đa 18), `POST v1/me/checkout`. Khớp cả chuỗi nên query, `..`, `%xx`, `/` đầu, URL tuyệt đối đều bị từ chối, không có gì gửi đi. T48 thêm đường dẫn của bộ sưu tập |
-| `presentation/components/` | `PageHostApi(SendHostRequestUseCase) : HostApi` đổi kết quả về đúng thứ trang chờ: `Refused` → `IllegalArgumentException`, `NoConnection` (kể cả timeout và không refresh được) → `HostNetworkException`, lỗi khác → `IllegalStateException`; hủy coroutine giữ là `CancellationException` và hủy call. `EmbeddedRewardsPage`: `RewardsPage` với ngôn ngữ app (`en` / `vi`), sáng / tối theo hệ thống và bốn callback |
+| `domain/` | `HostRequestRepository`; `SendHostRequestUseCase(page, method, path, body): AppResult<HostRequestOutcome>` (`Answered(status, body)` / `Refused`). Mỗi trang (`HostPage`) một danh sách riêng, chỉ đúng cặp trang đó gọi. `REWARDS`: `GET v1/rewards`, `GET v1/me/cart`, `PUT` / `DELETE v1/me/cart/items/{id}` (`id` là số nguyên dương, chữ số ASCII, tối đa 18), `POST v1/me/checkout`; `COLLECTION`: chỉ `GET v1/me/rewards`. Khớp cả chuỗi nên query, `..`, `%xx`, `/` đầu, URL tuyệt đối đều bị từ chối, không có gì gửi đi. |
+| `presentation/components/` | `PageHostApi(SendHostRequestUseCase) : HostApi` đổi kết quả về đúng thứ trang chờ: `Refused` → `IllegalArgumentException`, `NoConnection` (kể cả timeout và không refresh được) → `HostNetworkException`, lỗi khác → `IllegalStateException`; hủy coroutine giữ là `CancellationException` và hủy call. `EmbeddedRewardsPage`: `RewardsPage` với ngôn ngữ app (`en` / `vi`), sáng / tối theo hệ thống và bốn callback. `PageCollectionHostApi : CollectionHostApi` như `PageHostApi` (`NoConnection` → `CollectionNetworkException`). Dùng chung cho hai trang: `PageSession` (mất phiên), `PageScreenViews` (`screen_viewed`), `pageLanguage()` |
+| `presentation/collection/` | `CollectionViewModel`, `CollectionScreen`; `CollectionPageHandle` / `CollectionPageFactory` là chỗ nối duy nhất với `CollectionPage` của thư viện (engine Flutter không chạy trong unit test) |
+| `di/CollectionPageModule` | Public: `:app` test thay bằng trang giả (`@TestInstallIn`) |
 | `presentation/rewards/` | `RewardsViewModel` (assisted: `RewardsNavKey`), `RewardsScreen` (trang phủ cả màn, snackbar của app ở trên) |
 | `presentation/demo/` | `CrossPlatformDemoViewModel` + screen: cùng trang, mở từ debug |
-| `navigation/` | `CrossPlatformEntryInstaller`; `CrossPlatformDeepLinkHandler` (`debug/cross-platform`, không làm gì khi `demoEnabled = false`); `RewardsDeepLinkHandler` (`rewards`, `rewards/cart`); `RewardsExploreCard` (order 200); tên màn `cross_platform_demo`, `RewardsNavKey` không có tên (trang tự báo) |
+| `navigation/` | `CrossPlatformEntryInstaller`; `CrossPlatformDeepLinkHandler` (`debug/cross-platform`, không làm gì khi `demoEnabled = false`); `RewardsDeepLinkHandler` (`rewards`, `rewards/cart`); `RewardsExploreCard` (order 200); `CollectionDeepLinkHandler` (`collection`), `CollectionExploreCard` (order 300); tên màn `cross_platform_demo`, `RewardsNavKey` và `CollectionNavKey` không có tên (trang tự báo) |
 
 Back: ở giỏ (và bước đổi quà) trang tự bắt back; ở kho back là của `NavDisplay`. Trang giữ state và request qua xoay máy (`retain`); bị màn khác đè rồi quay lại thì tải lại, vẫn ở màn đang xem. Back stack của app chỉ ở RAM nên tiến trình bị hủy là mở lại từ Home.
 
@@ -977,6 +981,10 @@ Back: ở giỏ (và bước đổi quà) trang tự bắt back; ở kho back l�
 - `onScreenViewed` → ghi `screen_viewed` chỉ khi tên là `rewards` / `cart` và khác lần trước; màn khác đè lên rồi quay lại thì ghi lại.
 - `onOpenTopup`: chưa có màn nạp (`topupTarget()` trả `null`; **T49 đổi đúng hàm đó**, theo cờ `topup`) → snackbar `rewards_topup_unavailable`. Nút do trang vẽ, `HostConfig` chưa có cách ẩn.
 - Mất phiên (đăng xuất hoặc đổi user) → `ReplaceTop(LoginNavKey(pending = Push(key)))` khi màn ở trên cùng; đang bị đè thì làm khi quay lại.
+
+`CollectionViewModel`: `onClose` → `goBack()` (chỉ khi đang ở trên cùng); `onScreenViewed` và mất phiên như `RewardsViewModel`. Trang không tiêu credit nên không có callback số dư.
+
+Vòng đời trang Flutter (`CollectionScreen`): `retain` giữ một `CollectionPage` (một `FlutterEngine`) qua việc Activity tạo lại, và `close()` khi màn thật sự rời composition (Back, đóng, mất phiên, màn khác đè lên); quay lại thì mở engine mới. `BackHandler(canGoBack)` đóng thẻ đang xem, còn lại back là của `NavDisplay`. `AndroidView` phủ cả màn, không thêm inset (trang tự chừa). Thanh trạng thái theo `enableEdgeToEdge()` của `MainActivity`: cùng nguồn sáng / tối với trang.
 
 Màn thử (`CrossPlatformDemoViewModel`): callback như trên trừ tải lại số dư và snackbar; mất phiên chỉ xử lý khi đang ở trên cùng.
 
@@ -1057,9 +1065,9 @@ data object ChatNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 | `Set<EntryProviderInstaller>` | onboarding, auth, home, details, favourite, profile, credit, crossplatform, explore, quiz, chat (impl) |
 | `Set<ScreenNameMapper>` | onboarding, auth, home, details, favourite, profile, credit (T38), crossplatform (T39), explore (T40a), quiz (T41), chat (T43) |
 | `Set<TopLevelDestination>` | home (order 0), explore (1, T40a), favourite (2), profile (3) |
-| `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà, order 200, T46); bộ sưu tập T48 |
+| `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
-| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà, T46) |
+| `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38) |

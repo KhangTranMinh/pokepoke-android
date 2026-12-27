@@ -15,6 +15,7 @@ import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
+import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostPage
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.HostRequestOutcome
 import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRequestUseCase
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
@@ -49,7 +50,7 @@ class RewardsViewModelTest {
         auth.state.value = loggedIn("u1")
         return RewardsViewModel(
             sendHostRequest = object : SendHostRequestUseCase {
-                override suspend fun invoke(method: String, path: String, body: String?) =
+                override suspend fun invoke(page: HostPage, method: String, path: String, body: String?) =
                     AppResult.Success(HostRequestOutcome.Refused)
             },
             observeAuthState = auth.observeAuthState,

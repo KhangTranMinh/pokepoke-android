@@ -242,4 +242,9 @@
     <string name="rewards_card_description">Dùng credit đổi thẻ bài sưu tầm.</string>
     <string name="rewards_card_action">Mở kho quà</string>
     <string name="rewards_topup_unavailable">Chưa nạp được credit.</string>
+
+    <!-- Collection (:feature:crossplatform:impl) -->
+    <string name="collection_card_title">Bộ sưu tập</string>
+    <string name="collection_card_description">Xem thẻ bạn đã đổi.</string>
+    <string name="collection_card_action">Mở bộ sưu tập</string>
 </resources>
