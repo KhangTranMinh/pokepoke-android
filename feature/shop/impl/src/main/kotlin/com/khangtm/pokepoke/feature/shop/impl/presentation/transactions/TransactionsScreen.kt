@@ -38,6 +38,7 @@ internal fun TransactionsScreen(
         topBar = {
             PokeTopAppBar(
                 title = stringResource(R.string.shop_transactions_title),
+                subtitle = stringResource(R.string.shop_simulated_subtitle),
                 onBack = { onAction(TransactionsUiAction.Back) },
             )
         },

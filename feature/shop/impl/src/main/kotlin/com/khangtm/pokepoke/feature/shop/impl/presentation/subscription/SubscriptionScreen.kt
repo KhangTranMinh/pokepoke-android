@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.semantics
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.PlanAction
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.planOffers
-import com.khangtm.pokepoke.feature.shop.impl.presentation.components.SimulatedNotice
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.TransactionsLink
 import com.khangtm.pokepoke.feature.shop.impl.presentation.components.planDateText
 import com.khangtm.pokepoke.feature.shop.impl.presentation.payment.PaymentUiAction
@@ -62,6 +61,7 @@ internal fun SubscriptionScreen(
         topBar = {
             PokeTopAppBar(
                 title = stringResource(R.string.shop_subscription_title),
+                subtitle = stringResource(R.string.shop_simulated_subtitle),
                 onBack = { onAction(SubscriptionUiAction.Back) },
             )
         },
@@ -73,7 +73,6 @@ internal fun SubscriptionScreen(
                 contentPadding = PaddingValues(vertical = PokeSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
             ) {
-                item(key = "simulated") { SimulatedNotice() }
                 paymentSections(state.payment) { onAction(SubscriptionUiAction.Payment(it)) }
                 when (val content = state.content) {
                     SubscriptionContent.Loading -> item(key = "loading") {

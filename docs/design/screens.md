@@ -448,10 +448,10 @@ Tab thứ hai. Xem được khi chưa đăng nhập, không gọi API nào. Th�
 | có thẻ | `LazyVerticalGrid` (cột tối thiểu 320 dp: điện thoại một cột, máy gập / tablet hai cột; rộng tối đa 900 dp) |
 
 - Thanh trên: `explore_title`.
-- Thẻ: hình minh họa (vector tô theo theme, không có mô tả), tên, giới thiệu, nút, và `explore_login_required` khi chưa đăng nhập. **Cả thẻ là một nút** (TalkBack đọc một lần); phần trông như nút chỉ để nhìn.
+- Thẻ (T59, gọn): ô 48 dp `primaryContainer` bo góc với icon 24 dp (vector tô theo theme, không có mô tả) ở đầu, cạnh đó tên (`titleMedium`) và giới thiệu; dưới là nút nhỏ vừa chữ, canh cuối, và `explore_login_required` khi chưa đăng nhập. Điện thoại cỡ thường thấy đủ ba thẻ. Một cột, từ cửa sổ rộng hai cột; các thẻ cùng hàng cao bằng nhau. **Cả thẻ là một nút** (TalkBack đọc một lần); phần trông như nút chỉ để nhìn.
 - Bấm thẻ → `Push(target)`; đăng nhập do auth interceptor lo.
 
-Screenshot: `explore_cards` (+ `_vi_narrow`, `_wide`), `explore_loading`, `explore_empty`, `main_shell_four_tabs_{narrow,narrow_vi,wide_vi}` (light / dark), bằng thẻ giả.
+Screenshot: `explore_cards` (+ `_vi_narrow`, `_wide`, `_large_font`), `explore_loading`, `explore_empty`, `main_shell_four_tabs_{narrow,narrow_vi,wide_vi}` (light / dark), bằng thẻ giả.
 
 ## 7e. Quiz (`:feature:quiz:impl`, T41)
 
@@ -542,11 +542,13 @@ Từ trên xuống: dòng "thanh toán mô phỏng, đừng nhập thẻ thật"
 
 ---
 
+- Thanh trên: `shop_title`, phụ đề `shop_simulated_subtitle` (mô phỏng, đừng nhập thẻ thật). Hàng gói thành viên và lịch sử giao dịch có icon (designsystem.md §1.5).
+
 ## 7j. Gói subscription (`:feature:shop`, T50)
 
 `SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ Shop, tab Me (khi chỉ bán gói), deeplink `store/subscription`.
 
-Từ trên xuống: dòng mô phỏng, thẻ thanh toán (dùng chung với §7i), "Gói hiện tại", "Các gói", "Quyền lợi".
+Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện tại", "Các gói", "Quyền lợi".
 
 | Trạng thái gói | Hiện | Nút |
 |---|---|---|
@@ -561,6 +563,8 @@ Từ trên xuống: dòng mô phỏng, thẻ thanh toán (dùng chung với §7i
 - Bấm một gói: Đăng ký / Đổi ngay (tháng → năm) / Thanh toán lại (`past_due`) / Đổi từ kỳ sau (năm → tháng, không trả tiền) / không làm gì (gói đang dùng).
 - Quyền lợi: ba mức Miễn phí / Tháng / Năm; `platforms` không có `android` → làm mờ, "Not available".
 - `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói `canceled` không có lý do: "Bạn không bị trừ tiền".
+
+- Thanh trên có phụ đề `shop_simulated_subtitle`; màn Lịch sử giao dịch cũng vậy.
 
 ## 7k. Lịch sử giao dịch (`:feature:shop`, T51)
 

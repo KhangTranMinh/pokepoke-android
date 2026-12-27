@@ -19,7 +19,10 @@ fun PokeTheme(
     themeId: String? = LocalPokeThemeId.current,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalPokeThemeId provides themeId) {
+    CompositionLocalProvider(
+        LocalPokeThemeId provides themeId,
+        LocalCreditGold provides if (darkTheme) DarkCreditGold else LightCreditGold,
+    ) {
         MaterialTheme(
             colorScheme = pokeColorScheme(themeId, darkTheme),
             typography = PokeTypography,

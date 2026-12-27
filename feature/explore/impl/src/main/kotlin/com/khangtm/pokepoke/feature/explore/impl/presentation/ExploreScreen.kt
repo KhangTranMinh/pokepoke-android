@@ -2,13 +2,18 @@ package com.khangtm.pokepoke.feature.explore.impl.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -51,22 +56,40 @@ internal fun ExploreScreen(
     }
 }
 
+/**
+ * Rows of as many cards as fit, the cards of a row as tall as the tallest. Not a lazy grid: it cannot make the cards of
+ * a row even, and there are only a few.
+ */
 @Composable
 private fun Cards(cards: List<ExploreCardUiState>, showsLoginHint: Boolean, onAction: (ExploreUiAction) -> Unit) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(MinCardWidth),
-        modifier = Modifier.widthIn(max = MaxGridWidth).fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = PokeSpacing.lg,
-            top = PokeSpacing.lg,
-            end = PokeSpacing.lg,
-            bottom = PokeSpacing.lg + LocalShellOverlayPadding.current,
-        ),
-        horizontalArrangement = Arrangement.spacedBy(PokeSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(PokeSpacing.lg),
-    ) {
-        items(cards, key = { it.id }) { card ->
-            EntryCard(card, showsLoginHint, onClick = { onAction(ExploreUiAction.CardClicked(card.id)) })
+    BoxWithConstraints(Modifier.widthIn(max = MaxGridWidth).fillMaxSize()) {
+        val columns = ((maxWidth - PokeSpacing.md) / (MinCardWidth + PokeSpacing.md)).toInt().coerceAtLeast(1)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = PokeSpacing.md,
+                top = PokeSpacing.md,
+                end = PokeSpacing.md,
+                bottom = PokeSpacing.md + LocalShellOverlayPadding.current,
+            ),
+            verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
+        ) {
+            items(cards.chunked(columns), key = { row -> row.first().id }) { row ->
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(PokeSpacing.md),
+                ) {
+                    row.forEach { card ->
+                        EntryCard(
+                            card,
+                            showsLoginHint,
+                            onClick = { onAction(ExploreUiAction.CardClicked(card.id)) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }

@@ -474,3 +474,6 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 - [x] **T58 — Bỏ màn thử đa nền tảng.** Bỏ `CrossPlatformDemoNavKey`, `presentation/demo/`, deeplink `debug/cross-platform`, cờ `cross_platform_demo`, `CrossPlatformConfig`, `CROSS_PLATFORM_DEMO_ENABLED`.
   Test: cầu nối (refresh token, mất phiên, lỗi mạng, back) qua trang kho quà; khóa cờ lạ từ server bị bỏ qua.
+
+- [x] **T59 — Một icon cho mỗi khái niệm, phụ đề thanh trên, thẻ Explore gọn.** `PokeTopAppBar` có `subtitle` (ba màn thanh toán); icon credit (Poké Ball vàng, `CreditIcon`), robot, gói, hóa đơn, loa, bảng màu trong `PokeIcons`; thẻ Explore thu nhỏ.
+  Test: ảnh sáng / tối, tiếng Việt, cỡ chữ 2.0.

@@ -3,8 +3,10 @@ package com.khangtm.pokepoke.feature.explore.impl.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -28,57 +30,69 @@ import com.khangtm.pokepoke.ui.common.asString
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
-private val IllustrationHeight = 120.dp
+private val TileSize = 48.dp
 
-private val IllustrationSize = 56.dp
+private val IconSize = 24.dp
 
-/** The whole card is one button: TalkBack reads title, description, action and the sign-in line together. */
+/**
+ * The whole card is one button: TalkBack reads title, description, action and the sign-in line together. It fills the
+ * height it is given, so cards side by side look even, with the action at the bottom.
+ */
 @Composable
-internal fun EntryCard(card: ExploreCardUiState, showsLoginHint: Boolean, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().semantics { role = Role.Button }) {
-        Column(Modifier.padding(PokeSpacing.lg), verticalArrangement = Arrangement.spacedBy(PokeSpacing.sm)) {
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth().height(IllustrationHeight),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(card.illustration),
-                        contentDescription = null,
-                        modifier = Modifier.size(IllustrationSize),
+internal fun EntryCard(
+    card: ExploreCardUiState,
+    showsLoginHint: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth().semantics { role = Role.Button }) {
+        Column(
+            Modifier.fillMaxHeight().padding(PokeSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(PokeSpacing.xs),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(PokeSpacing.md)) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.size(TileSize),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(card.illustration),
+                            contentDescription = null,
+                            modifier = Modifier.size(IconSize),
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(text = card.title.asString(), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = card.description.asString(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            Text(text = card.title.asString(), style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = card.description.asString(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Spacer(Modifier.weight(1f))
             // Looks like the button, but the card is what is clicked.
             Surface(
                 color = MaterialTheme.colorScheme.primary,
                 shape = CircleShape,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.align(Alignment.End),
             ) {
-                Box(
-                    Modifier.padding(PokeSpacing.md),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = card.actionLabel.asString(),
-                        style = MaterialTheme.typography.labelLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                Text(
+                    text = card.actionLabel.asString(),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = PokeSpacing.lg, vertical = PokeSpacing.xs),
+                )
             }
             if (showsLoginHint) {
                 Text(
                     text = stringResource(R.string.explore_login_required),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.End,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

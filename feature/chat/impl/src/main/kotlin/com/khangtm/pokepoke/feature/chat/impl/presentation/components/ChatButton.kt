@@ -25,7 +25,7 @@ internal fun ChatButton(isShown: Boolean, onClick: () -> Unit, modifier: Modifie
     Box(modifier.padding(end = PokeSpacing.lg, bottom = PokeSpacing.lg).size(ButtonSize)) {
         if (isShown) {
             FloatingActionButton(onClick = onClick) {
-                Icon(PokeIcons.Chat, contentDescription = stringResource(R.string.chat_open))
+                Icon(PokeIcons.ChatBot, contentDescription = stringResource(R.string.chat_open))
             }
         }
     }

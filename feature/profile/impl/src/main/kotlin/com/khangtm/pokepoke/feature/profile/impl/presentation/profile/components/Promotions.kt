@@ -22,7 +22,7 @@ internal fun Promotions(row: PromotionsRow, onAction: (ProfileUiAction) -> Unit)
             onAction(ProfileUiAction.SetPromotions(it))
         },
         supporting = stringResource(R.string.profile_promotions_description),
-        leadingIcon = PokeIcons.Info,
+        leadingIcon = PokeIcons.Promotions,
         trailing = { Switch(checked = checked, onCheckedChange = null, enabled = row.enabled != null) },
     )
 }

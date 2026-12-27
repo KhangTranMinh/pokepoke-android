@@ -12,6 +12,7 @@ import com.khangtm.pokepoke.ui.translation.R
 internal fun TransactionsLink(onClick: () -> Unit) {
     PokeListItem(
         headline = stringResource(R.string.shop_transactions_title),
+        leadingIcon = PokeIcons.Transactions,
         trailing = { Icon(PokeIcons.Forward, contentDescription = null) },
         onClick = onClick,
     )

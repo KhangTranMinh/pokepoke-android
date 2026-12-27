@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +91,7 @@ fun EmptyState(
     icon: ImageVector? = null,
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
+    iconTint: Color = MaterialTheme.colorScheme.outline,
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -102,7 +104,7 @@ fun EmptyState(
                     imageVector = icon,
                     contentDescription = null,
                     modifier = Modifier.size(StateIconSize),
-                    tint = MaterialTheme.colorScheme.outline,
+                    tint = iconTint,
                 )
             }
             Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
