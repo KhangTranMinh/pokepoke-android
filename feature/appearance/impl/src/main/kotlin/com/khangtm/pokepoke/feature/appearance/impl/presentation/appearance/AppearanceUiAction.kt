@@ -9,6 +9,7 @@ internal sealed interface AppearanceUiAction {
     data object ClosePicker : AppearanceUiAction
     data class PickAvatar(val pokemonId: Int?) : AppearanceUiAction
     data class PickFrame(val frameId: String?) : AppearanceUiAction
+    data class PickTheme(val themeId: String?) : AppearanceUiAction
     data object DismissPlanRequired : AppearanceUiAction
     data object SeePlans : AppearanceUiAction
     data object MessageShown : AppearanceUiAction

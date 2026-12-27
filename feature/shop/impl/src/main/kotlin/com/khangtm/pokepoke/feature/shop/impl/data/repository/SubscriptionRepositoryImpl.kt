@@ -1,5 +1,11 @@
 package com.khangtm.pokepoke.feature.shop.impl.data.repository
 
+import com.khangtm.pokepoke.core.common.DataError
+import com.khangtm.pokepoke.core.common.DataResult
+import com.khangtm.pokepoke.core.common.asDataResult
+import com.khangtm.pokepoke.core.common.dataResultOf
+import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
+import com.khangtm.pokepoke.core.network.toNetworkDataError
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.BenefitDto
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.PlanChangeBody
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.PlanDto
@@ -16,18 +22,13 @@ import com.khangtm.pokepoke.feature.shop.impl.domain.model.Subscription
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.SubscriptionPlan
 import com.khangtm.pokepoke.feature.shop.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.shop.impl.domain.repository.SubscriptionRepository
-import com.khangtm.pokepoke.core.common.DataError
-import com.khangtm.pokepoke.core.common.DataResult
-import com.khangtm.pokepoke.core.common.asDataResult
-import com.khangtm.pokepoke.core.common.dataResultOf
-import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
-import com.khangtm.pokepoke.core.network.toNetworkDataError
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
@@ -47,6 +48,16 @@ internal class SubscriptionRepositoryImpl @Inject constructor(
     private data class Known(val userId: String, val plan: CurrentPlan)
 
     private val known = MutableStateFlow<Known?>(null)
+
+    private val changes = MutableStateFlow(0)
+
+    override fun observePlanChanges(): Flow<DataResult<Int>> = changes.asDataResult { DataError.Unexpected(it) }
+
+    override val planChangeCount: Int get() = changes.value
+
+    override fun countPlanChange(since: Int) {
+        changes.compareAndSet(since, since + 1)
+    }
 
     /** Orders the answers: a request made before a newer answer was kept must not replace it. */
     private val issued = AtomicLong()
@@ -102,7 +113,9 @@ internal class SubscriptionRepositoryImpl @Inject constructor(
             val number = order()
             if (currentUserId() != userId || number < kept) return
             kept = number
+            val before = known.value?.takeIf { it.userId == userId }?.plan
             known.value = Known(userId, plan)
+            if (before != null && before.entitlement() != plan.entitlement()) changes.update { it + 1 }
         }
     }
 
@@ -112,6 +125,8 @@ internal class SubscriptionRepositoryImpl @Inject constructor(
             known.value = null
         }
     }
+
+    private fun CurrentPlan.entitlement() = subscription?.let { it.planId to it.status }
 
     private fun SubscriptionDto.toSubscription() = Subscription(
         planId = PlanId.of(planId),

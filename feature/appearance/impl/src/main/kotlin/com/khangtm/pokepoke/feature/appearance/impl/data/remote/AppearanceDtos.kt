@@ -19,7 +19,10 @@ internal data class SelectionDto(
 )
 
 @Serializable
-internal data class OptionsDto(val frames: List<OptionDto> = emptyList())
+internal data class OptionsDto(
+    val frames: List<OptionDto> = emptyList(),
+    val themes: List<OptionDto> = emptyList(),
+)
 
 @Serializable
 internal data class OptionDto(val id: String, val requiredPlan: String? = null)

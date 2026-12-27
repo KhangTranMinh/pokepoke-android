@@ -8,6 +8,7 @@ import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
+import com.khangtm.pokepoke.feature.appearance.api.ObserveThemeIdUseCase
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.credit.api.UpdateCreditBalanceUseCase
@@ -44,6 +45,7 @@ internal class RewardsViewModel @AssistedInject constructor(
     private val refreshCredit: RefreshCreditUseCase,
     trackEvent: TrackEventUseCase,
     observeFeatureEnabled: ObserveFeatureEnabledUseCase,
+    observeThemeId: ObserveThemeIdUseCase,
     private val navigator: Navigator,
     @Assisted private val key: RewardsNavKey,
 ) : ViewModel() {
@@ -68,6 +70,11 @@ internal class RewardsViewModel @AssistedInject constructor(
     init {
         viewModelScope.launch { session.closeWhenLost() }
         viewModelScope.launch { screenViews.forgetWhenCovered() }
+        viewModelScope.launch {
+            observeThemeId().collect { result ->
+                _uiState.update { it.copy(themeId = (result as? AppResult.Success)?.value) }
+            }
+        }
         viewModelScope.launch {
             observeFeatureEnabled(AppFeature.TOPUP).collect { isTopupEnabled = (it as? AppResult.Success)?.value == true }
         }

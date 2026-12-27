@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.AvatarHeader
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.FrameList
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.PlanRequiredDialog
+import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.ThemeList
 import com.khangtm.pokepoke.ui.common.ErrorState
 import com.khangtm.pokepoke.ui.common.LoadingState
 import com.khangtm.pokepoke.ui.common.MessageEffect
@@ -63,6 +64,7 @@ internal fun AppearanceScreen(
                 ) {
                     AvatarHeader(content, state.name, state.isSaving, onAction)
                     FrameList(content, state.name, state.isSaving, onAction)
+                    ThemeList(content, state.isSaving, onAction)
                 }
             }
         }

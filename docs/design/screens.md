@@ -580,12 +580,15 @@ Danh sách mới nhất trước, đầu danh sách là dòng mô phỏng. Mỗi
 
 ---
 
-## 7l. Avatar và khung (`:feature:appearance`, T52)
+## 7l. Avatar và giao diện (`:feature:appearance`, T52, T53)
 
-`AppearanceNavKey`: cần đăng nhập, cờ `appearance`, toàn màn; mở từ hàng "Avatar" của tab Me. Không deeplink.
+`AppearanceNavKey`: cần đăng nhập, cờ `appearance`, toàn màn; mở từ hàng "Avatar & giao diện" của tab Me. Không deeplink.
 
-- **Tab Me:** cờ bật và đã đăng nhập → đầu trang vẽ `Avatar` theo `effective` (chưa chọn: chữ cái đầu) và có hàng "Avatar". Cờ tắt → chữ cái đầu, không hàng, không gọi server, bản lưu giữ nguyên. Ra trước → làm mới.
-- **Màn:** `PokeTopAppBar("Avatar", Back)`; avatar 96.dp, tên, "Chọn avatar"; mục "Khung": Không khung, Khung cơ bản, Khung vàng (thứ tự server, id lạ không liệt kê), mỗi dòng có avatar thu nhỏ, gói cần, ✓ cho mục đang dùng (`effective`), 🔒 cho mục gói hiện tại không đủ, "Dùng lại khi có gói" cho mục đã chọn nhưng không hiệu lực.
+- **Tab Me:** cờ bật và đã đăng nhập → đầu trang vẽ `Avatar` theo `effective` (chưa chọn: chữ cái đầu) và có hàng "Avatar & giao diện". Cờ tắt → chữ cái đầu, không hàng, giao diện mặc định, không gọi server, bản lưu giữ nguyên. Ra trước → làm mới.
+- **Màn:** `PokeTopAppBar("Avatar & giao diện", Back)`; avatar 96.dp, tên, "Chọn avatar"; mục "Khung": Không khung, Khung cơ bản, Khung vàng (thứ tự server, id lạ không liệt kê), mỗi dòng có avatar thu nhỏ, gói cần, ✓ cho mục đang dùng (`effective`), 🔒 cho mục gói hiện tại không đủ, "Dùng lại khi có gói" cho mục đã chọn nhưng không hiệu lực.
+- Mục "Giao diện theo hệ" (T53) dưới "Khung": Mặc định + các theme server liệt kê mà app vẽ được, mỗi dòng có mẫu hai màu (chế độ sáng / tối đang dùng) **và tên hệ**, khóa / ✓ / "Dùng lại khi có gói" như khung. Chọn → cả app đổi ngay khi server nhận; avatar, khung, icon giữ nguyên.
+- **Giao diện toàn app:** vẽ `effective.themeId` của bản lưu user đang đăng nhập; cờ tắt, đã đăng xuất, id lạ → mặc định. Mở app: splash giữ tới khi đọc xong bản lưu (tối đa 0,5 s), không chặn main thread. Trang kho quà, bộ sưu tập và demo CMP nhận cùng `themeId`.
+- **Làm mới toàn app:** khi app ra trước (`ON_START`), sau đăng nhập / bật cờ, và khi gói đổi (thanh toán gói xong hoặc đọc gói thấy khác). Lần gọi chồng nhau dùng chung một request. Gói hết hạn lúc app ở nền → thấy ở lần làm mới sau.
 - Bấm mục khóa → màn gói (cờ `subscription` tắt: không bấm được). Không đọc được gói → không khóa gì, server quyết định.
 - `plan_required` → hộp thoại "Cần gói tháng / năm" + "Chưa có gì thay đổi", nút **Xem gói** chỉ khi cờ `subscription` bật.
 - **Chọn avatar** phủ lên màn (không có `NavKey`, không có tên màn riêng): lưới phân trang + tìm kiếm như Home, "Dùng chữ cái đầu" để bỏ avatar; Back đóng.

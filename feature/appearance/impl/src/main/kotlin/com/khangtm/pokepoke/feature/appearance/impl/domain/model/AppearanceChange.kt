@@ -4,4 +4,5 @@ package com.khangtm.pokepoke.feature.appearance.impl.domain.model
 internal sealed interface AppearanceChange {
     data class Avatar(val pokemonId: Int?) : AppearanceChange
     data class Frame(val frameId: String?) : AppearanceChange
+    data class Theme(val themeId: String?) : AppearanceChange
 }

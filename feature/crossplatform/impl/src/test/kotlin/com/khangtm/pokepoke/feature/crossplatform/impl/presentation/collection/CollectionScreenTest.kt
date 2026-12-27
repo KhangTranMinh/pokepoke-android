@@ -46,6 +46,19 @@ class CollectionScreenTest {
         }
 
     @Test
+    fun `the page gets the theme of the state, and each new one`() = runAndroidComposeUiTest<ComponentActivity> {
+        var state by mutableStateOf(CollectionUiState(themeId = "water"))
+        setContent { CollectionScreen(state, hostApi, factory, actions::add, darkTheme = false) }
+        waitForIdle()
+        assertEquals("water", pages.single().config.themeId)
+
+        state = CollectionUiState(themeId = null)
+        waitForIdle()
+
+        assertEquals(null, pages.single().config.themeId)
+    }
+
+    @Test
     @Config(qualifiers = "vi")
     fun `the page is told the language of the app`() = runAndroidComposeUiTest<ComponentActivity> {
         setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, darkTheme = false) }

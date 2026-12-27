@@ -340,7 +340,9 @@
     <string name="shop_transaction_failed_reason">Failed: %1$s</string>
 
     <!-- appearance_ -->
-    <string name="appearance_title">Avatar</string>
+    <string name="appearance_title">Avatar &amp; theme</string>
+    <string name="appearance_themes">Theme</string>
+    <string name="appearance_theme_default">Default</string>
     <string name="appearance_pick_avatar">Choose avatar</string>
     <string name="appearance_no_avatar">Use initial</string>
     <string name="appearance_search_hint">Search by name or number</string>

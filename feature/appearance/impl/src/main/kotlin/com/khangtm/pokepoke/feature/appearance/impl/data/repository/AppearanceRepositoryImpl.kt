@@ -18,6 +18,7 @@ import com.khangtm.pokepoke.feature.appearance.impl.domain.model.AppearanceChang
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.AppearanceDetails
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.FrameOption
 import com.khangtm.pokepoke.feature.appearance.impl.domain.model.SaveOutcome
+import com.khangtm.pokepoke.feature.appearance.impl.domain.model.ThemeOption
 import com.khangtm.pokepoke.feature.appearance.impl.domain.repository.AppearanceRepository
 import com.khangtm.pokepoke.feature.shop.api.PlanTier
 import java.util.concurrent.atomic.AtomicLong
@@ -47,6 +48,12 @@ internal class AppearanceRepositoryImpl @Inject constructor(
     private var kept = 0L
     private val writeLock = Mutex()
 
+    private class Refresh(val userId: String, val number: Long, val result: DataResult<Unit>)
+
+    private val refreshLock = Mutex()
+    private val finished = AtomicLong()
+    private var lastRefresh: Refresh? = null
+
     /** One change at a time: the next one starts from what this one saved. */
     private val saveLock = Mutex()
 
@@ -64,10 +71,27 @@ internal class AppearanceRepositoryImpl @Inject constructor(
         null
     }
 
-    override suspend fun refresh(userId: String, currentUserId: suspend () -> String?): DataResult<Unit> {
-        val asked = issued.incrementAndGet()
-        return dataResultOf({ it.toNetworkDataError(errorCodeParser) }) {
-            keep(userId, currentUserId, api.appearance()) { asked }
+    override suspend fun refresh(
+        userId: String,
+        afterChange: Boolean,
+        currentUserId: suspend () -> String?,
+    ): DataResult<Unit> {
+        val issuedBefore = issued.get()
+        val finishedBefore = finished.get()
+        return refreshLock.withLock {
+            // Another caller's request that answers this one too. After a change, only one asked since then does.
+            val shared = lastRefresh?.takeIf {
+                it.userId == userId &&
+                    if (afterChange) it.number > issuedBefore else finished.get() != finishedBefore
+            }
+            if (shared != null) return@withLock shared.result
+            val asked = issued.incrementAndGet()
+            val result = dataResultOf({ it.toNetworkDataError(errorCodeParser) }) {
+                keep(userId, currentUserId, api.appearance()) { asked }
+            }
+            lastRefresh = Refresh(userId, asked, result)
+            finished.incrementAndGet()
+            result
         }
     }
 
@@ -106,11 +130,12 @@ internal class AppearanceRepositoryImpl @Inject constructor(
     private fun SelectionDto.changedBy(change: AppearanceChange): JsonObject {
         val avatar = if (change is AppearanceChange.Avatar) change.pokemonId else avatarPokemonId
         val frame = if (change is AppearanceChange.Frame) change.frameId else frameId
+        val theme = if (change is AppearanceChange.Theme) change.themeId else themeId
         return JsonObject(
             mapOf(
                 "avatarPokemonId" to JsonPrimitive(avatar),
                 "frameId" to JsonPrimitive(frame),
-                "themeId" to JsonPrimitive(themeId),
+                "themeId" to JsonPrimitive(theme),
                 "iconId" to JsonPrimitive(iconId),
             ),
         )
@@ -141,6 +166,7 @@ internal class AppearanceRepositoryImpl @Inject constructor(
     private fun AppearanceDto.toDetails() = AppearanceDetails(
         appearance = Appearance(selected.toSelection(), effective.toSelection(), avatarImageUrl),
         frames = options.frames.map { FrameOption(it.id, tierOf(it.requiredPlan)) },
+        themes = options.themes.map { ThemeOption(it.id, tierOf(it.requiredPlan)) },
     )
 
     private fun SelectionDto.toSelection() = AppearanceSelection(avatarPokemonId, frameId, themeId, iconId)

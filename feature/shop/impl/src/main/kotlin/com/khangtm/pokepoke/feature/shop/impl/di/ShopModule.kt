@@ -8,7 +8,7 @@ import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.shop.api.GetPlanTierUseCase
-import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetPlanTierUseCaseImpl
+import com.khangtm.pokepoke.feature.shop.api.ObservePlanChangesUseCase
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.ShopApi
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.SubscriptionApi
 import com.khangtm.pokepoke.feature.shop.impl.data.remote.TransactionApi
@@ -31,12 +31,14 @@ import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.FollowPlanDeadlineU
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.FollowPlanDeadlineUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetCreditPacksUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetCreditPacksUseCaseImpl
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetPlanTierUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetPlansUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetPlansUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetTransactionsUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.GetTransactionsUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObservePaymentProgressUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObservePaymentProgressUseCaseImpl
+import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObservePlanChangesUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObserveSubscriptionUseCase
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.ObserveSubscriptionUseCaseImpl
 import com.khangtm.pokepoke.feature.shop.impl.domain.usecase.RefreshSubscriptionUseCase
@@ -77,6 +79,9 @@ internal abstract class ShopBindingsModule {
 
     @Binds
     abstract fun bindGetPlanTier(impl: GetPlanTierUseCaseImpl): GetPlanTierUseCase
+
+    @Binds
+    abstract fun bindObservePlanChanges(impl: ObservePlanChangesUseCaseImpl): ObservePlanChangesUseCase
 
     @Binds
     abstract fun bindGetPlans(impl: GetPlansUseCaseImpl): GetPlansUseCase

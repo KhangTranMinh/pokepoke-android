@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.feature.appearance.api)
     implementation(projects.feature.crossplatform.api)
     implementation(projects.feature.analytics.api)
     implementation(projects.feature.auth.api)

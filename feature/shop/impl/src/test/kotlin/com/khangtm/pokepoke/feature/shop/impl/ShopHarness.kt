@@ -56,7 +56,7 @@ internal class ShopHarness(
     val observeSubscription = ObserveSubscriptionUseCaseImpl(subscriptions, auth.observeAuthState)
     val refreshSubscription = RefreshSubscriptionUseCaseImpl(subscriptions, auth.observeAuthState)
     private val refreshCredit = RefreshCreditUseCase { AppResult.Success(Unit).also { creditRefreshes++ } }
-    val check = CheckPaymentUseCaseImpl(repository, auth.observeAuthState, refreshCredit, refreshSubscription)
+    val check = CheckPaymentUseCaseImpl(repository, auth.observeAuthState, refreshCredit, refreshSubscription, subscriptions)
     val start = StartPaymentUseCaseImpl(repository, auth.observeAuthState, refreshCredit, refreshSubscription)
 
     val storedPayment get() = stores.create(ShopRepositoryImpl.STORE_NAME)

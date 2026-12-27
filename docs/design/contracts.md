@@ -1089,7 +1089,7 @@ Hỏi kết quả: chỉ `succeeded` / `canceled` / `expired` là xong (`status`
 
 Lối vào: hàng trong tab Me (đăng nhập; cờ `topup` / `subscription` quyết định chữ và đích: chỉ gói thì vào thẳng `SubscriptionNavKey`), `ChatAction.OPEN_TOPUP`, nút nạp của trang kho quà (`RewardsViewModel.topupTarget()`). `:feature:profile|chat|crossplatform:impl` chỉ phụ thuộc `:feature:shop:api`.
 
-## 12l. `:feature:appearance` — avatar và khung (T52)
+## 12l. `:feature:appearance` — avatar, khung, giao diện (T52, T53)
 
 `:api` (phụ thuộc `:feature:featureflag:api`):
 
@@ -1098,14 +1098,17 @@ data object AppearanceNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen //
 data class AppearanceSelection(val avatarPokemonId: Int?, val frameId: String?, val themeId: String?, val iconId: String?)
 data class Appearance(val selected: AppearanceSelection, val effective: AppearanceSelection, val avatarImageUrl: String?)
 fun interface ObserveAppearanceUseCase { operator fun invoke(): Flow<AppResult<Appearance?>> } // bản lưu của user đang đăng nhập
-fun interface RefreshAppearanceUseCase { suspend operator fun invoke(): AppResult<Unit> }
+fun interface RefreshAppearanceUseCase { suspend operator fun invoke(): AppResult<Unit> } // lần gọi chồng nhau dùng chung 1 request
+fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<String?>> } // theme đang vẽ; null = mặc định
 ```
 
-- Chỉ vẽ `effective`. T53 đọc `effective.themeId` từ cùng model.
+- Chỉ vẽ `effective`. `ObserveThemeIdUseCase` = `effective.themeId` của bản lưu, `null` khi đăng xuất hoặc cờ `appearance` tắt. `:app` (`theme/AppThemeViewModel`) và `:feature:crossplatform:impl` dùng.
+- Phụ thuộc thêm `:feature:main:api`: `AppearanceSyncShellEffect` + `AppearanceSyncViewModel` làm mới khi app ra trước / đăng nhập / bật cờ / gói đổi.
+- `:feature:shop:api` thêm `ObservePlanChangesUseCase: () -> Flow<AppResult<Int>>` (đếm tăng khi `planId` / `status` đọc được khác lần trước của cùng user, hoặc một thanh toán gói kết thúc). Sau khi gói đổi, request phải được gửi **sau** lúc đổi, không dùng chung request cũ.
 - `:ui:common`: `Avatar(imageUrl, initial, frameId, size)` — tab Me và màn avatar dùng chung; id khung lạ → không vẽ khung.
 - `:feature:shop:api` thêm `PlanTier { NONE, MONTHLY, YEARLY }` và `GetPlanTierUseCase: suspend () -> AppResult<PlanTier?>` (hỏi `GET v1/me/subscription`; `null` = gói / trạng thái lạ). `canceled`, `past_due` vẫn tính là có gói.
 - `:impl`: `AppearanceRepository` (singleton) giữ bản trả lời cuối kèm `userId` trong KeyValueStore `appearance`; câu trả lời của user trước hoặc cũ hơn bản đã lưu bị bỏ; `SessionCleaner` xóa.
-- Lưu = `GET` rồi `PUT` **đủ bốn field** (`null` ghi rõ), chỉ đổi một field; `themeId`, `iconId`, id lạ gửi lại nguyên. `403 plan_required` → đọc `error.requiredPlan`, trả `SaveOutcome.PlanRequired`.
+- Lưu = `GET` rồi `PUT` **đủ bốn field** (`null` ghi rõ), chỉ đổi một field; field còn lại (`iconId`, id lạ) gửi lại nguyên. `403 plan_required` → đọc `error.requiredPlan`, trả `SaveOutcome.PlanRequired`.
 
 ## 13. Hilt multibinding tổng hợp
 
@@ -1117,7 +1120,7 @@ fun interface RefreshAppearanceUseCase { suspend operator fun invoke(): AppResul
 | `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
 | `Set<DeepLinkHandler>` | home, favourite, profile, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), shop (T49) |
-| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), shop (hỏi thanh toán đang chờ, T49) |
+| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), shop (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), shop (T49), appearance (T52) |
 | `Set<SessionInitializer>` | favourite (T25d) |

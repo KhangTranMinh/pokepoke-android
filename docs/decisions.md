@@ -444,3 +444,11 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T52 | Khóa khung theo `GetPlanTierUseCase` mới ở `:feature:shop:api`; không đọc được thì không khóa | `GET` appearance không cho biết gói; server vẫn từ chối được |
 | 2026-12-27 | T52 | `requiredPlan` đọc từ error body trong repository của feature | `HttpErrorCodeParser` chỉ trả mã lỗi; sửa `:core:network` cho một field của một API là thừa |
 | 2026-12-27 | T52 | Khung hiệu lực mà bản app không vẽ được thì đánh dấu "Không khung"; bấm không làm gì (như iOS) | Đúng với thứ đang vẽ |
+| 2026-12-27 | T53 | Vai trò màu iOS không có: `onPrimaryContainer` = tông rất sẫm / `primaryContainer` sáng của theme; `secondary`, `tertiary`, `error` giữ nguyên | iOS dùng đen / trắng; giữ cách tối thiểu của bảng mặc định (chữ container cùng sắc) |
+| 2026-12-27 | T53 | Nền pha theo màu nhấn của theme, không giữ nền san hô của mặc định (iOS không đổi nền) | Nền Android vốn đã ám màu thương hiệu; san hô dưới màu nhấn xanh / tím trông như lỗi |
+| 2026-12-27 | T53 | Test tương phản không đòi `primary` làm chữ trên `surfaceContainerHighest` | Bảng mặc định chỉ đạt 4,3:1 ở đó, không được đổi; app không viết chữ `primary` trên mức này |
+| 2026-12-27 | T53 | `PokeTheme` mặc định lấy `themeId` từ `LocalPokeThemeId` | `PokePokeApp`, `AppUpdateRoute` lồng nhau vẫn kế thừa mà không phải truyền qua các `:api` |
+| 2026-12-27 | T53 | Splash giữ tới khi đọc xong theme đã lưu, tối đa 500 ms; splash và nền XML, màu push, debugtool giữ mặc định | Khung đầu tiên đúng màu mà không đọc đĩa trên main thread; phần còn lại vẽ ngoài Compose hoặc là công cụ dev |
+| 2026-12-27 | T53 | Làm mới toàn app bằng `ShellEffect` của appearance, mỗi lần `ON_START` | Không sửa `:app` cho vòng đời của feature; xoay màn hình gọi thêm 1 `GET`, chấp nhận |
+| 2026-12-27 | T53 | Gộp request chồng nhau trong `AppearanceRepository` (không theo thời gian); sau khi gói đổi phải là request gửi sau đó | Tab Me và màn avatar vẫn tự làm mới như T52; request cũ có thể mang câu trả lời trước khi mua |
+| 2026-12-27 | T53 | Gói đổi được báo qua `ObservePlanChangesUseCase` của shop | Appearance không biết luồng thanh toán; hủy gói chưa đổi `effective` vẫn chỉ tốn 1 `GET` |

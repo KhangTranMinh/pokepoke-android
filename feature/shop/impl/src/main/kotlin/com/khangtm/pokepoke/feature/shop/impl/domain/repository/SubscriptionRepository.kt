@@ -25,5 +25,13 @@ internal interface SubscriptionRepository {
     /** From the next period on; the current plan drops a waiting change. */
     suspend fun changePlan(userId: String, planId: PlanId, currentUserId: suspend () -> String?): DataResult<Unit>
 
+    /** Grows each time a kept answer has another plan or status than the one before it for the same user. */
+    fun observePlanChanges(): Flow<DataResult<Int>>
+
+    val planChangeCount: Int
+
+    /** Counts a change, unless one was counted [since] that count. */
+    fun countPlanChange(since: Int)
+
     suspend fun clear(): DataResult<Unit>
 }
