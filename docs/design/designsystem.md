@@ -139,6 +139,7 @@ Ghi chú cài đặt (T06): `loading` không disable nút mà bỏ qua click (gi
 | `PokeListItem` | `(headline: String, modifier, supporting: String? = null, leadingIcon: ImageVector? = null, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null, leading: @Composable (() -> Unit)? = null)` | `ListItem` |
 | `PokeSectionHeader` | `(text: String, modifier)` | Tiêu đề một phần của màn, TalkBack đọc là heading (T60) |
 | `PokeSplitRow` | `(start: @Composable () -> Unit, end: @Composable () -> Unit, modifier)` | Một hàng hai đầu; không vừa (chữ lớn) thì phần cuối xuống dòng, không bóp hay cắt (T68) |
+| `creditGain` | `Color` (sáng `#1B6B2F`, tối `#7ED992`) | Số credit được cộng; đọc được trên mọi surface của mọi theme (T69) |
 
 Mọi component có `@Preview` light + dark và screenshot test Roborazzi.
 

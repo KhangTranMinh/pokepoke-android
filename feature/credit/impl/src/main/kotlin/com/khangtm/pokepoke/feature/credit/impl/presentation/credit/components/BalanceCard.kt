@@ -30,24 +30,22 @@ internal fun BalanceCard(balance: CreditBalance, modifier: Modifier = Modifier) 
         ),
         modifier = modifier.fillMaxWidth().padding(horizontal = PokeSpacing.lg).semantics(mergeDescendants = true) {},
     ) {
-        Column(
+        Row(
             modifier = Modifier.fillMaxWidth().padding(PokeSpacing.lg),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PokeSpacing.lg),
         ) {
-            Text(text = stringResource(R.string.credit_your_balance), style = MaterialTheme.typography.bodyMedium)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(PokeSpacing.sm),
-            ) {
-                CreditIcon(size = 36.dp)
+            CreditIcon(size = 40.dp)
+            Column(Modifier.weight(1f)) {
                 Text(text = balance.balance.toString(), style = MaterialTheme.typography.displaySmall)
-            }
-            if (balance.isStale) {
-                Text(
-                    text = stringResource(R.string.credit_not_updated),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                Text(text = stringResource(R.string.credit_your_balance), style = MaterialTheme.typography.bodyMedium)
+                if (balance.isStale) {
+                    Text(
+                        text = stringResource(R.string.credit_not_updated),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
     }

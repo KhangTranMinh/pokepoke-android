@@ -22,6 +22,7 @@ fun PokeTheme(
     CompositionLocalProvider(
         LocalPokeThemeId provides themeId,
         LocalCreditGold provides if (darkTheme) DarkCreditGold else LightCreditGold,
+        LocalCreditGain provides if (darkTheme) DarkCreditGain else LightCreditGain,
     ) {
         MaterialTheme(
             colorScheme = pokeColorScheme(themeId, darkTheme),

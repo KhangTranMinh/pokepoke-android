@@ -9,7 +9,6 @@ import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
-import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
 import com.khangtm.pokepoke.feature.payment.impl.domain.awaitOwnerGone
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.CurrentPlan
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentPlans
@@ -89,7 +88,6 @@ internal class SubscriptionViewModel @Inject constructor(
 
     fun onAction(action: SubscriptionUiAction) {
         when (action) {
-            SubscriptionUiAction.OpenTransactions -> navigator.execute(NavRequest.Push(TransactionsNavKey))
             SubscriptionUiAction.Back -> navigator.goBack()
             SubscriptionUiAction.Reload -> load()
             SubscriptionUiAction.Resumed -> onResumed()

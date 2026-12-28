@@ -20,6 +20,7 @@ import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planNam
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.priceText
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.designsystem.PokeSplitRow
+import com.khangtm.pokepoke.ui.designsystem.creditGain
 import com.khangtm.pokepoke.ui.translation.R
 import kotlin.math.abs
 
@@ -62,7 +63,7 @@ internal fun TransactionRow(item: PaymentTransaction) {
                     Text(
                         text = stringResource(R.string.payment_pack_credits, signed),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (change > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        color = if (change > 0) creditGain else muted,
                     )
                 }
             },

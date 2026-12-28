@@ -487,3 +487,5 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 
 - [x] **T68 — Lịch sử credit ra màn riêng, lịch sử thanh toán hai tab.** Trang Credit: số dư, tin thanh toán, gói, hàng "Lịch sử credit". Màn lịch sử có kéo làm mới, dòng hai hàng. Lịch sử thanh toán: tab "Nạp credit" / "Gói" (`type=`), dòng hai hàng.
   Test: màn lịch sử (phân trang, làm mới, lỗi), tên màn `credit` / `credit_history`, từng tab tải riêng.
+
+- [x] **T69 — Màn gói hai cột.** Gói hiện tại gọn; bảng Tháng | Năm với quyền lợi và nút dưới mỗi cột, xếp chồng khi hẹp / chữ lớn; bỏ phần quyền lợi riêng và hàng lịch sử thanh toán. Sửa theo T68: credit cộng màu xanh, trừ màu trung tính; thẻ số dư icon ở đầu, canh trái.

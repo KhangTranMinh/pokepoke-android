@@ -29,3 +29,13 @@ internal fun planDateText(instant: Instant, testMode: Boolean): String = DateTim
     .withLocale(LocalConfiguration.current.locales[0])
     .withZone(ZoneId.systemDefault())
     .format(instant)
+
+/** A date of a plan: the day alone, weeks or months away; a test period lasts minutes, so it shows the time. */
+@Composable
+internal fun planDayText(instant: Instant, testMode: Boolean): String {
+    if (testMode) return planDateText(instant, testMode = true)
+    return DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        .withLocale(LocalConfiguration.current.locales[0])
+        .withZone(ZoneId.systemDefault())
+        .format(instant)
+}

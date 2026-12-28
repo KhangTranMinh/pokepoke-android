@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -20,25 +19,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanAction
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.planOffers
-import com.khangtm.pokepoke.feature.payment.impl.presentation.components.TransactionsLink
-import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planDateText
+import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planDayText
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.PaymentCard
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.PaymentSections
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSections
-import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.BenefitRow
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.CurrentPlanSection
-import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.PlanOfferRow
+import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.PlanColumn
+import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.PlanComparison
 import com.khangtm.pokepoke.ui.common.MessageEffect
 import com.khangtm.pokepoke.ui.common.asString
 import com.khangtm.pokepoke.ui.common.messageText
 import com.khangtm.pokepoke.ui.designsystem.PokeDialog
 import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.PokeSectionHeader
 import com.khangtm.pokepoke.ui.designsystem.PokeSizes
 import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
 import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
@@ -96,9 +93,6 @@ internal fun SubscriptionScreen(
                     }
                     is SubscriptionContent.Loaded -> loaded(content, state, onAction)
                 }
-                item(key = "transactions") {
-                    TransactionsLink { onAction(SubscriptionUiAction.OpenTransactions) }
-                }
             }
         }
     }
@@ -111,7 +105,7 @@ internal fun SubscriptionScreen(
             } else {
                 stringResource(
                     R.string.payment_cancel_message,
-                    planDateText(subscription.currentPeriodEnd, subscription.testMode),
+                    planDayText(subscription.currentPeriodEnd, subscription.testMode),
                 )
             },
             confirmText = stringResource(R.string.payment_cancel),
@@ -127,41 +121,38 @@ private fun LazyListScope.loaded(
     state: SubscriptionUiState,
     onAction: (SubscriptionUiAction) -> Unit,
 ) {
+    item(key = "current-title") { PokeSectionHeader(stringResource(R.string.payment_current_plan)) }
     item(key = "current") { CurrentPlanSection(content.subscription, state.isWorking, onAction) }
-    item(key = "plans-title") { SectionTitle(R.string.payment_plans) }
+    item(key = "plans-title") { PokeSectionHeader(stringResource(R.string.payment_plans)) }
     if (content.plans.isEmpty()) {
         item(key = "no-plans") {
             Text(stringResource(R.string.payment_plans_empty), Modifier.padding(horizontal = PokeSpacing.lg))
         }
+        return
     }
-    items(planOffers(content.plans, content.subscription), key = { it.plan.id }) { offer ->
-        val isChange = offer.action == PlanAction.CHANGE_AT_PERIOD_END
-        PlanOfferRow(
-            offer = offer,
-            isBuying = state.payment.buyingProductId == offer.plan.id.id,
-            enabled = !state.isWorking && (isChange || state.payment.canBuy),
-            onPress = {
-                onAction(
-                    if (isChange) {
-                        SubscriptionUiAction.ChangePlan(offer.plan.id)
-                    } else {
-                        SubscriptionUiAction.Payment(PaymentUiAction.Buy(offer.plan.id.id))
-                    },
-                )
-            },
-        )
+    item(key = "plans") {
+        val subscription = content.subscription?.takeIf {
+            it.status != SubscriptionStatus.EXPIRED && it.status != SubscriptionStatus.UNKNOWN
+        }
+        val columns = planOffers(content.plans, content.subscription).map { offer ->
+            val isChange = offer.action == PlanAction.CHANGE_AT_PERIOD_END
+            PlanColumn(
+                offer = offer,
+                isCurrent = subscription?.planId == offer.plan.id,
+                isNext = subscription?.nextPlanId == offer.plan.id,
+                isBuying = state.payment.buyingProductId == offer.plan.id.id,
+                enabled = !state.isWorking && (isChange || state.payment.canBuy),
+            )
+        }
+        PlanComparison(columns, content.benefits.filter { it.isAvailableHere }) { column ->
+            val offer = column.offer
+            onAction(
+                if (offer.action == PlanAction.CHANGE_AT_PERIOD_END) {
+                    SubscriptionUiAction.ChangePlan(offer.plan.id)
+                } else {
+                    SubscriptionUiAction.Payment(PaymentUiAction.Buy(offer.plan.id.id))
+                },
+            )
+        }
     }
-    if (content.benefits.isNotEmpty()) {
-        item(key = "benefits-title") { SectionTitle(R.string.payment_benefits) }
-        items(content.benefits, key = { it.key }) { BenefitRow(it) }
-    }
-}
-
-@Composable
-private fun SectionTitle(title: Int) {
-    Text(
-        text = stringResource(title),
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.padding(horizontal = PokeSpacing.lg).semantics { heading() },
-    )
 }

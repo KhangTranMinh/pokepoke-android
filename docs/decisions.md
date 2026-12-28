@@ -487,3 +487,6 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-28 | T68 | Trang Credit gửi tên màn `credit`, màn lịch sử gửi `credit_history` (backend api.md §15.3 có cả hai) | Theo danh sách của server |
 | 2026-12-28 | T68 | Lịch sử credit không còn tải lại theo số dư: màn mới được tạo mỗi lần mở, có kéo làm mới | Trang Credit không tải lịch sử nữa |
 | 2026-12-28 | T68 | Hai tab chỉ bấm, không vuốt ngang; tên dòng: gia hạn / hoàn tiền thêm hậu tố, không nhận ra sản phẩm thì ghi tên loại; giữ chữ "Thất bại: lý do" | Đơn giản nhất; dòng vẫn đủ nghĩa khi bỏ dòng "loại" |
+| 2026-12-28 | T69 | Bảng gói dựng khi bề rộng ≥ 300 dp × cỡ chữ, nếu không thì xếp chồng; dòng "không hoàn tiền" nằm dưới bảng; gói đang chờ đổi tới ghi "Từ kỳ sau" | Không cắt chữ; theo bố cục iOS I45 |
+| 2026-12-28 | T69 | Ngày của gói chỉ ghi ngày, trừ chế độ test | Kỳ tính bằng tháng / năm |
+| 2026-12-28 | T69 | Thêm `creditGain` (xanh lá) vào design system; credit trừ màu trung tính, đỏ chỉ cho thất bại | Cộng và trừ trước đó gần như cùng màu |
