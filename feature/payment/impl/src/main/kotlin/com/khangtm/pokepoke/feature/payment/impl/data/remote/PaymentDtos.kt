@@ -28,7 +28,6 @@ internal data class PaymentDto(
     val id: String,
     val productId: String,
     val status: String,
-    val lastFailureCode: String? = null,
     val creditBalance: Int? = null,
 )
 

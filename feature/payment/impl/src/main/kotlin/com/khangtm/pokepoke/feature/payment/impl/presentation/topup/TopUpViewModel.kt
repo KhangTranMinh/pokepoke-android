@@ -70,6 +70,7 @@ internal class TopUpViewModel @Inject constructor(
         when (action) {
             TopUpUiAction.Reload -> if (_uiState.value.packs is TopUpPacks.Error) loadPacks()
             TopUpUiAction.Resumed -> payments.onResumed()
+            TopUpUiAction.Paused -> payments.onPaused()
             is TopUpUiAction.Payment -> payments.onAction(action.action)
         }
     }

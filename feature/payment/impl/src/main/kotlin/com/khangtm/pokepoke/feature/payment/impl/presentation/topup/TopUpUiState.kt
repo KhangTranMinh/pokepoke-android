@@ -17,6 +17,6 @@ internal data class TopUpUiState(
     val packs: TopUpPacks = TopUpPacks.Loading,
     val payment: PaymentUiState = PaymentUiState(),
 ) {
-    /** An unfinished or just ended payment stays on the page with the flag off. */
-    val isShown: Boolean get() = isEnabled || payment.hasSections
+    /** A payment being processed or just succeeded stays on the page with the flag off. */
+    val isShown: Boolean get() = isEnabled || payment.hasSections(plans = false)
 }

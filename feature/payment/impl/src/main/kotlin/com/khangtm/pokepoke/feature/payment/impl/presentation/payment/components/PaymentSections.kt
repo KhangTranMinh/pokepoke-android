@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiState
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.isProcessingOn
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PurchaseFailure
 import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
@@ -14,13 +15,17 @@ import com.khangtm.pokepoke.ui.state.asString
 import com.khangtm.pokepoke.ui.state.messageText
 import com.khangtm.pokepoke.ui.translation.R
 
-/** How the last payment ended, the one still pending, and the press that got none; only with [hasSections]. */
+/**
+ * The payment that succeeded, the one being processed (on its own screen, [plans] = Subscription), and the press that
+ * got no page; only with [hasSections].
+ */
 @Composable
-internal fun PaymentSections(state: PaymentUiState, onAction: (PaymentUiAction) -> Unit) {
+internal fun PaymentSections(state: PaymentUiState, plans: Boolean, onAction: (PaymentUiAction) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(PokeSpacing.md)) {
         state.progress.result?.let { PaymentResult(it, onAction) }
-        if (state.progress.pending != null) PendingPaymentStatus(state, onAction)
+        if (state.isProcessingOn(plans)) ProcessingLine()
         state.failure?.let { Failure(it, state.canBuy, onAction) }
+        if (state.noBrowser) NoBrowser(onAction)
     }
 }
 
@@ -44,5 +49,16 @@ private fun Failure(failure: PurchaseFailure, canBuy: Boolean, onAction: (Paymen
                 onClick = { onAction(PaymentUiAction.DismissFailure) },
             )
         }
+    }
+}
+
+@Composable
+private fun NoBrowser(onAction: (PaymentUiAction) -> Unit) {
+    PaymentCard(stringResource(R.string.payment_purchase_failed)) {
+        Text(stringResource(R.string.payment_no_browser))
+        PokeSecondaryButton(
+            text = stringResource(R.string.payment_done),
+            onClick = { onAction(PaymentUiAction.DismissFailure) },
+        )
     }
 }

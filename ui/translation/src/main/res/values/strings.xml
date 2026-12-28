@@ -258,17 +258,9 @@
     <string name="payment_load_failed">Could not load the credit packs</string>
     <string name="payment_purchase_failed">Could not start the payment</string>
     <string name="payment_succeeded">Payment successful</string>
-    <string name="payment_canceled">Payment canceled</string>
-    <string name="payment_expired">Payment expired</string>
     <string name="payment_new_balance">New balance: %1$s</string>
-    <string name="payment_processing">Processing your payment</string>
-    <string name="payment_processing_message">This can take a while. You can check again later.</string>
-    <string name="payment_checking">Checking your payment</string>
-    <string name="payment_unfinished">Payment not finished</string>
-    <string name="payment_check_failed">Could not check the payment.</string>
+    <string name="payment_processing">Processing payment…</string>
     <string name="payment_no_browser">No browser on this phone can open the payment page.</string>
-    <string name="payment_continue">Continue payment</string>
-    <string name="payment_check_again">Check again</string>
     <string name="payment_done">OK</string>
     <string name="payment_failure_card_declined">The card was declined.</string>
     <string name="payment_failure_insufficient_funds">The card does not have enough funds.</string>
@@ -311,7 +303,6 @@
     <string name="payment_action_upgrade">Upgrade</string>
     <string name="payment_action_pay">Pay</string>
     <string name="payment_action_change">Change at period end</string>
-    <string name="payment_plan_not_charged">Nothing was charged.</string>
     <string name="payment_benefit_reward_discount_percent">Reward discount</string>
     <string name="payment_benefit_quiz_retries">Quiz retries</string>
     <string name="payment_benefit_avatar_frames">Avatar frames</string>

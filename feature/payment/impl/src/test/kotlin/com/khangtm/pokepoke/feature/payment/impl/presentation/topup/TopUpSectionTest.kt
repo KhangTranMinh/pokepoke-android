@@ -1,6 +1,7 @@
 package com.khangtm.pokepoke.feature.payment.impl.presentation.topup
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -31,14 +32,35 @@ class TopUpSectionTest {
     }
 
     @Test
-    fun `an unfinished payment can be continued and checked`() = runComposeUiTest {
-        setContent { PokeTheme { TopUpSection(unfinishedPreviewState, actions::add) } }
+    fun `a payment being processed is one line with nothing to press, and the packs wait`() = runComposeUiTest {
+        setContent { PokeTheme { TopUpSection(processingPreviewState, actions::add) } }
 
-        onNodeWithText("The card was declined.").assertExists()
-        onNodeWithText("Continue payment").performClick()
-        onNodeWithText("Check again").performClick()
+        onNodeWithText("Processing payment…").assertExists().assertHasNoClickAction()
+        onNodeWithText("100 credits").assertIsNotEnabled()
+    }
 
-        assertEquals(listOf(TopUpUiAction.Payment(PaymentUiAction.ContinuePayment), TopUpUiAction.Payment(PaymentUiAction.CheckAgain)), actions)
+    @Test
+    fun `a plan being processed shows no line here, only packs that wait`() = runComposeUiTest {
+        val plan = processingPreviewState.payment.progress.let { progress ->
+            processingPreviewState.copy(
+                payment = PaymentUiState(progress = progress.copy(latest = progress.latest?.copy(productId = "monthly"))),
+            )
+        }
+        setContent { PokeTheme { TopUpSection(plan, actions::add) } }
+
+        onNodeWithText("Processing payment…").assertDoesNotExist()
+        onNodeWithText("100 credits").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `without a browser the error is closed with its button`() = runComposeUiTest {
+        val state = topUpPreviewState.copy(payment = PaymentUiState(noBrowser = true))
+        setContent { PokeTheme { TopUpSection(state, actions::add) } }
+
+        onNodeWithText("No browser on this phone can open the payment page.").assertExists()
+        onNodeWithText("OK").performClick()
+
+        assertEquals(listOf<TopUpUiAction>(TopUpUiAction.Payment(PaymentUiAction.DismissFailure)), actions)
     }
 
     @Test
@@ -59,10 +81,10 @@ class TopUpSectionTest {
     }
 
     @Test
-    fun `with the flag off only the unfinished payment is left`() = runComposeUiTest {
+    fun `with the flag off only the processing line is left`() = runComposeUiTest {
         setContent { PokeTheme { TopUpSection(topUpOffPreviewState, actions::add) } }
 
-        onNodeWithText("Continue payment").assertExists()
+        onNodeWithText("Processing payment…").assertExists()
         onNodeWithText("Top up").assertDoesNotExist()
         onNodeWithText("100 credits").assertDoesNotExist()
     }

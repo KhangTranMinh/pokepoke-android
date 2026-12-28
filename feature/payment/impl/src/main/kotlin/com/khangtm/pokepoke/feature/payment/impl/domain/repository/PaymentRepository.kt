@@ -30,7 +30,7 @@ internal interface PaymentRepository {
     suspend fun savePending(userId: String, checkout: PaymentCheckout, currentUserId: suspend () -> String?): DataResult<Boolean>
 
     /**
-     * Takes an answer about the pending payment of [userId]; a final one ends it. False when it is not about that
+     * Takes an answer about the pending payment of [userId]; a final one ends it, and only a successful one is kept. False when it is not about that
      * payment (any more), so it was dropped.
      */
     suspend fun saveAnswer(userId: String, payment: Payment): DataResult<Boolean>

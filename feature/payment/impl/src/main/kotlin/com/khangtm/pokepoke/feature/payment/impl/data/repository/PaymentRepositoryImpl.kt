@@ -14,7 +14,6 @@ import com.khangtm.pokepoke.feature.payment.impl.data.remote.PaymentApi
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.CreditPack
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.Payment
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentCheckout
-import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentProgress
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PendingPayment
@@ -76,8 +75,8 @@ internal class PaymentRepositoryImpl @Inject constructor(
         lock.withLock {
             if (currentUserId() != userId) return@withLock false
             val payment = checkout.payment
-            val saved = SavedPayment(userId, payment.id, payment.productId, checkout.checkoutUrl)
-            answers.value = Answers(userId, latest = payment)
+            val saved = SavedPayment(userId, payment.id)
+            answers.value = Answers(userId, latest = payment, result = resultOf(userId))
             store.putString(KEY, Json.encodeToString(SavedPayment.serializer(), saved))
             true
         }
@@ -87,12 +86,16 @@ internal class PaymentRepositoryImpl @Inject constructor(
         dataResultOf({ DataError.Local.Write(it) }) {
             lock.withLock {
                 val pending = readPending()
-                if (pending?.userId != userId || pending.paymentId != payment.id) return@withLock false
-                if (payment.status.isFinal) {
-                    answers.value = Answers(userId, result = payment)
+                if (pending?.userId != userId) return@withLock false
+                if (pending.paymentId != payment.id) {
+                    // Another press replaced it while it was asked about: a success is still told.
+                    if (payment.status != PaymentStatus.SUCCEEDED) return@withLock false
+                    answers.value = answers.value.copy(result = payment)
+                } else if (payment.status.isFinal) {
+                    answers.value = Answers(userId, result = successOr(userId, payment))
                     store.remove(KEY)
                 } else {
-                    answers.value = Answers(userId, latest = payment)
+                    answers.value = Answers(userId, latest = payment, result = resultOf(userId))
                 }
                 true
             }
@@ -101,7 +104,7 @@ internal class PaymentRepositoryImpl @Inject constructor(
     override suspend fun saveResult(userId: String, payment: Payment): DataResult<Unit> =
         dataResultOf({ DataError.Local.Write(it) }) {
             lock.withLock {
-                answers.value = Answers(userId, result = payment)
+                answers.value = Answers(userId, result = successOr(userId, payment))
                 store.remove(KEY)
             }
         }
@@ -110,7 +113,7 @@ internal class PaymentRepositoryImpl @Inject constructor(
         dataResultOf({ DataError.Local.Write(it) }) {
             lock.withLock {
                 if (readPending()?.paymentId == paymentId) {
-                    answers.value = Answers()
+                    answers.value = answers.value.copy(latest = null)
                     store.remove(KEY)
                 }
             }
@@ -128,6 +131,12 @@ internal class PaymentRepositoryImpl @Inject constructor(
         }
     }
 
+    /** A success not yet dismissed stays, whatever is answered about a later payment. */
+    private fun resultOf(userId: String): Payment? = answers.value.takeIf { it.userId == userId }?.result
+
+    private fun successOr(userId: String, payment: Payment): Payment? =
+        payment.takeIf { it.status == PaymentStatus.SUCCEEDED } ?: resultOf(userId)
+
     private suspend fun readPending(): PendingPayment? = decode(store.observeString(KEY).first())
 
     /** A value this version cannot read counts as none. */
@@ -135,7 +144,7 @@ internal class PaymentRepositoryImpl @Inject constructor(
         if (saved == null) return null
         return try {
             val value = Json.decodeFromString(SavedPayment.serializer(), saved)
-            PendingPayment(value.userId, value.paymentId, value.productId, value.checkoutUrl)
+            PendingPayment(value.userId, value.paymentId)
         } catch (e: SerializationException) {
             null
         }
@@ -145,9 +154,6 @@ internal class PaymentRepositoryImpl @Inject constructor(
         id = id,
         productId = productId,
         status = PaymentStatus.entries.firstOrNull { it.name.lowercase() == status } ?: PaymentStatus.PENDING,
-        failure = lastFailureCode?.let { code ->
-            PaymentFailure.entries.firstOrNull { it.name.lowercase() == code } ?: PaymentFailure.OTHER
-        },
         creditBalance = creditBalance,
     )
 

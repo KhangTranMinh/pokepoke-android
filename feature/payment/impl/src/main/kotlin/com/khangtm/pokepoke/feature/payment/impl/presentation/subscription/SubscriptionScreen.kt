@@ -71,9 +71,9 @@ internal fun SubscriptionScreen(
                 contentPadding = PaddingValues(vertical = PokeSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
             ) {
-                if (state.payment.hasSections) {
+                if (state.payment.hasSections(plans = true)) {
                     item(key = "payment") {
-                        PaymentSections(state.payment) { onAction(SubscriptionUiAction.Payment(it)) }
+                        PaymentSections(state.payment, plans = true) { onAction(SubscriptionUiAction.Payment(it)) }
                     }
                 }
                 when (val content = state.content) {

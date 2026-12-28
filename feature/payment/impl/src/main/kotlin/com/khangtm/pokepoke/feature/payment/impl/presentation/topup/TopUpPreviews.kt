@@ -5,7 +5,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.CreditPack
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.Payment
-import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentProgress
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PendingPayment
@@ -21,23 +20,23 @@ private val previewPacks = TopUpPacks.Loaded(
 
 internal val topUpPreviewState = TopUpUiState(isEnabled = true, packs = previewPacks)
 
-internal val unfinishedPreviewState = topUpPreviewState.copy(
+internal val processingPreviewState = topUpPreviewState.copy(
     payment = PaymentUiState(
         progress = PaymentProgress(
-            pending = PendingPayment("u1", "p1", "credit_300", "https://example.com/pay"),
-            latest = Payment("p1", "credit_300", PaymentStatus.PENDING, PaymentFailure.CARD_DECLINED, null),
+            pending = PendingPayment("u1", "p1"),
+            latest = Payment("p1", "credit_300", PaymentStatus.PROCESSING, null),
         ),
     ),
 )
 
 internal val succeededPreviewState = topUpPreviewState.copy(
     payment = PaymentUiState(
-        progress = PaymentProgress(result = Payment("p1", "credit_300", PaymentStatus.SUCCEEDED, null, 420)),
+        progress = PaymentProgress(result = Payment("p1", "credit_300", PaymentStatus.SUCCEEDED, 420)),
     ),
 )
 
-/** The `topup` flag off with a payment still open. */
-internal val topUpOffPreviewState = unfinishedPreviewState.copy(isEnabled = false)
+/** The `topup` flag off with a payment being processed. */
+internal val topUpOffPreviewState = processingPreviewState.copy(isEnabled = false)
 
 @PreviewLightDark
 @Composable
@@ -45,7 +44,7 @@ private fun TopUpPreview() = PokeTheme { TopUpSection(topUpPreviewState, onActio
 
 @PreviewLightDark
 @Composable
-private fun UnfinishedPreview() = PokeTheme { TopUpSection(unfinishedPreviewState, onAction = {}) }
+private fun ProcessingPreview() = PokeTheme { TopUpSection(processingPreviewState, onAction = {}) }
 
 @PreviewLightDark
 @Composable

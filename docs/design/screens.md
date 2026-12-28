@@ -548,14 +548,15 @@ Giao diện của hai trang này (§7g, §7h) do thư viện vẽ: `docs/design.
 
 Không phải một màn: `payment:impl` cài `CreditTopUp` (`credit:api`) với ViewModel riêng (`presentation/topup/`), trang Credit (§7b) đặt nó giữa số dư và lịch sử. Effect (mở trang thanh toán, hỏi lại khi quay về) sống cùng trang.
 
-Hiện khi cờ `topup` bật, **hoặc** còn thanh toán chưa xong / kết quả / lỗi chưa đóng (cờ tắt thì chỉ còn các thẻ đó). Từ trên xuống: thẻ kết quả, thẻ thanh toán đang chờ, thẻ lỗi tạo thanh toán; tiêu đề "Top up" / "Nạp credit"; một thẻ chứa các gói, mỗi gói một dòng (`CreditIcon`, "100 credits", giá ở cuối; chữ lớn thì giá xuống dòng), đang mua thì có vòng xoay.
+Hiện khi cờ `topup` bật, **hoặc** có thanh toán đang xử lý / vừa thành công / lỗi chưa đóng (cờ tắt thì chỉ còn phần đó). Từ trên xuống: thẻ thành công, dòng đang xử lý, thẻ lỗi; tiêu đề "Top up" / "Nạp credit"; một thẻ chứa các gói, mỗi gói một dòng (`CreditIcon`, "100 credits", giá ở cuối; chữ lớn thì giá xuống dòng), đang mua thì có vòng xoay.
 
 | Tình huống | Hiện |
 |---|---|
-| Đang hỏi lần đầu / chưa xong / đang xử lý | "Đang kiểm tra" / "Chưa thanh toán xong" (lý do thẻ bị từ chối, **Tiếp tục**, **Kiểm tra lại**) / "Đang xử lý" (chỉ **Kiểm tra lại**) |
-| Không hỏi được | Thêm "Không kiểm tra được thanh toán" |
-| Không có trình duyệt | Thêm thông báo trong thẻ đang chờ |
-| Xong | "Thành công" + số dư mới / "Đã hủy" / "Đã hết hạn", nút đóng |
+| Đóng trang khi chưa trả (`pending`, kể cả thẻ bị từ chối), `canceled`, `expired`, không hỏi được | Không gì cả: không thẻ, không thông báo, không snackbar. Thanh toán tự hết hạn ở server |
+| `processing` | Một thẻ thường có vòng xoay + chữ xám "Đang xử lý thanh toán…" (không nút; ngay dưới thẻ số dư ở Credit, trên cùng ở §7j), chỉ ở màn của thanh toán đó (nạp → Credit, gói → §7j); **nút mua ở cả hai màn tắt**. Màn đang hiện thì hỏi 3 giây một lần trong 60 giây, sau đó 10 giây một lần; câu trả lời khác `processing` thì dòng mất, nút bật lại |
+| `succeeded` | "Thanh toán thành công" + số dư mới, nút đóng. Không bao giờ mất: còn nguyên khi bấm mua lại, và câu trả lời về đến sau khi bấm mua lại vẫn được nhận |
+| Không có trình duyệt | Thẻ lỗi "Không tạo được thanh toán" + lý do, nút đóng |
+| Bấm mua | Luôn gửi yêu cầu mới (`requestId` mới) và mở `checkoutUrl` nhận được, kể cả khi đó là thanh toán đang `processing` hay của sản phẩm khác (trang tự nói). Thử lại sau lỗi mạng giữ `requestId` |
 | Mất phiên | Trang về tab Me |
 
 ---
@@ -564,7 +565,7 @@ Hiện khi cờ `topup` bật, **hoặc** còn thanh toán chưa xong / kết qu
 
 `SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ hàng `payment_subscription_title` ở tab Me, deeplink `me/subscription`.
 
-Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện tại", "Các gói". Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán. Thanh trên có phụ đề `payment_simulated_subtitle`.
+Từ trên xuống: phần thanh toán (dùng chung với §7i, chỉ khi có gì để nói), "Gói hiện tại", "Các gói". Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán. Thanh trên có phụ đề `payment_simulated_subtitle`.
 
 **Gói hiện tại** (một thẻ gọn): hàng 1 "Gói tháng · •••• 0103" + nút chữ ở cuối; hàng 2 theo trạng thái. Ngày chỉ ghi ngày; `testMode` thì đủ giờ giây.
 
@@ -581,7 +582,7 @@ Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện t�
 
 **Các gói:** một thẻ chứa bảng: cột đầu tên quyền lợi, rồi "Tháng" | "Năm" (giá dưới tên), mỗi quyền lợi một hàng, vạch ngăn giữa hàng; cột gói đang dùng tô nhạt; không có cột Miễn phí; quyền lợi `platforms` không có `android` không hiện. Cuối mỗi cột: Đăng ký / Nâng cấp / Đổi khi hết kỳ / Trả tiền, hoặc chữ "Đang dùng" / "Từ kỳ sau". Dòng "không hoàn phần còn lại của kỳ" dưới bảng khi có nút Nâng cấp. Bề rộng bảng < 300 dp × cỡ chữ (vd. máy 320 dp): xếp chồng mỗi gói một thẻ. TalkBack đọc ô: quyền lợi, gói, giá trị. Bấm gói làm gì: api.md §19.2.
 
-- `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói `canceled` không có lý do: "Bạn không bị trừ tiền".
+- `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói không thành công (`canceled` / `expired`) không báo gì.
 
 ## 7k. Lịch sử thanh toán (`:feature:payment`, T51, T60)
 

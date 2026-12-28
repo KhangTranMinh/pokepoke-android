@@ -62,7 +62,7 @@ class TopUpScreenshotTest : TopUpScreenshotBase() {
     fun packs() = capture("topup_packs", topUpPreviewState)
 
     @Test
-    fun unfinished() = capture("topup_unfinished", unfinishedPreviewState)
+    fun processing() = capture("topup_processing", processingPreviewState)
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -76,7 +76,7 @@ class TopUpScreenshot2Test : TopUpScreenshotBase() {
 
     @Test
     @Config(qualifiers = "+vi")
-    fun unfinishedInVietnamese() = capture("topup_unfinished_vi", unfinishedPreviewState.copy(payment = unfinishedPreviewState.payment.copy(noBrowser = true)))
+    fun processingInVietnamese() = capture("topup_processing_vi", processingPreviewState)
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -88,7 +88,7 @@ class TopUpScreenshot3Test : TopUpScreenshotBase() {
     @Test
     fun largeFont() {
         RuntimeEnvironment.setFontScale(2f)
-        capture("topup_large_font", unfinishedPreviewState)
+        capture("topup_large_font", processingPreviewState)
     }
 
     /** Too narrow for the credits and the price side by side. */

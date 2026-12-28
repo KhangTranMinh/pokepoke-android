@@ -258,17 +258,9 @@
     <string name="payment_load_failed">Không tải được các gói credit</string>
     <string name="payment_purchase_failed">Không tạo được thanh toán</string>
     <string name="payment_succeeded">Thanh toán thành công</string>
-    <string name="payment_canceled">Thanh toán đã hủy</string>
-    <string name="payment_expired">Thanh toán đã hết hạn</string>
     <string name="payment_new_balance">Số dư mới: %1$s</string>
-    <string name="payment_processing">Đang xử lý thanh toán</string>
-    <string name="payment_processing_message">Việc này có thể mất một lúc. Bạn có thể kiểm tra lại sau.</string>
-    <string name="payment_checking">Đang kiểm tra thanh toán</string>
-    <string name="payment_unfinished">Chưa thanh toán xong</string>
-    <string name="payment_check_failed">Không kiểm tra được thanh toán.</string>
+    <string name="payment_processing">Đang xử lý thanh toán…</string>
     <string name="payment_no_browser">Máy không có trình duyệt nào mở được trang thanh toán.</string>
-    <string name="payment_continue">Tiếp tục thanh toán</string>
-    <string name="payment_check_again">Kiểm tra lại</string>
     <string name="payment_done">Đóng</string>
     <string name="payment_failure_card_declined">Thẻ bị từ chối.</string>
     <string name="payment_failure_insufficient_funds">Thẻ không đủ tiền.</string>
@@ -311,7 +303,6 @@
     <string name="payment_action_upgrade">Nâng cấp</string>
     <string name="payment_action_pay">Trả tiền</string>
     <string name="payment_action_change">Đổi khi hết kỳ</string>
-    <string name="payment_plan_not_charged">Bạn không bị trừ tiền.</string>
     <string name="payment_benefit_reward_discount_percent">Giảm giá đổi quà</string>
     <string name="payment_benefit_quiz_retries">Lượt làm lại quiz</string>
     <string name="payment_benefit_avatar_frames">Khung avatar</string>

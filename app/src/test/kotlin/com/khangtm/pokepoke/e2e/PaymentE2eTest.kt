@@ -3,13 +3,11 @@ package com.khangtm.pokepoke.e2e
 import android.app.Application
 import android.content.Intent
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.Lifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.test.core.app.ApplicationProvider
@@ -71,11 +69,6 @@ class PaymentE2eTest : E2eTest() {
 
     private fun packs() = string(R.string.payment_pack_credits, "300")
 
-    private fun tapInList(label: String) {
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(label))
-        text(label).performClick()
-    }
-
     /** The next Activity the app asked for that is a web page. */
     private fun waitForPaymentPage() {
         val application = ApplicationProvider.getApplicationContext<Application>()
@@ -115,15 +108,22 @@ class PaymentE2eTest : E2eTest() {
         assertEquals(1, backend.paymentBodies.size)
         check(savedPayment().orEmpty().contains("pay-1"))
 
+        // Closed without paying: nothing is told.
         leaveAndComeBack()
+        waitFor("the payment to be asked for") {
+            runMainLooper()
+            requests("/v1/payments/orders/pay-1") == 1
+        }
+        compose.waitForIdle()
+        assertEquals(false, shows(R.string.payment_processing))
+        assertEquals(false, shows(R.string.payment_succeeded))
 
-        waitForText(string(R.string.payment_unfinished))
-
-        // While the check of coming back runs, the button is a spinner with no text.
-        waitForText(string(R.string.payment_check_again))
+        // Paid after all, but the card is slow: one line, which goes away by itself.
+        backend.paymentStatus = "processing"
+        leaveAndComeBack()
+        waitForText(string(R.string.payment_processing))
         backend.paymentStatus = "succeeded"
         backend.creditBalance = 820
-        tapInList(string(R.string.payment_check_again))
 
         waitForText(string(R.string.payment_succeeded))
         waitForText("820")

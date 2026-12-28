@@ -26,7 +26,6 @@ internal class FakePaymentApi : PaymentApi {
     var benefits = emptyList<BenefitDto>()
     /** The product `GET payment` answers about. */
     var productId = "credit_300"
-    var failureCode: String? = null
 
     /** Thrown by the next calls while set. */
     var failWith: Exception? = null
@@ -58,7 +57,7 @@ internal class FakePaymentApi : PaymentApi {
     }
 
     private fun payment(id: String, productId: String) =
-        PaymentDto(id, productId, status, failureCode, creditBalance = 420.takeIf { status == "succeeded" })
+        PaymentDto(id, productId, status, creditBalance = 420.takeIf { status == "succeeded" })
 
     companion object {
         val offline: Exception get() = IOException("offline")

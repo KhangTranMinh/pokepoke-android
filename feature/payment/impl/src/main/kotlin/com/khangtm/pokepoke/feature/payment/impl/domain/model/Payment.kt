@@ -5,6 +5,5 @@ internal data class Payment(
     val id: String,
     val productId: String,
     val status: PaymentStatus,
-    val failure: PaymentFailure?,
     val creditBalance: Int?,
 )

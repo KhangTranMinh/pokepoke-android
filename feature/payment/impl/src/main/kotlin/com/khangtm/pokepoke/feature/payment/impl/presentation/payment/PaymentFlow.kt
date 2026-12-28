@@ -1,6 +1,5 @@
 package com.khangtm.pokepoke.feature.payment.impl.presentation.payment
 
-import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.CheckPaymentUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.DismissPaymentResultUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ObservePaymentProgressUseCase
@@ -19,8 +18,9 @@ import kotlinx.coroutines.launch
 
 internal const val POLL_INTERVAL_MILLIS = 3_000L
 
-/** A payment still `processing` is asked for this many times, 60 seconds; after that the user asks. */
+/** A payment still `processing` is asked for this often this many times, 60 seconds; after that more slowly. */
 internal const val MAX_PROCESSING_POLLS = 20
+internal const val SLOW_POLL_INTERVAL_MILLIS = 10_000L
 
 /**
  * Paying for a product from a screen: one press, one payment; the page; asking the server how it went. Each screen of
@@ -39,10 +39,17 @@ internal class PaymentFlow(
 
     private var polling: Job? = null
 
+    /** The screen is in front: only then is a `processing` payment followed. */
+    private var isVisible = false
+
     init {
         scope.launch {
             observePaymentProgress().collect { result ->
-                if (result is AppResult.Success) _state.update { it.copy(progress = result.value) }
+                if (result is AppResult.Success) {
+                    _state.update { it.copy(progress = result.value) }
+                    // Also when the check at app start or another screen found it `processing`.
+                    if (isVisible && _state.value.processing != null && polling?.isActive != true) poll()
+                }
             }
         }
     }
@@ -52,20 +59,25 @@ internal class PaymentFlow(
             is PaymentUiAction.Buy -> buy(action.productId, UUID.randomUUID().toString())
             PaymentUiAction.RetryPurchase ->
                 _state.value.failure?.takeIf { it.canRetry }?.let { buy(it.productId, it.requestId) }
-            PaymentUiAction.DismissFailure -> _state.update { it.copy(failure = null) }
+            PaymentUiAction.DismissFailure -> _state.update { it.copy(failure = null, noBrowser = false) }
             is PaymentUiAction.CheckoutOpened -> onCheckoutOpened(action.isOpen)
-            PaymentUiAction.ContinuePayment -> continuePayment()
-            PaymentUiAction.CheckAgain -> if (!_state.value.isChecking) check()
             PaymentUiAction.DismissResult -> scope.launch { dismissPaymentResult() }
         }
     }
 
     /** The screen came to the front. Coming back says nothing about the payment: the server is asked. */
     fun onResumed() {
+        isVisible = true
         _state.update { it.copy(isPageOpen = false) }
         // A failure shows as the stale mark of the saved balance.
         scope.launch { refreshCredit() }
         check()
+    }
+
+    /** The screen left the front. The page of a payment covers it too: that payment is still asked for. */
+    fun onPaused() {
+        isVisible = false
+        if (!_state.value.isPageOpen) polling?.cancel()
     }
 
     /** The screen is about nobody any more. */
@@ -80,20 +92,13 @@ internal class PaymentFlow(
         scope.launch {
             when (val result = startPayment(requestId, productId)) {
                 is AppResult.Success -> _state.update {
-                    it.copy(buyingProductId = null, checkoutUrl = result.value, checkFailed = false)
+                    it.copy(buyingProductId = null, checkoutUrl = result.value)
                 }
                 is AppResult.Failure -> _state.update {
                     it.copy(buyingProductId = null, failure = PurchaseFailure(requestId, productId, result.error))
                 }
             }
         }
-    }
-
-    private fun continuePayment() {
-        val state = _state.value
-        val pending = state.progress.pending ?: return
-        if (state.isPageOpen) return
-        _state.update { it.copy(checkoutUrl = pending.checkoutUrl, noBrowser = false) }
     }
 
     private fun onCheckoutOpened(isOpen: Boolean) {
@@ -103,30 +108,30 @@ internal class PaymentFlow(
 
     private fun check() {
         scope.launch {
-            ask()
-            if (polling?.isActive != true) poll()
+            // A failure says nothing: the payment is asked for again.
+            checkPayment()
+            if (isVisible && polling?.isActive != true) poll()
         }
     }
 
-    private suspend fun ask() {
-        _state.update { it.copy(isChecking = true) }
-        val result = checkPayment()
-        _state.update { it.copy(isChecking = false, checkFailed = result is AppResult.Failure) }
-    }
-
-    /** While the page is open, until the payment ends; with it closed, only as long as the payment is `processing`. */
+    /**
+     * While the page is open, until the payment ends; with it closed, only as long as the payment is `processing` and
+     * the screen is in front, more slowly after 60 seconds.
+     */
     private fun poll() {
         polling?.cancel()
         polling = scope.launch {
             var processingPolls = 0
             while (true) {
-                delay(POLL_INTERVAL_MILLIS)
+                delay(if (processingPolls < MAX_PROCESSING_POLLS) POLL_INTERVAL_MILLIS else SLOW_POLL_INTERVAL_MILLIS)
                 val state = _state.value
                 if (state.progress.pending == null) break
-                val isProcessing = state.progress.latest?.status == PaymentStatus.PROCESSING
-                if (!state.isPageOpen && !isProcessing) break
-                if (isProcessing && ++processingPolls > MAX_PROCESSING_POLLS) break
-                ask()
+                val isProcessing = state.processing != null
+                if (!state.isPageOpen && (!isProcessing || !isVisible)) break
+                // Behind its page for 60 seconds: asked again when the user is back.
+                if (state.isPageOpen && processingPolls >= MAX_PROCESSING_POLLS) break
+                if (isProcessing) processingPolls++
+                checkPayment()
             }
         }
     }

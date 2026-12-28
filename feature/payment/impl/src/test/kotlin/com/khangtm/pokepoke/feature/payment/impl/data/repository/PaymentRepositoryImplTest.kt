@@ -9,7 +9,6 @@ import com.khangtm.pokepoke.core.storage.api.FakeKeyValueStoreFactory
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.CreditPack
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.Payment
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentCheckout
-import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
@@ -62,7 +61,7 @@ class PaymentRepositoryImplTest {
 
         assertEquals(
             DataResult.Success(
-                PaymentCheckout(Payment("p1", "credit_300", PaymentStatus.PENDING, null, null), "https://x/pay/abc"),
+                PaymentCheckout(Payment("p1", "credit_300", PaymentStatus.PENDING, null), "https://x/pay/abc"),
             ),
             result,
         )
@@ -75,7 +74,7 @@ class PaymentRepositoryImplTest {
     }
 
     @Test
-    fun `statuses and failure codes, known and unknown`() = runBlocking {
+    fun `statuses, known and unknown, and fields the app does not use`() = runBlocking {
         enqueue("""{"payment":${payment("succeeded", ",\"lastFailureCode\":null,\"creditBalance\":420")}}""")
         enqueue("""{"payment":${payment("pending", ",\"lastFailureCode\":\"otp_failed\"")}}""")
         enqueue("""{"payment":${payment("something_new", ",\"lastFailureCode\":\"new_code\"")}}""")
@@ -86,7 +85,6 @@ class PaymentRepositoryImplTest {
             listOf(PaymentStatus.SUCCEEDED, PaymentStatus.PENDING, PaymentStatus.PENDING),
             answers.map { it.status },
         )
-        assertEquals(listOf(null, PaymentFailure.OTP_FAILED, PaymentFailure.OTHER), answers.map { it.failure })
         assertEquals(420, answers.first().creditBalance)
         assertEquals("/v1/payments/orders/p1", server.takeRequest().url.encodedPath)
     }
