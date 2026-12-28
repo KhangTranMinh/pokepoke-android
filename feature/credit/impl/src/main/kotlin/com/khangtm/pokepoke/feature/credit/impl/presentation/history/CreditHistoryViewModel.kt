@@ -9,7 +9,7 @@ import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditPage
 import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.GetCreditEntriesUseCase
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 import com.khangtm.pokepoke.ui.common.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,7 +43,7 @@ internal class CreditHistoryViewModel @Inject constructor(
             observeAuthState().collect { result ->
                 val auth = (result as? AppResult.Success)?.value
                 if (auth == AuthState.LoggedOut || result is AppResult.Failure) {
-                    navigator.execute(NavRequest.ResetTo(listOf(ProfileNavKey)))
+                    navigator.execute(NavRequest.ResetTo(listOf(MeNavKey)))
                 }
             }
         }

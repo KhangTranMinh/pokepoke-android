@@ -14,7 +14,7 @@ import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditEntry
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditPage
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditReason
 import com.khangtm.pokepoke.feature.credit.impl.domain.usecase.GetCreditEntriesUseCase
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,7 +37,7 @@ class CreditHistoryViewModelTest {
     private val auth = FakeAuthSession().apply {
         state.value = AppResult.Success(AuthState.LoggedIn(Session("u1", "ash@example.com", "Ash", 0L)))
     }
-    private val navigator = FakeNavigator(listOf(ProfileNavKey, CreditNavKey, CreditHistoryNavKey))
+    private val navigator = FakeNavigator(listOf(MeNavKey, CreditNavKey, CreditHistoryNavKey))
 
     /** Each page request waits for [answer]. */
     private val cursors = mutableListOf<String?>()
@@ -223,6 +223,6 @@ class CreditHistoryViewModelTest {
         auth.state.value = AppResult.Success(AuthState.LoggedOut)
         advanceUntilIdle()
 
-        assertEquals(NavRequest.ResetTo(listOf(ProfileNavKey)), navigator.requests.last())
+        assertEquals(NavRequest.ResetTo(listOf(MeNavKey)), navigator.requests.last())
     }
 }

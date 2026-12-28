@@ -491,3 +491,5 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T69 — Màn gói hai cột.** Gói hiện tại gọn; bảng Tháng | Năm với quyền lợi và nút dưới mỗi cột, xếp chồng khi hẹp / chữ lớn; bỏ phần quyền lợi riêng và hàng lịch sử thanh toán. Sửa theo T68: credit cộng màu xanh, trừ màu trung tính; thẻ số dư icon ở đầu, canh trái.
 
 - [x] **T70 — Thẻ Explore lớn, nút con bọ.** Cả thẻ là nút, có mũi tên, lớn hơn; bỏ chữ nút riêng. Nhấn giữ nút con bọ ẩn đến lần mở app sau (trước đó không chạy), màn chính debug tool nói cách ẩn. Sửa theo T69: "Gói thành viên", `PlanButton.kt`.
+
+- [x] **T63 — `profile` → `me`.** Module `:feature:me`, `MeNavKey`, `Me*`, chuỗi `me_*`, tên màn analytics `me` (backend B52). Đổi tên thuần, ảnh chỉ đổi tên. Thêm quy tắc "chưa cần migration" vào CLAUDE.md.

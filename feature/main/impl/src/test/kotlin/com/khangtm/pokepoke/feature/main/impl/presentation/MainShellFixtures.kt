@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.flowOf
 
 data object HomeKey : NavKey
 data object FavouriteKey : NavKey
-data object ProfileKey : NavKey
+data object MeKey : NavKey
 
 /** A key that is not a tab and is shown full screen (like Onboarding / Login). */
 data object FullScreenKey : NavKey, FullScreen
@@ -47,7 +47,7 @@ class TestDestination(
 
 val testDestinations: Set<TopLevelDestination> = setOf(
     // Deliberately not in order, to check the shell sorts by `order`.
-    TestDestination(ProfileKey, 2, R.string.profile_tab, PokeIcons.Profile, PokeIcons.ProfileSelected),
+    TestDestination(MeKey, 2, R.string.me_tab, PokeIcons.Me, PokeIcons.MeSelected),
     TestDestination(HomeKey, 0, R.string.home_tab, PokeIcons.Home, PokeIcons.HomeSelected),
     TestDestination(FavouriteKey, 1, R.string.favourite_tab, PokeIcons.Favourite, PokeIcons.FavouriteSelected),
 )
@@ -61,7 +61,7 @@ fun destinationsWithExplore(exploreVisible: Flow<Boolean> = flowOf(true)): Set<T
         ExploreKey, 1, R.string.explore_tab, PokeIcons.Explore, PokeIcons.ExploreSelected, exploreVisible,
     ),
     TestDestination(FavouriteKey, 2, R.string.favourite_tab, PokeIcons.Favourite, PokeIcons.FavouriteSelected),
-    TestDestination(ProfileKey, 3, R.string.profile_tab, PokeIcons.Profile, PokeIcons.ProfileSelected),
+    TestDestination(MeKey, 3, R.string.me_tab, PokeIcons.Me, PokeIcons.MeSelected),
 )
 
 const val CONTENT_TEXT = "content"

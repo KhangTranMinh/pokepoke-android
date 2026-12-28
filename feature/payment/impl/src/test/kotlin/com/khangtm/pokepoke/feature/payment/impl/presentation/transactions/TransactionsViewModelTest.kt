@@ -8,7 +8,7 @@ import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
 import com.khangtm.pokepoke.feature.payment.impl.FakeTransactionApi
 import com.khangtm.pokepoke.feature.payment.impl.data.repository.TransactionRepositoryImpl
@@ -37,7 +37,7 @@ class TransactionsViewModelTest {
 
     private val api = FakeTransactionApi()
     private val auth = FakeAuthSession().apply { state.value = signedIn("u1") }
-    private val navigator = FakeNavigator(listOf(ProfileNavKey, TransactionsNavKey))
+    private val navigator = FakeNavigator(listOf(MeNavKey, TransactionsNavKey))
 
     private fun test(block: suspend TestScope.() -> Unit) = runTest(mainDispatcher.testDispatcher, testBody = block)
 
@@ -159,7 +159,7 @@ class TransactionsViewModelTest {
         runCurrent()
 
         assertEquals(TransactionsContent.Loading, viewModel.uiState.value.topUps.content)
-        assertEquals(NavRequest.ResetTo(listOf(ProfileNavKey)), navigator.requests.last())
+        assertEquals(NavRequest.ResetTo(listOf(MeNavKey)), navigator.requests.last())
     }
 
     @Test

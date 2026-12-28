@@ -9,7 +9,7 @@ import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.payment.impl.data.repository.PaymentRepositoryImpl
 import com.khangtm.pokepoke.feature.payment.impl.data.repository.SubscriptionRepositoryImpl
@@ -41,7 +41,7 @@ internal class PaymentHarness(
     userId: String? = "u1",
 ) {
     val auth = FakeAuthSession().apply { if (userId != null) state.value = signedIn(userId) }
-    val navigator = FakeNavigator(listOf(ProfileNavKey, SubscriptionNavKey))
+    val navigator = FakeNavigator(listOf(MeNavKey, SubscriptionNavKey))
     private val errorCodes = HttpErrorCodeParser { it.ifBlank { null } }
     val repository = PaymentRepositoryImpl(stores, api, errorCodes)
     val subscriptionApi = FakeSubscriptionApi()

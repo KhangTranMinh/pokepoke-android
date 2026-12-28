@@ -94,7 +94,7 @@ Icon không có trong core → **vector drawable** copy từ Material Symbols (A
 object PokeIcons {
     val Home = Icons.Outlined.Home; val HomeSelected = Icons.Filled.Home
     val Favourite = Icons.Outlined.FavoriteBorder; val FavouriteSelected = Icons.Filled.Favorite
-    val Profile = Icons.Outlined.Person; val ProfileSelected = Icons.Filled.Person
+    val Me = Icons.Outlined.Person; val MeSelected = Icons.Filled.Person
     val Search = Icons.Filled.Search; val Clear = Icons.Filled.Clear; val Close = Icons.Filled.Close
     val Back = Icons.AutoMirrored.Filled.ArrowBack; val Forward = Icons.AutoMirrored.Filled.ArrowForward  // Forward: mũi tên cây tiến hóa (T19)
     val Delete = Icons.Outlined.Delete; val Lock = Icons.Outlined.Lock; val Info = Icons.Outlined.Info
@@ -183,7 +183,7 @@ Strings chung khác: `ui_retry` Retry/Thử lại, `ui_loading` Loading/Đang t�
 ## 3. Quy tắc UI
 
 - Mọi text hiển thị và `contentDescription` lấy từ `strings.xml` trong `:ui:translation` (`import com.khangtm.pokepoke.ui.translation.R`) (`values/` English và `values-vi/` Tiếng Việt, key có tiền tố module); chuỗi không cần dịch ở `non-translation.xml`. Ngoại lệ duy nhất: dữ liệu (tên Pokémon, tên ability, số id) — format qua `PokemonFormat`.
-- Key string trong `:ui:translation` có tiền tố module: `designsystem_`, `ui_` (của `:ui:common`, giữ nguyên tên key), `error_` (text theo `errorCode` của server), `home_`, `details_`, `favourite_`, `profile_`, `auth_`, `onboarding_`, `main_`, `app_`, `featureflag_`, `chat_` (test của `:ui:translation` kiểm tra). `:debugtool` có strings riêng trong module của nó, tiền tố `debugtool_`.
-- Mỗi screen có màu nền `surface`; nội dung dạng form (login, profile) giới hạn `maxContentWidth` và căn giữa trên màn rộng.
+- Key string trong `:ui:translation` có tiền tố module: `designsystem_`, `ui_` (của `:ui:common`, giữ nguyên tên key), `error_` (text theo `errorCode` của server), `home_`, `details_`, `favourite_`, `me_`, `auth_`, `onboarding_`, `main_`, `app_`, `featureflag_`, `chat_` (test của `:ui:translation` kiểm tra). `:debugtool` có strings riêng trong module của nó, tiền tố `debugtool_`.
+- Mỗi screen có màu nền `surface`; nội dung dạng form (login, tab Me) giới hạn `maxContentWidth` và căn giữa trên màn rộng.
 - Edge-to-edge: `Scaffold` xử lý insets; không hardcode padding status bar.
 - Không dùng `Color(...)` trực tiếp trong feature, trừ bảng màu type ở `details:impl` (screens.md).

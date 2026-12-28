@@ -11,7 +11,7 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.quiz.api.QuizNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -95,7 +95,7 @@ class QuizE2eTest : E2eTest() {
         assertEquals(1, loads())
         assertEquals(1, backend.calls.count { it == "POST /v1/quizzes/101/answer" })
 
-        scenario?.onActivity { it.navigator.execute(NavRequest.ResetTo(listOf(ProfileNavKey))) }
+        scenario?.onActivity { it.navigator.execute(NavRequest.ResetTo(listOf(MeNavKey))) }
         waitForText("30")
     }
 

@@ -6,7 +6,7 @@ import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.auth.api.ObserveAuthStateUseCase
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.payment.impl.domain.awaitOwnerGone
 import com.khangtm.pokepoke.feature.payment.impl.domain.currentUserId
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionPage
@@ -54,7 +54,7 @@ internal class TransactionsViewModel @Inject constructor(
             observeAuthState.awaitOwnerGone()
             stopLoading()
             _uiState.value = TransactionsUiState()
-            navigator.execute(NavRequest.ResetTo(listOf(ProfileNavKey)))
+            navigator.execute(NavRequest.ResetTo(listOf(MeNavKey)))
         }
         start(TransactionType.TOPUP)
     }

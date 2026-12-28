@@ -13,7 +13,7 @@ dependencies {
     implementation(projects.feature.auth.api)
     implementation(projects.feature.featureflag.api)
     implementation(projects.feature.main.api)
-    implementation(projects.feature.profile.api)
+    implementation(projects.feature.me.api)
     implementation(projects.feature.payment.api)
     implementation(projects.business.domain)
     implementation(projects.core.network)

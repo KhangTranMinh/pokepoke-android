@@ -19,7 +19,7 @@ import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
 import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
 import com.khangtm.pokepoke.ui.translation.R
@@ -38,7 +38,7 @@ import org.robolectric.shadows.ShadowToast
 @HiltAndroidTest
 class PaymentE2eTest : E2eTest() {
 
-    private val creditStack = listOf(ProfileNavKey, CreditNavKey)
+    private val creditStack = listOf(MeNavKey, CreditNavKey)
 
     private fun start(
         path: String,
@@ -66,7 +66,7 @@ class PaymentE2eTest : E2eTest() {
 
     private fun openMeTab() {
         waitForText("Bulbasaur")
-        tab(R.string.profile_tab).performClick()
+        tab(R.string.me_tab).performClick()
     }
 
     private fun packs() = string(R.string.payment_pack_credits, "300")
@@ -105,7 +105,7 @@ class PaymentE2eTest : E2eTest() {
         openMeTab()
         waitForText(string(R.string.credit_title))
         text(string(R.string.credit_title)).performClick()
-        waitForStack(ProfileNavKey, CreditNavKey)
+        waitForStack(MeNavKey, CreditNavKey)
         waitForText(string(R.string.payment_simulated_subtitle))
         waitForText(packs())
         waitForText("520")
@@ -178,7 +178,7 @@ class PaymentE2eTest : E2eTest() {
     @Test
     fun `the deeplink me credit asks to sign in first and then shows the page`() {
         start("me/credit", signedIn = false)
-        waitForStack(ProfileNavKey, LoginNavKey(pending = NavRequest.ResetTo(creditStack)))
+        waitForStack(MeNavKey, LoginNavKey(pending = NavRequest.ResetTo(creditStack)))
 
         signIn()
 
@@ -228,7 +228,7 @@ class PaymentE2eTest : E2eTest() {
         openMeTab()
         waitForText(string(R.string.payment_subscription_title))
         text(string(R.string.payment_subscription_title)).performClick()
-        waitForStack(ProfileNavKey, SubscriptionNavKey)
+        waitForStack(MeNavKey, SubscriptionNavKey)
         waitForText(string(R.string.payment_no_plan))
 
         compose.onNodeWithContentDescription(
@@ -247,7 +247,7 @@ class PaymentE2eTest : E2eTest() {
         waitForText(string(R.string.payment_resume))
 
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        waitForStack(ProfileNavKey)
+        waitForStack(MeNavKey)
         waitForText(string(R.string.payment_plan_monthly))
     }
 
@@ -257,7 +257,7 @@ class PaymentE2eTest : E2eTest() {
 
         waitForText(string(R.string.payment_no_plan))
 
-        assertEquals(listOf(ProfileNavKey, SubscriptionNavKey), backStack())
+        assertEquals(listOf(MeNavKey, SubscriptionNavKey), backStack())
     }
 
     @Test
@@ -268,7 +268,7 @@ class PaymentE2eTest : E2eTest() {
 
         text(string(R.string.payment_transactions_title)).performClick()
 
-        waitForStack(ProfileNavKey, TransactionsNavKey)
+        waitForStack(MeNavKey, TransactionsNavKey)
         waitForText(string(R.string.payment_transaction_pack, "300"))
         text(string(R.string.payment_tab_plans)).performClick()
         waitFor("the history of the plans") {
@@ -277,7 +277,7 @@ class PaymentE2eTest : E2eTest() {
         }
         assertEquals(1, backend.calls.count { it.startsWith("GET /v1/payments/transactions?type=topup") })
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        waitForStack(ProfileNavKey)
+        waitForStack(MeNavKey)
     }
 
     @Test
@@ -293,7 +293,7 @@ class PaymentE2eTest : E2eTest() {
     fun `with both payment flags off the Me tab has no payment rows and nothing is asked`() {
         start("home", topup = false)
         openMeTab()
-        waitForText(string(R.string.profile_sessions_title))
+        waitForText(string(R.string.me_sessions_title))
 
         assertEquals(false, shows(R.string.payment_subscription_title))
         assertEquals(false, shows(R.string.payment_transactions_title))

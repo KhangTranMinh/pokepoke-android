@@ -12,7 +12,7 @@ import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +42,7 @@ internal class CreditViewModel @Inject constructor(
             observeAuthState().collect { result ->
                 val auth = (result as? AppResult.Success)?.value
                 if (auth == AuthState.LoggedOut || result is AppResult.Failure) {
-                    navigator.execute(NavRequest.ResetTo(listOf(ProfileNavKey)))
+                    navigator.execute(NavRequest.ResetTo(listOf(MeNavKey)))
                 }
             }
         }

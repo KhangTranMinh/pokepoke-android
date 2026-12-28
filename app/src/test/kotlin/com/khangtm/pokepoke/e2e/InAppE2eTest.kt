@@ -4,7 +4,7 @@ import android.os.Looper
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.performClick
 import dagger.hilt.android.testing.HiltAndroidTest
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import java.time.Duration
 import kotlinx.coroutines.runBlocking
@@ -48,7 +48,7 @@ class InAppE2eTest : E2eTest() {
 
         waitFor("the link") {
             runMainLooper()
-            backStack() == listOf(ProfileNavKey)
+            backStack() == listOf(MeNavKey)
         }
         waitForActions("""m1 {"action":"shown"}""", """m1 {"action":"clicked"}""")
         text("Out of credit").assertDoesNotExist()
@@ -65,7 +65,7 @@ class InAppE2eTest : E2eTest() {
 
         backend.inAppMessages = listOf(message)
         backend.inAppPending = true
-        tab(R.string.profile_tab).performClick()
+        tab(R.string.me_tab).performClick()
 
         waitForText("Out of credit")
         text("Out of credit").assertExists()

@@ -58,7 +58,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | Gói subscription (T50) | `SubscriptionNavKey` | `subscription` |
 | Avatar và giao diện | `AppearanceNavKey` | `appearance` |
 
-**Chưa đăng nhập: không thấy hàng nào** (credit và hai hàng trên), kể cả nạp và mua gói. Hàng nào chưa có màn thì chưa thêm. Quiz và kho quà không nằm ở Me mà ở tab Explore (§6a). ViewModel của Profile chỉ thêm use case từ các `api`.
+**Chưa đăng nhập: không thấy hàng nào** (credit và hai hàng trên), kể cả nạp và mua gói. Hàng nào chưa có màn thì chưa thêm. Quiz và kho quà không nằm ở Me mà ở tab Explore (§6a). ViewModel của tab Me chỉ thêm use case từ các `api`.
 
 ## 5. Sự kiện (T38)
 

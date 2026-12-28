@@ -8,7 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
-import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
+import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.first
@@ -37,18 +37,18 @@ class CreditE2eTest : E2eTest() {
         assertEquals("70|0190d0f2-aaaa", savedBalance())
         text(string(R.string.credit_title)).performClick()
         waitForText(string(R.string.credit_history_title))
-        assertEquals(listOf<NavKey>(ProfileNavKey, CreditNavKey), backStack())
+        assertEquals(listOf<NavKey>(MeNavKey, CreditNavKey), backStack())
         text(string(R.string.credit_history_title)).performClick()
         waitForText(string(R.string.credit_reason_welcome))
-        assertEquals(listOf(ProfileNavKey, CreditNavKey, CreditHistoryNavKey), backStack())
+        assertEquals(listOf(MeNavKey, CreditNavKey, CreditHistoryNavKey), backStack())
 
         scenario?.onActivity { it.navigator.goBack() }
         scenario?.onActivity { it.navigator.goBack() }
-        waitForText(string(R.string.profile_sessions_title))
-        scrollToText(string(R.string.profile_logout)).performClick()
+        waitForText(string(R.string.me_sessions_title))
+        scrollToText(string(R.string.me_logout)).performClick()
         // The dialog repeats the label of the button that opened it.
-        waitForText(string(R.string.profile_logout_confirm_title))
-        compose.onNode(hasText(string(R.string.profile_logout)) and hasAnyAncestor(isDialog())).performClick()
+        waitForText(string(R.string.me_logout_confirm_title))
+        compose.onNode(hasText(string(R.string.me_logout)) and hasAnyAncestor(isDialog())).performClick()
         // The logout continues on the main looper after each storage step (decisions.md T30).
         waitFor("the saved balance to be removed") {
             shadowOf(Looper.getMainLooper()).idle()
