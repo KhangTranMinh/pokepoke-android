@@ -27,8 +27,8 @@ import com.khangtm.pokepoke.ui.translation.R
 @Composable
 internal fun TopUpSection(state: TopUpUiState, onAction: (TopUpUiAction) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PokeSpacing.md)) {
-        if (state.payment.hasSections) {
-            PaymentSections(state.payment) { onAction(TopUpUiAction.Payment(it)) }
+        if (state.payment.hasSections(plans = false)) {
+            PaymentSections(state.payment, plans = false) { onAction(TopUpUiAction.Payment(it)) }
         }
         if (!state.isEnabled) return@Column
         PokeSectionHeader(stringResource(R.string.payment_top_up_title))

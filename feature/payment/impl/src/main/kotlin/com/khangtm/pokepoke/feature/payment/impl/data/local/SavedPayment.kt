@@ -7,6 +7,4 @@ import kotlinx.serialization.Serializable
 internal data class SavedPayment(
     val userId: String,
     val paymentId: String,
-    val productId: String,
-    val checkoutUrl: String,
 )

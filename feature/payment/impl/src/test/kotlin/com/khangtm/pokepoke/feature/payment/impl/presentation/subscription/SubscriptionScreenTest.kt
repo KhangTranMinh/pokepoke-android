@@ -3,6 +3,8 @@ package com.khangtm.pokepoke.feature.payment.impl.presentation.subscription
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -48,6 +50,14 @@ class SubscriptionScreenTest {
             listOf(SubscriptionUiAction.Cancel, SubscriptionUiAction.Payment(PaymentUiAction.Buy("yearly"))),
             actions,
         )
+    }
+
+    @Test
+    fun `a plan being processed is one line, and no plan can be bought meanwhile`() = runComposeUiTest {
+        show(processingSubscriptionPreviewState())
+
+        onNodeWithText("Processing payment…").assertExists().assertHasNoClickAction()
+        onNodeWithContentDescription("Monthly plan, Subscribe").assertIsNotEnabled()
     }
 
     @Test

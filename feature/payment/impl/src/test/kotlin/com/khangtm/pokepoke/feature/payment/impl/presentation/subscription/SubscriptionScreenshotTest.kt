@@ -22,6 +22,9 @@ class SubscriptionScreenshotTest {
     fun noPlan() = captureSubscription("payment_plan_none", subscriptionPreviewState(null))
 
     @Test
+    fun processing() = captureSubscription("payment_plan_processing", processingSubscriptionPreviewState())
+
+    @Test
     fun active() = captureSubscription("payment_plan_active", planState(SubscriptionStatus.ACTIVE))
 
     @Test

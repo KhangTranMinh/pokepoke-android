@@ -7,11 +7,13 @@ import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.payment.impl.FakePaymentApi
 import com.khangtm.pokepoke.feature.payment.impl.PaymentHarness
-import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.MAX_PROCESSING_POLLS
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.POLL_INTERVAL_MILLIS
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.SLOW_POLL_INTERVAL_MILLIS
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSections
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.isProcessingOn
 import com.khangtm.pokepoke.feature.payment.impl.signedIn
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -101,14 +103,15 @@ class TopUpViewModelTest {
     }
 
     @Test
-    fun `an unfinished payment stays with the flag off`() = test {
+    fun `a payment being processed stays with the flag off, an abandoned one does not`() = test {
         buy(open())
         payments.topUpFlag.value = false
+        assertFalse(open().uiState.value.isShown)
 
+        payments.api.status = "processing"
         val viewModel = open()
 
         assertTrue(viewModel.uiState.value.isShown)
-        assertEquals("pay-1", viewModel.uiState.value.payment.progress.pending?.paymentId)
     }
 
     @Test
@@ -180,28 +183,29 @@ class TopUpViewModelTest {
     }
 
     @Test
-    fun `a closed page means nothing - the server is asked once and the payment is not finished`() = test {
+    fun `a closed page shows nothing, and the next press is a new payment request`() = test {
         val viewModel = open()
         buy(viewModel)
-        payments.api.failureCode = "card_declined"
 
         send(viewModel, TopUpUiAction.Resumed)
         wait(10 * POLL_INTERVAL_MILLIS)
 
         val state = viewModel.uiState.value
         assertEquals(1, payments.api.asked.size)
-        assertEquals(PaymentStatus.PENDING, state.payment.progress.latest?.status)
-        assertEquals(PaymentFailure.CARD_DECLINED, state.payment.progress.latest?.failure)
+        assertFalse(state.payment.hasSections(plans = false))
+        assertFalse(state.payment.hasSections(plans = true))
+        // Kept, so one paid after all is still noticed.
         assertEquals("pay-1", state.payment.progress.pending?.paymentId)
         assertTrue(state.payment.canBuy)
 
-        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.ContinuePayment))
-        assertEquals("https://pay.example/pay-1", viewModel.uiState.value.payment.checkoutUrl)
+        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.Buy("credit_300")))
+        assertEquals(2, payments.api.created.map { it.requestId }.distinct().size)
+        assertEquals("https://pay.example/pay-2", viewModel.uiState.value.payment.checkoutUrl)
     }
 
     @Test
-    fun `canceled and expired end the payment without touching the balance`() {
-        listOf("canceled" to PaymentStatus.CANCELED, "expired" to PaymentStatus.EXPIRED).forEach { (status, expected) ->
+    fun `canceled and expired are forgotten without a word`() {
+        listOf("canceled", "expired").forEach { status ->
             val harness = PaymentHarness()
             test {
                 val viewModel = open(harness)
@@ -211,8 +215,9 @@ class TopUpViewModelTest {
                 send(viewModel, TopUpUiAction.Resumed)
                 wait(5 * POLL_INTERVAL_MILLIS)
 
-                assertEquals(expected, viewModel.uiState.value.payment.progress.result?.status)
-                assertNull(viewModel.uiState.value.payment.progress.pending)
+                val payment = viewModel.uiState.value.payment
+                assertFalse(payment.hasSections(plans = false))
+                assertNull(payment.progress.pending)
                 assertEquals(1, harness.api.asked.size)
                 assertEquals(0, harness.creditRefreshes)
             }
@@ -220,30 +225,66 @@ class TopUpViewModelTest {
     }
 
     @Test
-    fun `processing is asked for 60 seconds, then only on check again`() = test {
+    fun `processing shows on its own screen only, and both wait until it ends`() = test {
         val viewModel = open()
         buy(viewModel)
         payments.api.status = "processing"
 
         send(viewModel, TopUpUiAction.Resumed)
-        wait(MAX_PROCESSING_POLLS * POLL_INTERVAL_MILLIS)
-        val after60Seconds = payments.api.asked.size
-        wait(10 * POLL_INTERVAL_MILLIS)
 
-        assertEquals(1 + MAX_PROCESSING_POLLS, after60Seconds)
-        assertEquals(after60Seconds, payments.api.asked.size)
+        assertTrue(viewModel.uiState.value.payment.isProcessingOn(plans = false))
+        assertFalse(viewModel.uiState.value.payment.isProcessingOn(plans = true))
         assertFalse(viewModel.uiState.value.payment.canBuy)
 
-        payments.api.status = "succeeded"
-        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.CheckAgain))
-        assertEquals(PaymentStatus.SUCCEEDED, viewModel.uiState.value.payment.progress.result?.status)
+        payments.api.status = "pending"
+        wait(POLL_INTERVAL_MILLIS)
+        wait(5 * POLL_INTERVAL_MILLIS)
+
+        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
+        assertTrue(viewModel.uiState.value.payment.canBuy)
     }
 
     @Test
-    fun `processing also stops after 60 seconds with the page still open`() = test {
+    fun `a plan being processed only disables the packs`() = test {
+        payments.start("r1", "monthly")
+        payments.api.productId = "monthly"
+        payments.api.status = "processing"
+
+        val viewModel = open()
+
+        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
+        assertTrue(viewModel.uiState.value.payment.isProcessingOn(plans = true))
+        assertFalse(viewModel.uiState.value.payment.canBuy)
+    }
+
+    @Test
+    fun `processing is asked every 3 seconds for 60 seconds, then more slowly, and not behind another screen`() = test {
         val viewModel = open()
         buy(viewModel)
         payments.api.status = "processing"
+        send(viewModel, TopUpUiAction.Resumed)
+
+        wait(MAX_PROCESSING_POLLS * POLL_INTERVAL_MILLIS)
+        assertEquals(1 + MAX_PROCESSING_POLLS, payments.api.asked.size)
+        wait(2 * SLOW_POLL_INTERVAL_MILLIS)
+        assertEquals(3 + MAX_PROCESSING_POLLS, payments.api.asked.size)
+
+        send(viewModel, TopUpUiAction.Paused)
+        wait(10 * SLOW_POLL_INTERVAL_MILLIS)
+        assertEquals(3 + MAX_PROCESSING_POLLS, payments.api.asked.size)
+
+        payments.api.status = "succeeded"
+        send(viewModel, TopUpUiAction.Resumed)
+        assertEquals(PaymentStatus.SUCCEEDED, viewModel.uiState.value.payment.progress.result?.status)
+        assertTrue(viewModel.uiState.value.payment.canBuy)
+    }
+
+    @Test
+    fun `behind the page of the payment the server is asked for 60 seconds`() = test {
+        val viewModel = open()
+        buy(viewModel)
+        payments.api.status = "processing"
+        send(viewModel, TopUpUiAction.Paused)
 
         wait(40 * POLL_INTERVAL_MILLIS)
 
@@ -252,7 +293,18 @@ class TopUpViewModelTest {
     }
 
     @Test
-    fun `no browser - a message, the payment is kept and can be continued`() = test {
+    fun `a press that gets a payment being processed opens its page`() = test {
+        val viewModel = open()
+        payments.api.status = "processing"
+
+        buy(viewModel)
+
+        assertFalse(viewModel.uiState.value.payment.canBuy)
+        assertTrue(viewModel.uiState.value.payment.isProcessingOn(plans = false))
+    }
+
+    @Test
+    fun `no browser - an error to close, and the next press asks again`() = test {
         val viewModel = open()
 
         buy(viewModel, isOpen = false)
@@ -260,28 +312,57 @@ class TopUpViewModelTest {
 
         val state = viewModel.uiState.value
         assertTrue(state.payment.noBrowser)
-        assertFalse(state.payment.isPageOpen)
-        assertEquals("pay-1", state.payment.progress.pending?.paymentId)
+        assertTrue(state.payment.canBuy)
         assertTrue(payments.api.asked.isEmpty())
-        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.ContinuePayment))
-        assertFalse(viewModel.uiState.value.payment.noBrowser)
+        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.DismissFailure))
+        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
     }
 
     @Test
-    fun `no network on a check keeps the payment, a payment the server lost is forgotten`() = test {
+    fun `without network a check shows nothing, a payment the server lost is forgotten`() = test {
         val viewModel = open()
         buy(viewModel)
 
         payments.api.failWith = FakePaymentApi.offline
         send(viewModel, TopUpUiAction.Resumed)
-        assertTrue(viewModel.uiState.value.payment.checkFailed)
+        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
+        assertTrue(viewModel.uiState.value.payment.canBuy)
         assertEquals("pay-1", viewModel.uiState.value.payment.progress.pending?.paymentId)
 
         payments.api.failWith = FakePaymentApi.http(404)
-        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.CheckAgain))
+        send(viewModel, TopUpUiAction.Resumed)
 
         assertNull(viewModel.uiState.value.payment.progress.pending)
         assertNull(viewModel.uiState.value.payment.progress.result)
+    }
+
+    @Test
+    fun `a success answered after buy was pressed again is still told, and stays`() = test {
+        val viewModel = open()
+        buy(viewModel)
+        payments.api.status = "succeeded"
+        val gate = CompletableDeferred<Unit>()
+        payments.api.gate = gate
+        send(viewModel, TopUpUiAction.Resumed)
+        // The press gets its payment before the check of the first one is answered.
+        payments.api.gate = null
+        payments.api.status = "pending"
+        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.Buy("credit_300")))
+        assertEquals("pay-2", viewModel.uiState.value.payment.progress.pending?.paymentId)
+
+        payments.api.status = "succeeded"
+        gate.complete(Unit)
+        runCurrent()
+
+        val progress = viewModel.uiState.value.payment.progress
+        assertEquals("pay-1", progress.result?.id)
+        assertEquals("pay-2", progress.pending?.paymentId)
+        assertEquals(1, payments.creditRefreshes)
+
+        payments.api.status = "expired"
+        send(viewModel, TopUpUiAction.Resumed)
+        assertNull(viewModel.uiState.value.payment.progress.pending)
+        assertEquals("pay-1", viewModel.uiState.value.payment.progress.result?.id)
     }
 
     @Test

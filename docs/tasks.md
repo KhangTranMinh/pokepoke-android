@@ -502,3 +502,4 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T71 — `chatbot`.** Đổi "chat" thành "chatbot" ở mọi tên (module, kiểu, chuỗi, ảnh, API `v1/chatbot`, deeplink, tên màn, lý do credit), theo backend B55; không giữ tên cũ, không đổi hình.
 - [x] **T72 — Giao diện mới của hai trang dùng chung.** Lấy `rewards` 0.4.0 và `collection` 0.2.0 (repo `pokepoke-crossplatform`, `docs/design.md`); sửa test theo chữ mới, ghi lại ảnh kho quà.
 - [x] **T73 — Nhãn công nghệ cho người test.** Lấy `rewards` 0.5.0 và `collection` 0.3.0; key `PAGE_BADGE_ENABLED` (dev / qa / stg bật, prod tắt) truyền `showBadge` cho hai trang.
+- [x] **T74 — Bỏ khối "Chưa thanh toán xong".** Server giữ tối đa một thanh toán mở cho mỗi người (backend B57) nên app không nhắc nữa: đóng trang khi chưa trả, hủy, hết hạn, không hỏi được thì không hiện gì; `processing` là một dòng ở màn của nó, nút mua hai màn tắt; bấm mua luôn gửi yêu cầu mới.

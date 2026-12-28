@@ -8,6 +8,8 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSections
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.isProcessingOn
 import com.khangtm.pokepoke.feature.payment.impl.signedIn
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
@@ -166,6 +168,25 @@ class SubscriptionViewModelTest {
 
         assertEquals(PaymentStatus.SUCCEEDED, viewModel.uiState.value.payment.progress.result?.status)
         assertEquals(SubscriptionStatus.ACTIVE, viewModel.loaded.subscription?.status)
+    }
+
+    @Test
+    fun `a canceled plan payment shows nothing and a processing one shows here`() = test {
+        val viewModel = open()
+        payments.api.productId = "monthly"
+        buy(viewModel, "monthly")
+        send(viewModel, SubscriptionUiAction.Payment(PaymentUiAction.CheckoutOpened(true)))
+        payments.api.status = "processing"
+        send(viewModel, SubscriptionUiAction.Resumed)
+
+        assertTrue(viewModel.uiState.value.payment.isProcessingOn(plans = true))
+        assertFalse(viewModel.uiState.value.payment.canBuy)
+
+        payments.api.status = "canceled"
+        send(viewModel, SubscriptionUiAction.Resumed)
+
+        assertFalse(viewModel.uiState.value.payment.hasSections(plans = true))
+        assertTrue(viewModel.uiState.value.payment.canBuy)
     }
 
     @Test

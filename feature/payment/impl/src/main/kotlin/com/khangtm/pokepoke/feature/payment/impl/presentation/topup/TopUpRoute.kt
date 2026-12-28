@@ -18,7 +18,7 @@ internal object TopUpRoute : CreditTopUp {
         val state by viewModel.uiState.collectAsStateWithLifecycle()
         LifecycleResumeEffect(viewModel) {
             viewModel.onAction(TopUpUiAction.Resumed)
-            onPauseOrDispose {}
+            onPauseOrDispose { viewModel.onAction(TopUpUiAction.Paused) }
         }
         CheckoutEffect(state.payment.checkoutUrl) {
             viewModel.onAction(TopUpUiAction.Payment(PaymentUiAction.CheckoutOpened(it)))

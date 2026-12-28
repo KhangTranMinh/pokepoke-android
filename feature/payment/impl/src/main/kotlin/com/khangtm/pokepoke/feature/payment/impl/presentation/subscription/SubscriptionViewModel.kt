@@ -91,7 +91,7 @@ internal class SubscriptionViewModel @Inject constructor(
             SubscriptionUiAction.Back -> navigator.goBack()
             SubscriptionUiAction.Reload -> load()
             SubscriptionUiAction.Resumed -> onResumed()
-            SubscriptionUiAction.Paused -> deadline?.cancel()
+            SubscriptionUiAction.Paused -> onPaused()
             is SubscriptionUiAction.Payment -> onPaymentAction(action.action)
             SubscriptionUiAction.Cancel -> if (!_uiState.value.isWorking) {
                 _uiState.update { it.copy(showCancelConfirm = true) }
@@ -112,6 +112,11 @@ internal class SubscriptionViewModel @Inject constructor(
         load()
         deadline?.cancel()
         deadline = followPlanDeadline().launchIn(viewModelScope)
+    }
+
+    private fun onPaused() {
+        payments.onPaused()
+        deadline?.cancel()
     }
 
     /** No purchase while the plan is being changed. */
