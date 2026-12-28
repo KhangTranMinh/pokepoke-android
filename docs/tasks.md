@@ -495,3 +495,5 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T63 — `profile` → `me`.** Module `:feature:me`, `MeNavKey`, `Me*`, chuỗi `me_*`, tên màn analytics `me` (backend B52). Đổi tên thuần, ảnh chỉ đổi tên. Thêm quy tắc "chưa cần migration" vào CLAUDE.md.
 
 - [x] **T64 — `:ui:designsystem` và `:ui:state`.** Mọi component về design system (chia theo thư mục), `:ui:state` thay `:ui:common`; ViewModel không import design system (`:konsist`). Chỉ di chuyển, giao diện không đổi.
+
+- [x] **T65 — `inappmessage`, `pushnotification`.** `:feature:inapp` → `:feature:inappmessage`, `:feature:push` → `:feature:pushnotification`; cờ `inapp` → `inapp_message` (backend B53). Đổi tên thuần, ảnh chỉ đổi tên.

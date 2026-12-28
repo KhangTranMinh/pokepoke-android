@@ -12,7 +12,7 @@ import com.google.firebase.messaging.RemoteMessage
 import com.khangtm.pokepoke.MainActivity
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
-import com.khangtm.pokepoke.feature.push.impl.message.RandomPokemonMessagingService
+import com.khangtm.pokepoke.feature.pushnotification.impl.message.RandomPokemonMessagingService
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
@@ -156,8 +156,8 @@ class CrmPushE2eTest : E2eTest() {
 
     @Test
     fun `the switch for promotional messages reads and saves the choice`() {
-        runBlocking { keyValueStores.create("feature_flags").putBoolean("inapp", true) }
-        backend.features = mapOf("inapp" to true)
+        runBlocking { keyValueStores.create("feature_flags").putBoolean("inapp_message", true) }
+        backend.features = mapOf("inapp_message" to true)
         openSignedIn()
 
         waitFor("the saved choice") {

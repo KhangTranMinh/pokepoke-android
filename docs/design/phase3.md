@@ -35,7 +35,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
 | `:feature:payment` | 4 | `SubscriptionNavKey`, `TransactionsNavKey` (T51) | Phần nạp của trang Credit (T60), gói, thanh toán |
 | `:feature:appearance` | 4 | `AppearanceNavKey`, `ObserveAppearanceUseCase` | |
-| `:feature:inapp` | 5 | – | Tin in-app, tùy chọn nhận tin |
+| `:feature:inappmessage` | 5 | – | Tin in-app, tùy chọn nhận tin |
 
 - Dữ liệu các feature này nằm trong `:impl` của chính nó (như auth, heartbeat). `:business:*` chỉ giữ Pokémon (favourite từ T41c nằm ở `:feature:favourite`).
 - `PokemonItem` trong quiz / chat map về model của `:business:domain`.
@@ -123,13 +123,13 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 
 ## 11. Tin in-app và push CRM (T55, T56)
 
-- `InAppPendingInterceptor` (`:app`, `@AppInterceptors`): response có `X-InApp-Pending: 1` → `InAppPendingSignal` → tải tin (gộp 1 lần / 10 giây).
+- `InAppMessagePendingInterceptor` (`:app`, `@AppInterceptors`): response có `X-InApp-Pending: 1` → `InAppMessagePendingSignal` → tải tin (gộp 1 lần / 10 giây).
 - Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Credit, Subscription, kho quà) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
 - `shown` / `clicked` / `dismissed` gửi qua §21.2 **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
 - FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua. `PUT` cũng khi app ra trước mà user / token khác lần gửi thành công cuối; đăng nhập lại luôn gửi lại. Auth không biết gì về push: extension point `BeforeLogoutAction` (contracts.md §10, §12a).
 - `CrmPushParser` cạnh `RandomPokemonPushParser`; channel `crm_promotion`, `crm_service`; chưa đăng nhập thì bỏ qua.
 - Bấm push: mở `link` (cùng danh sách `ServerLinks` với tin in-app; rỗng / lạ → chỉ mở app), ghi `push_opened {messageId}` một lần khi vẫn là user đó.
-- Tab Me: công tắc "Tin khuyến khích" (đăng nhập và cờ `inapp`), screens.md.
+- Tab Me: công tắc "Tin khuyến khích" (đăng nhập và cờ `inapp_message`), screens.md. Công tắc này thuộc `:feature:inappmessage` và áp cho cả tin in-app lẫn push khuyến mãi.
 
 ## 12. Deeplink
 

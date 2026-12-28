@@ -6,9 +6,9 @@ import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.network.AppInterceptors
 import com.khangtm.pokepoke.feature.analytics.api.UsageSessionIdProvider
 import com.khangtm.pokepoke.feature.heartbeat.api.InstallationIdProvider
-import com.khangtm.pokepoke.feature.inapp.api.InAppPendingSignal
+import com.khangtm.pokepoke.feature.inappmessage.api.InAppMessagePendingSignal
 import com.khangtm.pokepoke.network.ClientHeadersInterceptor
-import com.khangtm.pokepoke.network.InAppPendingInterceptor
+import com.khangtm.pokepoke.network.InAppMessagePendingInterceptor
 import com.khangtm.pokepoke.network.currentAppLanguage
 import com.khangtm.pokepoke.network.deviceNameOf
 import dagger.Module
@@ -47,6 +47,6 @@ internal object NetworkHeadersModule {
     @Provides
     @IntoSet
     @AppInterceptors
-    fun provideInAppPendingInterceptor(signal: InAppPendingSignal): Interceptor =
-        InAppPendingInterceptor(signal::onPending)
+    fun provideInAppMessagePendingInterceptor(signal: InAppMessagePendingSignal): Interceptor =
+        InAppMessagePendingInterceptor(signal::onPending)
 }

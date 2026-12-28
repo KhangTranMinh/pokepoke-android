@@ -24,8 +24,8 @@ import com.khangtm.pokepoke.feature.credit.api.ObserveCreditBalanceUseCase
 import com.khangtm.pokepoke.feature.credit.api.RefreshCreditUseCase
 import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
-import com.khangtm.pokepoke.feature.inapp.api.GetPromotionsEnabledUseCase
-import com.khangtm.pokepoke.feature.inapp.api.SetPromotionsEnabledUseCase
+import com.khangtm.pokepoke.feature.inappmessage.api.GetPromotionsEnabledUseCase
+import com.khangtm.pokepoke.feature.inappmessage.api.SetPromotionsEnabledUseCase
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.me.api.SessionsNavKey
 import com.khangtm.pokepoke.feature.me.impl.domain.model.AppLanguage
@@ -79,7 +79,7 @@ class MeViewModelTest {
     private val appearanceEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private var appearanceRefreshes = 0
 
-    private val inAppEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
+    private val inAppMessageEnabled = MutableStateFlow<AppResult<Boolean>>(AppResult.Success(false))
     private var getPromotions: suspend () -> AppResult<Boolean> = { AppResult.Success(true) }
     private var setPromotions: suspend (Boolean) -> AppResult<Boolean> = { AppResult.Success(it) }
     private val promotionChanges = mutableListOf<Boolean>()
@@ -108,7 +108,7 @@ class MeViewModelTest {
                 AppFeature.TOPUP -> topupEnabled
                 AppFeature.SUBSCRIPTION -> subscriptionEnabled
                 AppFeature.APPEARANCE -> appearanceEnabled
-                AppFeature.INAPP -> inAppEnabled
+                AppFeature.IN_APP_MESSAGE -> inAppMessageEnabled
                 else -> error("$feature is not asked for")
             }
         },
@@ -132,7 +132,7 @@ class MeViewModelTest {
     )
 
     private fun TestScope.signedInWithPromotions(): MeViewModel {
-        inAppEnabled.value = AppResult.Success(true)
+        inAppMessageEnabled.value = AppResult.Success(true)
         session.state.value = AppResult.Success(AuthState.LoggedIn(user))
         val vm = viewModel()
         vm.onAction(MeUiAction.Shown)
@@ -142,12 +142,12 @@ class MeViewModelTest {
 
     @Test
     fun `no switch for promotional messages signed out or with the flag off`() = runTest {
-        inAppEnabled.value = AppResult.Success(true)
+        inAppMessageEnabled.value = AppResult.Success(true)
         val vm = viewModel()
         advanceUntilIdle()
         assertNull(vm.uiState.value.promotions)
 
-        inAppEnabled.value = AppResult.Success(false)
+        inAppMessageEnabled.value = AppResult.Success(false)
         session.state.value = AppResult.Success(AuthState.LoggedIn(user))
         advanceUntilIdle()
         assertNull(vm.uiState.value.promotions)

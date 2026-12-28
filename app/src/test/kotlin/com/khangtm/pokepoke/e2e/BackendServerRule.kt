@@ -106,10 +106,10 @@ class BackendServerRule : ExternalResource() {
 
     /** Set = every other signed-in response says that a message is waiting. */
     @Volatile
-    var inAppPending: Boolean = false
+    var inAppMessagePending: Boolean = false
 
     /** `"<id> <body>"` of every `POST v1/me/inapp-messages/{id}/actions`. */
-    val inAppActions = CopyOnWriteArrayList<String>()
+    val inAppMessageActions = CopyOnWriteArrayList<String>()
 
     /** `v1/me/appearance` is a server error while set. */
     @Volatile
@@ -165,8 +165,8 @@ class BackendServerRule : ExternalResource() {
         themeId = "fire"
         appearanceDown = false
         inAppMessages = emptyList()
-        inAppPending = false
-        inAppActions.clear()
+        inAppMessagePending = false
+        inAppMessageActions.clear()
         pushTokenCalls.clear()
         promotions = true
         appearanceBodies.clear()
@@ -210,7 +210,7 @@ class BackendServerRule : ExternalResource() {
     private fun respond(request: RecordedRequest): MockResponse {
         val url = request.url
         val path = url.encodedPath
-        if (path.startsWith("/v1/me/inapp-messages")) return respondInApp(request)
+        if (path.startsWith("/v1/me/inapp-messages")) return respondInAppMessage(request)
         if (path.endsWith("/push-token")) {
             pushTokenCalls += "${request.method} ${request.body?.utf8().orEmpty()}".trim()
             return MockResponse.Builder().code(204).build()
@@ -222,7 +222,7 @@ class BackendServerRule : ExternalResource() {
         }
         if (path == "/v1/me" || path.startsWith("/v1/me/")) {
             val response = respondMe(request)
-            return if (inAppPending) response.newBuilder().addHeader("X-InApp-Pending", "1").build() else response
+            return if (inAppMessagePending) response.newBuilder().addHeader("X-InApp-Pending", "1").build() else response
         }
         if (path.startsWith("/v1/payments/")) return respondPayments(request)
         if (path == "/v1/app-config") {
@@ -270,10 +270,10 @@ class BackendServerRule : ExternalResource() {
     }
 
     /** api.md §21.1, §21.2. */
-    private fun respondInApp(request: RecordedRequest): MockResponse {
+    private fun respondInAppMessage(request: RecordedRequest): MockResponse {
         if (request.method == "POST") {
             val id = request.url.pathSegments.dropLast(1).last()
-            inAppActions += "$id ${request.body!!.utf8()}"
+            inAppMessageActions += "$id ${request.body!!.utf8()}"
             return MockResponse.Builder().code(204).build()
         }
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")

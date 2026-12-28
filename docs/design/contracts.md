@@ -800,14 +800,14 @@ Shell đo chiều cao các overlay chiếm và phát qua `LocalShellOverlayPaddi
 
 `ShellCover` (`:feature:main:api`, T55) là phần phủ **cả khung app, gồm thanh điều hướng**: `interface ShellCover { @Composable fun Content() }`, `@IntoSet`; được cho trọn màn, không dùng thì không vẽ gì.
 
-## 12a. `:feature:push:api` (T26)
+## 12a. `:feature:pushnotification:api` (T26)
 
 ```kotlin
-package com.khangtm.pokepoke.feature.push.api
+package com.khangtm.pokepoke.feature.pushnotification.api
 /** `:app` cung cấp từ `BuildConfig.PUSH_TOPIC` (configs/env/config.toml): `random-pokemon-dev` / `-qa` / `-stg` / `-prod`. */
-data class PushConfig(val topic: String)
-/** Đăng ký topic của PushConfig. `:app` gọi trong `PokePokeApplication.onCreate()` mỗi lần mở app (FCM tự xếp hàng / thử lại). */
-fun interface PushTopicSubscriber { fun subscribe() }
+data class PushNotificationConfig(val topic: String)
+/** Đăng ký topic của PushNotificationConfig. `:app` gọi trong `PokePokeApplication.onCreate()` mỗi lần mở app (FCM tự xếp hàng / thử lại). */
+fun interface PushNotificationTopicSubscriber { fun subscribe() }
 /** T38. Extra của intent khi bấm notification: topic FCM của push đó. */
 const val EXTRA_PUSH_TOPIC = "com.khangtm.pokepoke.extra.PUSH_TOPIC"
 /** T56. Token FCM của bản cài; null = chưa có. Không bao giờ log / hiện. */
@@ -825,11 +825,11 @@ fun interface RecordCrmPushOpenedUseCase { suspend operator fun invoke(messageId
 - `CrmPushParser` (đủ 7 khóa, `messageId` là UUID, `title` không rỗng; `imageUrl` / `link` rỗng = không có). Chưa đăng nhập hoặc trùng `messageId` (100 id gần nhất, KeyValueStore `crm_push`) → bỏ.
 - `CrmNotifier`: channel `crm_promotion` / `crm_service` theo `category` (lạ → `crm_promotion`), notification tag = `messageId` (id `5601`), ảnh ≤ 5 giây; tap = `DeepLinkIntentFactory.pendingIntent("<scheme>://<link>" hoặc "", messageId.hashCode(), extras)`, `link` lọc bằng `ServerLinks` (`:feature:main:api`, dùng chung với tin in-app).
 
-`:feature:push:impl` (không feature / business nào khác import Firebase; chỉ `:app` phụ thuộc impl):
+`:feature:pushnotification:impl` (không feature / business nào khác import Firebase; chỉ `:app` phụ thuộc impl):
 - `RandomPokemonMessagingService : FirebaseMessagingService` (`@AndroidEntryPoint`, manifest `exported=false`; class public chỉ để test `:app` khởi tạo được): `onNewToken` → `subscriber.subscribe()`; `onMessageReceived` → `RandomPokemonPushParser.parse(data)` (bỏ qua `type` lạ / `pokemonId` không phải số nguyên dương) → `RandomPokemonNotifier.show(push)` (`runBlocking`: FCM gọi ở thread nền và cần xong trước khi return).
-- `RandomPokemonNotifier` (internal): channel `random_pokemon`, notification id cố định `2601`, ảnh qua `NotificationImageLoader` (Coil `SingletonImageLoader`, giới hạn 5 s, lỗi / quá hạn thì không ảnh), `contentIntent` = `DeepLinkIntentFactory.pendingIntent("<scheme>://pokemon/<id>", id, extras = EXTRA_PUSH_TOPIC → PushConfig.topic)` (T38: `MainActivity` đọc extra và ghi `push_opened`); icon nhỏ `push_ic_notification`, `setColor` = `R.color.push_notification_accent` (module khai báo mặc định `#B8401F`; `:app` override theo flavor, build.md §4a). Không có quyền `POST_NOTIFICATIONS` (Android 13+) thì không đăng.
-- Quyền: `PushPermissionShellEffect : ShellEffect` → `PushPermissionEffect` (Composable biết quyền hệ thống + launcher) → `PushPermissionViewModel` (chỉ inject `ShouldRequestNotificationPermissionUseCase`, `MarkNotificationPermissionAskedUseCase`) → `PushPermissionRepository` (interface ở `domain/`, `PushPermissionRepositoryImpl` ở `data/`; `KeyValueStoreFactory.create("push")`, key `permission_asked`, đều internal).
-- Hilt: `PushBindingsModule` (internal), `PushEffectModule` (`@IntoSet ShellEffect`), `PushTopicModule` (**public**, `@Provides PushTopicSubscriber` = `FirebasePushTopicSubscriber(config)`; public để test `:app` `@TestInstallIn(replaces = [PushTopicModule::class])` thay riêng cuộc gọi Firebase).
+- `RandomPokemonNotifier` (internal): channel `random_pokemon`, notification id cố định `2601`, ảnh qua `NotificationImageLoader` (Coil `SingletonImageLoader`, giới hạn 5 s, lỗi / quá hạn thì không ảnh), `contentIntent` = `DeepLinkIntentFactory.pendingIntent("<scheme>://pokemon/<id>", id, extras = EXTRA_PUSH_TOPIC → PushNotificationConfig.topic)` (T38: `MainActivity` đọc extra và ghi `push_opened`); icon nhỏ `pushnotification_ic_notification`, `setColor` = `R.color.pushnotification_accent` (module khai báo mặc định `#B8401F`; `:app` override theo flavor, build.md §4a). Không có quyền `POST_NOTIFICATIONS` (Android 13+) thì không đăng.
+- Quyền: `PushNotificationPermissionShellEffect : ShellEffect` → `PushNotificationPermissionEffect` (Composable biết quyền hệ thống + launcher) → `PushNotificationPermissionViewModel` (chỉ inject `ShouldRequestNotificationPermissionUseCase`, `MarkNotificationPermissionAskedUseCase`) → `PushNotificationPermissionRepository` (interface ở `domain/`, `PushNotificationPermissionRepositoryImpl` ở `data/`; `KeyValueStoreFactory.create("push")`, key `permission_asked`, đều internal).
+- Hilt: `PushNotificationBindingsModule` (internal), `PushNotificationEffectModule` (`@IntoSet ShellEffect`), `PushNotificationTopicModule` (**public**, `@Provides PushNotificationTopicSubscriber` = `FirebasePushNotificationTopicSubscriber(config)`; public để test `:app` `@TestInstallIn(replaces = [PushNotificationTopicModule::class])` thay riêng cuộc gọi Firebase).
 
 ## 12b. `:feature:heartbeat:api` (T29)
 
@@ -878,7 +878,7 @@ Backend `docs/api.md` §13.
 package com.khangtm.pokepoke.feature.featureflag.api
 enum class AppFeature(val key: String) { CREDIT_BALANCE("credit_balance"), EVENT_TRACKING("event_tracking"),
     QUIZ("quiz"), CHATBOT("chatbot"), REWARDS("rewards"), COLLECTION("collection"), TOPUP("topup"), SUBSCRIPTION("subscription"),
-    APPEARANCE("appearance"), INAPP("inapp") }
+    APPEARANCE("appearance"), IN_APP_MESSAGE("inapp_message") }
 /** Phát giá trị đã lưu ngay, rồi mỗi thay đổi. Chưa có bản nào / lỗi đọc → Success(false). */
 fun interface ObserveFeatureEnabledUseCase { operator fun invoke(feature: AppFeature): Flow<AppResult<Boolean>> }
 /** Tải cờ của user hiện tại và lưu; lỗi thì giữ bản đã lưu. */
@@ -1132,16 +1132,16 @@ fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<Stri
 - `:impl`: `AppearanceRepository` (singleton) giữ bản trả lời cuối kèm `userId` trong KeyValueStore `appearance`; câu trả lời của user trước hoặc cũ hơn bản đã lưu bị bỏ; `SessionCleaner` xóa.
 - Lưu = `GET` rồi `PUT` **đủ bốn field** (`null` ghi rõ), chỉ đổi một field; field còn lại (`iconId`, id lạ) gửi lại nguyên. `403 plan_required` → đọc `error.requiredPlan`, trả `SaveOutcome.PlanRequired`.
 
-## 12m. `:feature:inapp` — tin in-app (T55)
+## 12m. `:feature:inappmessage` — tin in-app (T55)
 
-`:api`: `GetPromotionsEnabledUseCase` / `SetPromotionsEnabledUseCase` (T56, `GET`·`PUT v1/me/message-preferences`, không lưu trên máy; Tab Me dùng) và `fun interface InAppPendingSignal { fun onPending() }` — gọi trên thread mạng, chỉ ghi nhận rồi trả về. `:app` `network/InAppPendingInterceptor` đọc header `X-InApp-Pending: 1` (luật của backend), bind ở `di/NetworkHeadersModule`.
+`:api`: `GetPromotionsEnabledUseCase` / `SetPromotionsEnabledUseCase` (T56, `GET`·`PUT v1/me/message-preferences`, không lưu trên máy; Tab Me dùng) và `fun interface InAppMessagePendingSignal { fun onPending() }` — gọi trên thread mạng, chỉ ghi nhận rồi trả về. `:app` `network/InAppMessagePendingInterceptor` đọc header `X-InApp-Pending: 1` (luật của backend), bind ở `di/NetworkHeadersModule`.
 
 | `:impl` | Nội dung |
 |---|---|
-| `domain/repository/` | `InAppRepository` (tải tin; id đã hiện, hàng chờ theo user), `InAppImageRepository` (tải ảnh vào cache Coil), `InAppPendingRepository` |
-| `domain/usecase/` | `LoadInAppMessages` (gửi bù rồi tải, bỏ tin đã hiện / hết hạn), `PrepareInAppMessage` (ảnh ≤ 5 giây, lỗi → không ảnh), `RecordInAppAction` (lưu rồi gửi), `SyncInAppActions`, `ObserveInAppPending`, `OpenInAppLink` (`ServerLinks.uri` của `:feature:main:api` rồi `DeepLinkDispatcher`, chỉ đường dẫn api.md §22) |
-| `data/` | `GET v1/me/inapp-messages`, `POST …/{id}/actions`; KeyValueStore `inapp`, key `history.<userId>` (≤ 100 id, ≤ 100 hành động), **giữ khi đăng xuất** (không `SessionCleaner`) |
-| `presentation/` | `InAppShellCover` → `InAppViewModel` (sống theo activity) |
+| `domain/repository/` | `InAppMessageRepository` (tải tin; id đã hiện, hàng chờ theo user), `InAppMessageImageRepository` (tải ảnh vào cache Coil), `InAppMessagePendingRepository` |
+| `domain/usecase/` | `LoadInAppMessages` (gửi bù rồi tải, bỏ tin đã hiện / hết hạn), `PrepareInAppMessage` (ảnh ≤ 5 giây, lỗi → không ảnh), `RecordInAppMessageAction` (lưu rồi gửi), `SyncInAppMessageActions`, `ObserveInAppMessagePending`, `OpenInAppMessageLink` (`ServerLinks.uri` của `:feature:main:api` rồi `DeepLinkDispatcher`, chỉ đường dẫn api.md §22) |
+| `data/` | `GET v1/me/inapp-messages`, `POST …/{id}/actions`; KeyValueStore `inappmessage`, key `history.<userId>` (≤ 100 id, ≤ 100 hành động), **giữ khi đăng xuất** (không `SessionCleaner`) |
+| `presentation/` | `InAppMessageShellCover` → `InAppMessageViewModel` (sống theo activity) |
 
 Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi người đang đăng nhập là chủ của nó; `404` / `400` bỏ mục, lỗi khác dừng, lần sau gửi tiếp.
 
@@ -1157,7 +1157,7 @@ Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi ngườ
 | `Set<DeepLinkHandler>` | home, favourite, me, details, credit, crossplatform (T39), quiz (T41), chat (T43), crossplatform (kho quà T46, bộ sưu tập T48), payment (T49) |
 | `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), payment (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
 | `Set<ShellOverlay>` | chat (nút nổi, T43) |
-| `Set<ShellCover>` | inapp (tin in-app, T55) |
+| `Set<ShellCover>` | inappmessage (tin in-app, T55) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), payment (T49), appearance (T52), push (T56) |
 | `Set<SessionInitializer>` | favourite (T25d), push (T56) |
 | `Set<BeforeLogoutAction>` | push (T56) |

@@ -141,7 +141,7 @@ versionCode=200
 :feature:me:api / :impl      ← tab Me: thông tin đăng nhập, phiên bản, đổi ngôn ngữ, logout
 :feature:heartbeat:api / :impl    ← heartbeat gửi backend (T29): POST v1/heartbeat khi vào foreground (≥ 15 phút) và ngay khi đăng nhập / đăng xuất / đổi ngôn ngữ / đổi quyền notification; installationId lưu cục bộ; chỉ :app phụ thuộc impl
 :feature:appupdate:impl           ← phiên bản app tối thiểu (T35): GET v1/app-config, chặn khi 426 update_required, banner có bản mới; không có api; chỉ :app phụ thuộc
-:feature:push:api / :impl         ← push FCM Pokémon ngẫu nhiên (T26): đăng ký topic theo flavor, dựng notification từ tin data-only, xin quyền POST_NOTIFICATIONS một lần (ShellEffect của main:api); chỉ module này biết Firebase Messaging
+:feature:pushnotification:api / :impl         ← push FCM Pokémon ngẫu nhiên (T26): đăng ký topic theo flavor, dựng notification từ tin data-only, xin quyền POST_NOTIFICATIONS một lần (ShellEffect của main:api); chỉ module này biết Firebase Messaging
 
 # Kiểm tra kiến trúc
 :konsist                          ← (JVM, chỉ có test) test kiến trúc bằng Konsist: đọc source cả repo, kiểm luật layers.md §5 có 🤖
@@ -173,7 +173,7 @@ Phụ thuộc giữa các feature:
 | `feature:me` | `auth:api` |
 | `feature:heartbeat` | `auth:api` (AuthState), `core:network`, `core:storage:api`, `lifecycle-process` |
 | `feature:appupdate` | `core:network`, `core:storage:api` |
-| `feature:push` | `main:api` (ShellEffect), `:business:domain` (định dạng tên), `core:deeplink`, `core:storage:api` |
+| `feature:pushnotification` | `main:api` (ShellEffect), `:business:domain` (định dạng tên), `core:deeplink`, `core:storage:api` |
 
 - Mỗi tab / màn hình là một feature độc lập, không bị nghẽn qua một module chung.
 - Sửa `impl` không làm các module phụ thuộc `api` build lại; chỉ đổi contract trong `api` mới cần thống nhất giữa các team.

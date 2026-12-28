@@ -74,18 +74,18 @@ fun MainShell(
 - Kiểu thanh (bottom bar / rail) do `NavigationSuiteScaffold` tự chọn theo window size.
 - **`effects`** (T26, `ShellEffect` ở `:feature:main:api`, contracts.md §12): mỗi effect được gọi `Content(isNavigationBarVisible)` một lần cạnh thanh điều hướng, không vẽ gì. Hiện có hai effect. `:feature:featureflag` (T36): rời màn `FeatureGated` khi cờ tắt và hiện toast `featureflag_paused` (contracts.md §12d). Push: xin quyền `POST_NOTIFICATIONS` (chỉ Android 13+; minSdk 30 nên dưới 13 không hỏi) **một lần**, khi thanh điều hướng đang hiện (gốc back stack là tab và đỉnh không phải `FullScreen`, tức đã xong Onboarding / Login), chưa có quyền và chưa từng hỏi. Có kết quả (đồng ý hay từ chối) thì ghi cờ đã hỏi (`push` / `permission_asked`); không màn giải thích, không hỏi lại (từ chối rồi thì bật trong Cài đặt hệ thống).
 
-### 1.2a. Notification Pokémon ngẫu nhiên (`:feature:push:impl`, T26)
+### 1.2a. Notification Pokémon ngẫu nhiên (`:feature:pushnotification:impl`, T26)
 
 Không phải màn hình; không có screenshot. Dựng từ tin FCM chỉ có `data` (backend api.md §10.3).
 
 | Thành phần | Giá trị |
 |---|---|
-| Channel | id `random_pokemon`, tên `push_channel_name` (en "Random Pokémon" / vi "Pokémon ngẫu nhiên"), mô tả `push_channel_description`, importance mặc định; tạo khi cần |
-| Tiêu đề | `push_random_pokemon_title` (en "Pokémon of the moment" / vi "Pokémon của lúc này") |
-| Nội dung | `push_random_pokemon_text` (en "Meet %1$s! Tap to see its details." / vi "Gặp %1$s nào! Bấm để xem chi tiết."), `%1$s` = `PokemonFormat.displayName(pokemonName)` như Home; thiếu tên thì `PokemonFormat.displayId(id)` (`#0025`) |
+| Channel | id `random_pokemon`, tên `pushnotification_channel_name` (en "Random Pokémon" / vi "Pokémon ngẫu nhiên"), mô tả `pushnotification_channel_description`, importance mặc định; tạo khi cần |
+| Tiêu đề | `pushnotification_random_pokemon_title` (en "Pokémon of the moment" / vi "Pokémon của lúc này") |
+| Nội dung | `pushnotification_random_pokemon_text` (en "Meet %1$s! Tap to see its details." / vi "Gặp %1$s nào! Bấm để xem chi tiết."), `%1$s` = `PokemonFormat.displayName(pokemonName)` như Home; thiếu tên thì `PokemonFormat.displayId(id)` (`#0025`) |
 | Ngôn ngữ | Theo ngôn ngữ của app (service không có activity nên áp `AppCompatDelegate.getApplicationLocales()` thủ công; Android 13+ hệ thống tự áp) |
-| Icon nhỏ | `push_ic_notification` (vector đơn sắc, Pokéball: nửa trên đặc, nửa dưới viền, khe ngang, nút tròn; T32) |
-| Màu nhấn | `setColor(push_notification_accent)`: prod `#B8401F`, dev / qa / stg màu riêng (build.md §4a) |
+| Icon nhỏ | `pushnotification_ic_notification` (vector đơn sắc, Pokéball: nửa trên đặc, nửa dưới viền, khe ngang, nút tròn; T32) |
+| Màu nhấn | `setColor(pushnotification_accent)`: prod `#B8401F`, dev / qa / stg màu riêng (build.md §4a) |
 | Ảnh | `imageUrl` qua Coil, giới hạn ~5 s; lỗi / quá hạn hoặc placeholder thì không có ảnh. Có ảnh: large icon + `BigPictureStyle` |
 | Hành vi | `autoCancel`, một notification id cố định (tin mới thay tin cũ), hiện cả khi app đang mở; bấm → deeplink `pokemon/{id}` (deeplinks.md §1, §3) |
 
@@ -389,7 +389,7 @@ sealed interface MeUiAction {
   - LoggedIn, cờ `topup` hoặc `subscription` bật: hàng `payment_transactions_title` "Payment history" / "Lịch sử thanh toán" (icon Transactions), mở §7k.
   - LoggedIn: `PokeListItem(leadingIcon Lock, headline me_sessions_title "Signed-in devices" / "Thiết bị đã đăng nhập", trailing mũi tên Forward, onClick OpenSessions)`.
   - `PokeListItem(leadingIcon Language, headline me_language Language/Ngôn ngữ, supporting = tên ngôn ngữ hiện tại, onClick OpenLanguagePicker)`. Tên: `me_language_system` "System default"/"Theo hệ thống", `me_language_en` "English" (cả 2 ngôn ngữ), `me_language_vi` "Tiếng Việt" (cả 2 ngôn ngữ).
-  - Công tắc "tin khuyến khích" (T56), ngay trên công tắc chia sẻ, chỉ khi đăng nhập và cờ `inapp` bật: `me_promotions` "Promotional messages" / "Tin khuyến khích". Chưa biết giá trị → công tắc bị khóa; hỏi lại mỗi lần tab ra trước. Bấm → đổi ngay; lỗi → trả về và báo `me_promotions_error`.
+  - Công tắc "tin khuyến khích" (T56), ngay trên công tắc chia sẻ, chỉ khi đăng nhập và cờ `inapp_message` bật: `me_promotions` "Promotional messages" / "Tin khuyến khích". Chưa biết giá trị → công tắc bị khóa; hỏi lại mỗi lần tab ra trước. Bấm → đổi ngay; lỗi → trả về và báo `me_promotions_error`.
   - Công tắc (T38), luôn hiện kể cả chưa đăng nhập: `PokeListItem(leadingIcon Analytics, headline me_share_usage "Share usage data" / "Chia sẻ dữ liệu sử dụng", supporting me_share_usage_description "Which screens you open, to help improve the app." / "Các màn bạn mở, để giúp cải thiện app.", trailing `Switch`)`; cả hàng `toggleable` (`Role.Switch`). Không đọc được lựa chọn → tắt. Lỗi lưu → `me_share_usage_error`.
   - `PokeListItem(leadingIcon Info, headline me_version Version/Phiên bản, supporting = appVersion)`.
   - LoggedIn: `PokeSecondaryButton(me_logout "Sign out"/"Đăng xuất")` màu error.
@@ -613,9 +613,9 @@ Mỗi dòng hai hàng (`PokeSplitRow`): sản phẩm ("Gói 300 credit", "Gói t
 - **Chọn avatar** phủ lên màn (không có `NavKey`, không có tên màn riêng): lưới phân trang + tìm kiếm như Home, "Dùng chữ cái đầu" để bỏ avatar; Back đóng.
 - Có bản lưu mà làm mới lỗi → vẫn vẽ, báo snackbar. Chưa có bản lưu → `ErrorState` + thử lại.
 
-## 7m. Tin in-app (`:feature:inapp`, T55)
+## 7m. Tin in-app (`:feature:inappmessage`, T55)
 
-Cờ `inapp`, chỉ khi đăng nhập. Không có màn / `NavKey`: phủ lên app.
+Cờ `inapp_message`, chỉ khi đăng nhập. Không có màn / `NavKey`: phủ lên app.
 
 - **Tải:** app ra trước, sau đăng nhập, cờ bật, và header `X-InApp-Pending: 1` (tối đa 1 lần / 10 giây; đã hiện tin trong lần mở này thì bỏ qua).
 - **Một tin mỗi lần mở app** (tính lại khi app xuống nền; xoay màn hình / đổi ngôn ngữ không tính).

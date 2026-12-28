@@ -495,3 +495,5 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-28 | T63 | Tab `profile` đổi thành `me` ở mọi nơi; giữ "profile" trong test của `:core:securestorage` (tên store mẫu bất kỳ) và lịch sử trong tasks.md / decisions.md; không chuyển dữ liệu cũ | Tên đúng với tab; chưa có người dùng |
 | 2026-12-28 | T64 | `CreditGold` / `CreditGain` ở `theme/`, `CreditIcon` ở `icon/`, `LocalShellOverlayPadding` ở `component/` | Màu thuộc theme, một kiểu chính mỗi file |
 | 2026-12-28 | T64 | `AppearanceViewModel` liệt kê id theme vẽ được (`DRAWN_THEMES`), test giữ bằng `PokeTypeTheme` | ViewModel không import design system; giống `DRAWN_FRAMES` |
+| 2026-12-28 | T65 | Công tắc "tin khuyến khích" ở lại `:feature:inappmessage`, áp cho cả tin in-app và push | Một lựa chọn của người dùng cho cả hai kênh |
+| 2026-12-28 | T65 | Giữ tên: `PushToken*`, `CrmPush*`, `RandomPokemonPush`, `PushRegistration` (đăng ký token), `EXTRA_PUSH_TOPIC`, id channel, sự kiện `push_opened` / `inapp_*`, header và đường dẫn của server; store và màu đổi theo module (không chuyển dữ liệu) | Chỉ đổi chỗ tên chỉ module |

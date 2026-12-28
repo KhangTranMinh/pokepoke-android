@@ -5,7 +5,7 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import androidx.test.core.app.ApplicationProvider
-import com.khangtm.pokepoke.feature.push.impl.R as PushR
+import com.khangtm.pokepoke.feature.pushnotification.impl.R as PushNotificationR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +23,7 @@ class EnvIconResourcesTest {
     @Test
     fun `only prod keeps the brand notification accent`() {
         val brand = 0xFFB8401F.toInt()
-        val accent = context.getColor(PushR.color.push_notification_accent)
+        val accent = context.getColor(PushNotificationR.color.pushnotification_accent)
 
         if (isProd) assertEquals(brand, accent) else assertNotEquals(brand, accent)
     }
