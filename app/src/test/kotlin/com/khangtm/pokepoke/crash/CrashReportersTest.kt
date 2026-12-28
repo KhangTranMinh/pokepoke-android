@@ -6,7 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.khangtm.pokepoke.core.common.FakeCrashReporter
 import com.khangtm.pokepoke.core.navigation.FakeNavigator
 import com.khangtm.pokepoke.core.navigation.NavRequest
-import com.khangtm.pokepoke.di.CrashModule
+import com.khangtm.pokepoke.di.crash.CrashModule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

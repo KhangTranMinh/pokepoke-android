@@ -228,7 +228,8 @@ include(":app", ":debugtool", ":core:common-kotlin", ":core:common-android", ...
 Ghi chú:
 - AGP 9 built-in Kotlin: **không** apply `org.jetbrains.kotlin.android`.
 - Nếu `testFixtures` Kotlin cần cờ: thêm `android.experimental.enableTestFixturesKotlinSupport=true` vào `gradle.properties`.
-- Module `:api` là **Kotlin/JVM thuần** (`pokepoke.jvm.library`) khi không cần Android: `core:storage:api`, `core:securestorage:api`, `core:common-kotlin`. Các module này không được chứa `@Inject` class / Hilt module (KSP Hilt không chạy ở đây).
+- Module `:api` là **Kotlin/JVM thuần** (`pokepoke.jvm.library`) khi không cần Android: `core:storage:api`, `core:securestorage:api`, `core:common-kotlin`.
+- **`:core:*` không dùng Dagger / Hilt** (T66, layers.md §5 luật 15): không plugin `pokepoke.hilt`, không `@Inject` / `@Module`; mỗi module mở hàm tạo, `:app` nối trong `di/core/` (contracts §1). Chỉ còn annotation `javax.inject` làm nhãn (qualifier).
 - **`:business:domain`** — Kotlin/JVM thuần, ngoại lệ có chủ đích của dòng trên: `pokepoke.jvm.library` + plugin `ksp`; `api(core:common-kotlin)`, `api(kotlinx-coroutines-core)`, `implementation(hilt-core)`, `ksp(hilt-compiler)` (Hilt hỗ trợ thư viện Java/Kotlin thuần qua `hilt-core`: `@Inject` + `@Module @InstallIn(SingletonComponent::class)`). Không phụ thuộc `core:connectivity` (Android). Phương án dự phòng nếu Hilt không gom được binding từ module JVM: bỏ Hilt khỏi domain, `Impl` để `public`, `@Binds` use case đặt trong Hilt module của `:business:data` (ghi decisions).
 - **`:business:data`** — Android library không tách api/impl: `pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`; `api(business:domain)`, `implementation(core:network, core:connectivity)`. Feature có Room / API riêng (vd. `:feature:favourite:impl`) thêm `pokepoke.room` / `pokepoke.kotlin.serialization` vào `:impl`; thư mục `schemas/` nằm ở module chứa database.
 - Giữ Android library cho `core:navigation` (`@StringRes`, `ImageVector`, Compose; không tách api/impl), `core:deeplink` (`PendingIntent`, phụ thuộc `core:navigation`; không tách api/impl) và `feature:*:api`.
@@ -544,6 +545,8 @@ Mục tiêu: sau này publish lên Maven, để project khác dùng lại, các 
 - `build-logic`, cùng catalog `pokepoke`; core cùng catalog `coreLibs`.
 - `:core:common-kotlin`, `:core:common-android`, `:core:connectivity`, `:core:network`, `:core:storage:*`, `:core:securestorage:*`.
 - `:core:deeplink`, `:core:navigation`, `:core:testing`.
+
+Project dùng lại tự nối các hàm tạo bằng DI của mình (hoặc không dùng DI): core không kéo theo Dagger / Hilt.
 
 **Ranh giới = thư mục** (từ T15d):
 

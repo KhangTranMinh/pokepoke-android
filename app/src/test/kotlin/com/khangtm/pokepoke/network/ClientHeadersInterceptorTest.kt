@@ -5,7 +5,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
-import com.khangtm.pokepoke.di.NetworkHeadersModule
+import com.khangtm.pokepoke.di.backend.NetworkHeadersModule
 import com.khangtm.pokepoke.feature.analytics.api.UsageSessionIdProvider
 import com.khangtm.pokepoke.feature.heartbeat.api.InstallationIdProvider
 import mockwebserver3.MockResponse

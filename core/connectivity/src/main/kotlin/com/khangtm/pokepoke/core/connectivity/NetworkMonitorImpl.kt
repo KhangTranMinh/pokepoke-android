@@ -4,18 +4,15 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-internal class NetworkMonitorImpl @Inject constructor(
-    @ApplicationContext context: Context,
-) : NetworkMonitor {
+/** The [NetworkMonitor] of the device. Keep one per app; [context] is the application context. */
+fun NetworkMonitor(context: Context): NetworkMonitor = NetworkMonitorImpl(context)
+
+internal class NetworkMonitorImpl(context: Context) : NetworkMonitor {
 
     private val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
 

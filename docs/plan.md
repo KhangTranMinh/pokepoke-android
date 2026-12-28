@@ -110,7 +110,7 @@ versionCode=200
 
 # Core — chỉ hạ tầng generic, dùng chung cho project khác, sẽ publish (build.md §11): chỉ phụ thuộc core
 :core:common-kotlin              ← (JVM thuần) DataResult / AppResult, network-first helper, qualifier dispatcher, AppInfo
-:core:common-android             ← AppInfoImpl + Hilt module (dispatchers, ApplicationScope); chỉ :app phụ thuộc
+:core:common-android             ← bản cài đặt cần Android (AppInfo); chỉ :app phụ thuộc
 :core:network                    ← (không tách api/impl) HttpClient, JSON, mapping lỗi, hook Set<Interceptor>; public: ApiServiceFactory,
                                     @BaseUrl, @AppInterceptors, @NetworkObservers, toNetworkDataError; cài đặt internal; base URL do :app cấp
 :core:connectivity                ← NetworkMonitor (trạng thái kết nối); tách riêng để module chỉ cần mạng không kéo Retrofit
@@ -412,7 +412,7 @@ Công cụ cho dev / QA, **chỉ có trong debug build**, độc lập với fea
 
 - `:app` khai báo `devImplementation(projects.debugtool)` + `qaImplementation(projects.debugtool)` + `stgImplementation(projects.debugtool)` — có ở mọi variant dev / qa / stg (kể cả `qaRelease`, `stgRelease`: QA cần network log / DB); flavor **`prod`** (`prodDebug`, `prodRelease`) không chứa một dòng code nào của debugtool. Check ở mục 2.3 bảo đảm điều này (build.md §4a).
 - **Không module nào khác phụ thuộc `:debugtool`**; feature không biết nó tồn tại. Debugtool chỉ phụ thuộc `core:*` (`common-kotlin`, `network`, `storage:api`, `securestorage:api`, `deeplink`) và `ui:designsystem`.
-- Kết nối hoàn toàn qua Hilt multibinding / contract generic của core: Hilt tự gom module của debugtool khi build debug, release thì hook `Set<Interceptor>` rỗng ở flavor `prod` (khai báo `@Multibinds` trong `core:network`).
+- Kết nối hoàn toàn qua Hilt multibinding / contract generic của core: Hilt tự gom module của debugtool khi build debug, release thì hook `Set<Interceptor>` rỗng ở flavor `prod` (khai báo `@Multibinds` trong `:app`, `di/core/NetworkModule`).
 - **Một module duy nhất, không tách `api`/`impl`**: không ai gọi vào debugtool nên không có contract để public.
 - **Điểm vào: nút con bọ 🐞 overlay trên mọi activity**
   - Debugtool tự đăng ký `ActivityLifecycleCallbacks` qua `androidx.startup` `Initializer` khai báo trong manifest của debugtool (chỉ được merge ở dev / qa / stg) → `:app` không phải gọi gì.
@@ -458,7 +458,7 @@ Chuỗi giao diện nằm ở `:ui:translation` (mục 9a); việc đổi ngôn 
 
 ## 11. DI: Hilt (đã chốt)
 
-- Binding nằm trong `:impl`, `:business:domain` (use case), `:business:data` (repository, DB, API), hoặc trong Hilt module `internal` của module core không tách (`network`, `connectivity`, `navigation`, `deeplink`, `common-android`); chỉ tổng hợp ở `:app`.
+- Binding nằm trong `:impl`, `:business:domain` (use case), `:business:data` (repository, DB, API), `:core:*` không có Hilt module: `:app` tạo bằng hàm tạo của core trong `di/core/`.
 - Multibinding cho `EntryProviderInstaller`, `NavigationInterceptor`, `TopLevelDestination`, `DeepLinkHandler`, `Interceptor` (network).
 
 ## 12. Các thay đổi nhỏ đi kèm (đã làm ở T01–T03)

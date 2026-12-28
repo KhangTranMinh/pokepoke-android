@@ -78,8 +78,9 @@ class CrossPlatformE2eTest : E2eTest() {
         return runningPaymentCalls().single()
     }
 
+    /** The page is disposed by frames: idling the looper does not move its clock, [runMainLooper] does. */
     private fun waitForCancellation(call: Call) = waitFor("the call to be cancelled") {
-        shadowOf(Looper.getMainLooper()).idle()
+        runMainLooper()
         call.isCanceled()
     }
 

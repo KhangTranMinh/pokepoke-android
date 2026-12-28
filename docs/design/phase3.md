@@ -16,7 +16,7 @@ Khung mock (T36a; chữ ký: contracts.md §2.1, màn: screens.md §8) giữ ngu
 
 | Phần | Ở đâu | Nội dung |
 |---|---|---|
-| `@NetworkMocks Set<Interceptor>` | `:core:network` | Qualifier + `@Multibinds`. Thêm **sau** `@NetworkObservers`, nên header, Bearer và network log vẫn chạy như thật. Prod: set rỗng |
+| `@NetworkMocks Set<Interceptor>` | `:core:network` | Qualifier (`@Multibinds` ở `:app`). Thêm **sau** `@NetworkObservers`, nên header, Bearer và network log vẫn chạy như thật. Prod: set rỗng |
 | `MockBackendInterceptor` | `:debugtool` (`@IntoSet @NetworkMocks`) | Khớp method + mẫu đường dẫn → trả JSON trong `assets/mock/`, trễ 400 ms, header `X-Mock: 1` (network log hiện `MOCK`). Không khớp hoặc mock tắt → `proceed` |
 | Màn "Mock API" | `:debugtool` | Công tắc chung (**mặc định tắt**, lưu store `debug_mock`) và kịch bản cho từng route |
 

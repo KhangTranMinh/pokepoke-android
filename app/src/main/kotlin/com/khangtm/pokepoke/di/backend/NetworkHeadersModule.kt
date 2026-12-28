@@ -1,4 +1,4 @@
-package com.khangtm.pokepoke.di
+package com.khangtm.pokepoke.di.backend
 
 import android.os.Build
 import com.khangtm.pokepoke.BuildConfig
@@ -19,7 +19,7 @@ import dagger.multibindings.IntoSet
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 
-/** Separate from [AppModule] so the end-to-end tests (which replace [AppModule]) still send these headers. */
+/** Its own module, which the end-to-end tests do not replace, so they still send these headers. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object NetworkHeadersModule {

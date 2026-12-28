@@ -105,9 +105,9 @@ class KeyValueStoreFactoryImplTest {
     }
 
     @Test
-    fun `the Hilt constructor stores files under filesDir slash datastore`() = runTest {
+    fun `the factory stores files under filesDir slash datastore`() = runTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val factory = KeyValueStoreFactoryImpl(context, Dispatchers.Unconfined)
+        val factory = KeyValueStoreFactory(context, Dispatchers.Unconfined)
         factory.create("hilt-path").putBoolean("flag", true)
 
         assertTrue(File(context.filesDir, "datastore/hilt-path.preferences_pb").exists())

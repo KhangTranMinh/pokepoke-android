@@ -9,7 +9,9 @@
 ## 1. `:core:common-kotlin` và `:core:common-android`
 
 - `:core:common-kotlin` (Kotlin/JVM thuần, package `com.khangtm.pokepoke.core.common`): mọi type bên dưới trừ phần Hilt. Mọi module khác chỉ phụ thuộc module này.
-- `:core:common-android` (Android library, package `com.khangtm.pokepoke.core.common.android`): `AppInfoImpl` (đọc `PackageManager`) và Hilt module cung cấp dispatchers, `@ApplicationScope`, `Clock`, binding `AppInfo`. `Clock` (`fun interface Clock { fun nowMillis(): Long }`) ở `:core:common-kotlin` (T29, dùng chung auth + heartbeat). Chỉ `:app` phụ thuộc để Hilt gom binding.
+- `:core:common-android` (Android library, package `com.khangtm.pokepoke.core.common.android`): bản cài đặt **cần Android** của type ở `common-kotlin`: `AppInfo(context)` (đọc `PackageManager`). `Clock` (`fun interface Clock { fun nowMillis(): Long }`) ở `:core:common-kotlin` (T29, dùng chung auth + heartbeat). Chỉ `:app` phụ thuộc.
+
+**`:core:*` không biết DI (T66):** không Dagger / Hilt; cài đặt để `internal`, mỗi module mở một hàm tạo cùng tên type (`AppInfo(context)`, `KeyValueStoreFactory(context, dispatcher)`, `SecureStorageFactory(context, dispatcher)`, `NetworkMonitor(context)`, `createJson()`, `createOkHttpClient(...)`, `ApiServiceFactory(baseUrl, client, json)`, `Navigator(interceptors, scope)`, `DeepLinkDispatcher(config, handlers, navigator)`, `DeepLinkIntentFactory(context)`). Qualifier `javax.inject` (`@IoDispatcher`, `@ApplicationScope`, `@BaseUrl`, `@AppInterceptors`...) chỉ là nhãn nên ở core. `:app` nối tất cả trong `di/core/` (một file một module core) và giữ scope: singleton cho client, `Json`, storage, connectivity; `Navigator` và `DeepLinkDispatcher` theo activity-retained component.
 - `:core:storage:api`, `:core:securestorage:api` cũng là Kotlin/JVM thuần (không có `@Inject` class, không có Hilt module).
 
 Kiểu kết quả của từng layer (luật dùng: [layers.md](layers.md)).
@@ -103,14 +105,13 @@ fun <T> networkFirst(
 
 // ======== Dispatchers ========
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class IoDispatcher
-@Qualifier @Retention(AnnotationRetention.BINARY) annotation class DefaultDispatcher
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class ApplicationScope   // CoroutineScope sống theo app
-// Hilt module trong core:common-android cung cấp: @IoDispatcher Dispatchers.IO, @DefaultDispatcher Dispatchers.Default,
+// :app (di/core/CommonModule) cung cấp: @IoDispatcher Dispatchers.IO,
 // @ApplicationScope CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
 // ======== Thông tin app ========
 data class AppVersion(val name: String, val code: Long)
-interface AppInfo { val version: AppVersion }   // impl đọc PackageManager; Hilt binding trong core:common-android
+interface AppInfo { val version: AppVersion }   // impl đọc PackageManager: AppInfo(context) ở core:common-android
 ```
 
 ### 1.1. `CrashReporter` (T28)
@@ -125,7 +126,7 @@ interface CrashReporter {
 // testFixtures: FakeCrashReporter (keys, logs, nonFatals). Không có Firebase trong :core:*, feature, business.
 ```
 
-- `:app` (package `com.khangtm.pokepoke.crash`, `di/CrashModule`) cung cấp `@Singleton CrashReporter`: `FirebaseCrashReporter` khi `crashCollectionEnabled(BuildConfig.CRASHLYTICS_ENABLED, BuildConfig.DEBUG)` (cờ flavor bật **và** không phải debug), còn lại `NoOpCrashReporter`. `FirebaseCrashReporter` bật thu thập trong code (manifest để tắt) và bỏ qua mọi lời gọi khi `FirebaseApp` chưa khởi tạo (Robolectric).
+- `:app` (package `com.khangtm.pokepoke.crash`, `di/crash/CrashModule`) cung cấp `@Singleton CrashReporter`: `FirebaseCrashReporter` khi `crashCollectionEnabled(BuildConfig.CRASHLYTICS_ENABLED, BuildConfig.DEBUG)` (cờ flavor bật **và** không phải debug), còn lại `NoOpCrashReporter`. `FirebaseCrashReporter` bật thu thập trong code (manifest để tắt) và bỏ qua mọi lời gọi khi `FirebaseApp` chưa khởi tạo (Robolectric).
 - Key: `flavor`, `versionName`, `versionCode` (đặt ở `PokePokeApplication.onCreate()`), `language` (`en` / `vi`, đặt ở `onCreate()` và mỗi lần `MainActivity` tạo lại). Breadcrumb: `logBackStackBreadcrumbs` ghi `screen: <tên class của NavKey trên cùng>` mỗi khi đổi, **không** kèm tham số (có thể chứa id). Không gửi dữ liệu cá nhân (username, token, nội dung request).
 
 `LoadState` (trạng thái hiển thị Loading / Content / Error) là kiểu của UI → nằm ở `ui:state` (designsystem.md §2).
@@ -145,7 +146,7 @@ package com.khangtm.pokepoke.core.network
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class BaseUrl
 
 /** Interceptor bổ sung được phép sửa request / response (header chung, auth). Thứ tự giữa chúng không xác định nên không được phụ thuộc nhau.
- *  Module khai báo @Multibinds Set<Interceptor> với qualifier này. */
+ *  :app khai báo @Multibinds Set<Interceptor> với qualifier này. */
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class AppInterceptors
 
 /** Interceptor chỉ quan sát traffic, không sửa (vd. network log của debugtool). Luôn thêm sau mọi @AppInterceptors (nằm trong cùng),
@@ -169,14 +170,14 @@ fun Throwable.toNetworkDataError(parser: HttpErrorCodeParser = HttpErrorCodePars
 
 /** Hook trung lập: `:core:network` (dùng chung, sẽ publish) không biết format lỗi của backend nào. Repository inject parser của app và gọi
  *  dataResultOf({ it.toNetworkDataError(parser) }) { api.xxx() }. Bản của backend Pokepoke: `BackendErrorCodeParser` (`internal`, `:app`, `...network`,
- *  đọc `{"error":{"code":...}}`, `@Binds HttpErrorCodeParser` trong `BackendNetworkModule` ở `...di`; không đọc `message`). */
+ *  đọc `{"error":{"code":...}}`, `@Binds HttpErrorCodeParser` trong `BackendNetworkModule` ở `...di.backend`; không đọc `message`). */
 fun interface HttpErrorCodeParser {
     fun parse(body: String): String?   // trả null nếu body không có code
     companion object { val None: HttpErrorCodeParser }   // luôn null
 }
 ```
 
-Cài đặt (`internal`): OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>`, rồi `@NetworkObservers Set<Interceptor>`, rồi `@NetworkMocks Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit với `asConverterFactory("application/json".toMediaType())`, `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`, `@Multibinds @NetworkMocks abstract fun mocks(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
+Cài đặt: OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>`, rồi `@NetworkObservers Set<Interceptor>`, rồi `@NetworkMocks Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit (`internal`, sau `ApiServiceFactory(baseUrl, client, json)`) với `asConverterFactory("application/json".toMediaType())`; `:app` (`di/core/NetworkModule`) khai báo `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`, `@Multibinds @NetworkMocks abstract fun mocks(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
 
 Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (backend api.md §12.2, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `X-Installation-Id` (T36, backend api.md §13) = `InstallationIdProvider` (§12b), `runBlocking` trên thread OkHttp, chỉ request đầu đọc đĩa; đọc lỗi → không có header. `X-Session-Id` (T38, api.md §15) = `UsageSessionIdProvider` (§12f); user tắt chia sẻ dữ liệu → không có header. Mọi request, kể cả `POST v1/auth/google`. `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
 
@@ -1165,4 +1166,4 @@ Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi ngườ
 | `@NetworkObservers Set<Interceptor>` | debugtool (network log, chỉ dev / qa / stg) |
 | `@NetworkMocks Set<Interceptor>` | debugtool (mock API, chỉ dev / qa / stg, T36a) |
 
-Mỗi set đều có `@Multibinds` ở module impl của core tương ứng để set rỗng vẫn hợp lệ.
+Set của core đều có `@Multibinds` ở `:app` (`di/core/`) để set rỗng vẫn hợp lệ.

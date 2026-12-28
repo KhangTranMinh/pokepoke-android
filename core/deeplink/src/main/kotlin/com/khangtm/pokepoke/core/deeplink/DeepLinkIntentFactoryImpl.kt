@@ -3,19 +3,18 @@ package com.khangtm.pokepoke.core.deeplink
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import androidx.core.net.toUri
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
+import android.net.Uri
 
-internal class DeepLinkIntentFactoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context,
-) : DeepLinkIntentFactory {
+/** Intents that open the app on a deeplink; [context] is the application context. */
+fun DeepLinkIntentFactory(context: Context): DeepLinkIntentFactory = DeepLinkIntentFactoryImpl(context)
+
+internal class DeepLinkIntentFactoryImpl(private val context: Context) : DeepLinkIntentFactory {
 
     override fun pendingIntent(uri: String, requestCode: Int, extras: Map<String, String>): PendingIntent {
         val intent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent().setPackage(context.packageName))
             .apply {
                 action = Intent.ACTION_VIEW
-                data = uri.toUri()
+                data = Uri.parse(uri)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 extras.forEach { (name, value) -> putExtra(name, value) }
             }

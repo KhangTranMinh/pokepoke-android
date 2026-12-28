@@ -2,17 +2,13 @@ package com.khangtm.pokepoke.core.storage.impl
 
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import com.khangtm.pokepoke.core.common.IoDispatcher
 import com.khangtm.pokepoke.core.storage.api.KeyValueStore
 import com.khangtm.pokepoke.core.storage.api.KeyValueStoreFactory
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
-import javax.inject.Inject
-import javax.inject.Singleton
 
 internal const val STORE_FILE_EXTENSION = ".preferences_pb"
 
@@ -22,20 +18,20 @@ internal const val SECURE_PREFIX = "secure_"
 private val VALID_NAME = Regex("[A-Za-z0-9_.-]+")
 
 /**
+ * The key-value stores of the app, one DataStore file per name. Keep one per app (a file allows a single active instance);
+ * [context] is the application context.
+ */
+fun KeyValueStoreFactory(context: Context, dispatcher: CoroutineDispatcher): KeyValueStoreFactory =
+    KeyValueStoreFactoryImpl(File(context.filesDir, "datastore"), CoroutineScope(SupervisorJob() + dispatcher))
+
+/**
  * One DataStore file per name in [directory]. DataStore allows a single active instance per file, so instances
  * are cached by name.
  */
-@Singleton
 internal class KeyValueStoreFactoryImpl(
     private val directory: File,
     private val scope: CoroutineScope,
 ) : KeyValueStoreFactory {
-
-    @Inject
-    constructor(
-        @ApplicationContext context: Context,
-        @IoDispatcher dispatcher: CoroutineDispatcher,
-    ) : this(File(context.filesDir, "datastore"), CoroutineScope(SupervisorJob() + dispatcher))
 
     private val stores = ConcurrentHashMap<String, KeyValueStoreImpl>()
 

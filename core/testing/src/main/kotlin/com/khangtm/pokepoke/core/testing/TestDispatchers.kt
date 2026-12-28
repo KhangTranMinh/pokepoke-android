@@ -5,7 +5,7 @@ import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestDispatcher
 
 /**
- * Test replacements for the dispatchers injected by Hilt (`@IoDispatcher`, `@DefaultDispatcher`).
+ * Test replacements for the dispatchers the app injects (`@IoDispatcher`) and `Dispatchers.Default`.
  * All dispatchers share one [scheduler], so virtual time advances consistently across them.
  *
  * ```

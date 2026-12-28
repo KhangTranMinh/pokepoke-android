@@ -11,7 +11,8 @@ import java.util.concurrent.TimeUnit
 private const val CONNECT_TIMEOUT_SECONDS = 10L
 private const val READ_TIMEOUT_SECONDS = 15L
 
-internal fun createJson(): Json = Json {
+/** The [Json] of the API: unknown keys ignored, nulls left out, bad values replaced by the default. */
+fun createJson(): Json = Json {
     ignoreUnknownKeys = true
     explicitNulls = false
     coerceInputValues = true
@@ -21,7 +22,7 @@ internal fun createJson(): Json = Json {
  * Order, outermost first: [interceptors], [observers], [mocks]. A mock is innermost, so it sees the request as it would be
  * sent and observers see its response. All are application interceptors.
  */
-internal fun createOkHttpClient(
+fun createOkHttpClient(
     interceptors: Set<Interceptor>,
     observers: Set<Interceptor> = emptySet(),
     mocks: Set<Interceptor> = emptySet(),
