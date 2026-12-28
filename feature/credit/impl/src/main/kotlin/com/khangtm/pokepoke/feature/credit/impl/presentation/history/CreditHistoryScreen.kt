@@ -13,11 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.credit.impl.presentation.history.components.HistoryList
-import com.khangtm.pokepoke.ui.common.ErrorState
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.state.ErrorState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.state.MessageEffect
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

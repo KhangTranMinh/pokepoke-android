@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance
 
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.payment.api.PlanTier
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 
 internal data class AppearanceUiState(
     val content: AppearanceContent = AppearanceContent.Loading,

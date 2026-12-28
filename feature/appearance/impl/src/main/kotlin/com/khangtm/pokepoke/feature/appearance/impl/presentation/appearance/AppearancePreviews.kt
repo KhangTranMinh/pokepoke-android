@@ -4,7 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.khangtm.pokepoke.feature.payment.api.PlanTier
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 private fun choice(
     id: String?,

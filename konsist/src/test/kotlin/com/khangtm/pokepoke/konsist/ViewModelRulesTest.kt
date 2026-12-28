@@ -52,6 +52,16 @@ class ViewModelRulesTest {
         assertNoViolations("layers.md §5 rule 3: a feature ViewModel may only inject use cases and Navigator", violations)
     }
 
+    @Test
+    fun `no ViewModel imports the design system`() {
+        val violations = viewModels.flatMap { viewModel ->
+            viewModel.containingFile.imports
+                .filter { it.name.startsWith(DESIGN_SYSTEM_PACKAGE) }
+                .map { viewModel.violation("imports ${it.name}") }
+        }
+        assertNoViolations("layers.md §5: what a ViewModel tells the screen with lives in :ui:state", violations)
+    }
+
     private fun KoClassDeclaration.constructorParameters() =
         (listOfNotNull(primaryConstructor) + constructors).flatMap { it.parameters }.distinct()
 
@@ -67,6 +77,7 @@ class ViewModelRulesTest {
         const val VIEW_MODEL_SUFFIX = "ViewModel"
         const val USE_CASE_SUFFIX = "UseCase"
         const val NAVIGATOR = "Navigator"
+        const val DESIGN_SYSTEM_PACKAGE = "com.khangtm.pokepoke.ui.designsystem"
         val FORBIDDEN_IMPORTS = setOf(
             "android.content.Context",
             "android.content.res.Resources",

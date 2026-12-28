@@ -28,8 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 private val MaxImageSize = 280.dp

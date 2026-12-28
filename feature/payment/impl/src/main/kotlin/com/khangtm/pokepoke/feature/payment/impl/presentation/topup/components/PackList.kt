@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.CreditPack
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.countText
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.priceText
-import com.khangtm.pokepoke.ui.designsystem.CreditIcon
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.icon.CreditIcon
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 private val ProgressSize = 24.dp

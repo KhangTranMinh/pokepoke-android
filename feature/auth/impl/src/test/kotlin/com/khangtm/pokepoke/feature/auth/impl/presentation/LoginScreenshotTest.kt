@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.auth.impl.presentation
 import androidx.compose.material3.SnackbarHostState
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.core.testing.runComposeScreenshotLightDark
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

@@ -17,14 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.me.impl.presentation.sessions.components.SessionRow
 import com.khangtm.pokepoke.feature.me.impl.presentation.sessions.components.deviceName
-import com.khangtm.pokepoke.ui.common.EmptyState
-import com.khangtm.pokepoke.ui.common.ErrorState
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.designsystem.PokeDialog
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeDialog
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.state.EmptyState
+import com.khangtm.pokepoke.ui.designsystem.component.state.ErrorState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.state.MessageEffect
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

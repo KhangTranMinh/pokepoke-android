@@ -8,8 +8,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.RecordingHostApi
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.blockImages
-import com.khangtm.pokepoke.ui.common.UiMessage
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.state.UiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

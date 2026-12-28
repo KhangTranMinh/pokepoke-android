@@ -14,11 +14,11 @@ import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.feature.favourite.impl.presentation.FavouriteUiAction
-import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
-import com.khangtm.pokepoke.ui.common.MediaCard
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.LocalShellOverlayPadding
+import com.khangtm.pokepoke.ui.designsystem.component.image.MediaCard
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

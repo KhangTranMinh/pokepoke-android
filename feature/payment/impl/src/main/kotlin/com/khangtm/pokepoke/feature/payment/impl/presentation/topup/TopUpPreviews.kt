@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.payment.impl.presentation.topup
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.CreditPack
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.Payment
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure

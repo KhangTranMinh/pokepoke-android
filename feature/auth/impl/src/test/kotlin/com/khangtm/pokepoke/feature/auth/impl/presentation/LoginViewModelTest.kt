@@ -10,7 +10,7 @@ import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
 import com.khangtm.pokepoke.feature.auth.api.Session
 import com.khangtm.pokepoke.feature.auth.impl.domain.usecase.LoginOutcome
 import com.khangtm.pokepoke.feature.auth.impl.domain.usecase.LoginUseCase
-import com.khangtm.pokepoke.ui.common.UiText
+import com.khangtm.pokepoke.ui.state.UiText
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceUntilIdle

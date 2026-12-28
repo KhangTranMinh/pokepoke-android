@@ -5,7 +5,7 @@ import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.explore.impl.domain.usecase.ObserveExploreCardsUseCase
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
 import com.khangtm.pokepoke.ui.translation.R
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow

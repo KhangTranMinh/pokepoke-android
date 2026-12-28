@@ -9,7 +9,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.Subscription
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionPlan
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionStatus
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import java.time.Instant
 
 private val previewPlans = listOf(SubscriptionPlan(PlanId.MONTHLY, 99_000), SubscriptionPlan(PlanId.YEARLY, 990_000))

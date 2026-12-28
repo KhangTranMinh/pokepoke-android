@@ -6,7 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khangtm.pokepoke.feature.appupdate.impl.platform.openUpdateUrl
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 /**
  * Wraps the whole app (`:app`, `MainActivity`): shows [content], with the "update available" banner above it when

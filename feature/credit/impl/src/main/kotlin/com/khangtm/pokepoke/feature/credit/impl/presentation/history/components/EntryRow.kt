@@ -14,9 +14,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.core.os.ConfigurationCompat
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditEntry
 import com.khangtm.pokepoke.feature.credit.impl.domain.model.CreditReason
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeSplitRow
-import com.khangtm.pokepoke.ui.designsystem.creditGain
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSplitRow
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.creditGain
 import com.khangtm.pokepoke.ui.translation.R
 import java.text.DateFormat
 import java.util.Date

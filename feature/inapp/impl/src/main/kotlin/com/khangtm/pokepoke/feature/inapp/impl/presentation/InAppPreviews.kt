@@ -10,7 +10,7 @@ import com.khangtm.pokepoke.feature.inapp.impl.domain.model.InAppMessage
 import com.khangtm.pokepoke.feature.inapp.impl.domain.model.InAppTemplate
 import com.khangtm.pokepoke.feature.inapp.impl.domain.model.PreparedInAppMessage
 import com.khangtm.pokepoke.feature.inapp.impl.presentation.components.InAppCard
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import java.time.Instant
 
 internal fun previewMessage(template: InAppTemplate, hasImage: Boolean, vietnamese: Boolean = false) = PreparedInAppMessage(

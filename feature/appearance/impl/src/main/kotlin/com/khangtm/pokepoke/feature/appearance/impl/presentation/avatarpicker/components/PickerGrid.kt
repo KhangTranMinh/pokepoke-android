@@ -17,11 +17,11 @@ import androidx.compose.ui.Modifier
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker.AvatarPickerUiAction
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker.PickerContent
-import com.khangtm.pokepoke.ui.common.LoadMoreFooter
-import com.khangtm.pokepoke.ui.common.LoadMoreState
-import com.khangtm.pokepoke.ui.common.MediaCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.image.MediaCard
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadMoreFooter
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 
 /** The next page is asked for when the last visible card is within this many cards of the end. */
 private const val PREFETCH_DISTANCE = 6

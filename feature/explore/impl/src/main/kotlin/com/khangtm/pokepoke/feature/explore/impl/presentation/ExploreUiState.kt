@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.explore.impl.presentation
 
 import androidx.annotation.DrawableRes
-import com.khangtm.pokepoke.ui.common.UiText
+import com.khangtm.pokepoke.ui.state.UiText
 
 internal data class ExploreUiState(
     /** Null while the flags are being read. */

@@ -20,12 +20,12 @@ import androidx.compose.ui.Modifier
 import com.khangtm.pokepoke.feature.home.impl.presentation.HomeUiAction
 import com.khangtm.pokepoke.feature.home.impl.presentation.HomeUiState
 import com.khangtm.pokepoke.feature.home.impl.presentation.InitialLoad
-import com.khangtm.pokepoke.ui.common.ErrorState
-import com.khangtm.pokepoke.ui.common.LoadMoreFooter
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.LocalShellOverlayPadding
+import com.khangtm.pokepoke.ui.designsystem.component.state.ErrorState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadMoreFooter
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 /** The list asks for the next page when the last visible item is within this many items of the end. */
 private const val PREFETCH_DISTANCE = 6

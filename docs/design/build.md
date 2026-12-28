@@ -455,6 +455,7 @@ Thêm key mới: thêm vào `config.toml` (hoặc `secrets.example.toml` + `secr
 | `:core:**` | `:ui:**`, `:business:**`, `:feature:**`, `:app`, `:debugtool` — core dùng chung / sẽ publish chỉ phụ thuộc core (mục 11) |
 | `:business:**` | `:ui:**`, `:feature:**` (business không biết UI, kể cả string) |
 | `:debugtool` | `:business:**`, `:feature:**` |
+| `:ui:state` | `:ui:designsystem` |
 | `:ui:translation` | mọi module khác (chỉ chứa resource, không phụ thuộc gì) |
 | `:konsist` | mọi module khác (test kiến trúc đọc source dạng file, không cần phụ thuộc module) |
 

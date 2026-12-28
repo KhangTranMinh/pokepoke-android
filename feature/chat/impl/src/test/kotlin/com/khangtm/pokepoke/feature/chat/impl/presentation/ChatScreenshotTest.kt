@@ -18,7 +18,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.core.testing.runComposeScreenshotLightDark
 import com.khangtm.pokepoke.feature.chat.impl.presentation.components.ChatButton
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

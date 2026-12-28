@@ -5,7 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.khangtm.pokepoke.ui.designsystem.PokeDialog
+import com.khangtm.pokepoke.ui.designsystem.component.PokeDialog
 import com.khangtm.pokepoke.ui.translation.R
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.AppearanceUiAction
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.PlanRequired

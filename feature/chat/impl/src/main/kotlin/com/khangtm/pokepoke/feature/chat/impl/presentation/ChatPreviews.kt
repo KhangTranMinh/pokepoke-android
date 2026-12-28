@@ -5,7 +5,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatAction
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 /** Sample states, for the previews and the screenshot tests. */
 internal object ChatSamples {

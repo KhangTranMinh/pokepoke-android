@@ -29,7 +29,7 @@ import com.khangtm.pokepoke.feature.chat.impl.presentation.ChatItem
 import com.khangtm.pokepoke.feature.chat.impl.presentation.ChatUiAction
 import com.khangtm.pokepoke.feature.chat.impl.presentation.ChatUiState
 import com.khangtm.pokepoke.feature.chat.impl.presentation.SendStatus
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.launch
 

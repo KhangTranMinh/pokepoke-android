@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import com.khangtm.pokepoke.debugtool.DebugScaffold
 import com.khangtm.pokepoke.debugtool.R
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

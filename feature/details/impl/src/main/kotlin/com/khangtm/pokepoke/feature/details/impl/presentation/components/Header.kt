@@ -19,11 +19,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
-import com.khangtm.pokepoke.ui.common.PokemonTypeChip
-import com.khangtm.pokepoke.ui.common.RemoteImage
-import com.khangtm.pokepoke.ui.common.pokemonTypeColor
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.image.RemoteImage
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.PokemonTypeChip
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonTypeColor
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 private val HeaderAlpha = 0.2f
 

@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanBenefit
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 /** The narrowest table that cuts nothing at the standard font size; a larger font needs that much more. */
 private val MinTableWidth = 300.dp

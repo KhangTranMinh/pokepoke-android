@@ -16,10 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.debugtool.DebugScaffold
 import com.khangtm.pokepoke.debugtool.R
-import com.khangtm.pokepoke.ui.designsystem.PokePrimaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTextField
+import com.khangtm.pokepoke.ui.designsystem.component.PokePrimaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTextField
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

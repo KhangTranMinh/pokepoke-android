@@ -20,8 +20,8 @@ import com.khangtm.pokepoke.core.navigation.FullScreen
 import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
-import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.component.LocalShellOverlayPadding
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
 import com.khangtm.pokepoke.ui.translation.R
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf

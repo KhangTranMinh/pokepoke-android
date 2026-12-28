@@ -9,10 +9,10 @@ import com.khangtm.pokepoke.core.navigation.Navigator
 import com.khangtm.pokepoke.feature.details.api.DetailsNavKey
 import com.khangtm.pokepoke.feature.favourite.api.ObserveIsFavouriteUseCase
 import com.khangtm.pokepoke.feature.favourite.api.ToggleFavouriteUseCase
-import com.khangtm.pokepoke.ui.common.LoadState
-import com.khangtm.pokepoke.ui.common.UiMessage
-import com.khangtm.pokepoke.ui.common.toLoadState
-import com.khangtm.pokepoke.ui.common.toUiMessage
+import com.khangtm.pokepoke.ui.state.LoadState
+import com.khangtm.pokepoke.ui.state.UiMessage
+import com.khangtm.pokepoke.ui.state.toLoadState
+import com.khangtm.pokepoke.ui.state.toUiMessage
 import com.khangtm.pokepoke.ui.translation.R
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory

@@ -15,7 +15,7 @@ import androidx.savedstate.findViewTreeSavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.khangtm.pokepoke.core.storage.api.KeyValueStore
 import com.khangtm.pokepoke.debugtool.app.DebugToolActivity
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 /** Adds the draggable bug button to every [ComponentActivity] except [DebugToolActivity]. */
 internal class DebugOverlayInstaller(

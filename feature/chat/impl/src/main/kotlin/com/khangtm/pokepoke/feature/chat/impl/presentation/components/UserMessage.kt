@@ -18,10 +18,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.khangtm.pokepoke.feature.chat.impl.presentation.ChatItem
 import com.khangtm.pokepoke.feature.chat.impl.presentation.SendStatus
-import com.khangtm.pokepoke.ui.common.asString
-import com.khangtm.pokepoke.ui.common.messageText
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.asString
+import com.khangtm.pokepoke.ui.state.messageText
 import com.khangtm.pokepoke.ui.translation.R
 
 /** A question, on the right; one that was not sent says why and can be sent again. */

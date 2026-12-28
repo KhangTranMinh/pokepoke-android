@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import com.khangtm.pokepoke.feature.auth.api.DeviceSession
 import com.khangtm.pokepoke.feature.me.impl.presentation.sessions.SessionsUiAction
-import com.khangtm.pokepoke.ui.designsystem.PokeListItem
-import com.khangtm.pokepoke.ui.designsystem.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeListItem
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTextButton
 import com.khangtm.pokepoke.ui.translation.R
 import java.text.DateFormat
 import java.util.Date

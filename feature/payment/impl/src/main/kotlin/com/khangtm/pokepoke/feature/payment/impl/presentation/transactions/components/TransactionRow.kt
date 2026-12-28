@@ -18,9 +18,9 @@ import com.khangtm.pokepoke.feature.payment.impl.presentation.components.failure
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planDateText
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planName
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.priceText
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeSplitRow
-import com.khangtm.pokepoke.ui.designsystem.creditGain
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSplitRow
+import com.khangtm.pokepoke.ui.designsystem.theme.creditGain
 import com.khangtm.pokepoke.ui.translation.R
 import kotlin.math.abs
 

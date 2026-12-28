@@ -8,7 +8,7 @@ import com.khangtm.pokepoke.business.domain.pokemon.usecase.ObservePokemonListUs
 import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchOutcome
 import com.khangtm.pokepoke.business.domain.pokemon.usecase.SearchPokemonUseCase
 import com.khangtm.pokepoke.core.common.AppResult
-import com.khangtm.pokepoke.ui.common.LoadMoreState
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi

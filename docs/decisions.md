@@ -493,3 +493,5 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-28 | T70 | Bỏ `ExploreCard.actionLabel` và các chuỗi `*_card_action` (thay dòng T40a) | Cả thẻ là nút, không còn chữ nút |
 | 2026-12-28 | T70 | "Ẩn đến lần mở app sau" = cờ trong `DebugOverlayInstaller` (sống theo process), không lưu | Giống nghĩa "lần mở sau" |
 | 2026-12-28 | T63 | Tab `profile` đổi thành `me` ở mọi nơi; giữ "profile" trong test của `:core:securestorage` (tên store mẫu bất kỳ) và lịch sử trong tasks.md / decisions.md; không chuyển dữ liệu cũ | Tên đúng với tab; chưa có người dùng |
+| 2026-12-28 | T64 | `CreditGold` / `CreditGain` ở `theme/`, `CreditIcon` ở `icon/`, `LocalShellOverlayPadding` ở `component/` | Màu thuộc theme, một kiểu chính mỗi file |
+| 2026-12-28 | T64 | `AppearanceViewModel` liệt kê id theme vẽ được (`DRAWN_THEMES`), test giữ bằng `PokeTypeTheme` | ViewModel không import design system; giống `DRAWN_FRAMES` |

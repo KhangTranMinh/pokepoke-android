@@ -11,9 +11,9 @@ import androidx.compose.ui.Modifier
 import com.khangtm.pokepoke.core.testing.runComposeScreenshotLightDark
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
 import com.khangtm.pokepoke.feature.chat.impl.presentation.components.BotMessage
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

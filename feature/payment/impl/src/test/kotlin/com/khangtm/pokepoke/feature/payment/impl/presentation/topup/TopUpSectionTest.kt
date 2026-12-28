@@ -7,7 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiState
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

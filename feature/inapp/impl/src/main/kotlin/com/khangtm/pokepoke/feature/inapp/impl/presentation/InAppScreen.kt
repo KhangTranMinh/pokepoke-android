@@ -17,7 +17,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.khangtm.pokepoke.feature.inapp.impl.domain.model.InAppTemplate
 import com.khangtm.pokepoke.feature.inapp.impl.presentation.components.InAppCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 /**
  * A `popup` is a dialog: it takes the focus, and back closes it. A `banner` lies at the top and leaves the screen under

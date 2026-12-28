@@ -16,8 +16,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.khangtm.pokepoke.feature.inapp.impl.domain.model.InAppTemplate
 import com.khangtm.pokepoke.feature.inapp.impl.presentation.components.InAppCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 /**
  * The card as it lies on a screen, light then dark from one activity: with an activity each, or more than two cards in

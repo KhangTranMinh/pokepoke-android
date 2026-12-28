@@ -11,7 +11,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import com.khangtm.pokepoke.feature.chat.impl.presentation.graphemeEnds
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 /**
  * Text of the bot. With [shownLetters] only that many graphemes are visible; the others keep their place (and are read

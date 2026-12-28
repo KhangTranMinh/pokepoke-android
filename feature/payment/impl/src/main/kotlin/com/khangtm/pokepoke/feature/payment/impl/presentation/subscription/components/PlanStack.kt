@@ -19,7 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanAction
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanBenefit
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planName
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 /** For a screen too narrow for the table: the plans one under the other, each with its own benefits. */

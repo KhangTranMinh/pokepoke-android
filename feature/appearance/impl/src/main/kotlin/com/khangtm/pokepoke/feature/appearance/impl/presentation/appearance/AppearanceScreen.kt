@@ -21,12 +21,12 @@ import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.Avat
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.FrameList
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.PlanRequiredDialog
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.components.ThemeList
-import com.khangtm.pokepoke.ui.common.ErrorState
-import com.khangtm.pokepoke.ui.common.LoadingState
-import com.khangtm.pokepoke.ui.common.MessageEffect
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
+import com.khangtm.pokepoke.ui.designsystem.component.state.ErrorState
+import com.khangtm.pokepoke.ui.designsystem.component.state.LoadingState
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.state.MessageEffect
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

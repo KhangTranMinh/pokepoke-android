@@ -19,8 +19,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.payment.api.GetPlanTierUseCase
 import com.khangtm.pokepoke.feature.payment.api.PlanTier
 import com.khangtm.pokepoke.feature.payment.api.SubscriptionNavKey
-import com.khangtm.pokepoke.ui.common.toUiMessage
-import com.khangtm.pokepoke.ui.designsystem.PokeTypeTheme
+import com.khangtm.pokepoke.ui.state.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -175,7 +174,7 @@ internal class AppearanceViewModel @Inject constructor(
                     plan,
                 ),
                 themes = choices(
-                    saved.themes.filter { PokeTypeTheme.of(it.id) != null }.map { it.id to it.requiredPlan },
+                    saved.themes.filter { it.id in DRAWN_THEMES }.map { it.id to it.requiredPlan },
                     effective.themeId,
                     selected.themeId,
                     plan,
@@ -207,8 +206,11 @@ internal class AppearanceViewModel @Inject constructor(
         }
     }
 
-    private companion object {
+    internal companion object {
         /** The frames with a ring and a name in this version. */
-        val DRAWN_FRAMES = setOf("basic", "gold")
+        private val DRAWN_FRAMES = setOf("basic", "gold")
+
+        /** The themes the design system has colours for (`PokeTypeTheme`; a test keeps the two equal). */
+        val DRAWN_THEMES = setOf("fire", "water", "grass", "electric", "psychic", "dragon")
     }
 }

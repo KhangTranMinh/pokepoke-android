@@ -35,7 +35,7 @@ import com.khangtm.pokepoke.core.navigation.TopLevelDestination
 import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
 import com.khangtm.pokepoke.feature.main.api.ShellOverlay
-import com.khangtm.pokepoke.ui.common.LocalShellOverlayPadding
+import com.khangtm.pokepoke.ui.designsystem.component.LocalShellOverlayPadding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf

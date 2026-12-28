@@ -58,7 +58,7 @@ api = [
 # (design system, UI dùng chung, AppResult, Navigator, string).
 implementation = [
     ":ui:designsystem",
-    ":ui:common",
+    ":ui:state",
     ":core:common-kotlin",
     ":core:navigation",
     ":ui:translation",
@@ -161,6 +161,12 @@ to = [
     ":feature:**",
 ]
 reason = ":debugtool must not depend on :business or :feature"
+
+# :ui:state giữ những gì ViewModel dùng để nói với màn hình (UiText, LoadState...): không vẽ, không biết design system.
+[[rules]]
+from = [":ui:state"]
+to = [":ui:designsystem"]
+reason = ":ui:state must not depend on :ui:designsystem"
 
 # :ui:translation chỉ chứa string resource; module UI / feature được phụ thuộc vào nó, nó không phụ thuộc ai.
 [[rules]]

@@ -15,8 +15,8 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.RecordingHostApi
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.blockImages
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
-import com.khangtm.pokepoke.ui.common.UiMessage
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.state.UiMessage
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R
 import org.junit.Before
 import org.junit.Test

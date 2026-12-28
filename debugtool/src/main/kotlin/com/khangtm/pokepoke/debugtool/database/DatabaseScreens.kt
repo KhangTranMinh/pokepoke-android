@@ -30,10 +30,10 @@ import com.khangtm.pokepoke.debugtool.DebugLoad
 import com.khangtm.pokepoke.debugtool.DebugLoadContent
 import com.khangtm.pokepoke.debugtool.DebugScaffold
 import com.khangtm.pokepoke.debugtool.R
-import com.khangtm.pokepoke.ui.designsystem.PokeListItem
-import com.khangtm.pokepoke.ui.designsystem.PokeSearchField
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.component.PokeListItem
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSearchField
+import com.khangtm.pokepoke.ui.designsystem.component.PokeTextButton
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 
 @Composable
 internal fun TableListScreen(

@@ -22,8 +22,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.khangtm.pokepoke.feature.chat.impl.presentation.ChatUiAction
 import com.khangtm.pokepoke.feature.chat.impl.presentation.MAX_MESSAGE_LENGTH
-import com.khangtm.pokepoke.ui.designsystem.PokeIcons
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 /** The counter shows when this many code points are left, or fewer. */

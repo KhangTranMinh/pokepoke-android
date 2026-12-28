@@ -25,7 +25,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ResumeSubscripti
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.StartPaymentUseCase
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentFlow
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
-import com.khangtm.pokepoke.ui.common.toUiMessage
+import com.khangtm.pokepoke.ui.state.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job

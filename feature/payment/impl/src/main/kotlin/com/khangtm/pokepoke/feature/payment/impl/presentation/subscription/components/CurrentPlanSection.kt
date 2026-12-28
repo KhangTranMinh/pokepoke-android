@@ -24,8 +24,8 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planDayText
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planName
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.SubscriptionUiAction
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
-import com.khangtm.pokepoke.ui.designsystem.PokeSplitRow
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSplitRow
 import com.khangtm.pokepoke.ui.translation.R
 
 private val ProgressSize = 20.dp

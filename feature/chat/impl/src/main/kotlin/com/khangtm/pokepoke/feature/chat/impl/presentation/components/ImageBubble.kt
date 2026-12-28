@@ -7,10 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
-import com.khangtm.pokepoke.ui.common.RemoteImage
-import com.khangtm.pokepoke.ui.designsystem.PokeCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSizes
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeCard
+import com.khangtm.pokepoke.ui.designsystem.component.image.RemoteImage
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 /** One large picture; tapping it opens the details of the Pokémon. */

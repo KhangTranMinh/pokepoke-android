@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.khangtm.pokepoke.ui.designsystem.PokeListItem
+import com.khangtm.pokepoke.ui.designsystem.component.PokeListItem
 
 /** A plain list of names (databases, tables, key-value stores); `supporting` is the optional second line of a name. */
 @Composable

@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.me.impl.presentation.sessions
 
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.auth.api.DeviceSession
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 
 internal sealed interface SessionsContent {
     data object Loading : SessionsContent

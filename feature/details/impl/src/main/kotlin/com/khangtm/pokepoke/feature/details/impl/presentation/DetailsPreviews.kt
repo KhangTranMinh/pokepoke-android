@@ -16,8 +16,8 @@ import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonType
 import com.khangtm.pokepoke.business.domain.pokemon.model.StatType
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.ui.common.LoadState
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.state.LoadState
 
 /** Sample states shared by the previews and the screenshot tests. */
 internal object DetailsSamples {

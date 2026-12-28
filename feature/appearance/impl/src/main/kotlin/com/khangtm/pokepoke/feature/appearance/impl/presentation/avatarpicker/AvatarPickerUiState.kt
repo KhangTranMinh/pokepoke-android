@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker
 
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.ui.common.LoadMoreState
+import com.khangtm.pokepoke.ui.state.LoadMoreState
 
 internal data class AvatarPickerUiState(
     val query: String = "",

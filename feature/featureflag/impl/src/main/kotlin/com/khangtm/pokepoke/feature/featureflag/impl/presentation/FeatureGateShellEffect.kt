@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khangtm.pokepoke.feature.main.api.ShellEffect
-import com.khangtm.pokepoke.ui.common.asString
+import com.khangtm.pokepoke.ui.state.asString
 
 internal object FeatureGateShellEffect : ShellEffect {
     @Composable

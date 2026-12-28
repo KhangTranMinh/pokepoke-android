@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
-import com.khangtm.pokepoke.ui.common.pokemonHeight
-import com.khangtm.pokepoke.ui.common.pokemonWeight
-import com.khangtm.pokepoke.ui.designsystem.PokeCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.PokeCard
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonHeight
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonWeight
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable

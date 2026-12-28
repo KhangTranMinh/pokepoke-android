@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.khangtm.pokepoke.ui.common.Avatar
-import com.khangtm.pokepoke.ui.designsystem.PokeSecondaryButton
+import com.khangtm.pokepoke.ui.designsystem.component.image.Avatar
+import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
 import com.khangtm.pokepoke.ui.translation.R
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.AppearanceContent
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.appearance.AppearanceUiAction

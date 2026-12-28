@@ -37,7 +37,6 @@ dependencies {
     implementation(projects.ui.translation)
     implementation(projects.core.commonAndroid)
     implementation(projects.ui.designsystem)
-    implementation(projects.ui.common)
     implementation(projects.core.network)
     implementation(projects.core.connectivity)
     implementation(projects.core.storage.api)

@@ -100,7 +100,7 @@ include(
     ":feature:crossplatform:api",
     ":feature:crossplatform:impl",
     ":ui:designsystem",
-    ":ui:common",
+    ":ui:state",
     ":ui:translation",
     ":debugtool",
     ":konsist",

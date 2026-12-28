@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.favourite.impl.presentation
 
 import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
 import com.khangtm.pokepoke.core.common.AppError
-import com.khangtm.pokepoke.ui.common.UiMessage
+import com.khangtm.pokepoke.ui.state.UiMessage
 
 /**
  * `message` is separate from `content` so a snackbar survives content changes (e.g. removing the last item).

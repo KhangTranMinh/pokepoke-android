@@ -22,7 +22,7 @@ import com.khangtm.pokepoke.debugtool.network.NetworkLogDetailScreen
 import com.khangtm.pokepoke.debugtool.network.NetworkLogListScreen
 import com.khangtm.pokepoke.debugtool.storage.SecureEntriesScreen
 import com.khangtm.pokepoke.debugtool.storage.StorageEntriesScreen
-import com.khangtm.pokepoke.ui.designsystem.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import java.util.Locale
 import java.util.TimeZone
 import org.junit.Before

@@ -18,11 +18,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
-import com.khangtm.pokepoke.ui.common.PokemonTypeChip
-import com.khangtm.pokepoke.ui.common.RemoteImage
-import com.khangtm.pokepoke.ui.common.StatBar
-import com.khangtm.pokepoke.ui.common.StatsCard
-import com.khangtm.pokepoke.ui.designsystem.PokeSpacing
+import com.khangtm.pokepoke.ui.designsystem.component.image.RemoteImage
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.PokemonTypeChip
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.StatBar
+import com.khangtm.pokepoke.ui.designsystem.component.pokemon.StatsCard
+import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
 private val HeaderImage = 64.dp
