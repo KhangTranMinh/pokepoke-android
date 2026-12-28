@@ -7,7 +7,8 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.rewards.Rewa
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.collection.CollectionPageFactory
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.collection.CollectionRoute
 
-internal fun crossPlatformEntryInstaller(collectionPages: CollectionPageFactory) = EntryProviderInstaller { scope ->
-    scope.entry<RewardsNavKey> { key -> RewardsRoute(key) }
-    scope.entry<CollectionNavKey> { CollectionRoute(collectionPages) }
-}
+internal fun crossPlatformEntryInstaller(collectionPages: CollectionPageFactory, showBadge: Boolean) =
+    EntryProviderInstaller { scope ->
+        scope.entry<RewardsNavKey> { key -> RewardsRoute(key, showBadge) }
+        scope.entry<CollectionNavKey> { CollectionRoute(collectionPages, showBadge) }
+    }

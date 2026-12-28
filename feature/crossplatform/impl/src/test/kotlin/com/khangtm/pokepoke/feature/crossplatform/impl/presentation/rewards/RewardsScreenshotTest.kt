@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
 private const val FRAMES = 5
 private const val FRAME_MS = 16L
 
-/** Light and dark from one activity (decisions.md T37); the pictures of the page are blocked. */
+/** Light and dark from one activity (decisions.md T37); the pictures of the page are blocked. With the badge of dev. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -58,6 +58,7 @@ class RewardsScreenshotTest {
                     remember { RecordingHostApi() },
                     onAction = {},
                     snackbarHostState = remember { SnackbarHostState() },
+                    showBadge = true,
                     darkTheme = dark,
                 )
             }

@@ -2,10 +2,12 @@ package com.khangtm.pokepoke.e2e
 
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
 import androidx.test.platform.app.InstrumentationRegistry
+import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsStarter
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
@@ -202,6 +204,17 @@ class RewardsE2eTest : E2eTest() {
         signIn()
         waitForText("Charizard")
         assertEquals(shopStack, backStack())
+    }
+
+    /** The badge for testers, as the flavor says (T73): hidden from screen readers, so only its test tag shows. */
+    @Test
+    fun `the page draws its badge in every flavor but prod`() {
+        start("rewards")
+        waitForText("Charizard")
+
+        val badges = compose.onAllNodesWithTag("CMP 0.5.0", useUnmergedTree = true).fetchSemanticsNodes()
+
+        assertEquals(if (BuildConfig.PAGE_BADGE_ENABLED) 1 else 0, badges.size)
     }
 
     @Test

@@ -15,6 +15,12 @@ class AppConfigModuleTest {
         assertTrue(id.endsWith(".apps.googleusercontent.com"))
     }
 
+    /** Runs once per flavor: `check` runs the unit tests of every variant. */
+    @Test
+    fun `the page badge is off in prod and on in the other flavors`() {
+        assertEquals(BuildConfig.FLAVOR != "prod", AppConfigModule.provideShowPageBadge())
+    }
+
     @Test
     fun `deep link config is the flavor scheme and host from BuildConfig`() {
         val config = AppConfigModule.provideDeepLinkConfig()

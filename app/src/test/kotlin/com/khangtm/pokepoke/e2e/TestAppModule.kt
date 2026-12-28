@@ -6,6 +6,7 @@ import com.khangtm.pokepoke.core.network.BaseUrl
 import com.khangtm.pokepoke.di.backend.BaseUrlModule
 import com.khangtm.pokepoke.di.config.AppConfigModule
 import com.khangtm.pokepoke.di.push.PushConfigModule
+import com.khangtm.pokepoke.feature.crossplatform.impl.di.ShowPageBadge
 import com.khangtm.pokepoke.feature.pushnotification.api.PushNotificationConfig
 import dagger.Module
 import dagger.Provides
@@ -27,6 +28,10 @@ internal object TestAppModule {
 
     @Provides
     fun providePushNotificationConfig(): PushNotificationConfig = PushNotificationConfig(topic = BuildConfig.PUSH_TOPIC)
+
+    @Provides
+    @ShowPageBadge
+    fun provideShowPageBadge(): Boolean = BuildConfig.PAGE_BADGE_ENABLED
 
     @Provides
     fun provideDeepLinkConfig(): DeepLinkConfig =

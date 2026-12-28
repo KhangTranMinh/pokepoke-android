@@ -17,6 +17,6 @@ private val PreviewHostApi = object : HostApi {
 @Composable
 private fun RewardsPreview() {
     PokeTheme {
-        RewardsScreen(RewardsUiState("rewards"), PreviewHostApi, onAction = {}, remember { SnackbarHostState() })
+        RewardsScreen(RewardsUiState("rewards"), PreviewHostApi, onAction = {}, remember { SnackbarHostState() }, showBadge = true)
     }
 }

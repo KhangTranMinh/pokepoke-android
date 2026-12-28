@@ -153,10 +153,10 @@ class CrossPlatformE2eTest : E2eTest() {
     }
 
     @Test
-    fun `the close button of the page goes back and cancels its request`() {
+    fun `the back button of the page goes back and cancels its request`() {
         val call = openSlowPage()
 
-        description("Close").performClick()
+        description("Back").performClick()
 
         waitForCancellation(call)
         assertEquals(listOf<NavKey>(ExploreNavKey), backStack())

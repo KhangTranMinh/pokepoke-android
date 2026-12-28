@@ -6,7 +6,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-internal fun CollectionRoute(pages: CollectionPageFactory, viewModel: CollectionViewModel = hiltViewModel()) {
+internal fun CollectionRoute(pages: CollectionPageFactory, showBadge: Boolean, viewModel: CollectionViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CollectionScreen(state, viewModel.hostApi, pages, viewModel::onAction)
+    CollectionScreen(state, viewModel.hostApi, pages, viewModel::onAction, showBadge)
 }

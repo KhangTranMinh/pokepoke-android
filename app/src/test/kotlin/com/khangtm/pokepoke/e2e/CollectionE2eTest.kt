@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
 import androidx.test.platform.app.InstrumentationRegistry
+import com.khangtm.pokepoke.BuildConfig
 import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsStarter
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
@@ -96,6 +97,8 @@ class CollectionE2eTest : E2eTest() {
         val page = waitForPage()
         assertEquals(collectionStack, backStack())
         assertEquals(0, page.closes)
+        // The badge for testers, as the flavor says (T73).
+        assertEquals(BuildConfig.PAGE_BADGE_ENABLED, page.config.showBadge)
 
         systemBack()
 

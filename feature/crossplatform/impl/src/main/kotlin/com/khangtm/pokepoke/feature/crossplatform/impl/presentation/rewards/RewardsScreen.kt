@@ -20,6 +20,7 @@ internal fun RewardsScreen(
     hostApi: HostApi,
     onAction: (RewardsUiAction) -> Unit,
     snackbarHostState: SnackbarHostState,
+    showBadge: Boolean,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
@@ -33,6 +34,7 @@ internal fun RewardsScreen(
             hostApi = hostApi,
             startPath = state.startPath,
             themeId = state.themeId,
+            showBadge = showBadge,
             onClose = { onAction(RewardsUiAction.Close) },
             onOpenTopup = { onAction(RewardsUiAction.OpenTopup) },
             onCreditChanged = { onAction(RewardsUiAction.CreditChanged(it)) },

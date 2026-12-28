@@ -34,21 +34,21 @@ class CollectionScreenTest {
         runAndroidComposeUiTest<ComponentActivity> {
             var dark by mutableStateOf(true)
             setContent {
-                PokeTheme(dark) { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, darkTheme = dark) }
+                PokeTheme(dark) { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, showBadge = false, darkTheme = dark) }
             }
             waitForIdle()
-            assertEquals(CollectionConfig("en", darkTheme = true, themeId = null), pages.single().config)
+            assertEquals(CollectionConfig("en", darkTheme = true, themeId = null, showBadge = false), pages.single().config)
 
             dark = false
             waitForIdle()
 
-            assertEquals(CollectionConfig("en", darkTheme = false, themeId = null), pages.single().config)
+            assertEquals(CollectionConfig("en", darkTheme = false, themeId = null, showBadge = false), pages.single().config)
         }
 
     @Test
     fun `the page gets the theme of the state, and each new one`() = runAndroidComposeUiTest<ComponentActivity> {
         var state by mutableStateOf(CollectionUiState(themeId = "water"))
-        setContent { CollectionScreen(state, hostApi, factory, actions::add, darkTheme = false) }
+        setContent { CollectionScreen(state, hostApi, factory, actions::add, showBadge = false, darkTheme = false) }
         waitForIdle()
         assertEquals("water", pages.single().config.themeId)
 
@@ -59,9 +59,22 @@ class CollectionScreenTest {
     }
 
     @Test
+    fun `the page is told whether to draw its badge`() = runAndroidComposeUiTest<ComponentActivity> {
+        var showBadge by mutableStateOf(true)
+        setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, showBadge, darkTheme = false) }
+        waitForIdle()
+        assertEquals(true, pages.single().config.showBadge)
+
+        showBadge = false
+        waitForIdle()
+
+        assertEquals(false, pages.single().config.showBadge)
+    }
+
+    @Test
     @Config(qualifiers = "vi")
     fun `the page is told the language of the app`() = runAndroidComposeUiTest<ComponentActivity> {
-        setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, darkTheme = false) }
+        setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, showBadge = false, darkTheme = false) }
         waitForIdle()
 
         assertEquals("vi", pages.single().config.language)
@@ -69,7 +82,7 @@ class CollectionScreenTest {
 
     @Test
     fun `the callbacks of the page reach the ViewModel`() = runAndroidComposeUiTest<ComponentActivity> {
-        setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add) }
+        setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, showBadge = false) }
         waitForIdle()
 
         pages.single().callbacks.onScreenViewed("collection")
@@ -80,7 +93,7 @@ class CollectionScreenTest {
 
     @Test
     fun `system back closes an open card, and is left alone otherwise`() = runAndroidComposeUiTest<ComponentActivity> {
-        setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add) }
+        setContent { CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, showBadge = false) }
         waitForIdle()
         val page = pages.single()
         val dispatcher = checkNotNull(activity).onBackPressedDispatcher
@@ -100,7 +113,7 @@ class CollectionScreenTest {
     @Test
     fun `leaving the screen closes the page once`() = runAndroidComposeUiTest<ComponentActivity> {
         var shown by mutableStateOf(true)
-        setContent { if (shown) CollectionScreen(CollectionUiState(), hostApi, factory, actions::add) }
+        setContent { if (shown) CollectionScreen(CollectionUiState(), hostApi, factory, actions::add, showBadge = false) }
         waitForIdle()
         assertEquals(0, pages.single().closes)
 
