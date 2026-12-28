@@ -14,7 +14,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker.AvatarPickerUiAction
 import com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker.PickerContent
 import com.khangtm.pokepoke.ui.designsystem.component.image.MediaCard

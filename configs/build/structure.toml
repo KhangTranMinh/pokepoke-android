@@ -101,8 +101,8 @@ modules = [
     ":core:deeplink",
     ":core:*:impl",
     # business
-    ":business:domain",
-    ":business:data",
+    # use case và repository; :api chỉ có model và interface
+    ":business:*:impl",
     # feature
     ":feature:*:impl",
     # công cụ debug
@@ -118,7 +118,8 @@ modules = [
 # testFixtures(project(x)) được tính như phụ thuộc vào x.
 # -----------------------------------------------------------------------------------------------------
 
-# Chỉ :app được ghép các phần cài đặt: :impl, debugtool, business:data.
+# Chỉ :app được ghép các phần cài đặt: :impl (của feature, business, core) và debugtool. Vì vậy :business:*:impl cũng không
+# phụ thuộc lẫn nhau.
 # Lý do: Hilt chỉ gom binding từ module mà :app thấy; module khác chỉ được biết interface (api / domain).
 [[rules]]
 from = ["**"]
@@ -126,9 +127,8 @@ except = [":app"]
 to = [
     ":**:impl",
     ":debugtool",
-    ":business:data",
 ]
-reason = "only :app may depend on :impl / :debugtool / :business:data (Hilt gom binding ở :app)"
+reason = "only :app may depend on :impl / :debugtool (Hilt gom binding ở :app)"
 
 # :core:* là phần dùng chung giữa các project (sẽ publish được, build.md §11): chỉ phụ thuộc :core:* khác.
 # Không biết gì về UI (:ui:*, kể cả string), nghiệp vụ, feature, :app hay công cụ debug.

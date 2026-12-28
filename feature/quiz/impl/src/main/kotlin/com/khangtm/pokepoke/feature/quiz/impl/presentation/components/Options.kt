@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.feature.quiz.impl.domain.model.QuizOption
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.AnswerState
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizContent

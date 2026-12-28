@@ -8,8 +8,8 @@
 feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
   data/{remote,local,repository}/   ← CHỈ feature có dữ liệu riêng: API + DTO, cache / Room / DataStore, XxxRepositoryImpl
   domain/{model,usecase,repository}/ ← model, UseCase nội bộ (fun interface + Impl: dữ liệu riêng của feature, hoặc ghép
-                     use case của :business:domain cho màn hình), repository interface của dữ liệu riêng (layers.md §1.3)
-                     (Pokémon: model + use case ở :business:domain, API / Room ở :business:data — contracts.md §8)
+                     use case của :business:pokemon:api cho màn hình), repository interface của dữ liệu riêng (layers.md §1.3)
+                     (Pokémon: model + use case ở :business:pokemon:api, API / Room ở :business:pokemon:impl — contracts.md §8)
   presentation/            ← từ hai màn trở lên: presentation/<screen>/ (layers.md §1.3)
     <Screen>UiState.kt
     <Screen>UiAction.kt
@@ -179,7 +179,7 @@ Key: `HomeNavKey` (tab order 0, label `home_tab` Home/Trang chủ, icon Home).
 
 ### 4.1. Dữ liệu
 
-Không có `data/`, `domain/`. Dùng `ObservePokemonListUseCase`, `LoadPokemonPageUseCase`, `SearchPokemonUseCase`, `PageResult`, `SearchOutcome`, `POKEMON_PAGE_SIZE` của `:business:domain` (contracts.md §8.1; API / DTO / mapper ở `:business:data`, §8.2; dữ liệu từ backend Pokepoke). Test ViewModel: fake use case bằng lambda.
+Không có `data/`, `domain/`. Dùng `ObservePokemonListUseCase`, `LoadPokemonPageUseCase`, `SearchPokemonUseCase`, `PageResult`, `SearchOutcome`, `POKEMON_PAGE_SIZE` của `:business:pokemon:api` (contracts.md §8.1; API / DTO / mapper ở `:business:pokemon:impl`, §8.2; dữ liệu từ backend Pokepoke). Test ViewModel: fake use case bằng lambda.
 
 ### 4.2. State / action
 
@@ -248,7 +248,7 @@ Key: `DetailsNavKey(pokemonId)` (`RequiresAuth`).
 
 ### 5.1. Dữ liệu
 
-Không có `data/`, `domain/`. Dùng `ObservePokemonDetailUseCase` (`:business:domain`, contracts.md §8.1; một request detail gộp + mapper ở `:business:data`, §8.2) và `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:feature:favourite:api`, §8b).
+Không có `data/`, `domain/`. Dùng `ObservePokemonDetailUseCase` (`:business:pokemon:api`, contracts.md §8.1; một request detail gộp + mapper ở `:business:pokemon:impl`, §8.2) và `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:feature:favourite:api`, §8b).
 
 ### 5.2. State / action
 
@@ -267,7 +267,7 @@ sealed interface DetailsUiAction {
 }
 ```
 
-ViewModel inject: `ObservePokemonDetailUseCase` (`:business:domain`), `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:feature:favourite:api`), `Navigator`, `@Assisted pokemonId`.
+ViewModel inject: `ObservePokemonDetailUseCase` (`:business:pokemon:api`), `ObserveIsFavouriteUseCase`, `ToggleFavouriteUseCase` (`:feature:favourite:api`), `Navigator`, `@Assisted pokemonId`.
 
 - `content` = `retryTrigger.flatMapLatest { observePokemonDetail(id).map { it.toLoadState() }.onStart { emit(LoadState.Loading) } }` (`toLoadState()` ở ui:state); Retry → phát `retryTrigger`.
 - `isFavourite` = `observeIsFavourite(id)`: `Success(b)` → `b`; `Failure` → `false` (không báo lỗi).

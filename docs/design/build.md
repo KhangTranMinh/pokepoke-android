@@ -96,7 +96,6 @@ Cột "Alias gợi ý" là alias trong catalog `pokepoke` hoặc `libs` — phâ
 | androidx-room-runtime / ktx / compiler / testing | `androidx.room:*` |
 | hilt-android / hilt-compiler / hilt-android-testing | `com.google.dagger:*` |
 | javax-inject | `javax.inject:javax.inject` |
-| hilt-core | `com.google.dagger:hilt-core` (version `hilt`) — Hilt cho module Kotlin/JVM thuần (`:business:domain`) |
 | kotlinx-coroutines-core / android / test | `org.jetbrains.kotlinx:kotlinx-coroutines-*` |
 | kotlinx-serialization-json | `org.jetbrains.kotlinx:kotlinx-serialization-json` |
 | retrofit / retrofit-converter-kotlinx-serialization | `com.squareup.retrofit2:retrofit`, `converter-kotlinx-serialization` |
@@ -152,7 +151,7 @@ Bảng version ở §1 / §1.1 / §1.2 vẫn là nguồn chuẩn cho **giá tr�
 | File | Catalog | Chứa | Ai dùng |
 |---|---|---|---|
 | `gradle/pokepoke.versions.toml` | `pokepoke` | Mọi thứ `build-logic` đọc hoặc tự thêm: version SDK / JVM (`compileSdk`, `compileSdkMinor`, `minSdk`, `targetSdk`, `jvm`); artifact Gradle plugin (AGP, KGP, compose compiler, KSP, Hilt, Room, Kover, Roborazzi) + `[plugins]` tương ứng + alias convention plugin `pokepoke-*`; thư viện plugin tự thêm (Compose BOM + ui / foundation / material3 / icons / tooling / test, hilt-android / compiler / testing, room-*, kotlinx-serialization-json, kotlinx-coroutines-core / test, lifecycle-runtime / viewmodel-compose, hilt-lifecycle-viewmodel-compose, navigation3-runtime, material3-adaptive*, junit, mockk, turbine, robolectric, androidx-test-junit, roborazzi*); `tomlj`; cùng họ version với các thư viện trên: `hilt-core`, `kotlinx-coroutines-android`, `androidx-navigation3-ui`, `androidx-lifecycle-viewmodel-navigation3`, `androidx-lifecycle-process` (để một version chỉ khai báo một lần) | `build-logic` (`Catalog.kt`, `build-logic/settings.gradle.kts`); module `:core:*` và module khác dùng trực tiếp khi cần (`pokepoke.junit`, `pokepoke.plugins.pokepoke.android.library`...) |
-| `gradle/core.versions.toml` | `coreLibs` | Thư viện ngoài của module `:core:*` (từ T15d, mục 11): `javax-inject`, `retrofit`, `retrofit-converter-kotlinx-serialization`, `okhttp`, `okhttp-mockwebserver`, `androidx-datastore-preferences`, `tink-android` | `core/**`; module khác khi cần (vd. `coreLibs.retrofit` ở `:business:data`). `build-logic` **không** đọc |
+| `gradle/core.versions.toml` | `coreLibs` | Thư viện ngoài của module `:core:*` (từ T15d, mục 11): `javax-inject`, `retrofit`, `retrofit-converter-kotlinx-serialization`, `okhttp`, `okhttp-mockwebserver`, `androidx-datastore-preferences`, `tink-android` | `core/**`; module khác khi cần (vd. `coreLibs.retrofit` ở `:business:pokemon:impl`). `build-logic` **không** đọc |
 | `gradle/libs.versions.toml` | `libs` | Thư viện riêng của app mà module tự khai báo: coil, startup, activity-compose, core-ktx, splashscreen, appcompat, credentials, credentials-play-services-auth, googleid, firebase-bom, firebase-messaging, firebase-crashlytics, plugin google-services, plugin firebase-crashlytics, material3-navigation-suite, konsist, pokepoke-rewards | Module ngoài `:core:*` (`:ui:*`, `:business:*`, `:feature:*`, `:app`, `:debugtool`); `core/**` không dùng |
 
 - **Mỗi artifact (`group:name`) nằm ở đúng một catalog** (kể cả cùng version): trùng → Gradle âm thầm chọn bản cao hơn, khó phát hiện. Test `CatalogConsistencyTest` trong `build-logic` đọc cả ba file (tomlj), fail nếu trùng `group:name` (library) hoặc trùng plugin id giữa hai file bất kỳ, nếu `version.ref` trỏ ngoài `[versions]` của chính file, hoặc nếu alias / version / plugin id mà convention plugin dùng không có trong `pokepoke.versions.toml`. Version tham chiếu (`version.ref`) chỉ trỏ tới `[versions]` **cùng file**.
@@ -230,8 +229,8 @@ Ghi chú:
 - Nếu `testFixtures` Kotlin cần cờ: thêm `android.experimental.enableTestFixturesKotlinSupport=true` vào `gradle.properties`.
 - Module `:api` là **Kotlin/JVM thuần** (`pokepoke.jvm.library`) khi không cần Android: `core:storage:api`, `core:securestorage:api`, `core:common-kotlin`.
 - **`:core:*` không dùng Dagger / Hilt** (T66, layers.md §5 luật 15): không plugin `pokepoke.hilt`, không `@Inject` / `@Module`; mỗi module mở hàm tạo, `:app` nối trong `di/core/` (contracts §1). Chỉ còn annotation `javax.inject` làm nhãn (qualifier).
-- **`:business:domain`** — Kotlin/JVM thuần, ngoại lệ có chủ đích của dòng trên: `pokepoke.jvm.library` + plugin `ksp`; `api(core:common-kotlin)`, `api(kotlinx-coroutines-core)`, `implementation(hilt-core)`, `ksp(hilt-compiler)` (Hilt hỗ trợ thư viện Java/Kotlin thuần qua `hilt-core`: `@Inject` + `@Module @InstallIn(SingletonComponent::class)`). Không phụ thuộc `core:connectivity` (Android). Phương án dự phòng nếu Hilt không gom được binding từ module JVM: bỏ Hilt khỏi domain, `Impl` để `public`, `@Binds` use case đặt trong Hilt module của `:business:data` (ghi decisions).
-- **`:business:data`** — Android library không tách api/impl: `pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`; `api(business:domain)`, `implementation(core:network, core:connectivity)`. Feature có Room / API riêng (vd. `:feature:favourite:impl`) thêm `pokepoke.room` / `pokepoke.kotlin.serialization` vào `:impl`; thư mục `schemas/` nằm ở module chứa database.
+- **`:business:pokemon:api`** — Kotlin/JVM thuần (`pokepoke.jvm.library`), `api(core:common-kotlin, kotlinx-coroutines-core)`, testFixtures có fixture và fake cho module khác.
+- **`:business:pokemon:impl`** — Android library: `pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` + `pokepoke.kotlin.serialization`; `api(business:pokemon:api)`, `implementation(core:network, core:connectivity)`. Feature có Room / API riêng (vd. `:feature:favourite:impl`) thêm `pokepoke.room` / `pokepoke.kotlin.serialization` vào `:impl`; thư mục `schemas/` nằm ở module chứa database.
 - Giữ Android library cho `core:navigation` (`@StringRes`, `ImageVector`, Compose; không tách api/impl), `core:deeplink` (`PendingIntent`, phụ thuộc `core:navigation`; không tách api/impl) và `feature:*:api`.
 
 ## 3a. Cấu trúc module: `configs/build/structure.toml`
@@ -452,7 +451,7 @@ Thêm key mới: thêm vào `config.toml` (hoặc `secrets.example.toml` + `secr
 
 | Module hiện tại | Không được phụ thuộc |
 |---|---|
-| bất kỳ, trừ `:app` | `:*:impl`, `:debugtool`, `:business:data` |
+| bất kỳ, trừ `:app` | `:*:impl` (feature, business, core), `:debugtool` |
 | `:core:**` | `:ui:**`, `:business:**`, `:feature:**`, `:app`, `:debugtool` — core dùng chung / sẽ publish chỉ phụ thuộc core (mục 11) |
 | `:business:**` | `:ui:**`, `:feature:**` (business không biết UI, kể cả string) |
 | `:debugtool` | `:business:**`, `:feature:**` |
@@ -468,7 +467,7 @@ Ngoại lệ: `testFixtures(project(X))` được tính như phụ thuộc vào 
 
 - Áp dụng cho mọi module; root aggregate (`kover(project(":x"))` cho tất cả) → `./gradlew koverHtmlReport`.
 - Exclude: `*_Factory`, `*_MembersInjector`, `*_HiltModules*`, `Hilt_*`, `*_Impl` (Room), `*_Impl$*`, `*ComposableSingletons*`, `*.BuildConfig`, `*Module` / `*Module$*` (Hilt module), `*RouteKt` (composable root — xem screens.md), `*PreviewKt`, `*.di.*`.
-- **Verify rule** `minBound([kover].minLineCoverage)` (line, hiện 70) cho module khớp `[kover].modules` của `structure.toml` (mục 3a), hiện là: `:core:common-kotlin`, `:core:common-android`, `:core:network`, `:core:connectivity`, `:core:navigation`, `:core:deeplink`, `:core:*:impl`, `:business:domain`, `:business:data`, `:feature:*:impl`, `:debugtool`. Module khác không đặt ngưỡng.
+- **Verify rule** `minBound([kover].minLineCoverage)` (line, hiện 70) cho module khớp `[kover].modules` của `structure.toml` (mục 3a), hiện là: `:core:common-kotlin`, `:core:common-android`, `:core:network`, `:core:connectivity`, `:core:navigation`, `:core:deeplink`, `:core:*:impl`, `:business:*:impl`, `:feature:*:impl`, `:debugtool`. Module khác không đặt ngưỡng.
 
 ## 7. Roborazzi / Robolectric
 

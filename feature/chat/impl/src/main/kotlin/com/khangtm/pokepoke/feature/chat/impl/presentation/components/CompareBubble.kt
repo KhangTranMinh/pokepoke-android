@@ -16,7 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatBubble
 import com.khangtm.pokepoke.feature.chat.impl.domain.model.ChatCompareSide
 import com.khangtm.pokepoke.ui.designsystem.component.PokeCard

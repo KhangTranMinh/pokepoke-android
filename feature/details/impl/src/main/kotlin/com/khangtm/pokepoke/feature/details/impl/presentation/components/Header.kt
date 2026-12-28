@@ -17,8 +17,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
+import com.khangtm.pokepoke.business.pokemon.api.PokemonDetail
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.ui.designsystem.component.image.RemoteImage
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.PokemonTypeChip
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonTypeColor

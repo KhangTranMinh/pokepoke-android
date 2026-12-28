@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.quiz.impl.data.repository
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.common.dataResultOf
 import com.khangtm.pokepoke.core.network.HttpErrorCodeParser

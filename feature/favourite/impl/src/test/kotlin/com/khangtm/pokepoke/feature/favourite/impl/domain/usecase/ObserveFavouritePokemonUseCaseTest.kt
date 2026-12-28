@@ -1,8 +1,8 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain.usecase
 
 import app.cash.turbine.test
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
-import com.khangtm.pokepoke.business.domain.pokemon.repository.FakePokemonRepository
+import com.khangtm.pokepoke.business.pokemon.api.FakePokemonSummaries
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFixtures
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.DataError
@@ -17,7 +17,7 @@ import org.junit.Test
 class ObserveFavouritePokemonUseCaseTest {
 
     private val favourites = FakeFavouriteRepository(clock = counter())
-    private val pokemon = FakePokemonRepository()
+    private val pokemon = FakePokemonSummaries()
     private val useCase = ObserveFavouritePokemonUseCaseImpl(favourites, pokemon)
 
     private val bulbasaur = PokemonFixtures.bulbasaur
@@ -38,7 +38,7 @@ class ObserveFavouritePokemonUseCaseTest {
 
     @Test
     fun `newest first with the addedAt of each entry`() = runTest {
-        listOf(bulbasaur, pikachu, eevee).forEach { pokemon.seedSummary(it) }
+        pokemon.seed(bulbasaur, pikachu, eevee)
         favourites.toggle(bulbasaur.id)
         favourites.toggle(eevee.id)
         favourites.toggle(pikachu.id)
@@ -50,15 +50,14 @@ class ObserveFavouritePokemonUseCaseTest {
 
     @Test
     fun `an id without a summary is skipped`() = runTest {
-        pokemon.seedSummary(bulbasaur)
+        pokemon.seed(bulbasaur)
         favourites.seed(listOf(FavouriteEntry(999, 5), FavouriteEntry(bulbasaur.id, 4)))
         assertEquals(success(FavouritePokemon(bulbasaur, 4)), useCase().first())
     }
 
     @Test
     fun `updates when a favourite is added or removed`() = runTest {
-        pokemon.seedSummary(bulbasaur)
-        pokemon.seedSummary(pikachu)
+        pokemon.seed(bulbasaur, pikachu)
         useCase().test {
             assertEquals(success(), awaitItem())
             favourites.toggle(bulbasaur.id)
@@ -75,7 +74,7 @@ class ObserveFavouritePokemonUseCaseTest {
         favourites.toggle(bulbasaur.id)
         useCase().test {
             assertEquals(success(), awaitItem())
-            pokemon.seedSummary(bulbasaur)
+            pokemon.seed(bulbasaur)
             assertEquals(success(FavouritePokemon(bulbasaur, 100)), awaitItem())
         }
     }
@@ -88,19 +87,19 @@ class ObserveFavouritePokemonUseCaseTest {
     }
 
     @Test
-    fun `a failure of the pokemon repository is a failure`() = runTest {
+    fun `a failure to read the pokemon summaries is a failure`() = runTest {
         favourites.toggle(bulbasaur.id)
-        pokemon.failWith = DataError.NotFound
+        pokemon.failWith = AppError.NotFound
         assertEquals(AppResult.Failure(AppError.NotFound), useCase().first())
     }
 
     @Test
     fun `recovers after the failure is gone`() = runTest {
-        pokemon.seedSummary(bulbasaur)
+        pokemon.seed(bulbasaur)
         favourites.toggle(bulbasaur.id)
         useCase().test {
             assertEquals(success(FavouritePokemon(bulbasaur, 100)), awaitItem())
-            pokemon.failWith = DataError.Local.Read(IllegalStateException("x"))
+            pokemon.failWith = AppError.Unknown(IllegalStateException("x"))
             assertEquals(true, awaitItem() is AppResult.Failure)
             pokemon.failWith = null
             assertEquals(success(FavouritePokemon(bulbasaur, 100)), awaitItem())

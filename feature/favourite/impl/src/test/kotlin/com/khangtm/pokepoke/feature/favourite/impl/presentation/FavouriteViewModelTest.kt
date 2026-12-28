@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.favourite.impl.presentation
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFixtures
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.navigation.FakeNavigator
@@ -58,7 +58,7 @@ class FavouriteViewModelTest {
 
     private fun viewModel() = FavouriteViewModel(observe, refresh, remove, navigator)
 
-    private fun items(vararg pokemon: com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary) =
+    private fun items(vararg pokemon: com.khangtm.pokepoke.business.pokemon.api.PokemonSummary) =
         AppResult.Success(FavouriteState.Items(pokemon.mapIndexed { i, p -> FavouritePokemon(p, (10 - i).toLong()) }))
 
     private fun FavouriteViewModel.content() = uiState.value.content

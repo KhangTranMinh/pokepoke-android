@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.AnswerState
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizContent
 import com.khangtm.pokepoke.feature.quiz.impl.presentation.QuizUiAction

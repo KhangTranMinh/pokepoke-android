@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.appearance.impl.presentation.avatarpicker
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 
 internal val pickerPreviewState = AvatarPickerUiState(

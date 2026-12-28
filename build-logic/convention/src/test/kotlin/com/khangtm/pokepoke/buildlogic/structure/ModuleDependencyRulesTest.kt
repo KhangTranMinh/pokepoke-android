@@ -29,7 +29,7 @@ class ModuleDependencyRulesTest {
 
     @Test
     fun `core must not depend on business or feature`() {
-        assertEquals(3, violations(":core:network", ":business:domain", ":business:data", ":feature:home:api").size)
+        assertEquals(3, violations(":core:network", ":business:pokemon:api", ":business:pokemon:impl", ":feature:home:api").size)
         assertTrue(violations(":core:network", ":core:common-kotlin", ":core:connectivity").isEmpty())
     }
 
@@ -45,9 +45,9 @@ class ModuleDependencyRulesTest {
 
     @Test
     fun `business must not depend on ui`() {
-        assertEquals(1, violations(":business:data", ":ui:translation").size)
-        assertEquals(1, violations(":business:domain", ":ui:state").size)
-        assertTrue(violations(":business:domain", ":ui:state").single().contains(":business must not depend on :ui or :feature"))
+        assertEquals(1, violations(":business:pokemon:impl", ":ui:translation").size)
+        assertEquals(1, violations(":business:pokemon:api", ":ui:state").size)
+        assertTrue(violations(":business:pokemon:api", ":ui:state").single().contains(":business must not depend on :ui or :feature"))
     }
 
     @Test
@@ -57,26 +57,26 @@ class ModuleDependencyRulesTest {
 
     @Test
     fun `business must not depend on feature but may depend on core`() {
-        assertEquals(1, violations(":business:data", ":feature:home:api").size)
-        assertEquals(1, violations(":business:domain", ":feature:home:api").size)
-        assertTrue(violations(":business:data", ":business:domain", ":core:network", ":core:connectivity").isEmpty())
-        assertTrue(violations(":business:domain", ":core:common-kotlin").isEmpty())
+        assertEquals(1, violations(":business:pokemon:impl", ":feature:home:api").size)
+        assertEquals(1, violations(":business:pokemon:api", ":feature:home:api").size)
+        assertTrue(violations(":business:pokemon:impl", ":business:pokemon:api", ":core:network", ":core:connectivity").isEmpty())
+        assertTrue(violations(":business:pokemon:api", ":core:common-kotlin").isEmpty())
     }
 
     @Test
-    fun `only app may depend on business data`() {
-        assertTrue(violations(":app", ":business:data", ":business:domain").isEmpty())
-        val result = violations(":feature:home:impl", ":business:data")
+    fun `only app may depend on business impl`() {
+        assertTrue(violations(":app", ":business:pokemon:impl", ":business:pokemon:api").isEmpty())
+        val result = violations(":feature:home:impl", ":business:pokemon:impl")
         assertEquals(1, result.size)
-        assertTrue(result.single().contains(":business:data"))
-        assertEquals(1, violations(":business:domain", ":business:data").size)
-        assertEquals(1, violations(":debugtool", ":business:data").size)
-        assertTrue(violations(":feature:home:impl", ":business:domain").isEmpty())
+        assertTrue(result.single().contains(":business:pokemon:impl"))
+        assertEquals(1, violations(":business:pokemon:api", ":business:pokemon:impl").size)
+        assertEquals(1, violations(":debugtool", ":business:pokemon:impl").size)
+        assertTrue(violations(":feature:home:impl", ":business:pokemon:api").isEmpty())
     }
 
     @Test
     fun `debugtool must not depend on business or feature`() {
-        assertEquals(3, violations(":debugtool", ":business:domain", ":business:data", ":feature:home:api").size)
+        assertEquals(3, violations(":debugtool", ":business:pokemon:api", ":business:pokemon:impl", ":feature:home:api").size)
         assertTrue(violations(":debugtool", ":core:common-kotlin").isEmpty())
     }
 
@@ -106,13 +106,13 @@ class ModuleDependencyRulesTest {
 
     @Test
     fun `impl may depend on its own api`() {
-        assertTrue(violations(":feature:home:impl", ":feature:home:api", ":business:domain").isEmpty())
+        assertTrue(violations(":feature:home:impl", ":feature:home:api", ":business:pokemon:api").isEmpty())
     }
 
     @Test
     fun `message contains the reason from structure toml`() {
         val message = violations(":feature:favourite:impl", ":feature:home:impl").single()
-        assertTrue(message, message.contains("only :app may depend on :impl / :debugtool / :business:data"))
+        assertTrue(message, message.contains("only :app may depend on :impl / :debugtool"))
         assertTrue(violations(":core:network", ":feature:home:api").single().contains(":core is shared code"))
     }
 

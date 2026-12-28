@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
+import com.khangtm.pokepoke.business.pokemon.api.PokemonDetail
 import com.khangtm.pokepoke.ui.designsystem.component.PokeCard
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonHeight
 import com.khangtm.pokepoke.ui.designsystem.component.pokemon.pokemonWeight

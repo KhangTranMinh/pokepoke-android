@@ -10,8 +10,8 @@ dependencies {
     implementation(projects.feature.home.api)
     implementation(projects.feature.analytics.api)
     implementation(projects.feature.details.api)
-    implementation(projects.business.domain)
+    implementation(projects.business.pokemon.api)
     implementation(projects.core.deeplink)
     implementation(libs.androidx.activity.compose)
-    testImplementation(testFixtures(projects.business.domain))
+    testImplementation(testFixtures(projects.business.pokemon.api))
 }

@@ -11,8 +11,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
 import com.khangtm.pokepoke.feature.favourite.impl.presentation.FavouriteUiAction
 import com.khangtm.pokepoke.ui.designsystem.component.LocalShellOverlayPadding
 import com.khangtm.pokepoke.ui.designsystem.component.image.MediaCard

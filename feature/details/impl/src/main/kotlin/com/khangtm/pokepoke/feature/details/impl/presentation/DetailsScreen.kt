@@ -10,7 +10,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.khangtm.pokepoke.business.domain.pokemon.PokemonFormat
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFormat
 import com.khangtm.pokepoke.feature.details.impl.presentation.components.DetailsContent
 import com.khangtm.pokepoke.feature.details.impl.presentation.components.FavouriteButton
 import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar

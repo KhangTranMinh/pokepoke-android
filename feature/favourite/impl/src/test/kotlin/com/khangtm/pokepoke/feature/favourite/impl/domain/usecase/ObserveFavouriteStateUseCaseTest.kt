@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.favourite.impl.domain.usecase
 
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonFixtures
+import com.khangtm.pokepoke.business.pokemon.api.PokemonFixtures
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.feature.auth.api.AuthState

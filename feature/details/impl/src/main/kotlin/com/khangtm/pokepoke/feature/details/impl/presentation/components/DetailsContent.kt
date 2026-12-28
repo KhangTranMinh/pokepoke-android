@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.khangtm.pokepoke.business.domain.pokemon.model.PokemonDetail
+import com.khangtm.pokepoke.business.pokemon.api.PokemonDetail
 import com.khangtm.pokepoke.feature.details.impl.presentation.DetailsUiAction
 import com.khangtm.pokepoke.ui.designsystem.component.state.OfflineBanner
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing

@@ -1,6 +1,8 @@
 package com.khangtm.pokepoke.feature.favourite.impl.data.repository
 
-import com.khangtm.pokepoke.business.domain.pokemon.repository.PokemonRepository
+import com.khangtm.pokepoke.business.pokemon.api.PokemonSummary
+import com.khangtm.pokepoke.business.pokemon.api.RememberPokemonSummariesUseCase
+import com.khangtm.pokepoke.core.common.AppResult
 import com.khangtm.pokepoke.core.common.DataError
 import com.khangtm.pokepoke.core.common.DataResult
 import com.khangtm.pokepoke.core.common.IoDispatcher
@@ -37,13 +39,13 @@ import kotlinx.coroutines.withContext
  * [FavouriteRepository]: the backend is the source of truth, Room is a cache of it (T25d). The API and the DAOs are the
  * data sources; this class is the only place that catches exceptions.
  *
- * [pokemonRepository] owns the Pokémon cache: [refresh] hands it each favourite's summary so the list can show it without
- * a Details visit (the one place where this repository calls another one).
+ * The Pokémon cache belongs to `:business:pokemon`: [refresh] hands each favourite's summary to [rememberSummaries] so
+ * the list can show it without a Details visit.
  */
 internal class FavouriteRepositoryImpl @Inject constructor(
     private val api: FavouriteApi,
     private val dao: FavouriteDao,
-    private val pokemonRepository: PokemonRepository,
+    private val rememberSummaries: RememberPokemonSummariesUseCase,
     private val networkMonitor: NetworkMonitor,
     private val errorCodeParser: HttpErrorCodeParser,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
@@ -114,10 +116,18 @@ internal class FavouriteRepositoryImpl @Inject constructor(
                 // The user logged out while this refresh was waiting: the cache was cleared, the list is not theirs any more.
                 if (generation != sessionGeneration.get()) return@flatMap DataResult.Success(Unit)
                 // Two databases, so two transactions: summaries first, so the list never has a favourite without its Pokémon.
-                pokemonRepository.rememberSummaries(pokemon).flatMap { write { dao.replaceAll(favourites) } }
+                keepSummaries(pokemon).flatMap { write { dao.replaceAll(favourites) } }
             }
         }
     }
+
+    /** Saving the summaries is a local write; the use case says no more than that it failed. */
+    private suspend fun keepSummaries(pokemon: List<PokemonSummary>): DataResult<Unit> =
+        when (val result = rememberSummaries(pokemon)) {
+            is AppResult.Success -> DataResult.Success(Unit)
+            is AppResult.Failure ->
+                DataResult.Failure(DataError.Local.Write(IllegalStateException("Pokémon cache: ${result.error}")))
+        }
 
     override suspend fun toggle(pokemonId: Int): DataResult<Boolean> {
         if (!networkMonitor.isOnlineNow()) return noConnection()
