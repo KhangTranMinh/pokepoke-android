@@ -73,6 +73,5 @@ private fun ExploreCard.toUiState() = ExploreCardUiState(
     id = id,
     title = UiText.Res(title),
     description = UiText.Res(description),
-    actionLabel = UiText.Res(actionLabel),
     illustration = illustration,
 )

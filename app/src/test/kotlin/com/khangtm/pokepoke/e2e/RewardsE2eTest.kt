@@ -78,7 +78,7 @@ class RewardsE2eTest : E2eTest() {
     @Test
     fun `the card opens the shop once on a double tap, and Back returns to Explore`() {
         start("explore")
-        val open = string(R.string.rewards_card_action)
+        val open = string(R.string.rewards_card_title)
         waitForText(open)
         val click = checkNotNull(text(open).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
 
@@ -189,8 +189,8 @@ class RewardsE2eTest : E2eTest() {
         assertEquals(listOf<NavKey>(HomeNavKey), backStack())
 
         tab(R.string.explore_tab).performClick()
-        waitForText(string(R.string.quiz_card_action))
-        assertEquals(0, compose.onAllNodesWithText(string(R.string.rewards_card_action)).fetchSemanticsNodes().size)
+        waitForText(string(R.string.quiz_card_title))
+        assertEquals(0, compose.onAllNodesWithText(string(R.string.rewards_card_title)).fetchSemanticsNodes().size)
         assertEquals(false, "GET /v1/rewards" in backend.calls)
     }
 

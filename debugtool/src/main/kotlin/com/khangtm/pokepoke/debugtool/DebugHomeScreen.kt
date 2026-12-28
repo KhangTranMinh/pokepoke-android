@@ -34,6 +34,12 @@ internal fun DebugHomeScreen(
             HomeEntry(R.string.debugtool_home_flags, PokeIcons.Info) { onOpen(DebugScreen.FeatureFlags) }
             HomeEntry(R.string.debugtool_home_crash_test, PokeIcons.Info, onCrashTest)
             Text(
+                stringResource(R.string.debugtool_home_hide_hint),
+                modifier = Modifier.padding(start = PokeSpacing.lg, end = PokeSpacing.lg, top = PokeSpacing.lg),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
                 stringResource(R.string.debugtool_app_version, versionName, versionCode),
                 modifier = Modifier.padding(PokeSpacing.lg),
                 style = MaterialTheme.typography.bodySmall,

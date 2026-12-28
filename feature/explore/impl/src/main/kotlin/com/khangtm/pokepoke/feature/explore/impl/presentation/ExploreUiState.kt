@@ -14,6 +14,5 @@ internal data class ExploreCardUiState(
     val id: String,
     val title: UiText,
     val description: UiText,
-    val actionLabel: UiText,
     @param:DrawableRes val illustration: Int,
 )

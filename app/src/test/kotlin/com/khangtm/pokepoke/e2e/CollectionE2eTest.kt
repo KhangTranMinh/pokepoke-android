@@ -84,7 +84,7 @@ class CollectionE2eTest : E2eTest() {
     @Test
     fun `the card opens one page on a double tap, and Back returns to Explore and closes it`() {
         start("explore")
-        val open = string(R.string.collection_card_action)
+        val open = string(R.string.collection_card_title)
         waitForText(open)
         val click = checkNotNull(text(open).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
 
@@ -192,8 +192,8 @@ class CollectionE2eTest : E2eTest() {
         assertEquals(listOf<NavKey>(HomeNavKey), backStack())
 
         tab(R.string.explore_tab).performClick()
-        waitForText(string(R.string.quiz_card_action))
-        assertEquals(false, runCatching { text(string(R.string.collection_card_action)).assertExists() }.isSuccess)
+        waitForText(string(R.string.quiz_card_title))
+        assertEquals(false, runCatching { text(string(R.string.collection_card_title)).assertExists() }.isSuccess)
         assertEquals(0, pages.opened.size)
     }
 

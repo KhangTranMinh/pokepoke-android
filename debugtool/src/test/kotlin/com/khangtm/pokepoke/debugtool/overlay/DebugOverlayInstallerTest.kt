@@ -40,6 +40,18 @@ class DebugOverlayInstallerTest {
     }
 
     @Test
+    fun `once hidden no activity gets the button`() {
+        val first = Robolectric.buildActivity(ComponentActivity::class.java).create().get()
+
+        installer.hide(checkNotNull(installer.attach(first)))
+        val second = Robolectric.buildActivity(ComponentActivity::class.java).create().get()
+        installer.onActivityPostCreated(second, null)
+
+        assertEquals(0, first.findViewById<ViewGroup>(android.R.id.content).composeViews().size)
+        assertEquals(0, second.findViewById<ViewGroup>(android.R.id.content).composeViews().size)
+    }
+
+    @Test
     fun `other activities are left alone`() {
         val activity = Robolectric.buildActivity(android.app.Activity::class.java).create().get()
 

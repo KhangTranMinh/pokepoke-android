@@ -1022,7 +1022,6 @@ data class ExploreCard(
     val order: Int,                                // nhỏ đứng trước: quiz 100, kho quà 200, bộ sưu tập 300
     @param:StringRes val title: Int,
     @param:StringRes val description: Int,
-    @param:StringRes val actionLabel: Int,         // chữ trên nút
     @param:DrawableRes val illustration: Int,      // vector một màu, tab tô theo theme
     val target: NavKey,                            // `FeatureGated` → ẩn thẻ khi cờ tắt; `RequiresAuth` → đăng nhập trước
 )

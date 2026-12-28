@@ -23,14 +23,18 @@ internal class DebugOverlayInstaller(
     private val positionStore: () -> KeyValueStore,
 ) : Application.ActivityLifecycleCallbacks {
 
+    /** Set by a long press on the button; this object lives as long as the process, so until the next launch. */
+    private var hidden = false
+
     fun register() = application.registerActivityLifecycleCallbacks(this)
 
     override fun onActivityPostCreated(activity: Activity, savedInstanceState: Bundle?) {
         if (activity is ComponentActivity && activity !is DebugToolActivity) attach(activity)
     }
 
-    /** Returns the added view, or null when the activity has no content container yet. */
+    /** Returns the added view, or null when the button was hidden or the activity has no content container yet. */
     fun attach(activity: ComponentActivity): ComposeView? {
+        if (hidden) return null
         val content = activity.findViewById<ViewGroup?>(android.R.id.content) ?: return null
         val view = ComposeView(activity)
         view.setContent {
@@ -38,7 +42,7 @@ internal class DebugOverlayInstaller(
                 DebugFab(
                     positionStore = positionStore(),
                     onOpen = { activity.startActivity(Intent(activity, DebugToolActivity::class.java)) },
-                    onHide = { content.removeView(view) },
+                    onHide = { hide(view) },
                 )
             }
         }
@@ -47,6 +51,12 @@ internal class DebugOverlayInstaller(
         if (view.findViewTreeViewModelStoreOwner() == null) view.setViewTreeViewModelStoreOwner(activity)
         if (view.findViewTreeSavedStateRegistryOwner() == null) view.setViewTreeSavedStateRegistryOwner(activity)
         return view
+    }
+
+    /** Takes [view] away and adds no more buttons. */
+    fun hide(view: ComposeView) {
+        hidden = true
+        (view.parent as? ViewGroup)?.removeView(view)
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit

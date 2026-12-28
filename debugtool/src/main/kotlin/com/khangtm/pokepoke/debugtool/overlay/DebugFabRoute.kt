@@ -1,7 +1,8 @@
 package com.khangtm.pokepoke.debugtool.overlay
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,12 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.khangtm.pokepoke.core.storage.api.KeyValueStore
@@ -40,7 +44,7 @@ private const val DEFAULT_Y_PERMILLE = 600
 
 /**
  * Bug button: drag to move, release to snap to the nearest side edge (position saved in [positionStore]),
- * tap to open the tool, long press to hide it until the activity is created again.
+ * tap to open the tool, long press to hide it until the next launch.
  */
 @Composable
 internal fun DebugFab(positionStore: KeyValueStore, onOpen: () -> Unit, onHide: () -> Unit) {
@@ -61,12 +65,11 @@ internal fun DebugFab(positionStore: KeyValueStore, onOpen: () -> Unit, onHide: 
         val resting = Offset(if (rightSide) maxX else 0f, yFraction * maxY)
         val position by rememberUpdatedState(dragging ?: resting)
 
-        SmallFloatingActionButton(
-            onClick = onOpen,
+        // Not a FloatingActionButton: its own click handling takes the press, so no long press would ever be seen.
+        Surface(
             modifier = Modifier
                 .offset { IntOffset(position.x.roundToInt(), position.y.roundToInt()) }
                 .size(FAB_SIZE)
-                .pointerInput(Unit) { detectTapGestures(onLongPress = { onHide() }) }
                 .pointerInput(maxX, maxY) {
                     detectDragGestures(
                         onDragStart = { dragging = position },
@@ -87,10 +90,24 @@ internal fun DebugFab(positionStore: KeyValueStore, onOpen: () -> Unit, onHide: 
                         dragging = Offset((from.x + amount.x).coerceIn(0f, maxX), (from.y + amount.y).coerceIn(0f, maxY))
                     }
                 },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shadowElevation = FAB_ELEVATION,
         ) {
-            Icon(painterResource(R.drawable.ic_bug_report), contentDescription = stringResource(R.string.debugtool_fab_description))
+            Box(
+                modifier = Modifier.combinedClickable(
+                    role = Role.Button,
+                    onLongClickLabel = stringResource(R.string.debugtool_fab_hide),
+                    onLongClick = onHide,
+                    onClick = onOpen,
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(R.drawable.ic_bug_report), contentDescription = stringResource(R.string.debugtool_fab_description))
+            }
         }
     }
 }
 
 private val FAB_SIZE = 48.dp
+private val FAB_ELEVATION = 6.dp
