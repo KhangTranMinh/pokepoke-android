@@ -60,8 +60,8 @@ robolectric = "4.18.1"
 konsist = "0.18.1"        # test kiến trúc (module :konsist); 1.0.0 mới là beta
 
 # Thư viện nội bộ, lấy từ libs-repo/ (§2)
-rewards = "0.3.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39, T46; libs-repo/README.md)
-collection = "0.1.0"      # trang Flutter của cùng repo (T48; libs-repo/README.md)
+rewards = "0.4.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39, T46; libs-repo/README.md)
+collection = "0.2.0"      # trang Flutter của cùng repo (T48; libs-repo/README.md)
 ```
 
 ### 1.1. Thư viện (artifact)

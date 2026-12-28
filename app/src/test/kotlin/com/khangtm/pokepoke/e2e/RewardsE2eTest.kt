@@ -2,11 +2,8 @@ package com.khangtm.pokepoke.e2e
 
 import android.os.Looper
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import androidx.navigation3.runtime.NavKey
 import androidx.test.platform.app.InstrumentationRegistry
 import com.khangtm.pokepoke.core.navigation.NavRequest
@@ -58,12 +55,6 @@ class RewardsE2eTest : E2eTest() {
 
     private fun systemBack() {
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
-    }
-
-    /** The page is a lazy list on a tiny screen: scroll to the button before the tap. */
-    private fun tapInList(label: String) {
-        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(label))
-        text(label).performClick()
     }
 
     private fun savedBalance(): String? =
@@ -141,9 +132,10 @@ class RewardsE2eTest : E2eTest() {
         waitForText(CART_NOTE)
         waitForSavedBalance(520)
 
-        tapInList("Redeem")
+        // The buttons of the two steps are in the bar pinned under the list.
+        text("Redeem").performClick()
         waitForText("Confirm order")
-        tapInList("Redeem for 475 credits")
+        text("Redeem for 475 credits").performClick()
         waitForText("You got your cards")
 
         waitForSavedBalance(45)
@@ -244,6 +236,8 @@ class RewardsE2eTest : E2eTest() {
 
     private companion object {
         const val OPEN_CART = "Open cart, 1 items"
-        const val CART_NOTE = "Nothing is reserved. Items in your cart can still be redeemed by someone else."
+        /** The notes under the cart are one text: the discount of the plan, then that nothing is reserved. */
+        const val CART_NOTE =
+            "Plan discount 5%\nNothing is reserved. Items in your cart can still be redeemed by someone else."
     }
 }

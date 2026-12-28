@@ -516,6 +516,8 @@ Screenshot: `chatbot_{conversation,sending,failed,out_of_credit,failed_large_tex
 
 ## 7g. Kho quà (`:feature:crossplatform`, T46)
 
+Giao diện của hai trang này (§7g, §7h) do thư viện vẽ: `docs/design.md` của repo `pokepoke-crossplatform` (từ `rewards` 0.4.0, `collection` 0.2.0), cùng bảng màu với app.
+
 `RewardsNavKey` (`FullScreen`, cờ `rewards`, cần đăng nhập). Vào từ thẻ Explore (`rewards_card_*`, minh họa hộp quà) hoặc deeplink `rewards`, `rewards/cart`. Cả màn là `RewardsPage` của thư viện: chữ, theme, danh sách, giỏ, đổi quà là của trang (repo `pokepoke-crossplatform`); app truyền ngôn ngữ app, sáng / tối theo hệ thống.
 
 | Thao tác | Kết quả |

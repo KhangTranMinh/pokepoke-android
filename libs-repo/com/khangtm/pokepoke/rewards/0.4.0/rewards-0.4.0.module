@@ -3,7 +3,7 @@
   "component": {
     "group": "com.khangtm.pokepoke",
     "module": "rewards",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -33,13 +33,13 @@
       ],
       "files": [
         {
-          "name": "rewards-metadata-0.3.0.jar",
-          "url": "rewards-0.3.0.jar",
-          "size": 13281,
-          "sha512": "fcb38b3ba9414c4c5934e4d7f56ab630ec48e42563de33d26be9413aa525423dbccab00c75aa5e5b773403de2a29f8c1f211a8da490690f16ce031a24a844a91",
-          "sha256": "b971591753a073228c25cc0a6fb94c416fd7773e6b994d839143bbf2d1657203",
-          "sha1": "036a40f794ff286f1e137912fc970a3d1adaa7b6",
-          "md5": "09835c0b4bf0ab5717fea881cf901e0d"
+          "name": "rewards-metadata-0.4.0.jar",
+          "url": "rewards-0.4.0.jar",
+          "size": 39222,
+          "sha512": "07f1d996bb773e52af0f14a096b9baeb0449ceab525b5c88d688bb2f680e19b01175c45350205cdfab900587d6a658743f9c0d2014e8e3aa6040241cbc7037d1",
+          "sha256": "d68a401fe38e50b25d12d0d6e9ab5c2bae51a424a4f0dd006400026bba484b74",
+          "sha1": "aafea2fc1d108c19f7944d4f7027d8eea4dacc12",
+          "md5": "e4c4e705b46262d9c37c0e3f4f4a502f"
         }
       ]
     },
@@ -55,13 +55,13 @@
       },
       "files": [
         {
-          "name": "rewards-kotlin-0.3.0-sources.jar",
-          "url": "rewards-0.3.0-sources.jar",
-          "size": 23146,
-          "sha512": "60da968dd46e345516d81776a3b1961898f212fc259aec290e7f0ddb1e89dabf90baa9097a8e37def7a43ccbdd425af078b15009dbeb00a9e2813c89e6a9ccb8",
-          "sha256": "0c1cea7ae43712b36495b77b15aaf08185b2413d5c5b1c03e03ed29f360e72f1",
-          "sha1": "34afa029a8a4a61524cf0931e2abd3a73d887fc1",
-          "md5": "6a11a40c161ad6c22142c5ad2bf1a0c9"
+          "name": "rewards-kotlin-0.4.0-sources.jar",
+          "url": "rewards-0.4.0-sources.jar",
+          "size": 53187,
+          "sha512": "8d05fe9c27bfd1129122a6ca79fd987dfcd9df0791b8e32190b0ebc9f78356aaffa289d71380438a9e8b046821b5c012c0465d81d442147d8ee92ed49ee06b18",
+          "sha256": "3cc9e543d5a780720ca8551b9511db4c248647c814cbd47d9c751e66e48b3196",
+          "sha1": "5af43bf7d8499158ec2945f72dceb4f739a4a0a2",
+          "md5": "9b4886101a8229dcf75a7d866825d2c6"
         }
       ]
     },
@@ -75,10 +75,10 @@
         "org.jetbrains.kotlin.platform.type": "androidJvm"
       },
       "available-at": {
-        "url": "../../rewards-android/0.3.0/rewards-android-0.3.0.module",
+        "url": "../../rewards-android/0.4.0/rewards-android-0.4.0.module",
         "group": "com.khangtm.pokepoke",
         "module": "rewards-android",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     },
     {
@@ -91,10 +91,10 @@
         "org.jetbrains.kotlin.platform.type": "androidJvm"
       },
       "available-at": {
-        "url": "../../rewards-android/0.3.0/rewards-android-0.3.0.module",
+        "url": "../../rewards-android/0.4.0/rewards-android-0.4.0.module",
         "group": "com.khangtm.pokepoke",
         "module": "rewards-android",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     },
     {
@@ -109,10 +109,10 @@
         "org.jetbrains.kotlin.platform.type": "androidJvm"
       },
       "available-at": {
-        "url": "../../rewards-android/0.3.0/rewards-android-0.3.0.module",
+        "url": "../../rewards-android/0.4.0/rewards-android-0.4.0.module",
         "group": "com.khangtm.pokepoke",
         "module": "rewards-android",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     },
     {
@@ -125,10 +125,10 @@
         "org.jetbrains.kotlin.platform.type": "native"
       },
       "available-at": {
-        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "url": "../../rewards-iossimulatorarm64/0.4.0/rewards-iossimulatorarm64-0.4.0.module",
         "group": "com.khangtm.pokepoke",
         "module": "rewards-iossimulatorarm64",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     },
     {
@@ -143,10 +143,10 @@
         "org.jetbrains.kotlin.platform.type": "native"
       },
       "available-at": {
-        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "url": "../../rewards-iossimulatorarm64/0.4.0/rewards-iossimulatorarm64-0.4.0.module",
         "group": "com.khangtm.pokepoke",
         "module": "rewards-iossimulatorarm64",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     },
     {
@@ -161,10 +161,10 @@
         "org.jetbrains.kotlin.platform.type": "native"
       },
       "available-at": {
-        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "url": "../../rewards-iossimulatorarm64/0.4.0/rewards-iossimulatorarm64-0.4.0.module",
         "group": "com.khangtm.pokepoke",
         "module": "rewards-iossimulatorarm64",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     },
     {
@@ -177,10 +177,10 @@
         "org.jetbrains.kotlin.platform.type": "native"
       },
       "available-at": {
-        "url": "../../rewards-iossimulatorarm64/0.3.0/rewards-iossimulatorarm64-0.3.0.module",
+        "url": "../../rewards-iossimulatorarm64/0.4.0/rewards-iossimulatorarm64-0.4.0.module",
         "group": "com.khangtm.pokepoke",
         "module": "rewards-iossimulatorarm64",
-        "version": "0.3.0"
+        "version": "0.4.0"
       }
     }
   ]
