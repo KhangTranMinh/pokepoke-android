@@ -16,8 +16,8 @@ import mockwebserver3.RecordedRequest
 import org.junit.rules.ExternalResource
 
 /**
- * MockWebServer that plays the Pokepoke backend with the real backend JSON samples of `:business:data`
- * (`business/pokemon/impl/src/test/resources`). Unknown paths are 404. Must run before the Hilt rule: the Hilt test module
+ * MockWebServer that plays the Pokepoke backend with the real backend JSON samples of
+ * `:business:pokemon:impl` (`business/pokemon/impl/src/test/resources`). Unknown paths are 404. Must run before the Hilt rule: the Hilt test module
  * reads [baseUrl] when the singleton component is built.
  */
 class BackendServerRule : ExternalResource() {
@@ -124,16 +124,16 @@ class BackendServerRule : ExternalResource() {
     /** Every body of `POST v1/me/checkout`, as sent. */
     val checkoutBodies: MutableList<String> = CopyOnWriteArrayList()
 
-    /** Every body of `POST v1/chat`. */
-    val chatBodies: MutableList<JsonObject> = CopyOnWriteArrayList()
+    /** Every body of `POST v1/chatbot`. */
+    val chatbotBodies: MutableList<JsonObject> = CopyOnWriteArrayList()
 
-    /** Answers `POST v1/chat` with these bubble samples of `:feature:chat:impl` instead of the reply of api.md. */
+    /** Answers `POST v1/chatbot` with these bubble samples of `:feature:chatbot:impl` instead of the reply of api.md. */
     @Volatile
-    var chatBubbles: List<String> = emptyList()
+    var chatbotBubbles: List<String> = emptyList()
 
-    /** The next `POST v1/chat` is a `500`, once. */
+    /** The next `POST v1/chatbot` is a `500`, once. */
     @Volatile
-    var failChatOnce: Boolean = false
+    var failChatbotOnce: Boolean = false
 
     /** `GET v1/me/credit` of the signed-in user. */
     @Volatile
@@ -176,9 +176,9 @@ class BackendServerRule : ExternalResource() {
         checkoutBodies.clear()
         disabledApi = null
         creditBalance = 20
-        chatBodies.clear()
-        chatBubbles = emptyList()
-        failChatOnce = false
+        chatbotBodies.clear()
+        chatbotBubbles = emptyList()
+        failChatbotOnce = false
         eventBatches.clear()
         sessionIds.clear()
         installationIds.clear()
@@ -247,7 +247,7 @@ class BackendServerRule : ExternalResource() {
                 .body("""{"error":{"code":"feature_disabled","message":"x","requestId":"r","feature":"$disabled"}}""").build()
         }
         if (path.startsWith("/v1/quizzes/")) return respondQuiz(request)
-        if (path == "/v1/chat" || path == "/v1/chat/intro") return respondChat(request)
+        if (path == "/v1/chatbot" || path == "/v1/chatbot/intro") return respondChatbot(request)
         if (path == "/v1/rewards") return respondRewards(request)
         if (requireUpdate && path.startsWith("/v1/pokemon")) {
             return MockResponse.Builder().code(426).addHeader("Content-Type", "application/json")
@@ -292,27 +292,27 @@ class BackendServerRule : ExternalResource() {
             .body(File("../feature/quiz/impl/src/test/resources/$name").readText()).build()
     }
 
-    /** The chatbot of api.md §17, from the samples of `:feature:chat:impl`; an answer changes the balance. */
-    private fun respondChat(request: RecordedRequest): MockResponse {
+    /** The chatbot of api.md §17, from the samples of `:feature:chatbot:impl`; an answer changes the balance. */
+    private fun respondChatbot(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
         }
-        val question = request.url.encodedPath == "/v1/chat"
+        val question = request.url.encodedPath == "/v1/chatbot"
         if (question) {
-            chatBodies += Json.parseToJsonElement(request.body!!.utf8()).jsonObject
-            if (failChatOnce) {
-                failChatOnce = false
+            chatbotBodies += Json.parseToJsonElement(request.body!!.utf8()).jsonObject
+            if (failChatbotOnce) {
+                failChatbotOnce = false
                 return MockResponse.Builder().code(500).body("{}").build()
             }
             creditBalance = 19
         }
-        val name = if (question) "backend_chat_reply.json" else "backend_chat_intro.json"
-        val body = if (question && chatBubbles.isNotEmpty()) {
-            val bubbles = chatBubbles.joinToString(",") { chatSample("backend_chat_bubble_$it.json") }
+        val name = if (question) "backend_chatbot_reply.json" else "backend_chatbot_intro.json"
+        val body = if (question && chatbotBubbles.isNotEmpty()) {
+            val bubbles = chatbotBubbles.joinToString(",") { chatbotSample("backend_chatbot_bubble_$it.json") }
             """{"intent":"x","bubbles":[$bubbles],"suggestions":[],"actions":[],"context":"",""" +
                 """"creditCost":1,"creditBalance":19}"""
         } else {
-            chatSample(name)
+            chatbotSample(name)
         }
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
     }
@@ -356,7 +356,7 @@ class BackendServerRule : ExternalResource() {
             .body(File("../feature/crossplatform/impl/src/test/resources/backend_collection.json").readText()).build()
     }
 
-    private fun chatSample(name: String): String = File("../feature/chat/impl/src/test/resources/$name").readText()
+    private fun chatbotSample(name: String): String = File("../feature/chatbot/impl/src/test/resources/$name").readText()
 
     /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */
     /** Products and payments, api.md §19.1, §19.2. */
@@ -463,7 +463,7 @@ class BackendServerRule : ExternalResource() {
     }
 
     companion object {
-        /** `PokemonItem`s of the backend (api.md §2; the same as in the samples of `:business:data`). */
+        /** `PokemonItem`s of the backend (api.md §2; the same as in the samples of `:business:pokemon:impl`). */
         private val FAVOURITE_ITEMS = mapOf(
             1 to """{"id":1,"name":"bulbasaur","imageUrl":"https://dev.pokepoke-khang.duckdns.org/images/artwork/1.png","thumbnailUrl":"https://dev.pokepoke-khang.duckdns.org/images/thumb/1.png","types":["grass","poison"]}""",
             25 to """{"id":25,"name":"pikachu","imageUrl":"https://dev.pokepoke-khang.duckdns.org/images/artwork/25.png","thumbnailUrl":"https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png","types":["electric"]}""",

@@ -187,7 +187,7 @@
     <string name="credit_reason_admin_adjust">Điều chỉnh</string>
     <string name="credit_reason_quiz_correct">Trả lời đúng quiz</string>
     <string name="credit_reason_quiz_retry_correct">Trả lời đúng khi thử lại</string>
-    <string name="credit_reason_chat_question">Hỏi chatbot</string>
+    <string name="credit_reason_chatbot_question">Hỏi chatbot</string>
     <string name="credit_reason_reward_redeem">Đổi quà</string>
     <string name="credit_reason_topup">Nạp credit</string>
     <string name="credit_reason_refund">Hoàn tiền</string>
@@ -223,24 +223,24 @@
     <string name="quiz_option_wrong">Đáp án sai</string>
     <string name="quiz_option_sending">Đang gửi</string>
 
-    <!-- chat_ (backend api.md §17) -->
-    <string name="chat_title">Trò chuyện</string>
-    <string name="chat_open">Mở trợ lý Pokémon</string>
-    <string name="chat_balance">Credit: %1$d</string>
-    <string name="chat_cost">Credit cho mỗi câu được trả lời: %1$d</string>
-    <string name="chat_input_hint">Hỏi về một Pokémon</string>
-    <string name="chat_send">Gửi</string>
-    <string name="chat_length">%1$d trên %2$d ký tự</string>
-    <string name="chat_you">Bạn: %1$s</string>
-    <string name="chat_typing">Đang nhập…</string>
-    <string name="chat_not_sent">Chưa gửi được</string>
-    <string name="chat_ask_again">Hỏi lại</string>
-    <string name="chat_play_quiz">Chơi quiz kiếm credit</string>
-    <string name="chat_topup">Nạp credit</string>
-    <string name="chat_compare_row">%1$s: %2$s %3$s, %4$s %5$s</string>
-    <string name="chat_total">Tổng: %1$d</string>
-    <string name="chat_compare_total">Tổng</string>
-    <string name="chat_image">Ảnh của Pokémon %1$s</string>
+    <!-- chatbot_ (backend api.md §17) -->
+    <string name="chatbot_title">Trò chuyện</string>
+    <string name="chatbot_open">Mở trợ lý Pokémon</string>
+    <string name="chatbot_balance">Credit: %1$d</string>
+    <string name="chatbot_cost">Credit cho mỗi câu được trả lời: %1$d</string>
+    <string name="chatbot_input_hint">Hỏi về một Pokémon</string>
+    <string name="chatbot_send">Gửi</string>
+    <string name="chatbot_length">%1$d trên %2$d ký tự</string>
+    <string name="chatbot_you">Bạn: %1$s</string>
+    <string name="chatbot_typing">Đang nhập…</string>
+    <string name="chatbot_not_sent">Chưa gửi được</string>
+    <string name="chatbot_ask_again">Hỏi lại</string>
+    <string name="chatbot_play_quiz">Chơi quiz kiếm credit</string>
+    <string name="chatbot_topup">Nạp credit</string>
+    <string name="chatbot_compare_row">%1$s: %2$s %3$s, %4$s %5$s</string>
+    <string name="chatbot_total">Tổng: %1$d</string>
+    <string name="chatbot_compare_total">Tổng</string>
+    <string name="chatbot_image">Ảnh của Pokémon %1$s</string>
 
     <!-- Rewards (:feature:crossplatform:impl) -->
     <string name="rewards_card_title">Kho quà</string>

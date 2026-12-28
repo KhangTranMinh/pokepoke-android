@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 
 /**
- * In-memory [PokemonRepository] with the same merge rules as the Room implementation in `:business:data`.
+ * In-memory [PokemonRepository] with the same merge rules as the Room implementation in `data/`.
  *
  * - Fake server: set [serverList] / [serverDetails]; `refresh*` copy from it into the fake storage
  *   (not on the server → `Failure(NotFound)`).
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.update
  * - [failWith] (not null) makes every function return that failure.
  * - `seed*` write the storage directly; [refreshCalls] counts `refresh*` calls (including failed ones).
  */
-class FakePokemonRepository : PokemonRepository {
+internal class FakePokemonRepository : PokemonRepository {
 
     private data class State(
         val summaries: Map<Int, PokemonSummary> = emptyMap(),

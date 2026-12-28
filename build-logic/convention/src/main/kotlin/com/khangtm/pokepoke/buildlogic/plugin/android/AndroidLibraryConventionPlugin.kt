@@ -2,6 +2,7 @@ package com.khangtm.pokepoke.buildlogic.plugin.android
 
 import com.android.build.api.dsl.LibraryExtension
 import com.khangtm.pokepoke.buildlogic.android.configureAndroidCommon
+import com.khangtm.pokepoke.buildlogic.android.configureUnitTestTasks
 import com.khangtm.pokepoke.buildlogic.android.orderTestLintAfterSourceGeneration
 import com.khangtm.pokepoke.buildlogic.catalog.addDep
 import com.khangtm.pokepoke.buildlogic.structure.moduleStructure
@@ -24,6 +25,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             }
             registerVerifyModuleDependencies()
             orderTestLintAfterSourceGeneration()
+            configureUnitTestTasks()
             tasks.withType<Test>().configureEach { failOnNoDiscoveredTests.set(false) }
 
             addDep("testImplementation", "junit")

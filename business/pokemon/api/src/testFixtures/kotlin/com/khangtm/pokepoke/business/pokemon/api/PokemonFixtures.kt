@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.business.pokemon.api
 /** Sample data for tests. */
 object PokemonFixtures {
 
-    /** Same URLs as the real backend samples in `:business:data` test resources (dev host). */
+    /** Same URLs as the real backend samples in `:business:pokemon:impl` test resources (dev host). */
     private const val IMAGE_BASE_URL = "https://dev.pokepoke-khang.duckdns.org/images/"
 
     fun summary(id: Int, name: String): PokemonSummary =

@@ -32,7 +32,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | `:feature:crossplatform` | 0 | từ đợt 3: `RewardsNavKey(startPath)`, `CollectionNavKey` | Cầu nối `HostApi`, trang kho quà và bộ sưu tập (màn thử của đợt 0 đã bỏ ở T58) |
 | `:feature:explore` | 1 | `ExploreNavKey`, `ExploreCard` | Tab Explore: giới thiệu + lối vào |
 | `:feature:quiz` | 1 | `QuizNavKey` | |
-| `:feature:chat` | 2 | `ChatNavKey` | Màn chat, nút nổi |
+| `:feature:chatbot` | 2 | `ChatbotNavKey` | Màn chat, nút nổi |
 | `:feature:payment` | 4 | `SubscriptionNavKey`, `TransactionsNavKey` (T51) | Phần nạp của trang Credit (T60), gói, thanh toán |
 | `:feature:appearance` | 4 | `AppearanceNavKey`, `ObserveAppearanceUseCase` | |
 | `:feature:inappmessage` | 5 | – | Tin in-app, tùy chọn nhận tin |
@@ -93,7 +93,7 @@ Nút nổi    → Chatbot* → (Details*, Quiz*, Store*)          * = cần đă
 - Màn mở từ Explore và Me là `FullScreen` (ẩn thanh tab), có nút Back; Back luôn về nơi đã bấm. Mở nạp credit từ quiz, chat, kho quà cũng là `Push`, nên nạp xong Back về đúng chỗ. Riêng Thiết bị giữ như hiện nay.
 - Thẻ có cờ tắt thì ẩn. **Mọi thẻ đều tắt thì ẩn cả tab**: `TopLevelDestination` thêm `val isVisible: Flow<Boolean>` (mặc định `flowOf(true)`), `MainShell` lọc theo đó; đang đứng ở Explore mà tab bị ẩn → về Home.
 - Chưa đăng nhập thì cờ xét theo bản cài: cờ chỉ bật riêng cho tài khoản test sẽ chưa hiện thẻ cho tới khi đăng nhập.
-- Deeplink dựng đủ stack để Back hợp lý: `quiz` → `[Explore, Quiz]`; `rewards`, `rewards/cart` → `[Explore, Rewards]`; `collection` → `[Explore, Collection]`; `me/credit` → `[Me, Credit]`; `me/subscription` → `[Me, Subscription]`; `chat` → `[Home, Chat]`.
+- Deeplink dựng đủ stack để Back hợp lý: `quiz` → `[Explore, Quiz]`; `rewards`, `rewards/cart` → `[Explore, Rewards]`; `collection` → `[Explore, Collection]`; `me/credit` → `[Me, Credit]`; `me/subscription` → `[Me, Subscription]`; `chatbot` → `[Home, Chat]`.
 
 ## 7. Quiz (T41)
 

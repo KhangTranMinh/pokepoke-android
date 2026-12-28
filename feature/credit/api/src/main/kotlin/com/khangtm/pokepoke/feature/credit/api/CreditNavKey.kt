@@ -8,7 +8,7 @@ import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.FeatureGated
 
 /**
- * The Credit page: balance, top-up and the way to the history. Pushed from the Me tab, the chat and the reward shop, and by the
+ * The Credit page: balance, top-up and the way to the history. Pushed from the Me tab, the chatbot and the reward shop, and by the
  * deeplink `me/credit`. Needs a signed-in user and the `credit_balance` or the `topup` flag; each part has its own.
  */
 data object CreditNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen, NoInterruption {

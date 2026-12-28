@@ -1,5 +1,5 @@
 # Version catalog `coreLibs`: thư viện ngoài của module `:core:*` (dùng chung / sẽ publish cùng core, build.md §1.4, §11).
-# build-logic KHÔNG đọc file này. Module khác core cũng dùng được khi cần (vd. `coreLibs.retrofit` ở :business:data).
+# build-logic KHÔNG đọc file này. Module khác core cũng dùng được khi cần (vd. `coreLibs.retrofit` ở :business:pokemon:impl).
 # Mỗi artifact chỉ nằm ở đúng một trong ba file (pokepoke / coreLibs / libs), `version.ref` chỉ trỏ [versions] cùng file.
 
 [versions]

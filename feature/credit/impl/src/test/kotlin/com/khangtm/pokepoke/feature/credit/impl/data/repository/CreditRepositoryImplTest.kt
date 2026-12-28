@@ -250,7 +250,7 @@ class CreditRepositoryImplTest {
     @Test
     fun `every reason of the api is known`() = runTest {
         val reasons = listOf(
-            "welcome", "admin_adjust", "quiz_correct", "quiz_retry_correct", "chat_question", "reward_redeem",
+            "welcome", "admin_adjust", "quiz_correct", "quiz_retry_correct", "chatbot_question", "reward_redeem",
             "topup", "refund",
         )
         val items = reasons.withIndex().joinToString(",") { (index, reason) ->

@@ -45,11 +45,11 @@ Yêu cầu JDK và Android SDK (xem `docs/design/build.md` §1 cho version). Có
 ## Cấu trúc module
 
 - `:core:*` — hạ tầng dùng chung, sẽ publish (common, network, storage, securestorage, connectivity, navigation, deeplink, testing).
-- `:ui:*` — UI riêng của app: `designsystem`, `common` (UiText, UiMessage...), `translation` (mọi string en / vi).
-- `:business:domain` — model, repository interface, use case của Pokémon (Clean Architecture); dữ liệu khác nằm ở feature sở hữu.
-- `:business:data` — API, DTO, Room, cài đặt repository (mọi thứ `internal`).
+- `:ui:*` — UI riêng của app: `designsystem`, `state` (UiText, UiMessage...), `translation` (mọi string en / vi).
+- `:business:pokemon:api` — model, use case interface của Pokémon (Kotlin thuần); dữ liệu khác nằm ở feature sở hữu.
+- `:business:pokemon:impl` — repository, use case, API, DTO, Room (mọi thứ `internal`).
 - `:feature:<tên>:api` / `:impl` — onboarding, auth, home, details, favourite, me, main; `api` chỉ có `NavKey` và hợp đồng, `impl` có màn hình, ViewModel.
-- `:app` — ghép các module, flavor, signing, Hilt; module duy nhất được phụ thuộc `:impl`, `:business:data`, `:debugtool`.
+- `:app` — ghép các module, flavor, signing, Hilt; module duy nhất được phụ thuộc `:impl`, `:debugtool`.
 - `:debugtool` — network log, xem DB / storage, thử deeplink (nút con bọ).
 - `:konsist` — test kiểm tra kiến trúc và layer tự động.
 - `build-logic` — convention plugin; đường dẫn module và luật kiến trúc khai báo ở `configs/build/structure.toml`.

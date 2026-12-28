@@ -63,7 +63,7 @@ private fun CreditReason.labelRes(): Int = when (this) {
     CreditReason.ADMIN_ADJUST -> R.string.credit_reason_admin_adjust
     CreditReason.QUIZ_CORRECT -> R.string.credit_reason_quiz_correct
     CreditReason.QUIZ_RETRY_CORRECT -> R.string.credit_reason_quiz_retry_correct
-    CreditReason.CHAT_QUESTION -> R.string.credit_reason_chat_question
+    CreditReason.CHATBOT_QUESTION -> R.string.credit_reason_chatbot_question
     CreditReason.REWARD_REDEEM -> R.string.credit_reason_reward_redeem
     CreditReason.TOPUP -> R.string.credit_reason_topup
     CreditReason.REFUND -> R.string.credit_reason_refund
