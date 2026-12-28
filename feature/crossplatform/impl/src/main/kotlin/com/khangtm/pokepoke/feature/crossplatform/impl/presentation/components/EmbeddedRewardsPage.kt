@@ -20,6 +20,7 @@ internal fun EmbeddedRewardsPage(
     hostApi: HostApi,
     startPath: String,
     themeId: String?,
+    showBadge: Boolean,
     onClose: () -> Unit,
     onOpenTopup: () -> Unit,
     onCreditChanged: (Int) -> Unit,
@@ -42,7 +43,7 @@ internal fun EmbeddedRewardsPage(
     }
     RewardsPage(
         hostApi = hostApi,
-        config = HostConfig(language, darkTheme, themeId, startPath),
+        config = HostConfig(language, darkTheme, themeId, startPath, showBadge),
         callbacks = callbacks,
         modifier = modifier,
     )

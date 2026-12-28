@@ -60,8 +60,8 @@ robolectric = "4.18.1"
 konsist = "0.18.1"        # test kiến trúc (module :konsist); 1.0.0 mới là beta
 
 # Thư viện nội bộ, lấy từ libs-repo/ (§2)
-rewards = "0.4.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39, T46; libs-repo/README.md)
-collection = "0.2.0"      # trang Flutter của cùng repo (T48; libs-repo/README.md)
+rewards = "0.5.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39, T46; libs-repo/README.md)
+collection = "0.3.0"      # trang Flutter của cùng repo (T48; libs-repo/README.md)
 ```
 
 ### 1.1. Thư viện (artifact)
@@ -370,6 +370,7 @@ Giá trị khác nhau giữa dev / qa / stg / prod (URL, cờ, secret) là **d�
 
 # PUSH_TOPIC = topic FCM của flavor (T26; backend api.md §10.1): `random-pokemon-<flavor>`, mỗi flavor một topic dù chung Firebase project.
 # CRASHLYTICS_ENABLED = cờ gửi crash lên Crashlytics (T28): dev = false, qa / stg / prod = true; chỉ có tác dụng ở build release (debug luôn tắt).
+# PAGE_BADGE_ENABLED = nhãn cho người test biết trang dùng chung viết bằng gì (T73): dev / qa / stg = true, prod = false.
 # Deeplink theo môi trường (deeplinks.md §1). Tạm thời: dev / qa / stg gắn tên môi trường vào scheme và host
 # để cài song song không tranh link với nhau; prod giữ giá trị gốc.
 # GOOGLE_WEB_CLIENT_ID = Web client ID (không bí mật) của project Google Cloud: dev / qa / stg = `pokepoke2026`,
@@ -381,6 +382,7 @@ DEEPLINK_SCHEME = "pokepoke-dev"
 DEEPLINK_HOST = "dev.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-dev"
 CRASHLYTICS_ENABLED = false
+PAGE_BADGE_ENABLED = true
 
 [qa]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"
@@ -389,6 +391,7 @@ DEEPLINK_SCHEME = "pokepoke-qa"
 DEEPLINK_HOST = "qa.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-qa"
 CRASHLYTICS_ENABLED = true
+PAGE_BADGE_ENABLED = true
 
 [stg]
 BASE_URL = "https://qa.pokepoke-khang.duckdns.org/"     # stg dùng chung backend qa
@@ -397,6 +400,7 @@ DEEPLINK_SCHEME = "pokepoke-stg"
 DEEPLINK_HOST = "stg.pokepoke.com"
 PUSH_TOPIC = "random-pokemon-stg"
 CRASHLYTICS_ENABLED = true
+PAGE_BADGE_ENABLED = true
 
 [prod]
 BASE_URL = "https://pokepoke-khang.duckdns.org/"
@@ -405,6 +409,7 @@ DEEPLINK_SCHEME = "pokepoke"
 DEEPLINK_HOST = "pokepoke.com"
 PUSH_TOPIC = "random-pokemon-prod"
 CRASHLYTICS_ENABLED = true
+PAGE_BADGE_ENABLED = false
 ```
 
 ```toml

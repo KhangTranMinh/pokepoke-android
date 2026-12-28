@@ -11,9 +11,10 @@ import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 @Composable
 internal fun RewardsRoute(
     key: RewardsNavKey,
+    showBadge: Boolean,
     viewModel: RewardsViewModel = hiltViewModel<RewardsViewModel, RewardsViewModel.Factory> { it.create(key) },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    RewardsScreen(state, viewModel.hostApi, viewModel::onAction, snackbarHostState)
+    RewardsScreen(state, viewModel.hostApi, viewModel::onAction, snackbarHostState, showBadge)
 }

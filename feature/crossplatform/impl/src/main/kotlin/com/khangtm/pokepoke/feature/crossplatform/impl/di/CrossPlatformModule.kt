@@ -47,8 +47,10 @@ internal object CrossPlatformProvidesModule {
 
     @Provides
     @IntoSet
-    fun provideEntryInstaller(collectionPages: CollectionPageFactory): EntryProviderInstaller =
-        crossPlatformEntryInstaller(collectionPages)
+    fun provideEntryInstaller(
+        collectionPages: CollectionPageFactory,
+        @ShowPageBadge showBadge: Boolean,
+    ): EntryProviderInstaller = crossPlatformEntryInstaller(collectionPages, showBadge)
 
     @Provides
     @IntoSet

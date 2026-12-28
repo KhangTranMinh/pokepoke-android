@@ -29,10 +29,11 @@ internal fun CollectionScreen(
     hostApi: CollectionHostApi,
     pages: CollectionPageFactory,
     onAction: (CollectionUiAction) -> Unit,
+    showBadge: Boolean,
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
-    val config = CollectionConfig(pageLanguage(), darkTheme, state.themeId)
+    val config = CollectionConfig(pageLanguage(), darkTheme, state.themeId, showBadge = showBadge)
     val currentOnAction by rememberUpdatedState(onAction)
     val callbacks = remember {
         object : CollectionCallbacks {
