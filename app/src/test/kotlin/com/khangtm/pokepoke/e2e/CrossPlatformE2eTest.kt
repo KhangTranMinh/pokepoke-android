@@ -126,7 +126,8 @@ class CrossPlatformE2eTest : E2eTest() {
 
         openCart()
 
-        waitForText("Something went wrong.")
+        waitForText("Couldn't load rewards")
+        waitForText("Please try again in a moment.")
         assertEquals(pageStack, backStack())
     }
 
@@ -137,7 +138,8 @@ class CrossPlatformE2eTest : E2eTest() {
 
         openCart()
 
-        waitForText("No network connection.")
+        waitForText("You're offline")
+        waitForText("Check your connection and try again.")
     }
 
     @Test
@@ -194,6 +196,8 @@ class CrossPlatformE2eTest : E2eTest() {
     private companion object {
         const val FLAG = "rewards"
         const val OPEN_CART = "Open cart, 1 items"
-        const val CART_NOTE = "Nothing is reserved. Items in your cart can still be redeemed by someone else."
+        /** The notes under the cart are one text: the discount of the plan, then that nothing is reserved. */
+        const val CART_NOTE =
+            "Plan discount 5%\nNothing is reserved. Items in your cart can still be redeemed by someone else."
     }
 }

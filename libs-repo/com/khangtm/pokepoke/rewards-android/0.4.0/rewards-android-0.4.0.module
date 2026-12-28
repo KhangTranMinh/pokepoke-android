@@ -1,10 +1,10 @@
 {
   "formatVersion": "1.1",
   "component": {
-    "url": "../../rewards/0.3.0/rewards-0.3.0.module",
+    "url": "../../rewards/0.4.0/rewards-0.4.0.module",
     "group": "com.khangtm.pokepoke",
     "module": "rewards",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -36,12 +36,12 @@
       "files": [
         {
           "name": "rewards.aar",
-          "url": "rewards-android-0.3.0.aar",
-          "size": 222490,
-          "sha512": "2eea4cd0007ff000040e366faf2167574dde951335929e4fe25d2fce1d2d46b4d682d3e86f7fcf947c66ae9c921c0f5c8cb5b8dd85ba94024d311368279a194d",
-          "sha256": "6dee225d08eeb85376f4798356994e2717924c8f91564d1c2a437ba90ef7af67",
-          "sha1": "e6ceb61ec36561b8e649d582ade0239e039aee59",
-          "md5": "79baf81b2ebc34dfd645565cf0dbe6f3"
+          "url": "rewards-android-0.4.0.aar",
+          "size": 378736,
+          "sha512": "e6c5dcb758a2b61e0980497b103e182430494b08b832f5182e923842eaaa13ea7b5a5494fb048aa8ba8bc122cce81cc2364ead641870fa12fd295b50ac52762e",
+          "sha256": "a199a10b830214f854f987043fb19b85e391e070d4670a6f07e51ba72ea4fe7b",
+          "sha1": "097c50a0a8a30411d059a46e24a5a5a67cd3f189",
+          "md5": "e7ea74f086b315a990f444d89a877971"
         }
       ]
     },
@@ -143,12 +143,12 @@
       "files": [
         {
           "name": "rewards.aar",
-          "url": "rewards-android-0.3.0.aar",
-          "size": 222490,
-          "sha512": "2eea4cd0007ff000040e366faf2167574dde951335929e4fe25d2fce1d2d46b4d682d3e86f7fcf947c66ae9c921c0f5c8cb5b8dd85ba94024d311368279a194d",
-          "sha256": "6dee225d08eeb85376f4798356994e2717924c8f91564d1c2a437ba90ef7af67",
-          "sha1": "e6ceb61ec36561b8e649d582ade0239e039aee59",
-          "md5": "79baf81b2ebc34dfd645565cf0dbe6f3"
+          "url": "rewards-android-0.4.0.aar",
+          "size": 378736,
+          "sha512": "e6c5dcb758a2b61e0980497b103e182430494b08b832f5182e923842eaaa13ea7b5a5494fb048aa8ba8bc122cce81cc2364ead641870fa12fd295b50ac52762e",
+          "sha256": "a199a10b830214f854f987043fb19b85e391e070d4670a6f07e51ba72ea4fe7b",
+          "sha1": "097c50a0a8a30411d059a46e24a5a5a67cd3f189",
+          "md5": "e7ea74f086b315a990f444d89a877971"
         }
       ]
     },
@@ -165,13 +165,13 @@
       },
       "files": [
         {
-          "name": "rewards-android-0.3.0-sources.jar",
-          "url": "rewards-android-0.3.0-sources.jar",
-          "size": 24146,
-          "sha512": "52a75c612faf779bb88a3c5c923532d477b9a0349f9d2adcfec2bdd9b27d2edfafa08233e79459741156e28a359db723135b0fef2bdfc3616241472ed4df864d",
-          "sha256": "dff88bb3dac9128c033574edf162eaeeb7987bbdd88fd73c6e95572e3bcdf5ed",
-          "sha1": "da66f47912352c75c990d8cc2723049d72a395f2",
-          "md5": "95b4280680da17b14c8aa6b073ab451a"
+          "name": "rewards-android-0.4.0-sources.jar",
+          "url": "rewards-android-0.4.0-sources.jar",
+          "size": 54674,
+          "sha512": "55e021c48b5ccd9c0f4deb265a83df46a59bbfd001f8ab700e037fd964cc1ee40fca7fbdb27caec0657b4f2480cf97c64815294c516a8fac764d03d95afeb64a",
+          "sha256": "23116d8ead72fe343ec067abaad691e4c820dd8ce31f109bcac615d34f158436",
+          "sha1": "a261770d4f0da0ee71d1b1f36221dab34d2f2c56",
+          "md5": "127ebd3010599465d95faea1e1b06108"
         }
       ]
     }

@@ -9,7 +9,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.khangtm.pokepoke.collection</groupId>
   <artifactId>flutter_release</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <packaging>aar</packaging>
   <dependencies>
     <dependency>
@@ -39,7 +39,7 @@
     <dependency>
       <groupId>com.khangtm.pokepoke.collection_host</groupId>
       <artifactId>collection_host_release</artifactId>
-      <version>0.1.0</version>
+      <version>0.2.0</version>
       <scope>compile</scope>
     </dependency>
   </dependencies>
