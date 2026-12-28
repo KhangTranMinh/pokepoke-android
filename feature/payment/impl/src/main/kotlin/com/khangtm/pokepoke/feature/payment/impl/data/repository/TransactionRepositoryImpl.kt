@@ -11,6 +11,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentTransaction
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionKind
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionPage
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionStatus
+import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import com.khangtm.pokepoke.feature.payment.impl.domain.repository.TransactionRepository
 import java.time.Instant
 import javax.inject.Inject
@@ -20,9 +21,9 @@ internal class TransactionRepositoryImpl @Inject constructor(
     private val errorCodeParser: HttpErrorCodeParser,
 ) : TransactionRepository {
 
-    override suspend fun getTransactions(cursor: String?): DataResult<TransactionPage> =
+    override suspend fun getTransactions(type: TransactionType, cursor: String?): DataResult<TransactionPage> =
         dataResultOf({ it.toNetworkDataError(errorCodeParser) }) {
-            val page = api.transactions(cursor, PAGE_SIZE)
+            val page = api.transactions(type.name.lowercase(), cursor, PAGE_SIZE)
             TransactionPage(page.items.map { it.toTransaction() }, page.nextCursor)
         }
 

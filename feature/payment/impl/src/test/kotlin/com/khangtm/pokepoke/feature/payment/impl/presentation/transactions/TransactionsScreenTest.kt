@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,6 +16,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentTransaction
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionKind
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionStatus
+import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import com.khangtm.pokepoke.ui.common.LoadMoreState
 import com.khangtm.pokepoke.ui.designsystem.PokeTheme
 import java.time.Instant
@@ -50,7 +52,7 @@ class TransactionsScreenTest {
         )
 
     private fun ComposeUiTest.showLine(line: PaymentTransaction) =
-        show(TransactionsUiState(TransactionsContent.Items(listOf(line), LoadMoreState.EndReached)))
+        show(TransactionsUiState(topUps = TransactionsTab(TransactionsContent.Items(listOf(line), LoadMoreState.EndReached))))
 
     private fun ComposeUiTest.assertShown(text: String) =
         onNodeWithText(text, substring = true).assertExists()
@@ -79,7 +81,7 @@ class TransactionsScreenTest {
     fun `a refund shows a negative amount and the credit taken back`() = runComposeUiTest {
         showLine(line(TransactionKind.REFUND, -25_000, -300, TransactionStatus.SUCCEEDED))
 
-        assertShown("Refund")
+        assertShown("300 credit pack · refund")
         assertShown("-₫25,000")
         assertShown("-300 credits")
     }
@@ -98,7 +100,7 @@ class TransactionsScreenTest {
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Retry"))
         onNodeWithText("Retry").performClick()
 
-        assertEquals(listOf<TransactionsUiAction>(TransactionsUiAction.RetryLoadMore), actions)
+        assertEquals(listOf<TransactionsUiAction>(TransactionsUiAction.RetryLoadMore(TransactionType.TOPUP)), actions)
     }
 
     @Test
@@ -106,5 +108,37 @@ class TransactionsScreenTest {
         show(emptyPreviewState)
 
         onNodeWithText("No transactions yet").assertExists()
+    }
+
+    @Test
+    fun `the tabs are labelled and pressing the other one selects it`() = runComposeUiTest {
+        show(itemsPreviewState)
+
+        onNodeWithText("Top-ups").assertIsSelected()
+        onNodeWithText("Plans").performClick()
+
+        assertEquals(listOf<TransactionsUiAction>(TransactionsUiAction.Select(TransactionType.SUBSCRIPTION)), actions)
+    }
+
+    @Test
+    fun `a renewal and a refund say so`() = runComposeUiTest {
+        show(
+            TransactionsUiState(
+                topUps = TransactionsTab(
+                    TransactionsContent.Items(
+                        listOf(
+                            line(TransactionKind.SUBSCRIPTION_RENEWAL, 99_000, null, TransactionStatus.SUCCEEDED)
+                                .copy(id = "r", productId = "monthly"),
+                            line(TransactionKind.REFUND, -99_000, null, TransactionStatus.SUCCEEDED)
+                                .copy(id = "f", productId = "monthly"),
+                        ),
+                        LoadMoreState.EndReached,
+                    ),
+                ),
+            ),
+        )
+
+        assertShown("Monthly plan · renewal")
+        assertShown("Monthly plan · refund")
     }
 }

@@ -27,7 +27,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 | Module | Đợt | `api` | `impl` |
 |---|---|---|---|
 | `:feature:featureflag` | 0 | `AppFeature`, `ObserveFeatureEnabledUseCase`, `RefreshFeaturesUseCase`, `FeatureGated` | API, bản lưu, trigger, interceptor `403`, interceptor điều hướng |
-| `:feature:credit` | 0 | `CreditNavKey`, `CreditTopUp`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, trang Credit |
+| `:feature:credit` | 0 | `CreditNavKey`, `CreditHistoryNavKey`, `CreditTopUp`, `CreditBalance`, `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `UpdateCreditBalanceUseCase` | API, bản lưu, trang Credit |
 | `:feature:analytics` | 0 | `AnalyticsEvent`, `TrackEventUseCase`, `ObserveTrackingEnabledUseCase`, `SetTrackingEnabledUseCase`, `ScreenNameMapper`, `AnalyticsStarter`, `UsageSessionIdProvider` | Room `analytics.db`, phiên, gửi |
 | `:feature:crossplatform` | 0 | từ đợt 3: `RewardsNavKey(startPath)`, `CollectionNavKey` | Cầu nối `HostApi`, trang kho quà và bộ sưu tập (màn thử của đợt 0 đã bỏ ở T58) |
 | `:feature:explore` | 1 | `ExploreNavKey`, `ExploreCard` | Tab Explore: giới thiệu + lối vào |
@@ -109,7 +109,7 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 - `StartPaymentUseCase(productId)` → tạo `requestId`, gọi API, **lưu thanh toán đang chờ** (`KeyValueStore` tên `payment`), mở `checkoutUrl` bằng Custom Tab (không có trình duyệt hỗ trợ → `ACTION_VIEW`).
 - Trang thanh toán không gọi lại app. Đóng Custom Tab (nút X hoặc Back) thì activity của app nhận `ON_RESUME`; sự kiện này **không cho biết kết quả**, nên `PendingPaymentViewModel` hỏi `GET v1/payments/orders/{id}` ở `ON_RESUME` và khi mở lại app còn thanh toán chờ. `processing` → hỏi lại mỗi 3 giây, tối đa 60 giây. Trạng thái cuối → xóa bản chờ, làm mới credit / gói.
 - Vẫn `pending` sau khi quay lại: "Chưa thanh toán xong", nút **Tiếp tục** (mở lại `checkoutUrl`) và **Kiểm tra lại**.
-- T60: credit là số dư để tiêu, gói là quyền lợi và không cho credit, nên tách: trang Credit (`CreditNavKey`: số dư, nạp, lịch sử credit) và màn gói (`SubscriptionNavKey`); không còn màn "mua credit" riêng. contracts.md §12k, screens.md §7b, §7i, §7j. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
+- T60: credit là số dư để tiêu, gói là quyền lợi và không cho credit, nên tách: trang Credit (`CreditNavKey`: số dư, nạp, hàng mở lịch sử credit; T68 đưa lịch sử ra màn riêng) và màn gói (`SubscriptionNavKey`); không còn màn "mua credit" riêng. contracts.md §12k, screens.md §7b, §7i, §7j. Bảng quyền lợi vẽ từ `benefits`; `platforms` không có `android` → làm mờ, "Not available" / "Không hỗ trợ trên Android".
 - Gói hiện tại: trạng thái, ngày gia hạn (chế độ test: đủ giây + nhãn), hủy gia hạn có hộp thoại xác nhận (nối lại / đổi gói thì không, như iOS).
 - Lịch sử giao dịch (T51): `TransactionsNavKey`, mở từ tab Me và màn gói; contracts.md §12k, screens.md §7k.
 - Mọi màn ghi rõ thanh toán là mô phỏng.

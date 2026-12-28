@@ -12,6 +12,7 @@ import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.feature.payment.api.TransactionsNavKey
 import com.khangtm.pokepoke.feature.payment.impl.FakeTransactionApi
 import com.khangtm.pokepoke.feature.payment.impl.data.repository.TransactionRepositoryImpl
+import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.GetTransactionsUseCaseImpl
 import com.khangtm.pokepoke.feature.payment.impl.signedIn
 import com.khangtm.pokepoke.ui.common.LoadMoreState
@@ -53,7 +54,7 @@ class TransactionsViewModelTest {
         runCurrent()
     }
 
-    private fun TransactionsViewModel.items() = uiState.value.content as TransactionsContent.Items
+    private fun TransactionsViewModel.items() = uiState.value.topUps.content as TransactionsContent.Items
     private fun TransactionsViewModel.ids() = items().transactions.map { it.id }
 
     @Test
@@ -63,8 +64,8 @@ class TransactionsViewModelTest {
 
         val viewModel = open()
         assertEquals(LoadMoreState.Idle, viewModel.items().loadMore)
-        send(viewModel, TransactionsUiAction.ReachEnd)
-        send(viewModel, TransactionsUiAction.ReachEnd)
+        send(viewModel, TransactionsUiAction.ReachEnd(TransactionType.TOPUP))
+        send(viewModel, TransactionsUiAction.ReachEnd(TransactionType.TOPUP))
 
         assertEquals(listOf("a", "b", "c"), viewModel.ids())
         assertEquals(LoadMoreState.EndReached, viewModel.items().loadMore)
@@ -78,14 +79,14 @@ class TransactionsViewModelTest {
         val viewModel = open()
 
         api.failWith = IOException()
-        send(viewModel, TransactionsUiAction.ReachEnd)
+        send(viewModel, TransactionsUiAction.ReachEnd(TransactionType.TOPUP))
         assertEquals(LoadMoreState.Error(AppError.NoConnection), viewModel.items().loadMore)
         assertEquals(listOf("a"), viewModel.ids())
-        send(viewModel, TransactionsUiAction.ReachEnd)
+        send(viewModel, TransactionsUiAction.ReachEnd(TransactionType.TOPUP))
         assertEquals(2, api.calls.size)
 
         api.failWith = null
-        send(viewModel, TransactionsUiAction.RetryLoadMore)
+        send(viewModel, TransactionsUiAction.RetryLoadMore(TransactionType.TOPUP))
 
         assertEquals(listOf("a", "b"), viewModel.ids())
     }
@@ -94,12 +95,12 @@ class TransactionsViewModelTest {
     fun `a first page that failed can be asked again`() = test {
         api.failWith = IOException()
         val viewModel = open()
-        assertEquals(TransactionsContent.Error(AppError.NoConnection), viewModel.uiState.value.content)
+        assertEquals(TransactionsContent.Error(AppError.NoConnection), viewModel.uiState.value.topUps.content)
 
         api.failWith = null
-        send(viewModel, TransactionsUiAction.Retry)
+        send(viewModel, TransactionsUiAction.Retry(TransactionType.TOPUP))
 
-        assertEquals(TransactionsContent.Empty, viewModel.uiState.value.content)
+        assertEquals(TransactionsContent.Empty, viewModel.uiState.value.topUps.content)
     }
 
     @Test
@@ -107,10 +108,10 @@ class TransactionsViewModelTest {
         api.page(null, "a", next = "c2")
         api.page("c2", "b")
         val viewModel = open()
-        send(viewModel, TransactionsUiAction.ReachEnd)
+        send(viewModel, TransactionsUiAction.ReachEnd(TransactionType.TOPUP))
 
         api.page(null, "new", "a", next = "c2")
-        send(viewModel, TransactionsUiAction.Refresh)
+        send(viewModel, TransactionsUiAction.Refresh(TransactionType.TOPUP))
 
         assertEquals(listOf("new", "a"), viewModel.ids())
         assertEquals(LoadMoreState.Idle, viewModel.items().loadMore)
@@ -122,7 +123,7 @@ class TransactionsViewModelTest {
         val viewModel = open()
 
         api.failWith = IOException()
-        send(viewModel, TransactionsUiAction.Refresh)
+        send(viewModel, TransactionsUiAction.Refresh(TransactionType.TOPUP))
 
         assertEquals(listOf("a"), viewModel.ids())
         assertNotNull(viewModel.uiState.value.message)
@@ -137,11 +138,11 @@ class TransactionsViewModelTest {
         val viewModel = open()
         val gate = CompletableDeferred<Unit>()
         api.gate = gate
-        send(viewModel, TransactionsUiAction.ReachEnd)
+        send(viewModel, TransactionsUiAction.ReachEnd(TransactionType.TOPUP))
 
         api.gate = null
         api.page(null, "new", next = "c2")
-        send(viewModel, TransactionsUiAction.Refresh)
+        send(viewModel, TransactionsUiAction.Refresh(TransactionType.TOPUP))
         gate.complete(Unit)
         runCurrent()
 
@@ -157,7 +158,7 @@ class TransactionsViewModelTest {
         auth.state.value = AppResult.Success(AuthState.LoggedOut)
         runCurrent()
 
-        assertEquals(TransactionsContent.Loading, viewModel.uiState.value.content)
+        assertEquals(TransactionsContent.Loading, viewModel.uiState.value.topUps.content)
         assertEquals(NavRequest.ResetTo(listOf(ProfileNavKey)), navigator.requests.last())
     }
 
@@ -173,6 +174,45 @@ class TransactionsViewModelTest {
         gate.complete(Unit)
         runCurrent()
 
-        assertTrue(viewModel.uiState.value.content is TransactionsContent.Loading)
+        assertTrue(viewModel.uiState.value.topUps.content is TransactionsContent.Loading)
+    }
+
+    @Test
+    fun `a tab loads when it is first shown and keeps its own lines and cursor`() = test {
+        api.page(null, "a", next = "c2")
+        val viewModel = open()
+        assertEquals(listOf("topup"), api.types)
+
+        api.page(null, "plan", next = "p2")
+        api.page("p2", "plan-2")
+        send(viewModel, TransactionsUiAction.Select(TransactionType.SUBSCRIPTION))
+        send(viewModel, TransactionsUiAction.ReachEnd(TransactionType.SUBSCRIPTION))
+
+        assertEquals(listOf("topup", "subscription", "subscription"), api.types)
+        assertEquals(listOf(null, null, "p2"), api.calls)
+        val plans = viewModel.uiState.value.plans.content as TransactionsContent.Items
+        assertEquals(listOf("plan", "plan-2"), plans.transactions.map { it.id })
+        assertEquals(listOf("a"), viewModel.ids())
+
+        send(viewModel, TransactionsUiAction.Select(TransactionType.TOPUP))
+        send(viewModel, TransactionsUiAction.Select(TransactionType.SUBSCRIPTION))
+        assertEquals(3, api.calls.size)
+    }
+
+    @Test
+    fun `one tab failing or refreshing leaves the other as it is`() = test {
+        api.page(null, "a")
+        val viewModel = open()
+
+        api.failWith = IOException()
+        send(viewModel, TransactionsUiAction.Select(TransactionType.SUBSCRIPTION))
+
+        assertEquals(TransactionsContent.Error(AppError.NoConnection), viewModel.uiState.value.plans.content)
+        assertEquals(listOf("a"), viewModel.ids())
+
+        api.failWith = null
+        send(viewModel, TransactionsUiAction.Retry(TransactionType.SUBSCRIPTION))
+        assertEquals(listOf("a"), viewModel.ids())
+        assertTrue(viewModel.uiState.value.plans.content is TransactionsContent.Items)
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performClick
 import androidx.navigation3.runtime.NavKey
+import com.khangtm.pokepoke.feature.credit.api.CreditHistoryNavKey
 import com.khangtm.pokepoke.feature.credit.api.CreditNavKey
 import com.khangtm.pokepoke.feature.profile.api.ProfileNavKey
 import com.khangtm.pokepoke.ui.translation.R
@@ -24,7 +25,7 @@ class CreditE2eTest : E2eTest() {
         runBlocking { keyValueStores.create("credit").observeString("balance").first() }
 
     @Test
-    fun `the row shows the balance of the server, opens the history, and logout removes the saved balance`() {
+    fun `the row shows the balance of the server, opens the Credit page and then the history, and logout removes the saved balance`() {
         markOnboardingSeen()
         seedSession()
         // Tests run without the application class, so nothing loads the flags at start: save the one needed.
@@ -35,9 +36,13 @@ class CreditE2eTest : E2eTest() {
         waitForText("70")
         assertEquals("70|0190d0f2-aaaa", savedBalance())
         text(string(R.string.credit_title)).performClick()
-        waitForText(string(R.string.credit_reason_welcome))
+        waitForText(string(R.string.credit_history_title))
         assertEquals(listOf<NavKey>(ProfileNavKey, CreditNavKey), backStack())
+        text(string(R.string.credit_history_title)).performClick()
+        waitForText(string(R.string.credit_reason_welcome))
+        assertEquals(listOf(ProfileNavKey, CreditNavKey, CreditHistoryNavKey), backStack())
 
+        scenario?.onActivity { it.navigator.goBack() }
         scenario?.onActivity { it.navigator.goBack() }
         waitForText(string(R.string.profile_sessions_title))
         scrollToText(string(R.string.profile_logout)).performClick()

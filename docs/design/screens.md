@@ -422,28 +422,33 @@ sealed interface SessionsUiAction {
 - Dialog `PokeDialog`: title `profile_sessions_revoke_title` "Sign out %1$s?" / "Đăng xuất %1$s?", message `profile_sessions_revoke_message` "%1$s will need to sign in again." / "%1$s sẽ cần đăng nhập lại." (`%1$s` = tên thiết bị), confirm `profile_logout`, cancel `designsystem_cancel`.
 - Deeplink: `["me","sessions"]` (deeplinks.md §2).
 
-### 7b. Trang Credit (`:feature:credit:impl`, T37, T60)
+### 7b. Trang Credit và Lịch sử credit (`:feature:credit:impl`, T37, T60, T68)
 
-Key: `CreditNavKey` (`credit:api`; `RequiresAuth`, `FeatureGated(CREDIT_BALANCE, hoặc TOPUP)`, `FullScreen`, `NoInterruption`). Vào từ hàng Credit ở Me, nút nạp của chatbot / kho quà, deeplink `me/credit`. Tên màn `credit_history`. Package `presentation`.
+Hai màn: `presentation/credit/` và `presentation/history/`.
+
+**Credit** — `CreditNavKey` (`credit:api`; `RequiresAuth`, `FeatureGated(CREDIT_BALANCE, hoặc TOPUP)`, `FullScreen`, `NoInterruption`). Vào từ hàng Credit ở Me, nút nạp của chatbot / kho quà, deeplink `me/credit`. Tên màn `credit`.
 
 ```kotlin
-sealed interface CreditHistoryContent { Loading; Error(error: AppError); Empty; Items(entries: List<CreditEntry>, loadMore: LoadMoreState) }
-data class CreditUiState(val balance: CreditBalance? = null, val history: CreditHistoryContent? = null)   // null = cờ credit_balance tắt
-sealed interface CreditUiAction { Back; Retry; ReachEnd; RetryLoadMore }
+data class CreditUiState(val balance: CreditBalance? = null, val showsHistory: Boolean = false)
+sealed interface CreditUiAction { Back; OpenHistory }
 ```
-
-Một danh sách, từ trên xuống:
 
 1. **Thẻ số dư** (cờ `credit_balance`, khi có bản lưu): nền `primaryContainer`, `credit_your_balance`, `CreditIcon` 36 dp + số lớn, `credit_not_updated` khi stale.
 2. **Phần nạp** (`CreditTopUp`, do `:feature:payment` đóng góp, §7i): tin về thanh toán, rồi tiêu đề "Nạp credit" và các gói. Chỉ khi phần này hiện, thanh trên mới có phụ đề `payment_simulated_subtitle`.
-3. **Lịch sử** (cờ `credit_balance`): tiêu đề `credit_history_title`, các dòng, phân trang khi cuộn.
+3. **Hàng "Lịch sử credit"** có mũi tên (cờ `credit_balance`) → `Push(CreditHistoryNavKey)`. Trang này không tải lịch sử.
 
-- ViewModel inject: `ObserveCreditBalanceUseCase`, `RefreshCreditUseCase`, `GetCreditEntriesUseCase`, `ObserveAuthStateUseCase`, `ObserveFeatureEnabledUseCase`, `Navigator`.
-- **Số dư đổi** (nạp xong, trả lời quiz, hỏi chatbot) → tải lại trang đầu; dòng cũ giữ trên màn tới khi có câu trả lời, lỗi thì giữ.
-- Phân trang: `ReachEnd` (còn 5 hàng tới cuối) tải trang sau với `nextCursor` nguyên văn; mỗi lúc một trang; `nextCursor = null` → hết; lỗi → footer Retry (`ReachEnd` không tự gọi lại). Hàng trùng `id` bị bỏ.
-- Gói và lịch sử tải độc lập: bên này lỗi không ẩn bên kia.
-- `LoggedOut` → `ResetTo(listOf(ProfileNavKey))`.
-- Mỗi dòng `PokeListItem`: headline = lý do (`credit_reason_*`, lạ → "Other" / "Khác"), supporting = giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`, trailing `+10` (primary) / `-1` (error). `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
+**Lịch sử credit** — `CreditHistoryNavKey` (`credit:api`; `RequiresAuth`, `FeatureGated(CREDIT_BALANCE)`, `FullScreen`). Không deeplink. Tên màn `credit_history`.
+
+```kotlin
+sealed interface CreditHistoryContent { Loading; Error(error: AppError); Empty; Items(entries: List<CreditEntry>, loadMore: LoadMoreState) }
+data class CreditHistoryUiState(val content: CreditHistoryContent = Loading, val isRefreshing: Boolean = false, val message: UiMessage? = null)
+sealed interface CreditHistoryUiAction { Back; Retry; Refresh; ReachEnd; RetryLoadMore; MessageShown }
+```
+
+- Phân trang: `ReachEnd` (còn 5 hàng tới cuối) tải trang sau với `nextCursor` nguyên văn; mỗi lúc một trang; `nextCursor = null` → hết; lỗi → footer Retry. Hàng trùng `id` bị bỏ.
+- Kéo để làm mới: thay cả danh sách; lỗi thì giữ danh sách và báo snackbar.
+- Mỗi dòng hai hàng (`PokeSplitRow`): lý do (`credit_reason_*`, lạ → "Other" / "Khác") và `+10` (primary) / `-1` (error); giờ (`DateFormat` MEDIUM / SHORT) và `credit_balance_after`. `Empty` = `EmptyState(credit_empty)`; `Error` = `ErrorState` + Retry.
+- `LoggedOut` → `ResetTo(listOf(ProfileNavKey))` (cả hai màn).
 - Deeplink: `["me","credit"]` → `ResetTo(listOf(ProfileNavKey, CreditNavKey))`.
 
 ---
@@ -579,15 +584,17 @@ Từ trên xuống: thẻ thanh toán (dùng chung với §7i), "Gói hiện t�
 
 `TransactionsNavKey` (`FullScreen`, cần đăng nhập, không cờ). Mọi giao dịch bằng tiền thật (nạp credit và gói). Vào từ hàng `payment_transactions_title` ở tab Me (§7) và màn gói (§7j, hiện cả khi gói đang tải hoặc lỗi). Cả hai cờ `topup`, `subscription` tắt thì không còn lối vào.
 
-Danh sách mới nhất trước, đầu danh sách là dòng mô phỏng. Mỗi dòng: loại (`kind` lạ: "Khác"), sản phẩm ("Gói N credit" / tên gói), số tiền (âm khi hoàn tiền), credit đã cộng / trừ (chỉ khi `succeeded`), "Thất bại: lý do", kỳ gói, ngày · 4 số cuối thẻ.
+Hai tab `payment_tab_top_ups` "Nạp credit" và `payment_tab_plans` "Gói" (`PrimaryTabRow`). Mỗi tab một danh sách, cursor, loading, lỗi, rỗng và làm mới riêng; tải khi hiện lần đầu; gọi `GET v1/payments/transactions?type=topup|subscription` (backend B54; hoàn tiền nằm ở tab của thứ được hoàn). Đầu màn có dòng mô phỏng.
 
-| Trạng thái | Hiện |
+Mỗi dòng hai hàng (`PokeSplitRow`): sản phẩm ("Gói 300 credit", "Gói tháng", "Gói tháng · gia hạn", "… · hoàn tiền"; không nhận ra thì tên loại) và số tiền (âm khi hoàn); ngày · •••• 4 số cuối và "+300 credit" khi số credit đổi. Thất bại: số tiền mờ, thêm hàng ba ghi lý do màu lỗi. Không hiện kỳ gói.
+
+| Trạng thái (từng tab) | Hiện |
 |---|---|
 | Tải trang đầu | spinner; lỗi: `ErrorState` + Thử lại |
 | Rỗng | "Chưa có giao dịch nào"; kéo để làm mới được |
 | Cuộn gần cuối | tải trang kế theo `nextCursor`; lỗi: giữ các dòng, chân danh sách có Thử lại; bỏ dòng trùng `id` |
 | Kéo làm mới | thay cả danh sách; lỗi: giữ danh sách, snackbar |
-| Đăng xuất / đổi user | xóa danh sách, về tab Me; câu trả lời của user cũ bị bỏ |
+| Đăng xuất / đổi user | xóa cả hai danh sách, về tab Me; câu trả lời của user cũ bị bỏ |
 
 ---
 

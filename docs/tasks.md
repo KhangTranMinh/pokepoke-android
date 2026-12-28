@@ -484,3 +484,6 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T61 — `:feature:shop` thành `:feature:payment`.** Chỉ đổi tên: module, package, class `Shop*` → `Payment*`, key `shop_*` → `payment_*`, ảnh screenshot, kho `KeyValueStore` `shop` → `payment` (không migration). Tên của backend, deeplink, tên màn / sự kiện và text không đổi.
 
 - [x] **T62 — Đường dẫn API thanh toán mới.** Mọi API tiền thật nằm dưới `v1/payments/`: `products`, `orders`, `orders/{id}`, `transactions`, `subscription` (`/cancel`, `/resume`, `/plan-change`). Body, lỗi, cờ, deeplink không đổi.
+
+- [x] **T68 — Lịch sử credit ra màn riêng, lịch sử thanh toán hai tab.** Trang Credit: số dư, tin thanh toán, gói, hàng "Lịch sử credit". Màn lịch sử có kéo làm mới, dòng hai hàng. Lịch sử thanh toán: tab "Nạp credit" / "Gói" (`type=`), dòng hai hàng.
+  Test: màn lịch sử (phân trang, làm mới, lỗi), tên màn `credit` / `credit_history`, từng tab tải riêng.

@@ -484,3 +484,6 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-27 | T60 | Bỏ deeplink `store`, `store/subscription`, không giữ alias; thay bằng `me/credit`, `me/subscription`; `ServerLinks` theo đó (backend đổi ở B49) | User chọn; app đang phát triển |
 | 2026-12-27 | T61 | `:feature:shop` → `:feature:payment` (class, package, string `payment_*`, kho `payment`); không chuyển dữ liệu cũ | Store = khái niệm trong code, trả bằng tiền thật = Payment, kho quà = Rewards; app đang phát triển |
 | 2026-12-27 | T62 | API thanh toán gom dưới `v1/payments/` (`products`, `orders`, `transactions`, `subscription`); tên trong code giữ nguyên | Backend đã đổi; không tên nào trong code lặp lại chữ của đường dẫn cũ |
+| 2026-12-28 | T68 | Trang Credit gửi tên màn `credit`, màn lịch sử gửi `credit_history` (backend api.md §15.3 có cả hai) | Theo danh sách của server |
+| 2026-12-28 | T68 | Lịch sử credit không còn tải lại theo số dư: màn mới được tạo mỗi lần mở, có kéo làm mới | Trang Credit không tải lịch sử nữa |
+| 2026-12-28 | T68 | Hai tab chỉ bấm, không vuốt ngang; tên dòng: gia hạn / hoàn tiền thêm hậu tố, không nhận ra sản phẩm thì ghi tên loại; giữ chữ "Thất bại: lý do" | Đơn giản nhất; dòng vẫn đủ nghĩa khi bỏ dòng "loại" |

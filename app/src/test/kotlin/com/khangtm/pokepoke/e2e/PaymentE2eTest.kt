@@ -98,7 +98,7 @@ class PaymentE2eTest : E2eTest() {
         runBlocking { keyValueStores.create("payment").observeAll().first()["pending_payment"] as String? }
 
     @Test
-    fun `the Credit row opens the page, one payment is made, and balance and history follow`() {
+    fun `the Credit row opens the page, one payment is made, and the balance follows`() {
         start("home")
         openMeTab()
         waitForText(string(R.string.credit_title))
@@ -119,21 +119,18 @@ class PaymentE2eTest : E2eTest() {
 
         // While the check of coming back runs, the button is a spinner with no text.
         waitForText(string(R.string.payment_check_again))
-        val history = requests("/v1/me/credit/entries")
         backend.paymentStatus = "succeeded"
         backend.creditBalance = 820
         tapInList(string(R.string.payment_check_again))
 
         waitForText(string(R.string.payment_succeeded))
         waitForText("820")
-        waitFor("the history to be loaded again") {
-            runMainLooper()
-            requests("/v1/me/credit/entries") > history
-        }
         waitFor("the pending payment to be forgotten") {
             runMainLooper()
             savedPayment() == null
         }
+        // The history is a page of its own: the Credit page does not load it.
+        assertEquals(0, requests("/v1/me/credit/entries"))
     }
 
     @Test
@@ -199,10 +196,11 @@ class PaymentE2eTest : E2eTest() {
     }
 
     @Test
-    fun `with topup off the page has the history and nothing on sale`() {
+    fun `with topup off the page has the balance and the history row and nothing on sale`() {
         start("me/credit", topup = false)
 
-        waitForText(string(R.string.credit_reason_welcome))
+        waitForText(string(R.string.credit_history_title))
+        waitForText("520")
 
         assertEquals(false, shows(R.string.payment_top_up_title))
         assertEquals(false, shows(R.string.payment_simulated_subtitle))
@@ -267,7 +265,13 @@ class PaymentE2eTest : E2eTest() {
         text(string(R.string.payment_transactions_title)).performClick()
 
         waitForStack(ProfileNavKey, TransactionsNavKey)
-        waitForText(string(R.string.payment_transaction_topup))
+        waitForText(string(R.string.payment_transaction_pack, "300"))
+        text(string(R.string.payment_tab_plans)).performClick()
+        waitFor("the history of the plans") {
+            runMainLooper()
+            backend.calls.any { it.startsWith("GET /v1/payments/transactions?type=subscription") }
+        }
+        assertEquals(1, backend.calls.count { it.startsWith("GET /v1/payments/transactions?type=topup") })
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitForStack(ProfileNavKey)
     }

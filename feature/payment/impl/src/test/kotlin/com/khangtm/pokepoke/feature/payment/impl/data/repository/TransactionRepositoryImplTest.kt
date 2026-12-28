@@ -8,6 +8,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentFailure
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionKind
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionPage
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionStatus
+import com.khangtm.pokepoke.feature.payment.impl.domain.model.TransactionType
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -23,7 +24,7 @@ class TransactionRepositoryImplTest {
 
     private suspend fun read(json: String): TransactionPage {
         api.pages[null] = Json { ignoreUnknownKeys = true }.decodeFromString<TransactionPageDto>(json)
-        return (repository.getTransactions(null) as DataResult.Success).value
+        return (repository.getTransactions(TransactionType.TOPUP, null) as DataResult.Success).value
     }
 
     private fun item(id: String, rest: String) =
@@ -72,11 +73,12 @@ class TransactionRepositoryImplTest {
     fun `the cursor is sent back as it was, and a lost connection is a failure`() = runTest {
         api.page("opaque+/=", "a")
 
-        repository.getTransactions("opaque+/=")
+        repository.getTransactions(TransactionType.SUBSCRIPTION, "opaque+/=")
         api.failWith = IOException()
-        val failed = repository.getTransactions(null)
+        val failed = repository.getTransactions(TransactionType.TOPUP, null)
 
         assertEquals(listOf("opaque+/=", null), api.calls)
+        assertEquals(listOf("subscription", "topup"), api.types)
         assertTrue(failed is DataResult.Failure)
     }
 }
