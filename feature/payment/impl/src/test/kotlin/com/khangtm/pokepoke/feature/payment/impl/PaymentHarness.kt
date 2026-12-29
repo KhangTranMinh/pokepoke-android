@@ -25,6 +25,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ObserveSubscript
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.RefreshSubscriptionUseCaseImpl
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ResumeSubscriptionUseCaseImpl
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.StartPaymentUseCaseImpl
+import com.khangtm.pokepoke.feature.payment.impl.presentation.result.PaymentResultViewModel
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.SubscriptionViewModel
 import com.khangtm.pokepoke.feature.payment.impl.presentation.topup.TopUpViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,13 +65,20 @@ internal class PaymentHarness(
         observePaymentProgress = ObservePaymentProgressUseCaseImpl(repository, auth.observeAuthState),
         startPayment = start,
         checkPayment = check,
-        dismissPaymentResult = DismissPaymentResultUseCaseImpl(repository),
         observeAuthState = auth.observeAuthState,
         observeFeatureEnabled = { feature ->
             require(feature == AppFeature.TOPUP) { "$feature is not asked for" }
             topUpFlag.map { AppResult.Success(it) }
         },
         refreshCredit = { AppResult.Success(Unit) },
+    )
+
+    fun resultViewModel() = PaymentResultViewModel(
+        observeAuthState = auth.observeAuthState,
+        checkPayment = check,
+        observePaymentProgress = ObservePaymentProgressUseCaseImpl(repository, auth.observeAuthState),
+        dismissPaymentResult = DismissPaymentResultUseCaseImpl(repository),
+        navigator = navigator,
     )
 
     fun subscriptionViewModel() = SubscriptionViewModel(
@@ -84,7 +92,6 @@ internal class PaymentHarness(
         observePaymentProgress = ObservePaymentProgressUseCaseImpl(repository, auth.observeAuthState),
         startPayment = start,
         checkPayment = check,
-        dismissPaymentResult = DismissPaymentResultUseCaseImpl(repository),
         observeAuthState = auth.observeAuthState,
         refreshCredit = { AppResult.Success(Unit) },
         navigator = navigator,

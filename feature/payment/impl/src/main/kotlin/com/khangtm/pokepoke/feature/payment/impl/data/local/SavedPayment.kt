@@ -7,4 +7,5 @@ import kotlinx.serialization.Serializable
 internal data class SavedPayment(
     val userId: String,
     val paymentId: String,
+    val credits: Int? = null,
 )

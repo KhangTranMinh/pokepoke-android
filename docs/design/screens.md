@@ -434,7 +434,7 @@ sealed interface CreditUiAction { Back; OpenHistory }
 ```
 
 1. **Thẻ số dư** (cờ `credit_balance`, khi có bản lưu): nền `primaryContainer`; `CreditIcon` 40 dp ở đầu, cạnh đó số lớn, dưới số là `credit_your_balance`, rồi `credit_not_updated` khi stale.
-2. **Phần nạp** (`CreditTopUp`, do `:feature:payment` đóng góp, §7i): tin về thanh toán, rồi tiêu đề "Nạp credit" và các gói. Chỉ khi phần này hiện, thanh trên mới có phụ đề `payment_simulated_subtitle`.
+2. **Phần nạp** (`CreditTopUp`, do `:feature:payment` đóng góp, §7i): thẻ đang xử lý (nếu có), rồi tiêu đề "Nạp credit" và các gói. Chỉ khi phần này hiện, thanh trên mới có phụ đề `payment_simulated_subtitle`.
 3. **Hàng "Lịch sử credit"** có mũi tên (cờ `credit_balance`) → `Push(CreditHistoryNavKey)`. Trang này không tải lịch sử.
 
 **Lịch sử credit** — `CreditHistoryNavKey` (`credit:api`; `RequiresAuth`, `FeatureGated(CREDIT_BALANCE)`, `FullScreen`). Không deeplink. Tên màn `credit_history`.
@@ -548,16 +548,18 @@ Giao diện của hai trang này (§7g, §7h) do thư viện vẽ: `docs/design.
 
 Không phải một màn: `payment:impl` cài `CreditTopUp` (`credit:api`) với ViewModel riêng (`presentation/topup/`), trang Credit (§7b) đặt nó giữa số dư và lịch sử. Effect (mở trang thanh toán, hỏi lại khi quay về) sống cùng trang.
 
-Hiện khi cờ `topup` bật, **hoặc** có thanh toán đang xử lý / vừa thành công / lỗi chưa đóng (cờ tắt thì chỉ còn phần đó). Từ trên xuống: thẻ thành công, dòng đang xử lý, thẻ lỗi; tiêu đề "Top up" / "Nạp credit"; một thẻ chứa các gói, mỗi gói một dòng (`CreditIcon`, "100 credits", giá ở cuối; chữ lớn thì giá xuống dòng), đang mua thì có vòng xoay.
+Hiện khi cờ `topup` bật, **hoặc** có thanh toán đang xử lý (cờ tắt thì chỉ còn thẻ đó). Trong trang chỉ có thẻ đang xử lý; thành công và lỗi là dialog (bảng dưới). Từ trên xuống: thẻ đang xử lý; tiêu đề "Top up" / "Nạp credit"; một thẻ chứa các gói, mỗi gói một dòng (`CreditIcon`, "100 credits", giá ở cuối; chữ lớn thì giá xuống dòng), đang mua thì có vòng xoay.
 
 | Tình huống | Hiện |
 |---|---|
 | Đóng trang khi chưa trả (`pending`, kể cả thẻ bị từ chối), `canceled`, `expired`, không hỏi được | Không gì cả: không thẻ, không thông báo, không snackbar. Thanh toán tự hết hạn ở server |
 | `processing` | Một thẻ thường có vòng xoay + chữ xám "Đang xử lý thanh toán…" (không nút; ngay dưới thẻ số dư ở Credit, trên cùng ở §7j), chỉ ở màn của thanh toán đó (nạp → Credit, gói → §7j); **nút mua ở cả hai màn tắt**. Màn đang hiện thì hỏi 3 giây một lần trong 60 giây, sau đó 10 giây một lần; câu trả lời khác `processing` thì dòng mất, nút bật lại |
-| `succeeded` | "Thanh toán thành công" + số dư mới, nút đóng. Không bao giờ mất: còn nguyên khi bấm mua lại, và câu trả lời về đến sau khi bấm mua lại vẫn được nhận |
-| Không có trình duyệt | Thẻ lỗi "Không tạo được thanh toán" + lý do, nút đóng |
+| `succeeded` | Dialog "Thanh toán thành công" trên **mọi màn** của app (không chỉ Credit / gói), một nút `payment_done`; back = nút, bấm ra ngoài không đóng. Gói credit: "Đã cộng 300 credit. Số dư mới: 420." (không biết số credit → chỉ số dư; không biết số dư → bỏ câu đó; không biết cả hai → chỉ title). Gói subscription: "Bạn đang dùng gói Năm." |
+| Không có trình duyệt, bấm mua bị lỗi | Dialog trên màn đã bấm, title "Không tạo được thanh toán". Thử lại được → Thử lại (giữ `requestId`) + Hủy; không (`subscription_exists`, không có trình duyệt) → một nút. Đang có thành công chưa báo thì dialog thành công trước |
 | Bấm mua | Luôn gửi yêu cầu mới (`requestId` mới) và mở `checkoutUrl` nhận được, kể cả khi đó là thanh toán đang `processing` hay của sản phẩm khác (trang tự nói). Thử lại sau lỗi mạng giữ `requestId` |
 | Mất phiên | Trang về tab Me |
+
+**Dialog thành công** (`presentation/result/`, `ShellCover`): chờ khi đang ở onboarding, khi màn bắt buộc cập nhật (khung app không được dựng), khi cửa sổ app không có focus (tin in-app `popup`, dialog khác, trang thanh toán đang che): không bao giờ chồng hai dialog, không mất. Mỗi thanh toán báo đúng một lần: lưu trên máy tới khi bấm nút (xoay màn, tắt app vẫn còn; đăng xuất / đổi user thì xóa); nhiều thành công thì báo lần lượt. Số dư, gói, quyền lợi làm mới ngay, không chờ đóng dialog.
 
 ---
 
@@ -565,7 +567,7 @@ Hiện khi cờ `topup` bật, **hoặc** có thanh toán đang xử lý / vừa
 
 `SubscriptionNavKey` (`FullScreen`, cần đăng nhập, cờ `subscription`). Vào từ hàng `payment_subscription_title` ở tab Me, deeplink `me/subscription`.
 
-Từ trên xuống: phần thanh toán (dùng chung với §7i, chỉ khi có gì để nói), "Gói hiện tại", "Các gói". Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán. Thanh trên có phụ đề `payment_simulated_subtitle`.
+Từ trên xuống: thẻ đang xử lý (chỉ khi đang xử lý; dialog thành công / lỗi như §7i), "Gói hiện tại", "Các gói". Không có phần quyền lợi riêng, không có hàng lịch sử thanh toán. Thanh trên có phụ đề `payment_simulated_subtitle`.
 
 **Gói hiện tại** (một thẻ gọn): hàng 1 "Gói tháng · •••• 0103" + nút chữ ở cuối; hàng 2 theo trạng thái. Ngày chỉ ghi ngày; `testMode` thì đủ giờ giây.
 
@@ -582,7 +584,7 @@ Từ trên xuống: phần thanh toán (dùng chung với §7i, chỉ khi có g�
 
 **Các gói:** một thẻ chứa bảng: cột đầu tên quyền lợi, rồi "Tháng" | "Năm" (giá dưới tên), mỗi quyền lợi một hàng, vạch ngăn giữa hàng; cột gói đang dùng tô nhạt; không có cột Miễn phí; quyền lợi `platforms` không có `android` không hiện. Cuối mỗi cột: Đăng ký / Nâng cấp / Đổi khi hết kỳ / Trả tiền, hoặc chữ "Đang dùng" / "Từ kỳ sau". Dòng "không hoàn phần còn lại của kỳ" dưới bảng khi có nút Nâng cấp. Bề rộng bảng < 300 dp × cỡ chữ (vd. máy 320 dp): xếp chồng mỗi gói một thẻ. TalkBack đọc ô: quyền lợi, gói, giá trị. Bấm gói làm gì: api.md §19.2.
 
-- `409 subscription_exists`: chữ riêng, nút OK (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói không thành công (`canceled` / `expired`) không báo gì.
+- `409 subscription_exists`: dialog chữ riêng, một nút (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói không thành công (`canceled` / `expired`) không báo gì.
 
 ## 7k. Lịch sử thanh toán (`:feature:payment`, T51, T60)
 

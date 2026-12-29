@@ -22,23 +22,21 @@ import androidx.compose.ui.res.stringResource
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanAction
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.planOffers
+import com.khangtm.pokepoke.feature.payment.impl.presentation.components.LoadErrorCard
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.planDayText
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.PaymentCard
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.PaymentSections
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSections
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.ProcessingLine
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.PurchaseDialog
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.isProcessingOn
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.CurrentPlanSection
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.PlanColumn
 import com.khangtm.pokepoke.feature.payment.impl.presentation.subscription.components.PlanComparison
 import com.khangtm.pokepoke.ui.designsystem.component.PokeDialog
-import com.khangtm.pokepoke.ui.designsystem.component.PokeSecondaryButton
 import com.khangtm.pokepoke.ui.designsystem.component.PokeSectionHeader
 import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.state.MessageEffect
-import com.khangtm.pokepoke.ui.state.asString
-import com.khangtm.pokepoke.ui.state.messageText
 import com.khangtm.pokepoke.ui.translation.R
 
 @Composable
@@ -71,11 +69,7 @@ internal fun SubscriptionScreen(
                 contentPadding = PaddingValues(vertical = PokeSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(PokeSpacing.md),
             ) {
-                if (state.payment.hasSections(plans = true)) {
-                    item(key = "payment") {
-                        PaymentSections(state.payment, plans = true) { onAction(SubscriptionUiAction.Payment(it)) }
-                    }
-                }
+                if (state.payment.isProcessingOn(plans = true)) item(key = "payment") { ProcessingLine() }
                 when (val content = state.content) {
                     SubscriptionContent.Loading -> item(key = "loading") {
                         Box(Modifier.fillMaxWidth().padding(PokeSpacing.xl), contentAlignment = Alignment.Center) {
@@ -83,12 +77,8 @@ internal fun SubscriptionScreen(
                         }
                     }
                     is SubscriptionContent.Error -> item(key = "error") {
-                        PaymentCard(stringResource(R.string.payment_subscription_load_failed)) {
-                            Text(content.error.messageText().asString())
-                            PokeSecondaryButton(
-                                text = stringResource(R.string.ui_retry),
-                                onClick = { onAction(SubscriptionUiAction.Reload) },
-                            )
+                        LoadErrorCard(stringResource(R.string.payment_subscription_load_failed), content.error) {
+                            onAction(SubscriptionUiAction.Reload)
                         }
                     }
                     is SubscriptionContent.Loaded -> loaded(content, state, onAction)
@@ -96,6 +86,7 @@ internal fun SubscriptionScreen(
             }
         }
     }
+    PurchaseDialog(state.payment) { onAction(SubscriptionUiAction.Payment(it)) }
     val subscription = (state.content as? SubscriptionContent.Loaded)?.subscription
     if (state.showCancelConfirm && subscription != null) {
         PokeDialog(

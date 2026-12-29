@@ -15,7 +15,6 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentPlans
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.CancelSubscriptionUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ChangePlanUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.CheckPaymentUseCase
-import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.DismissPaymentResultUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.FollowPlanDeadlineUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.GetPlansUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ObservePaymentProgressUseCase
@@ -48,7 +47,6 @@ internal class SubscriptionViewModel @Inject constructor(
     observePaymentProgress: ObservePaymentProgressUseCase,
     startPayment: StartPaymentUseCase,
     checkPayment: CheckPaymentUseCase,
-    dismissPaymentResult: DismissPaymentResultUseCase,
     observeAuthState: ObserveAuthStateUseCase,
     refreshCredit: RefreshCreditUseCase,
     private val navigator: Navigator,
@@ -58,7 +56,7 @@ internal class SubscriptionViewModel @Inject constructor(
     val uiState: StateFlow<SubscriptionUiState> = _uiState.asStateFlow()
 
     private val payments = PaymentFlow(
-        viewModelScope, observePaymentProgress, startPayment, checkPayment, dismissPaymentResult, refreshCredit,
+        viewModelScope, observePaymentProgress, startPayment, checkPayment, refreshCredit,
     )
 
     private var plans: PaymentPlans? = null

@@ -8,6 +8,7 @@ import com.khangtm.pokepoke.core.network.HttpErrorCodeParser
 import com.khangtm.pokepoke.core.network.toNetworkDataError
 import com.khangtm.pokepoke.core.storage.api.KeyValueStoreFactory
 import com.khangtm.pokepoke.feature.payment.impl.data.local.SavedPayment
+import com.khangtm.pokepoke.feature.payment.impl.data.local.SavedSuccess
 import com.khangtm.pokepoke.feature.payment.impl.data.remote.PaymentBody
 import com.khangtm.pokepoke.feature.payment.impl.data.remote.PaymentDto
 import com.khangtm.pokepoke.feature.payment.impl.data.remote.PaymentApi
@@ -16,6 +17,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.model.Payment
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentCheckout
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentProgress
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
+import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentSuccess
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PendingPayment
 import com.khangtm.pokepoke.feature.payment.impl.domain.repository.PaymentRepository
 import javax.inject.Inject
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 /** Must be a singleton: the last answers live in memory. */
@@ -35,13 +38,20 @@ internal class PaymentRepositoryImpl @Inject constructor(
     private val errorCodeParser: HttpErrorCodeParser,
 ) : PaymentRepository {
 
-    private data class Answers(val userId: String? = null, val latest: Payment? = null, val result: Payment? = null)
+    private data class Answers(val userId: String? = null, val latest: Payment? = null)
 
     private val store = storeFactory.create(STORE_NAME)
     private val answers = MutableStateFlow(Answers())
 
     /** Guards the writes: an answer must not come back after its payment was replaced or cleared. */
     private val lock = Mutex()
+    private val successesSerializer = ListSerializer(SavedSuccess.serializer())
+
+    /** Credits of the packs paid since the app started, for one replaced by another press. Under [lock]. */
+    private val creditsById = mutableMapOf<String, Int>()
+
+    /** Successes already told: an answer still on its way does not tell one again. Under [lock]. */
+    private val told = mutableSetOf<String>()
 
     override suspend fun getCreditPacks(): DataResult<List<CreditPack>> =
         dataResultOf({ it.toNetworkDataError(errorCodeParser) }) {
@@ -58,10 +68,11 @@ internal class PaymentRepositoryImpl @Inject constructor(
         dataResultOf({ it.toNetworkDataError(errorCodeParser) }) { api.payment(paymentId).payment.toPayment() }
 
     override fun observeProgress(userId: String): Flow<DataResult<PaymentProgress>> =
-        combine(store.observeString(KEY), answers) { saved, known ->
+        combine(store.observeString(KEY), store.observeString(SUCCESS_KEY), answers) { saved, successes, known ->
             val pending = decode(saved)?.takeIf { it.userId == userId }
-            val mine = known.takeIf { it.userId == userId } ?: Answers()
-            PaymentProgress(pending, mine.latest?.takeIf { it.id == pending?.paymentId }, mine.result)
+            val latest = known.latest?.takeIf { known.userId == userId && it.id == pending?.paymentId }
+            val success = decodeSuccesses(successes).firstOrNull { it.userId == userId }
+            PaymentProgress(pending, latest, success?.toDomain())
         }.asDataResult { DataError.Local.Read(it) }
 
     override suspend fun getPending(userId: String): DataResult<PendingPayment?> =
@@ -70,14 +81,17 @@ internal class PaymentRepositoryImpl @Inject constructor(
     override suspend fun savePending(
         userId: String,
         checkout: PaymentCheckout,
+        credits: Int?,
         currentUserId: suspend () -> String?,
     ): DataResult<Boolean> = dataResultOf({ DataError.Local.Write(it) }) {
         lock.withLock {
             if (currentUserId() != userId) return@withLock false
             val payment = checkout.payment
-            val saved = SavedPayment(userId, payment.id)
-            answers.value = Answers(userId, latest = payment, result = resultOf(userId))
-            store.putString(KEY, Json.encodeToString(SavedPayment.serializer(), saved))
+            val previous = readPending()?.takeIf { it.userId == userId && it.paymentId == payment.id }
+            val known = credits ?: previous?.credits
+            if (known != null) creditsById[payment.id] = known
+            answers.value = Answers(userId, latest = payment)
+            store.putString(KEY, Json.encodeToString(SavedPayment.serializer(), SavedPayment(userId, payment.id, known)))
             true
         }
     }
@@ -90,21 +104,26 @@ internal class PaymentRepositoryImpl @Inject constructor(
                 if (pending.paymentId != payment.id) {
                     // Another press replaced it while it was asked about: a success is still told.
                     if (payment.status != PaymentStatus.SUCCEEDED) return@withLock false
-                    answers.value = answers.value.copy(result = payment)
+                    addSuccess(userId, payment, creditsById[payment.id])
                 } else if (payment.status.isFinal) {
-                    answers.value = Answers(userId, result = successOr(userId, payment))
+                    // Kept before the pending one goes: whatever stops the app between the two, it is not lost.
+                    if (payment.status == PaymentStatus.SUCCEEDED) addSuccess(userId, payment, pending.credits)
+                    answers.value = Answers()
                     store.remove(KEY)
                 } else {
-                    answers.value = Answers(userId, latest = payment, result = resultOf(userId))
+                    answers.value = Answers(userId, latest = payment)
                 }
                 true
             }
         }
 
-    override suspend fun saveResult(userId: String, payment: Payment): DataResult<Unit> =
+    override suspend fun saveResult(userId: String, payment: Payment, credits: Int?): DataResult<Unit> =
         dataResultOf({ DataError.Local.Write(it) }) {
             lock.withLock {
-                answers.value = Answers(userId, result = successOr(userId, payment))
+                if (payment.status == PaymentStatus.SUCCEEDED) {
+                    addSuccess(userId, payment, credits ?: creditsById[payment.id])
+                }
+                answers.value = Answers()
                 store.remove(KEY)
             }
         }
@@ -113,29 +132,53 @@ internal class PaymentRepositoryImpl @Inject constructor(
         dataResultOf({ DataError.Local.Write(it) }) {
             lock.withLock {
                 if (readPending()?.paymentId == paymentId) {
-                    answers.value = answers.value.copy(latest = null)
+                    answers.value = Answers()
                     store.remove(KEY)
                 }
             }
         }
 
-    override suspend fun dismissResult(): DataResult<Unit> = dataResultOf({ DataError.Unexpected(it) }) {
-        lock.withLock { answers.value = answers.value.copy(result = null) }
-    }
+    override suspend fun dismissResult(paymentId: String): DataResult<Unit> =
+        dataResultOf({ DataError.Local.Write(it) }) {
+            lock.withLock {
+                told += paymentId
+                val left = readSuccesses().filterNot { it.paymentId == paymentId }
+                if (left.isEmpty()) store.remove(SUCCESS_KEY) else putSuccesses(left)
+            }
+        }
 
     override suspend fun clear(): DataResult<Unit> = dataResultOf({ DataError.Local.Write(it) }) {
         lock.withLock {
             answers.value = Answers()
-            // Nothing to write on most sign-outs: only a saved payment is removed.
-            if (store.observeString(KEY).first() != null) store.remove(KEY)
+            creditsById.clear()
+            told.clear()
+            // Nothing to write on most sign-outs: only what is saved is removed.
+            listOf(KEY, SUCCESS_KEY).forEach { if (store.observeString(it).first() != null) store.remove(it) }
         }
     }
 
-    /** A success not yet dismissed stays, whatever is answered about a later payment. */
-    private fun resultOf(userId: String): Payment? = answers.value.takeIf { it.userId == userId }?.result
+    /** Once per payment: not again while it waits, nor after it was told. Only under [lock]. */
+    private suspend fun addSuccess(userId: String, payment: Payment, credits: Int?) {
+        val saved = readSuccesses()
+        if (payment.id in told || saved.any { it.paymentId == payment.id }) return
+        putSuccesses(saved + SavedSuccess(userId, payment.id, payment.productId, credits, payment.creditBalance))
+    }
 
-    private fun successOr(userId: String, payment: Payment): Payment? =
-        payment.takeIf { it.status == PaymentStatus.SUCCEEDED } ?: resultOf(userId)
+    private suspend fun readSuccesses(): List<SavedSuccess> = decodeSuccesses(store.observeString(SUCCESS_KEY).first())
+
+    private suspend fun putSuccesses(successes: List<SavedSuccess>) =
+        store.putString(SUCCESS_KEY, Json.encodeToString(successesSerializer, successes))
+
+    private fun decodeSuccesses(saved: String?): List<SavedSuccess> {
+        if (saved == null) return emptyList()
+        return try {
+            Json.decodeFromString(successesSerializer, saved)
+        } catch (e: SerializationException) {
+            emptyList()
+        }
+    }
+
+    private fun SavedSuccess.toDomain() = PaymentSuccess(paymentId, productId, credits, creditBalance)
 
     private suspend fun readPending(): PendingPayment? = decode(store.observeString(KEY).first())
 
@@ -144,7 +187,7 @@ internal class PaymentRepositoryImpl @Inject constructor(
         if (saved == null) return null
         return try {
             val value = Json.decodeFromString(SavedPayment.serializer(), saved)
-            PendingPayment(value.userId, value.paymentId)
+            PendingPayment(value.userId, value.paymentId, value.credits)
         } catch (e: SerializationException) {
             null
         }
@@ -160,5 +203,6 @@ internal class PaymentRepositoryImpl @Inject constructor(
     internal companion object {
         const val STORE_NAME = "payment"
         const val KEY = "pending_payment"
+        const val SUCCESS_KEY = "payment_successes"
     }
 }

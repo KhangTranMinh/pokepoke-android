@@ -1104,13 +1104,14 @@ fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResul
 
 | Trong `:impl` | Việc |
 |---|---|
-| `data/` | `PaymentApi` (`GET v1/payments/products`, `POST v1/payments/orders`, `GET v1/payments/orders/{id}`), `SubscriptionApi` (`GET v1/payments/subscription`, `cancel`, `resume`, `plan-change`); `PaymentRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `payment`, key `pending_payment` (JSON `userId` + `paymentId`, chỉ chủ của nó đọc được; chỉ để thanh toán xong lúc app đã tắt vẫn được biết, người dùng không bị nhắc); câu trả lời gần nhất và kết quả (chỉ khi thành công) ở RAM. `SubscriptionRepositoryImpl` (`@Singleton`): gói chỉ ở RAM, theo user; câu trả lời của user đã đổi hoặc cũ hơn câu đang giữ bị bỏ; gói / quyền lợi lạ hoặc lạ dạng bị bỏ |
-| `domain/usecase/` | `GetCreditPacksUseCase`; `StartPaymentUseCase(requestId, productId)`: tạo, **lưu trước khi mở trang**, trả URL; `CheckPaymentUseCase`: hỏi server về thanh toán đang chờ, kết quả cuối thì xóa bản chờ (không thành công thì không báo), thành công thì `RefreshCreditUseCase`, `404` thì quên; `ObservePaymentProgressUseCase` (theo user đang đăng nhập); `DismissPaymentResultUseCase` |
+| `data/` | `PaymentApi` (`GET v1/payments/products`, `POST v1/payments/orders`, `GET v1/payments/orders/{id}`), `SubscriptionApi` (`GET v1/payments/subscription`, `cancel`, `resume`, `plan-change`); `PaymentRepositoryImpl` (`@Singleton`): thanh toán đang chờ lưu ở `KeyValueStore` `payment`, key `pending_payment` (JSON `userId` + `paymentId`, chỉ chủ của nó đọc được; thêm `credits` của gói đã bấm, chỉ để thanh toán xong lúc app đã tắt vẫn được biết, người dùng không bị nhắc), thành công chưa báo ở key `payment_successes` (xóa khi người dùng đóng dialog, hoặc đăng xuất); câu trả lời gần nhất ở RAM. `SubscriptionRepositoryImpl` (`@Singleton`): gói chỉ ở RAM, theo user; câu trả lời của user đã đổi hoặc cũ hơn câu đang giữ bị bỏ; gói / quyền lợi lạ hoặc lạ dạng bị bỏ |
+| `domain/usecase/` | `GetCreditPacksUseCase`; `StartPaymentUseCase(requestId, productId)`: tạo, **lưu trước khi mở trang**, trả URL; `CheckPaymentUseCase`: hỏi server về thanh toán đang chờ, kết quả cuối thì xóa bản chờ (không thành công thì không báo), thành công thì `RefreshCreditUseCase`, `404` thì quên; `ObservePaymentProgressUseCase` (theo user đang đăng nhập); `DismissPaymentResultUseCase(paymentId)` |
 | `domain/usecase/` (gói) | `GetPlansUseCase`, `ObserveSubscriptionUseCase`, `RefreshSubscriptionUseCase`, `Cancel` / `Resume` / `ChangePlan...UseCase` (`409` thì tải lại), `FollowPlanDeadlineUseCase` (hỏi lại 2 giây sau mốc hết kỳ / hết hạn chờ, ít nhất 10 giây một lần, không tự coi là hết). `CheckPaymentUseCase` / `StartPaymentUseCase` tải lại gói khi thanh toán gói xong hoặc bị `subscription_exists` |
 | Lịch sử (T51) | `TransactionApi` (`GET v1/payments/transactions?type&cursor&limit=20`, `type` = `topup` / `subscription`), `TransactionRepository` (không lưu gì), `GetTransactionsUseCase`; model `PaymentTransaction` (`creditChange` chỉ có khi `succeeded`), `kind` lạ → `OTHER`, `status` lạ → `UNKNOWN`; `presentation/transactions/` |
 | `domain/model/PlanOffer` | Bấm một gói làm gì (bảng api.md §19.2) |
 | `domain/PaymentSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
-| `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ thanh toán dùng chung; `PendingPaymentShellEffect` + `PendingPaymentViewModel`: mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
+| `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ đang xử lý và dialog lỗi dùng chung |
+| `presentation/result/` | `PaymentResultShellCover` + `PaymentResultViewModel`: dialog thành công trên mọi màn; mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
 | `presentation/topup/`, `presentation/subscription/` | Phần nạp của trang Credit (`TopUpRoute : CreditTopUp`, ViewModel riêng) và màn gói |
 | `presentation/components/` | `openCheckout` (Custom Tab, `false` khi không có app nào mở được), định dạng tiền / ngày |
 | `navigation/` | deeplink `me/subscription` → `ResetTo([MeNavKey, SubscriptionNavKey])`; tên màn `subscription`, `transactions` |
@@ -1163,9 +1164,9 @@ Hàng chờ gửi đúng thứ tự, một lượt một lúc, chỉ khi ngườ
 | `Set<ExploreCard>` | quiz (order 100, T41), crossplatform (kho quà order 200, T46; bộ sưu tập order 300, T48) |
 | `Set<NavigationInterceptor>` | onboarding (0), auth (100), featureflag (150, T36), explore (160, T40a) |
 | `Set<DeepLinkHandler>` | home, favourite, me, details, credit, crossplatform (T39), quiz (T41), chatbot (T43), crossplatform (kho quà T46, bộ sưu tập T48), payment (T49) |
-| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), payment (hỏi thanh toán đang chờ, T49), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
+| `Set<ShellEffect>` | push (xin quyền `POST_NOTIFICATIONS`, T26), featureflag (rời màn bị tắt, T36), analytics (ghi `screen_viewed`, T38), appearance (làm mới giao diện, T53), push (đăng ký token, T56) |
 | `Set<ShellOverlay>` | chatbot (nút nổi, T43) |
-| `Set<ShellCover>` | inappmessage (tin in-app, T55) |
+| `Set<ShellCover>` | inappmessage (tin in-app, T55), payment (dialog thanh toán thành công, T75) |
 | `Set<SessionCleaner>` | favourite, credit (T37), analytics (T38), payment (T49), appearance (T52), push (T56) |
 | `Set<SessionInitializer>` | favourite (T25d), push (T56) |
 | `Set<BeforeLogoutAction>` | push (T56) |

@@ -7,12 +7,10 @@ import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.payment.impl.FakePaymentApi
 import com.khangtm.pokepoke.feature.payment.impl.PaymentHarness
-import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.MAX_PROCESSING_POLLS
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.POLL_INTERVAL_MILLIS
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.SLOW_POLL_INTERVAL_MILLIS
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSections
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.isProcessingOn
 import com.khangtm.pokepoke.feature.payment.impl.signedIn
 import kotlinx.coroutines.CompletableDeferred
@@ -172,14 +170,11 @@ class TopUpViewModelTest {
         wait(10 * POLL_INTERVAL_MILLIS)
 
         val progress = viewModel.uiState.value.payment.progress
-        assertEquals(PaymentStatus.SUCCEEDED, progress.result?.status)
-        assertEquals(420, progress.result?.creditBalance)
+        assertEquals(420, progress.success?.creditBalance)
         assertNull(progress.pending)
         assertEquals(1, payments.creditRefreshes)
         assertEquals(3, payments.api.asked.size)
 
-        send(viewModel, TopUpUiAction.Payment(PaymentUiAction.DismissResult))
-        assertNull(viewModel.uiState.value.payment.progress.result)
     }
 
     @Test
@@ -192,8 +187,8 @@ class TopUpViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals(1, payments.api.asked.size)
-        assertFalse(state.payment.hasSections(plans = false))
-        assertFalse(state.payment.hasSections(plans = true))
+        assertFalse(state.payment.isProcessingOn(plans = false))
+        assertFalse(state.payment.isProcessingOn(plans = true))
         // Kept, so one paid after all is still noticed.
         assertEquals("pay-1", state.payment.progress.pending?.paymentId)
         assertTrue(state.payment.canBuy)
@@ -216,7 +211,7 @@ class TopUpViewModelTest {
                 wait(5 * POLL_INTERVAL_MILLIS)
 
                 val payment = viewModel.uiState.value.payment
-                assertFalse(payment.hasSections(plans = false))
+                assertFalse(payment.isProcessingOn(plans = false))
                 assertNull(payment.progress.pending)
                 assertEquals(1, harness.api.asked.size)
                 assertEquals(0, harness.creditRefreshes)
@@ -240,7 +235,7 @@ class TopUpViewModelTest {
         wait(POLL_INTERVAL_MILLIS)
         wait(5 * POLL_INTERVAL_MILLIS)
 
-        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
+        assertFalse(viewModel.uiState.value.payment.isProcessingOn(plans = false))
         assertTrue(viewModel.uiState.value.payment.canBuy)
     }
 
@@ -252,7 +247,7 @@ class TopUpViewModelTest {
 
         val viewModel = open()
 
-        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
+        assertFalse(viewModel.uiState.value.payment.isProcessingOn(plans = false))
         assertTrue(viewModel.uiState.value.payment.isProcessingOn(plans = true))
         assertFalse(viewModel.uiState.value.payment.canBuy)
     }
@@ -275,7 +270,7 @@ class TopUpViewModelTest {
 
         payments.api.status = "succeeded"
         send(viewModel, TopUpUiAction.Resumed)
-        assertEquals(PaymentStatus.SUCCEEDED, viewModel.uiState.value.payment.progress.result?.status)
+        assertEquals("pay-1", viewModel.uiState.value.payment.progress.success?.paymentId)
         assertTrue(viewModel.uiState.value.payment.canBuy)
     }
 
@@ -315,7 +310,7 @@ class TopUpViewModelTest {
         assertTrue(state.payment.canBuy)
         assertTrue(payments.api.asked.isEmpty())
         send(viewModel, TopUpUiAction.Payment(PaymentUiAction.DismissFailure))
-        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
+        assertFalse(viewModel.uiState.value.payment.noBrowser)
     }
 
     @Test
@@ -325,7 +320,7 @@ class TopUpViewModelTest {
 
         payments.api.failWith = FakePaymentApi.offline
         send(viewModel, TopUpUiAction.Resumed)
-        assertFalse(viewModel.uiState.value.payment.hasSections(plans = false))
+        assertFalse(viewModel.uiState.value.payment.isProcessingOn(plans = false))
         assertTrue(viewModel.uiState.value.payment.canBuy)
         assertEquals("pay-1", viewModel.uiState.value.payment.progress.pending?.paymentId)
 
@@ -333,7 +328,7 @@ class TopUpViewModelTest {
         send(viewModel, TopUpUiAction.Resumed)
 
         assertNull(viewModel.uiState.value.payment.progress.pending)
-        assertNull(viewModel.uiState.value.payment.progress.result)
+        assertNull(viewModel.uiState.value.payment.progress.success)
     }
 
     @Test
@@ -355,14 +350,14 @@ class TopUpViewModelTest {
         runCurrent()
 
         val progress = viewModel.uiState.value.payment.progress
-        assertEquals("pay-1", progress.result?.id)
+        assertEquals("pay-1", progress.success?.paymentId)
         assertEquals("pay-2", progress.pending?.paymentId)
         assertEquals(1, payments.creditRefreshes)
 
         payments.api.status = "expired"
         send(viewModel, TopUpUiAction.Resumed)
         assertNull(viewModel.uiState.value.payment.progress.pending)
-        assertEquals("pay-1", viewModel.uiState.value.payment.progress.result?.id)
+        assertEquals("pay-1", viewModel.uiState.value.payment.progress.success?.paymentId)
     }
 
     @Test
@@ -373,7 +368,7 @@ class TopUpViewModelTest {
 
         val viewModel = open(restarted)
 
-        assertEquals(PaymentStatus.SUCCEEDED, viewModel.uiState.value.payment.progress.result?.status)
+        assertEquals("pay-1", viewModel.uiState.value.payment.progress.success?.paymentId)
         assertEquals(1, restarted.creditRefreshes)
     }
 
@@ -416,7 +411,7 @@ class TopUpViewModelTest {
         gate.complete(Unit)
         runCurrent()
 
-        assertNull(viewModel.uiState.value.payment.progress.result)
+        assertNull(viewModel.uiState.value.payment.progress.success)
         assertEquals(0, payments.creditRefreshes)
         assertEquals("pay-1", (payments.repository.getPending("u1") as com.khangtm.pokepoke.core.common.DataResult.Success).value?.paymentId)
     }

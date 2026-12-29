@@ -1,7 +1,6 @@
 package com.khangtm.pokepoke.feature.payment.impl.presentation.payment
 
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.CheckPaymentUseCase
-import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.DismissPaymentResultUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ObservePaymentProgressUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.StartPaymentUseCase
 import com.khangtm.pokepoke.core.common.AppResult
@@ -24,14 +23,13 @@ internal const val SLOW_POLL_INTERVAL_MILLIS = 10_000L
 
 /**
  * Paying for a product from a screen: one press, one payment; the page; asking the server how it went. Each screen of
- * the payment feature owns one, in its view model's [scope]; what is pending or just ended is shared through the repository.
+ * the payment feature owns one, in its view model's [scope]; what is pending or just succeeded is shared through the repository.
  */
 internal class PaymentFlow(
     private val scope: CoroutineScope,
     observePaymentProgress: ObservePaymentProgressUseCase,
     private val startPayment: StartPaymentUseCase,
     private val checkPayment: CheckPaymentUseCase,
-    private val dismissPaymentResult: DismissPaymentResultUseCase,
     private val refreshCredit: RefreshCreditUseCase,
 ) {
     private val _state = MutableStateFlow(PaymentUiState())
@@ -56,12 +54,11 @@ internal class PaymentFlow(
 
     fun onAction(action: PaymentUiAction) {
         when (action) {
-            is PaymentUiAction.Buy -> buy(action.productId, UUID.randomUUID().toString())
+            is PaymentUiAction.Buy -> buy(action.productId, action.credits, UUID.randomUUID().toString())
             PaymentUiAction.RetryPurchase ->
-                _state.value.failure?.takeIf { it.canRetry }?.let { buy(it.productId, it.requestId) }
+                _state.value.failure?.takeIf { it.canRetry }?.let { buy(it.productId, it.credits, it.requestId) }
             PaymentUiAction.DismissFailure -> _state.update { it.copy(failure = null, noBrowser = false) }
             is PaymentUiAction.CheckoutOpened -> onCheckoutOpened(action.isOpen)
-            PaymentUiAction.DismissResult -> scope.launch { dismissPaymentResult() }
         }
     }
 
@@ -85,17 +82,17 @@ internal class PaymentFlow(
         polling?.cancel()
     }
 
-    private fun buy(productId: String, requestId: String) {
+    private fun buy(productId: String, credits: Int?, requestId: String) {
         if (!_state.value.canBuy) return
         // Set before any suspension: a second press sends nothing.
         _state.update { it.copy(buyingProductId = productId, failure = null, noBrowser = false) }
         scope.launch {
-            when (val result = startPayment(requestId, productId)) {
+            when (val result = startPayment(requestId, productId, credits)) {
                 is AppResult.Success -> _state.update {
                     it.copy(buyingProductId = null, checkoutUrl = result.value)
                 }
                 is AppResult.Failure -> _state.update {
-                    it.copy(buyingProductId = null, failure = PurchaseFailure(requestId, productId, result.error))
+                    it.copy(buyingProductId = null, failure = PurchaseFailure(requestId, productId, credits, result.error))
                 }
             }
         }

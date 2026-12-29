@@ -30,7 +30,3 @@ internal data class PaymentUiState(
 /** The payment being processed, on the screen it belongs to: a plan's on Subscription, a credit pack's on Credit. */
 internal fun PaymentUiState.isProcessingOn(plans: Boolean): Boolean =
     processing?.let { (PlanId.of(it.productId) != null) == plans } == true
-
-/** There is something about a payment to show on the Subscription screen ([plans]) or the Credit page. */
-internal fun PaymentUiState.hasSections(plans: Boolean): Boolean =
-    progress.result != null || failure != null || noBrowser || isProcessingOn(plans)

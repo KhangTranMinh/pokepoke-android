@@ -11,10 +11,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiState
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PurchaseFailure
 import com.khangtm.pokepoke.ui.designsystem.component.PokeTopAppBar
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
 import com.khangtm.pokepoke.ui.translation.R
@@ -72,9 +69,6 @@ class TopUpScreenshotTest : TopUpScreenshotBase() {
 class TopUpScreenshot2Test : TopUpScreenshotBase() {
 
     @Test
-    fun succeeded() = capture("topup_succeeded", succeededPreviewState)
-
-    @Test
     @Config(qualifiers = "+vi")
     fun processingInVietnamese() = capture("topup_processing_vi", processingPreviewState)
 }
@@ -98,19 +92,6 @@ class TopUpScreenshot3Test : TopUpScreenshotBase() {
         RuntimeEnvironment.setFontScale(2f)
         capture("topup_large_font_narrow", topUpPreviewState)
     }
-}
-
-@OptIn(ExperimentalTestApi::class)
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = ScreenshotDevices.PHONE)
-class TopUpScreenshot4Test : TopUpScreenshotBase() {
-
-    @Test
-    fun failure() = capture(
-        "topup_failure",
-        topUpPreviewState.copy(payment = PaymentUiState(failure = PurchaseFailure("r", "credit_300", AppError.NoConnection))),
-    )
 }
 
 @OptIn(ExperimentalTestApi::class)

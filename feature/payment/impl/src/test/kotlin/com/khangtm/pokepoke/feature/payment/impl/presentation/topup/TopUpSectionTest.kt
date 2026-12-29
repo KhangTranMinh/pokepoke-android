@@ -28,7 +28,7 @@ class TopUpSectionTest {
 
         onNodeWithText("300 credits").performClick()
 
-        assertEquals(listOf<TopUpUiAction>(TopUpUiAction.Payment(PaymentUiAction.Buy("credit_300"))), actions)
+        assertEquals(listOf<TopUpUiAction>(TopUpUiAction.Payment(PaymentUiAction.Buy("credit_300", 300))), actions)
     }
 
     @Test
@@ -53,31 +53,10 @@ class TopUpSectionTest {
     }
 
     @Test
-    fun `without a browser the error is closed with its button`() = runComposeUiTest {
-        val state = topUpPreviewState.copy(payment = PaymentUiState(noBrowser = true))
-        setContent { PokeTheme { TopUpSection(state, actions::add) } }
-
-        onNodeWithText("No browser on this phone can open the payment page.").assertExists()
-        onNodeWithText("OK").performClick()
-
-        assertEquals(listOf<TopUpUiAction>(TopUpUiAction.Payment(PaymentUiAction.DismissFailure)), actions)
-    }
-
-    @Test
     fun `packs cannot be bought while the page is open`() = runComposeUiTest {
         setContent { PokeTheme { TopUpSection(topUpPreviewState.copy(payment = PaymentUiState(isPageOpen = true)), actions::add) } }
 
         onNodeWithText("100 credits").assertIsNotEnabled()
-    }
-
-    @Test
-    fun `the result is dismissed`() = runComposeUiTest {
-        setContent { PokeTheme { TopUpSection(succeededPreviewState, actions::add) } }
-
-        onNodeWithText("New balance: 420").assertExists()
-        onNodeWithText("OK").performClick()
-
-        assertEquals(listOf<TopUpUiAction>(TopUpUiAction.Payment(PaymentUiAction.DismissResult)), actions)
     }
 
     @Test

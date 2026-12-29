@@ -256,9 +256,11 @@
     <string name="payment_pack_credits">%1$s credits</string>
     <string name="payment_empty">No credit pack is on sale right now.</string>
     <string name="payment_load_failed">Could not load the credit packs</string>
-    <string name="payment_purchase_failed">Could not start the payment</string>
+    <string name="payment_purchase_failed">Couldn\'t start the payment</string>
     <string name="payment_succeeded">Payment successful</string>
-    <string name="payment_new_balance">New balance: %1$s</string>
+    <string name="payment_success_credits">%1$s credits added.</string>
+    <string name="payment_success_plan">You are now on the %1$s plan.</string>
+    <string name="payment_new_balance">New balance: %1$s.</string>
     <string name="payment_processing">Processing payment…</string>
     <string name="payment_no_browser">No browser on this phone can open the payment page.</string>
     <string name="payment_done">OK</string>
