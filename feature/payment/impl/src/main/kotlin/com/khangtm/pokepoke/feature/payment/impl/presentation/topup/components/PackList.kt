@@ -33,12 +33,12 @@ private const val DISABLED_ALPHA = 0.38f
 
 /** The packs as one card, a row each. */
 @Composable
-internal fun PackList(packs: List<CreditPack>, buyingProductId: String?, enabled: Boolean, onBuy: (String) -> Unit) {
+internal fun PackList(packs: List<CreditPack>, buyingProductId: String?, enabled: Boolean, onBuy: (CreditPack) -> Unit) {
     Card(Modifier.fillMaxWidth().padding(horizontal = PokeSpacing.lg)) {
         Column {
             packs.forEachIndexed { index, pack ->
                 if (index > 0) HorizontalDivider(Modifier.padding(horizontal = PokeSpacing.lg))
-                PackRow(pack, buyingProductId == pack.id, enabled, onBuy = { onBuy(pack.id) })
+                PackRow(pack, buyingProductId == pack.id, enabled, onBuy = { onBuy(pack) })
             }
         }
     }

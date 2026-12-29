@@ -9,7 +9,6 @@ import com.khangtm.pokepoke.feature.featureflag.api.AppFeature
 import com.khangtm.pokepoke.feature.featureflag.api.ObserveFeatureEnabledUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.awaitOwnerGone
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.CheckPaymentUseCase
-import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.DismissPaymentResultUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.GetCreditPacksUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ObservePaymentProgressUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.StartPaymentUseCase
@@ -32,7 +31,6 @@ internal class TopUpViewModel @Inject constructor(
     observePaymentProgress: ObservePaymentProgressUseCase,
     startPayment: StartPaymentUseCase,
     checkPayment: CheckPaymentUseCase,
-    dismissPaymentResult: DismissPaymentResultUseCase,
     observeAuthState: ObserveAuthStateUseCase,
     observeFeatureEnabled: ObserveFeatureEnabledUseCase,
     refreshCredit: RefreshCreditUseCase,
@@ -42,7 +40,7 @@ internal class TopUpViewModel @Inject constructor(
     val uiState: StateFlow<TopUpUiState> = _uiState.asStateFlow()
 
     private val payments = PaymentFlow(
-        viewModelScope, observePaymentProgress, startPayment, checkPayment, dismissPaymentResult, refreshCredit,
+        viewModelScope, observePaymentProgress, startPayment, checkPayment, refreshCredit,
     )
 
     private var packsLoad: Job? = null

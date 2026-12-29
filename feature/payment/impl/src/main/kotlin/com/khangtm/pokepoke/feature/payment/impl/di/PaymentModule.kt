@@ -6,7 +6,7 @@ import com.khangtm.pokepoke.core.network.ApiServiceFactory
 import com.khangtm.pokepoke.core.network.create
 import com.khangtm.pokepoke.feature.analytics.api.ScreenNameMapper
 import com.khangtm.pokepoke.feature.auth.api.SessionCleaner
-import com.khangtm.pokepoke.feature.main.api.ShellEffect
+import com.khangtm.pokepoke.feature.main.api.ShellCover
 import com.khangtm.pokepoke.feature.credit.api.CreditTopUp
 import com.khangtm.pokepoke.feature.payment.api.ObserveKnownPlanTierUseCase
 import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.ObserveKnownPlanTierUseCaseImpl
@@ -54,7 +54,7 @@ import com.khangtm.pokepoke.feature.payment.impl.domain.usecase.StartPaymentUseC
 import com.khangtm.pokepoke.feature.payment.impl.navigation.PaymentDeepLinkHandler
 import com.khangtm.pokepoke.feature.payment.impl.navigation.PaymentEntryInstaller
 import com.khangtm.pokepoke.feature.payment.impl.navigation.PaymentScreenNameMapper
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PendingPaymentShellEffect
+import com.khangtm.pokepoke.feature.payment.impl.presentation.result.PaymentResultShellCover
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -161,5 +161,5 @@ internal object PaymentProvidesModule {
 
     @Provides
     @IntoSet
-    fun provideShellEffect(): ShellEffect = PendingPaymentShellEffect
+    fun provideShellCover(): ShellCover = PaymentResultShellCover
 }

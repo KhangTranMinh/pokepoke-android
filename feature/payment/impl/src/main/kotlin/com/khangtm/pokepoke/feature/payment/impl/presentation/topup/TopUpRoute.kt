@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.khangtm.pokepoke.feature.credit.api.CreditTopUp
 import com.khangtm.pokepoke.feature.payment.impl.presentation.components.CheckoutEffect
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
+import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.components.PurchaseDialog
 
 /** What the payment feature puts on the Credit page. The effects run while the page is up, whatever is scrolled into view. */
 internal object TopUpRoute : CreditTopUp {
@@ -23,6 +24,7 @@ internal object TopUpRoute : CreditTopUp {
         CheckoutEffect(state.payment.checkoutUrl) {
             viewModel.onAction(TopUpUiAction.Payment(PaymentUiAction.CheckoutOpened(it)))
         }
+        PurchaseDialog(state.payment) { viewModel.onAction(TopUpUiAction.Payment(it)) }
         if (!state.isShown) return null
         return { TopUpSection(state, viewModel::onAction) }
     }

@@ -5,6 +5,6 @@ internal data class PaymentProgress(
     val pending: PendingPayment? = null,
     /** The last answer about [pending]; null = the server was not asked yet. */
     val latest: Payment? = null,
-    /** The payment that just succeeded, until the user dismisses it. One that ended any other way is not told. */
-    val result: Payment? = null,
+    /** The oldest success not told yet. A payment that ended any other way is not told. */
+    val success: PaymentSuccess? = null,
 )

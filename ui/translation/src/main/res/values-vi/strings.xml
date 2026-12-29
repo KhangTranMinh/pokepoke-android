@@ -258,10 +258,12 @@
     <string name="payment_load_failed">Không tải được các gói credit</string>
     <string name="payment_purchase_failed">Không tạo được thanh toán</string>
     <string name="payment_succeeded">Thanh toán thành công</string>
-    <string name="payment_new_balance">Số dư mới: %1$s</string>
+    <string name="payment_success_credits">Đã cộng %1$s credit.</string>
+    <string name="payment_success_plan">Bạn đang dùng gói %1$s.</string>
+    <string name="payment_new_balance">Số dư mới: %1$s.</string>
     <string name="payment_processing">Đang xử lý thanh toán…</string>
     <string name="payment_no_browser">Máy không có trình duyệt nào mở được trang thanh toán.</string>
-    <string name="payment_done">Đóng</string>
+    <string name="payment_done">OK</string>
     <string name="payment_failure_card_declined">Thẻ bị từ chối.</string>
     <string name="payment_failure_insufficient_funds">Thẻ không đủ tiền.</string>
     <string name="payment_failure_card_expired">Thẻ đã hết hạn.</string>

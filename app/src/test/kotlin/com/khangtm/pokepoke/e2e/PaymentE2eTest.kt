@@ -87,6 +87,14 @@ class PaymentE2eTest : E2eTest() {
         checkNotNull(scenario).moveToState(Lifecycle.State.RESUMED)
     }
 
+    private fun closeSuccessDialog() {
+        compose.onNode(hasText(string(R.string.payment_done)) and hasAnyAncestor(isDialog())).performClick()
+        waitFor("the dialog to close") {
+            runMainLooper()
+            !shows(R.string.payment_succeeded)
+        }
+    }
+
     private fun requests(path: String) = backend.calls.count { it.substringBefore('?') == "GET $path" }
 
     private fun savedPayment(): String? =
@@ -125,7 +133,12 @@ class PaymentE2eTest : E2eTest() {
         backend.paymentStatus = "succeeded"
         backend.creditBalance = 820
 
+        // Told in a dialog, with what was bought, once.
         waitForText(string(R.string.payment_succeeded))
+        waitForText(
+            string(R.string.payment_success_credits, "300") + " " + string(R.string.payment_new_balance, "820"),
+        )
+        closeSuccessDialog()
         waitForText("820")
         waitFor("the pending payment to be forgotten") {
             runMainLooper()
@@ -147,6 +160,10 @@ class PaymentE2eTest : E2eTest() {
 
         waitForText(string(R.string.payment_succeeded))
         assertEquals(creditStack, backStack())
+        closeSuccessDialog()
+        leaveAndComeBack()
+        compose.waitForIdle()
+        assertEquals(false, shows(R.string.payment_succeeded))
     }
 
     @Test
@@ -165,6 +182,7 @@ class PaymentE2eTest : E2eTest() {
         backend.creditBalance = 820
         leaveAndComeBack()
         waitForText(string(R.string.payment_succeeded))
+        closeSuccessDialog()
 
         checkNotNull(scenario).onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
@@ -240,6 +258,8 @@ class PaymentE2eTest : E2eTest() {
         backend.planStatus = "active"
         leaveAndComeBack()
 
+        waitForText(string(R.string.payment_success_plan, string(R.string.payment_column_monthly)))
+        closeSuccessDialog()
         waitForText(string(R.string.payment_cancel_short))
         text(string(R.string.payment_cancel_short)).performClick()
         waitForText(string(R.string.payment_cancel_title))

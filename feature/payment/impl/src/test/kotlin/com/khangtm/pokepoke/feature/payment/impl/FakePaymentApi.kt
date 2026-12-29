@@ -27,6 +27,9 @@ internal class FakePaymentApi : PaymentApi {
     /** The product `GET payment` answers about. */
     var productId = "credit_300"
 
+    /** The product `POST order` answers with, when not the one asked for. */
+    var answeredProductId: String? = null
+
     /** Thrown by the next calls while set. */
     var failWith: Exception? = null
 
@@ -46,7 +49,7 @@ internal class FakePaymentApi : PaymentApi {
         created += body
         failWith?.let { throw it }
         val id = "pay-" + created.map { it.requestId }.distinct().size
-        return PaymentCheckoutDto(payment(id, body.productId), "https://pay.example/$id")
+        return PaymentCheckoutDto(payment(id, answeredProductId ?: body.productId), "https://pay.example/$id")
     }
 
     override suspend fun payment(id: String): PaymentResponseDto {

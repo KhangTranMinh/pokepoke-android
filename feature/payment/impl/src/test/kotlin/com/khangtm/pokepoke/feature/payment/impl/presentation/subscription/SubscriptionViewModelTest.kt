@@ -4,11 +4,9 @@ import androidx.lifecycle.viewModelScope
 import com.khangtm.pokepoke.feature.payment.impl.FakePaymentApi
 import com.khangtm.pokepoke.feature.payment.impl.FakeSubscriptionApi.Companion.plan
 import com.khangtm.pokepoke.feature.payment.impl.PaymentHarness
-import com.khangtm.pokepoke.feature.payment.impl.domain.model.PaymentStatus
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.PlanId
 import com.khangtm.pokepoke.feature.payment.impl.domain.model.SubscriptionStatus
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.PaymentUiAction
-import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.hasSections
 import com.khangtm.pokepoke.feature.payment.impl.presentation.payment.isProcessingOn
 import com.khangtm.pokepoke.feature.payment.impl.signedIn
 import com.khangtm.pokepoke.core.common.AppError
@@ -166,7 +164,7 @@ class SubscriptionViewModelTest {
         server.current = plan()
         send(viewModel, SubscriptionUiAction.Resumed)
 
-        assertEquals(PaymentStatus.SUCCEEDED, viewModel.uiState.value.payment.progress.result?.status)
+        assertEquals("monthly", viewModel.uiState.value.payment.progress.success?.productId)
         assertEquals(SubscriptionStatus.ACTIVE, viewModel.loaded.subscription?.status)
     }
 
@@ -185,7 +183,7 @@ class SubscriptionViewModelTest {
         payments.api.status = "canceled"
         send(viewModel, SubscriptionUiAction.Resumed)
 
-        assertFalse(viewModel.uiState.value.payment.hasSections(plans = true))
+        assertFalse(viewModel.uiState.value.payment.isProcessingOn(plans = true))
         assertTrue(viewModel.uiState.value.payment.canBuy)
     }
 

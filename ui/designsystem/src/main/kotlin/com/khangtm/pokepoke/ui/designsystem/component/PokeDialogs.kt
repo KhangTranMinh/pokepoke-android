@@ -17,25 +17,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.window.DialogProperties
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeSizes
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeSpacing
 import com.khangtm.pokepoke.ui.translation.R
 
+/** Without [dismissText] there is one button; back then does what [onDismiss] does, by default the same as it. */
 @Composable
 fun PokeDialog(
     title: String,
     text: String,
     confirmText: String,
     onConfirm: () -> Unit,
-    dismissText: String,
-    onDismiss: () -> Unit,
+    dismissText: String? = null,
+    onDismiss: () -> Unit = onConfirm,
+    dismissOnClickOutside: Boolean = true,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = dismissOnClickOutside),
         title = { Text(title) },
-        text = { Text(text) },
+        // An empty text leaves the title alone, without the gap under it.
+        text = text.takeIf { it.isNotEmpty() }?.let { body -> { Text(body) } },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmText) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissText) } },
+        dismissButton = dismissText?.let { label -> { TextButton(onClick = onDismiss) { Text(label) } } },
     )
 }
 

@@ -29,12 +29,6 @@ internal val processingPreviewState = topUpPreviewState.copy(
     ),
 )
 
-internal val succeededPreviewState = topUpPreviewState.copy(
-    payment = PaymentUiState(
-        progress = PaymentProgress(result = Payment("p1", "credit_300", PaymentStatus.SUCCEEDED, 420)),
-    ),
-)
-
 /** The `topup` flag off with a payment being processed. */
 internal val topUpOffPreviewState = processingPreviewState.copy(isEnabled = false)
 
@@ -45,7 +39,3 @@ private fun TopUpPreview() = PokeTheme { TopUpSection(topUpPreviewState, onActio
 @PreviewLightDark
 @Composable
 private fun ProcessingPreview() = PokeTheme { TopUpSection(processingPreviewState, onAction = {}) }
-
-@PreviewLightDark
-@Composable
-private fun SucceededPreview() = PokeTheme { TopUpSection(succeededPreviewState, onAction = {}) }

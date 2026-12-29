@@ -25,23 +25,29 @@ internal interface PaymentRepository {
 
     /**
      * Keeps [checkout] as the pending payment of `currentUserId`, instead of any other. False when [userId] is no
-     * longer the signed-in one: nothing is saved then.
+     * longer the signed-in one: nothing is saved then. [credits] is what the pack pressed has, if it is that one.
      */
-    suspend fun savePending(userId: String, checkout: PaymentCheckout, currentUserId: suspend () -> String?): DataResult<Boolean>
+    suspend fun savePending(
+        userId: String,
+        checkout: PaymentCheckout,
+        credits: Int?,
+        currentUserId: suspend () -> String?,
+    ): DataResult<Boolean>
 
     /**
-     * Takes an answer about the pending payment of [userId]; a final one ends it, and only a successful one is kept. False when it is not about that
-     * payment (any more), so it was dropped.
+     * Takes an answer about the pending payment of [userId]; a final one ends it. A success is kept until it is told,
+     * also one of a payment replaced meanwhile. False when the answer was dropped.
      */
     suspend fun saveAnswer(userId: String, payment: Payment): DataResult<Boolean>
 
     /** A payment that was final as soon as it was created. */
-    suspend fun saveResult(userId: String, payment: Payment): DataResult<Unit>
+    suspend fun saveResult(userId: String, payment: Payment, credits: Int?): DataResult<Unit>
 
     /** The server does not have the pending payment [paymentId]. */
     suspend fun forgetPending(paymentId: String): DataResult<Unit>
 
-    suspend fun dismissResult(): DataResult<Unit>
+    /** The user was told about the success of [paymentId]. */
+    suspend fun dismissResult(paymentId: String): DataResult<Unit>
 
     suspend fun clear(): DataResult<Unit>
 }

@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.feature.featureflag.api)
     implementation(projects.feature.main.api)
     implementation(projects.feature.me.api)
+    implementation(projects.feature.onboarding.api)
     implementation(projects.core.deeplink)
     implementation(projects.core.network)
     implementation(projects.core.storage.api)
