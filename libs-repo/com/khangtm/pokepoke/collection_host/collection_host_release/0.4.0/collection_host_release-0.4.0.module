@@ -3,7 +3,7 @@
   "component": {
     "group": "com.khangtm.pokepoke.collection_host",
     "module": "collection_host_release",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -47,13 +47,13 @@
       ],
       "files": [
         {
-          "name": "collection_host_release-0.3.0.aar",
-          "url": "collection_host_release-0.3.0.aar",
-          "size": 20741,
-          "sha512": "c6a83c5de47340387aadecd3d6db1abc197d7a6a79ed118bf24100ed4d031bc475d68ccee32e302f74d3e1dc70ad6489d998786405ef3bd460a35c2388f74992",
-          "sha256": "bfe949cc4b7d7e47cfdfa36f338d64463a9d72d255367cabeb7076f8da68eb7d",
-          "sha1": "4d59306fd95a8ea0aa689f188e9f724bdafc79be",
-          "md5": "be505d10c8e4c411af64e5dd7792ced4"
+          "name": "collection_host_release-0.4.0.aar",
+          "url": "collection_host_release-0.4.0.aar",
+          "size": 23223,
+          "sha512": "ad1534da80faabf05744f66cf5807526155af3ccf83aeabea196e2178eda1141c7a7655eaf912c3573592bd096425eee067560ae691e21b5c5cbf4d0d1ec72f5",
+          "sha256": "f0bf0c3dd6e9e779d834d65f211fce1ff0d20a74ebe5966b3366803732940c9f",
+          "sha1": "f108746c8a93d8a2da23e70ee5eec90cdadaadb6",
+          "md5": "f2e024d78e392ae01e8ec6e5622f04eb"
         }
       ]
     },
@@ -97,13 +97,13 @@
       ],
       "files": [
         {
-          "name": "collection_host_release-0.3.0.aar",
-          "url": "collection_host_release-0.3.0.aar",
-          "size": 20741,
-          "sha512": "c6a83c5de47340387aadecd3d6db1abc197d7a6a79ed118bf24100ed4d031bc475d68ccee32e302f74d3e1dc70ad6489d998786405ef3bd460a35c2388f74992",
-          "sha256": "bfe949cc4b7d7e47cfdfa36f338d64463a9d72d255367cabeb7076f8da68eb7d",
-          "sha1": "4d59306fd95a8ea0aa689f188e9f724bdafc79be",
-          "md5": "be505d10c8e4c411af64e5dd7792ced4"
+          "name": "collection_host_release-0.4.0.aar",
+          "url": "collection_host_release-0.4.0.aar",
+          "size": 23223,
+          "sha512": "ad1534da80faabf05744f66cf5807526155af3ccf83aeabea196e2178eda1141c7a7655eaf912c3573592bd096425eee067560ae691e21b5c5cbf4d0d1ec72f5",
+          "sha256": "f0bf0c3dd6e9e779d834d65f211fce1ff0d20a74ebe5966b3366803732940c9f",
+          "sha1": "f108746c8a93d8a2da23e70ee5eec90cdadaadb6",
+          "md5": "f2e024d78e392ae01e8ec6e5622f04eb"
         }
       ]
     },
@@ -117,13 +117,13 @@
       },
       "files": [
         {
-          "name": "collection_host_release-0.3.0-sources.jar",
-          "url": "collection_host_release-0.3.0-sources.jar",
-          "size": 5197,
-          "sha512": "7ae26040e200221704ce3fc8deb5f9704356b2e26b2a54a59181b8c8b82b35c4ec616cb3ab4463b2e23ed27ac3f616c85d30569ac692ac0815dcf717299ecb25",
-          "sha256": "affce87fd67cc7fdb5680f36e41f75d421976952d7f1f1ee2d6b36d79d76bd96",
-          "sha1": "f9e403c50f723f882f7461ac00bfaca89c521b45",
-          "md5": "c551cc178a6a2aa9666d529bc9b70838"
+          "name": "collection_host_release-0.4.0-sources.jar",
+          "url": "collection_host_release-0.4.0-sources.jar",
+          "size": 5766,
+          "sha512": "2d47b380bb216137fca40b2d21e102e20b9973d6cf3522462e0287a76b3b3b919c3b1cb0ac4762576816bf00f0f27e06e58b2b96b1150c513a6469adf524472e",
+          "sha256": "6e0ebc72606b481dffcccfa82176281fb85d20ca569018c0d6e4916579619333",
+          "sha1": "8f7ad5a81c3dd662998d623267a21fa211a88938",
+          "md5": "e881819cec1304a9373103373f898fc5"
         }
       ]
     },
@@ -137,13 +137,13 @@
       },
       "files": [
         {
-          "name": "collection_host_release-0.3.0-javadoc.jar",
-          "url": "collection_host_release-0.3.0-javadoc.jar",
-          "size": 437961,
-          "sha512": "a39a4c4769fe06c5c783af3da7bd8ebb64327bd9f2a0e695ed151e13850227ef0af3c3363b8823ddefc8ff41e03ffb5ecc8232ee0020dc11a2e3bd8f94b09b38",
-          "sha256": "73f9f858e2ee240650cc9d6b306170c30e55e066f99918e25f1a6693c9eaf59e",
-          "sha1": "3c51890f70a655b18a42918f5d955ff0ad84af3d",
-          "md5": "4ae7ece8edf76ab8fc9189cf3a543db6"
+          "name": "collection_host_release-0.4.0-javadoc.jar",
+          "url": "collection_host_release-0.4.0-javadoc.jar",
+          "size": 442976,
+          "sha512": "f08f08f68ac3bbb87a23fc2a75bd1cb36c6c13244b94f3f78d0585d90da9c619bb41c209f00db10647098fbf471e96e798b0d7363a6a051cb140ced55c5bdae8",
+          "sha256": "94a7dd25bff1b0e95a51099507931976898dff506cc3042039b58324a4f29084",
+          "sha1": "8f439344fd73fbbdc94650049862485ebd5fc06c",
+          "md5": "c62cd612ec501b0a913042c09c8ed83e"
         }
       ]
     }

@@ -212,7 +212,7 @@ class RewardsE2eTest : E2eTest() {
         start("rewards")
         waitForText("Charizard")
 
-        val badges = compose.onAllNodesWithTag("CMP 0.5.0", useUnmergedTree = true).fetchSemanticsNodes()
+        val badges = compose.onAllNodesWithTag("CMP 0.6.0", useUnmergedTree = true).fetchSemanticsNodes()
 
         assertEquals(if (BuildConfig.PAGE_BADGE_ENABLED) 1 else 0, badges.size)
     }

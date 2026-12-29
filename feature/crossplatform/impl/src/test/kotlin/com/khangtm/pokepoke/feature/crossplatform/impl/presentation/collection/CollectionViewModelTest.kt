@@ -8,7 +8,6 @@ import com.khangtm.pokepoke.core.navigation.NavRequest
 import com.khangtm.pokepoke.core.testing.MainDispatcherRule
 import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
-import com.khangtm.pokepoke.feature.appearance.api.ObserveThemeIdUseCase
 import com.khangtm.pokepoke.feature.auth.api.AuthState
 import com.khangtm.pokepoke.feature.auth.api.FakeAuthSession
 import com.khangtm.pokepoke.feature.auth.api.LoginNavKey
@@ -20,7 +19,6 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.domain.usecase.SendHostRe
 import com.khangtm.pokepoke.feature.explore.api.ExploreNavKey
 import com.khangtm.pokepoke.feature.home.api.HomeNavKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -37,7 +35,6 @@ class CollectionViewModelTest {
     val mainDispatcher = MainDispatcherRule(UnconfinedTestDispatcher())
 
     private val auth = FakeAuthSession()
-    private val themeId = MutableStateFlow<String?>(null)
     private val navigator = FakeNavigator(listOf(ExploreNavKey, CollectionNavKey))
     private val events = mutableListOf<AnalyticsEvent>()
     private val asked = mutableListOf<HostPage>()
@@ -53,7 +50,6 @@ class CollectionViewModelTest {
                     AppResult.Success(HostRequestOutcome.Answered(200, "{}")).also { asked += page }
             },
             observeAuthState = auth.observeAuthState,
-            observeThemeId = ObserveThemeIdUseCase { themeId.map { AppResult.Success(it) } },
             trackEvent = TrackEventUseCase { events += it; AppResult.Success(Unit) },
             navigator = navigator,
         )
@@ -121,16 +117,5 @@ class CollectionViewModelTest {
         frame()
 
         assertEquals(listOf(NavRequest.Push(HomeNavKey), loginRequest), navigator.requests)
-    }
-
-    @Test
-    fun `the page is told the theme of the user, and the default once it is gone`() {
-        themeId.value = "water"
-        val viewModel = viewModel()
-        assertEquals("water", viewModel.uiState.value.themeId)
-
-        themeId.value = null
-
-        assertNull(viewModel.uiState.value.themeId)
     }
 }

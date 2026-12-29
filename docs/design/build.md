@@ -60,8 +60,8 @@ robolectric = "4.18.1"
 konsist = "0.18.1"        # test kiến trúc (module :konsist); 1.0.0 mới là beta
 
 # Thư viện nội bộ, lấy từ libs-repo/ (§2)
-rewards = "0.5.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39, T46; libs-repo/README.md)
-collection = "0.3.0"      # trang Flutter của cùng repo (T48; libs-repo/README.md)
+rewards = "0.6.0"         # trang Compose Multiplatform của repo pokepoke-crossplatform (T39, T46; libs-repo/README.md)
+collection = "0.4.0"      # trang Flutter của cùng repo (T48; libs-repo/README.md)
 ```
 
 ### 1.1. Thư viện (artifact)
@@ -286,7 +286,7 @@ Cấu hình trong `pokepoke.android.application` (module library **không** có 
 | `BuildConfig` (vd. `BASE_URL`, `GOOGLE_WEB_CLIENT_ID`) | `configs/env/` §4b | `configs/env/` §4b | `configs/env/` §4b | `configs/env/` §4b |
 | Tên app | `src/dev/res/values/non-translation.xml`: `app_name` = "PokePoke Dev" | `src/qa/...`: "PokePoke QA" | `src/stg/...`: "PokePoke STG" | không override → `app_name` của `:ui:translation` |
 | Icon launcher (T32) | Pokéball + dải đáy "DEV" | Pokéball + dải "QA" | Pokéball + dải "STG" | Pokéball, không nhãn |
-| Màu nhấn notification (`pushnotification_accent`) | `#2E7D32` | `#1976D2` | `#9C4DCC` | `#B8401F` (mặc định của `:feature:pushnotification:impl`) |
+| Màu nhấn notification (`pushnotification_accent`) | `#2E7D32` | `#1976D2` | `#9C4DCC` | `#BE1E37` (mặc định của `:feature:pushnotification:impl`) |
 | `:debugtool` | có | có | có | **không** |
 | Khóa ký | debug | debug | debug | debug (`prodDebug`) / release (`prodRelease`) |
 
@@ -299,7 +299,7 @@ Cấu hình trong `pokepoke.android.application` (module library **không** có 
 - **Icon và màu theo flavor (T32)**: ngoài `app_name`, `app/src/<flavor>/res` chỉ được chứa hai thứ sau, và chỉ override resource **đã có**:
   - `drawable/ic_launcher_foreground.xml` (dev / qa / stg): `layer-list` gồm `@drawable/ic_launcher_ball` (chung, ở `main`) và một vector dải `#1B2A41` + chữ vẽ đè lên. Bóng giống hệt prod (bán kính 24, tâm (54, 54)); dải phủ hết phần đáy, từ y=68 đến y=108 của canvas 108dp, che phần dưới của bóng nhưng không chạm nút. Chữ là path vẽ bằng `stroke` (vector drawable không chứa được text), span y 72,5..83,5, nằm trong safe zone 66dp.
   - `values/colors.xml` (dev / qa / stg): chỉ key `pushnotification_accent` của `:feature:pushnotification:impl` (module không biết gì về flavor).
-- Phần chung ở `app/src/main/res`: `ic_pokeball` (hình Pokéball duy nhất, kín viewport), `ic_launcher_ball` (bóng launcher ở giữa canvas) và `ic_splash_pokeball` (hai cái này là `inset` của `ic_pokeball`), `ic_launcher_foreground` (prod: chỉ `ic_launcher_ball`); `ic_launcher_monochrome` (themed icon), `ic_launcher_background` (`#B8401F`), `mipmap-anydpi` (adaptive icon; `minSdk` 30 nên không cần mipmap webp). Splash và themed icon giống nhau ở mọi flavor, không có nhãn.
+- Phần chung ở `app/src/main/res`: `ic_pokeball` (hình Pokéball duy nhất, kín viewport), `ic_launcher_ball` (bóng launcher ở giữa canvas) và `ic_splash_pokeball` (hai cái này là `inset` của `ic_pokeball`), `ic_launcher_foreground` (prod: chỉ `ic_launcher_ball`); `ic_launcher_monochrome` (themed icon), `ic_launcher_background` (`#BE1E37`), `mipmap-anydpi` (adaptive icon; `minSdk` 30 nên không cần mipmap webp). Splash và themed icon giống nhau ở mọi flavor, không có nhãn.
 
 **Signing** — file ở `configs/signing/`:
 

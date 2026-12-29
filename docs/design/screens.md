@@ -51,7 +51,7 @@ feature/<x>/impl/src/main/kotlin/com/khangtm/pokepoke/feature/<x>/impl/
 - Manifest: `MainActivity` `launchMode="singleTask"`, `configChanges="orientation|screenSize|screenLayout|smallestScreenSize"`, theme `Theme.PokePoke.Starting`, intent-filter theo deeplinks.md; `android:enableOnBackInvokedCallback="true"`; service `androidx.appcompat.app.AppLocalesMetadataHolderService` (`enabled=false`, `exported=false`, meta-data `autoStoreLocales=true`).
 - Locale: `res/resources.properties` chứa `unqualifiedResLocale=en`; `androidResources.generateLocaleConfig = true`.
 - `app_name` = "PokePoke" trong `ui/translation/src/main/res/values/non-translation.xml` (không dịch; hiện là "Poke Poke" chuyển từ project gốc ở T07a — T14 đổi). Flavor `dev` / `qa` / `stg` override thành "PokePoke Dev" / "PokePoke QA" / "PokePoke STG" bằng `app/src/<flavor>/res/values/non-translation.xml` (build.md §4a, làm ở T13c).
-- Theme XML: `Theme.PokePoke.Starting` (parent `Theme.SplashScreen`, `windowSplashScreenBackground` = primary light `#B8401F` / dark `#8F2A0B` trong `values-night`, `windowSplashScreenAnimatedIcon` = `@drawable/ic_splash_pokeball` (Pokéball không nhãn, T32), `postSplashScreenTheme` = `@style/Theme.PokePoke`).
+- Theme XML: `Theme.PokePoke.Starting` (parent `Theme.SplashScreen`, `windowSplashScreenBackground` = primary light `#BE1E37` / dark `#7F1420` trong `values-night`, `windowSplashScreenAnimatedIcon` = `@drawable/ic_splash_pokeball` (Pokéball không nhãn, T32), `postSplashScreenTheme` = `@style/Theme.PokePoke`).
 
 ### 1.2. `MainShell` (`:feature:main:impl`)
 
@@ -85,7 +85,7 @@ Không phải màn hình; không có screenshot. Dựng từ tin FCM chỉ có `
 | Nội dung | `pushnotification_random_pokemon_text` (en "Meet %1$s! Tap to see its details." / vi "Gặp %1$s nào! Bấm để xem chi tiết."), `%1$s` = `PokemonFormat.displayName(pokemonName)` như Home; thiếu tên thì `PokemonFormat.displayId(id)` (`#0025`) |
 | Ngôn ngữ | Theo ngôn ngữ của app (service không có activity nên áp `AppCompatDelegate.getApplicationLocales()` thủ công; Android 13+ hệ thống tự áp) |
 | Icon nhỏ | `pushnotification_ic_notification` (vector đơn sắc, Pokéball: nửa trên đặc, nửa dưới viền, khe ngang, nút tròn; T32) |
-| Màu nhấn | `setColor(pushnotification_accent)`: prod `#B8401F`, dev / qa / stg màu riêng (build.md §4a) |
+| Màu nhấn | `setColor(pushnotification_accent)`: prod `#BE1E37`, dev / qa / stg màu riêng (build.md §4a) |
 | Ảnh | `imageUrl` qua Coil, giới hạn ~5 s; lỗi / quá hạn hoặc placeholder thì không có ảnh. Có ảnh: large icon + `BigPictureStyle` |
 | Hành vi | `autoCancel`, một notification id cố định (tin mới thay tin cũ), hiện cả khi app đang mở; bấm → deeplink `pokemon/{id}` (deeplinks.md §1, §3) |
 
@@ -611,7 +611,7 @@ Mỗi dòng hai hàng (`PokeSplitRow`): sản phẩm ("Gói 300 credit", "Gói t
 - **Tab Me:** cờ bật và đã đăng nhập → đầu trang vẽ `Avatar` theo `effective` (chưa chọn: chữ cái đầu) và có hàng "Avatar & giao diện". Cờ tắt → chữ cái đầu, không hàng, giao diện mặc định, không gọi server, bản lưu giữ nguyên. Ra trước → làm mới.
 - **Màn:** `PokeTopAppBar("Avatar & giao diện", Back)`; avatar 96.dp, tên, "Chọn avatar"; mục "Khung": Không khung, Khung cơ bản, Khung vàng (thứ tự server, id lạ không liệt kê), mỗi dòng có avatar thu nhỏ, gói cần, ✓ cho mục đang dùng (`effective`), 🔒 cho mục gói hiện tại không đủ, "Dùng lại khi có gói" cho mục đã chọn nhưng không hiệu lực.
 - Mục "Giao diện theo hệ" (T53) dưới "Khung": Mặc định + các theme server liệt kê mà app vẽ được, mỗi dòng có mẫu hai màu (chế độ sáng / tối đang dùng) **và tên hệ**, khóa / ✓ / "Dùng lại khi có gói" như khung. Chọn → cả app đổi ngay khi server nhận; avatar, khung, icon giữ nguyên.
-- **Giao diện toàn app:** vẽ `effective.themeId` của bản lưu user đang đăng nhập; cờ tắt, đã đăng xuất, id lạ → mặc định. Mở app: splash giữ tới khi đọc xong bản lưu (tối đa 0,5 s), không chặn main thread. Trang kho quà và bộ sưu tập nhận cùng `themeId`.
+- **Giao diện toàn app:** vẽ `effective.themeId` của bản lưu user đang đăng nhập; cờ tắt, đã đăng xuất, id lạ → mặc định. Mở app: splash giữ tới khi đọc xong bản lưu (tối đa 0,5 s), không chặn main thread. Trang kho quà và bộ sưu tập nhận 12 màu lấy từ `ColorScheme` đang vẽ (`PageColors`, một chỗ cho cả hai): đổi giao diện hay sáng / tối khi trang đang mở thì đổi màu ngay.
 - **Làm mới toàn app:** khi app ra trước (`ON_START`), sau đăng nhập / bật cờ, và khi gói đổi (thanh toán gói xong hoặc đọc gói thấy khác). Lần gọi chồng nhau dùng chung một request. Gói hết hạn lúc app ở nền → thấy ở lần làm mới sau.
 - Bấm mục khóa → màn gói (cờ `subscription` tắt: không bấm được). Không đọc được gói → không khóa gì, server quyết định.
 - `plan_required` → hộp thoại "Cần gói tháng / năm" + "Chưa có gì thay đổi", nút **Xem gói** chỉ khi cờ `subscription` bật.

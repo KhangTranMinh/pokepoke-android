@@ -12,14 +12,13 @@ import com.khangtm.pokepoke.rewards.HostConfig
 import com.khangtm.pokepoke.rewards.RewardsPage
 
 /**
- * The page of the library, told the language and the theme of the app. The page handles system back while it has a
+ * The page of the library, told the language and the colours of the app. The page handles system back while it has a
  * screen to go back to; otherwise back is the app's (`NavDisplay`).
  */
 @Composable
 internal fun EmbeddedRewardsPage(
     hostApi: HostApi,
     startPath: String,
-    themeId: String?,
     showBadge: Boolean,
     onClose: () -> Unit,
     onOpenTopup: () -> Unit,
@@ -43,7 +42,7 @@ internal fun EmbeddedRewardsPage(
     }
     RewardsPage(
         hostApi = hostApi,
-        config = HostConfig(language, darkTheme, themeId, startPath, showBadge),
+        config = HostConfig(language, currentPageColors(darkTheme).toRewards(), startPath, showBadge),
         callbacks = callbacks,
         modifier = modifier,
     )

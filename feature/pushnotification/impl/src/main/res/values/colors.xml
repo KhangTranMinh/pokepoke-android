@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Accent of the push notification: the brand primary. :app may override it (per environment). -->
-    <color name="pushnotification_accent">#B8401F</color>
+    <color name="pushnotification_accent">#BE1E37</color>
 </resources>

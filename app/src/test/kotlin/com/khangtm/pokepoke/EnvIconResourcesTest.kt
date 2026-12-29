@@ -22,7 +22,7 @@ class EnvIconResourcesTest {
 
     @Test
     fun `only prod keeps the brand notification accent`() {
-        val brand = 0xFFB8401F.toInt()
+        val brand = 0xFFBE1E37.toInt()
         val accent = context.getColor(PushNotificationR.color.pushnotification_accent)
 
         if (isProd) assertEquals(brand, accent) else assertNotEquals(brand, accent)

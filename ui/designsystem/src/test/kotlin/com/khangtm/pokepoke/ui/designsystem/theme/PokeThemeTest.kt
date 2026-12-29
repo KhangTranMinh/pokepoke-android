@@ -2,6 +2,7 @@ package com.khangtm.pokepoke.ui.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.font.FontWeight
@@ -17,12 +18,12 @@ class PokeThemeTest {
 
     @Test
     fun `light and dark schemes use the brand colors`() {
-        assertEquals(Color(0xFFB8401F), PokeLightColorScheme.primary)
-        assertEquals(Color(0xFFFFF8F6), PokeLightColorScheme.surface)
+        assertEquals(Color(0xFFBE1E37), PokeLightColorScheme.primary)
         assertEquals(Color(0xFFFFFFFF), PokeLightColorScheme.surfaceContainerLowest)
-        assertEquals(Color(0xFFFFB5A0), PokeDarkColorScheme.primary)
-        assertEquals(Color(0xFF1A110F), PokeDarkColorScheme.background)
-        assertEquals(Color(0xFF3D3230), PokeDarkColorScheme.surfaceContainerHighest)
+        assertEquals(Color(0xFFFF8A80), PokeDarkColorScheme.primary)
+        // The neutrals are the themes' tint of the brand colour.
+        assertEquals(lerp(Color.White, PokeLightColorScheme.primary, 0.035f), PokeLightColorScheme.surface)
+        assertEquals(lerp(Color(0xFF111113), PokeDarkColorScheme.primary, 0.17f), PokeDarkColorScheme.surfaceContainerHighest)
     }
 
     @Test

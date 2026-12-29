@@ -59,8 +59,8 @@ class PokeTypeThemeTest {
             Triple("onSurfaceVariant on $name", onSurfaceVariant, surfaceColor),
             Triple("error on $name", error, surfaceColor),
         )
-    } + surfaces().filter { it.first != "surfaceContainerHighest" }.map { (name, surfaceColor) ->
-        // Primary as text: screens, cards (Low), sheets and dialogs (High). Nothing of the app writes it on Highest.
+    } + surfaces().map { (name, surfaceColor) ->
+        // Primary as text: screens, sheets and dialogs, and the prices on filled cards (Highest).
         Triple("primary on $name", primary, surfaceColor)
     }
 
@@ -69,8 +69,6 @@ class PokeTypeThemeTest {
         val failures = themeIds.flatMap { id ->
             listOf(false, true).flatMap { dark ->
                 pokeColorScheme(id, dark).textPairs()
-                    // The default scheme keeps the Material inverse colours it had before the themes.
-                    .filter { id != null || it.first != "inversePrimary" }
                     .filter { contrast(it.second, it.third) < MIN_CONTRAST }
                     .map { "$id dark=$dark ${it.first}: ${contrast(it.second, it.third)}" }
             }
@@ -120,7 +118,8 @@ class PokeTypeThemeTest {
     fun `the accents are those of the table`() {
         assertEquals(Color(0xFF0B6B9E), pokeColorScheme("water", darkTheme = false).primary)
         assertEquals(Color(0xFF6CC7F5), pokeColorScheme("water", darkTheme = true).primary)
-        assertEquals(Color(0xFF5C2109), pokeColorScheme("fire", darkTheme = true).primaryContainer)
+        assertEquals(Color(0xFF5A2C00), pokeColorScheme("fire", darkTheme = true).primaryContainer)
+        assertEquals(Color(0xFFB24700), pokeColorScheme("fire", darkTheme = false).primary)
         assertEquals(Color(0xFFE6E4FF), pokeColorScheme("dragon", darkTheme = false).primaryContainer)
         assertEquals(6, PokeTypeTheme.entries.size)
     }

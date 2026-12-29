@@ -524,3 +524,8 @@ Ghi lại mọi quyết định phát sinh khi implement mà tài liệu chưa m
 | 2026-12-29 | T75 | `credits` chỉ lưu khi câu trả lời đúng sản phẩm đã bấm; không biết thì chỉ nói số dư | API không trả số credit; không đoán từ product id |
 | 2026-12-29 | T75 | Nút dialog dùng `payment_done` sẵn có (vi: "Đóng"); tên gói trong câu dùng `payment_column_monthly` / `yearly` ("Năm" → "gói Năm") | Không thêm chuỗi trùng |
 | 2026-12-29 | T75 | Thẻ lỗi tải gói / subscription đổi từ `PaymentCard` sang `LoadErrorCard` (vẫn trong trang) | Không phải tin về thanh toán; gộp hai chỗ giống nhau |
+| 2026-12-29 | T76 | Fire sáng dùng `#B24700` thay `#C24E00` của bản mẫu | Chữ màu nhấn trên thẻ (giá trên thẻ đặc, nút trong dialog) phải ≥ 4,5:1 |
+| 2026-12-29 | T76 | Giao diện mặc định là một "accent" như giao diện hệ; test tương phản tính cả `primary` trên `surfaceContainerHighest` và `inversePrimary` của mặc định | Một công thức cho bảy giao diện, không còn màu nền viết tay |
+| 2026-12-29 | T76 | Hai trang: thẻ = `surfaceContainerLowest` / `surfaceContainer`, sau ảnh = `surfaceContainer` / `surfaceContainerHigh` (sáng / tối) | Giữ bậc surface đã chọn ở T72; khớp bộ màu app mẫu của repo cross-platform |
+| 2026-12-29 | T76 | Bỏ `themeId` khỏi hai ViewModel của trang và `CollectionUiState`; `crossplatform:impl` không còn phụ thuộc `appearance:api` | Màu đọc từ `MaterialTheme` đang vẽ, đã gồm giao diện và sáng / tối |
+| 2026-12-29 | T76 | Android không có icon thay thế theo giao diện nên không có gì đổi cho Fire | Chỉ có một icon launcher |

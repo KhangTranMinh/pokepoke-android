@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
  * `themeId`; no theme, or an id not listed here, is the default look.
  */
 enum class PokeTypeTheme(val id: String, internal val light: Accent, internal val dark: Accent) {
-    FIRE("fire", lightAccent(0xFFB3421A, 0xFFFFE3D7, 0xFF3A1204), darkAccent(0xFFFF9B73, 0xFF5C2109, 0xFFFFE3D7)),
+    FIRE("fire", lightAccent(0xFFB24700, 0xFFFFE4C7, 0xFF331400), darkAccent(0xFFFFA552, 0xFF5A2C00, 0xFFFFE4C7)),
     WATER("water", lightAccent(0xFF0B6B9E, 0xFFD3ECFA, 0xFF001E30), darkAccent(0xFF6CC7F5, 0xFF003A59, 0xFFD3ECFA)),
     GRASS("grass", lightAccent(0xFF2E7031, 0xFFD6F0D6, 0xFF06210A), darkAccent(0xFF86D489, 0xFF17421A, 0xFFD6F0D6)),
     ELECTRIC("electric", lightAccent(0xFF7A5900, 0xFFFFEDB3, 0xFF251A00), darkAccent(0xFFF6C945, 0xFF473500, 0xFFFFEDB3)),

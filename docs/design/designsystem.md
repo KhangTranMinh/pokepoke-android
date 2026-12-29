@@ -19,12 +19,14 @@ Phụ thuộc: `designsystem` → `:ui:state` → `:ui:translation` / `:core:*`;
 
 ### 1.1. Màu (`Color.kt`, `PokeColorScheme.kt`)
 
+Vai nền ghi dạng `màu trung tính × phần màu nhấn pha vào` (`lerp(trung tính, primary, phần)`): mặc định và sáu giao diện hệ dùng chung một công thức.
+
 | Role | Light | Dark |
 |---|---|---|
-| primary | `#B8401F` | `#FFB5A0` |
-| onPrimary | `#FFFFFF` | `#5F1500` |
-| primaryContainer | `#FFDBD1` | `#8F2A0B` |
-| onPrimaryContainer | `#3B0900` | `#FFDBD1` |
+| primary | `#BE1E37` | `#FF8A80` |
+| onPrimary | `#FFFFFF` | `#4A0808` |
+| primaryContainer | `#FFDADC` | `#7F1420` |
+| onPrimaryContainer | `#400010` | `#FFDADC` |
 | secondary | `#3D5A80` | `#A9C7F0` |
 | onSecondary | `#FFFFFF` | `#0F3152` |
 | secondaryContainer | `#D3E3FF` | `#2A4869` |
@@ -37,25 +39,25 @@ Phụ thuộc: `designsystem` → `:ui:state` → `:ui:translation` / `:core:*`;
 | onError | `#FFFFFF` | `#690005` |
 | errorContainer | `#FFDAD6` | `#93000A` |
 | onErrorContainer | `#410002` | `#FFDAD6` |
-| background / surface | `#FFF8F6` | `#1A110F` |
-| onBackground / onSurface | `#231917` | `#F1DFDA` |
-| surfaceVariant | `#F5DED8` | `#53433F` |
-| onSurfaceVariant | `#53433F` | `#D8C2BC` |
-| outline | `#85736E` | `#A08C87` |
-| outlineVariant | `#D8C2BC` | `#53433F` |
-| surfaceContainerLowest | `#FFFFFF` | `#140C0A` |
-| surfaceContainerLow | `#FFF1ED` | `#231917` |
-| surfaceContainer | `#FCEAE5` | `#271D1B` |
-| surfaceContainerHigh | `#F6E4DF` | `#322825` |
-| surfaceContainerHighest | `#F1DFDA` | `#3D3230` |
+| background / surface | `#FFFFFF` × 0.035 | `#111113` × 0.035 |
+| onBackground / onSurface | `#1C1B1F` × 0.12 | `#E4E2E6` × 0.12 |
+| surfaceVariant | `#FFFFFF` × 0.15 | `#111113` × 0.27 |
+| onSurfaceVariant | `#46464A` × 0.18 | `#C8C6CA` × 0.2 |
+| outline | `#77767A` × 0.2 | `#919094` × 0.2 |
+| outlineVariant | `#FFFFFF` × 0.28 | `#111113` × 0.27 |
+| surfaceContainerLowest | `#FFFFFF` × 0 | `#0B0B0D` × 0.02 |
+| surfaceContainerLow | `#FFFFFF` × 0.06 | `#111113` × 0.065 |
+| surfaceContainer | `#FFFFFF` × 0.085 | `#111113` × 0.085 |
+| surfaceContainerHigh | `#FFFFFF` × 0.11 | `#111113` × 0.125 |
+| surfaceContainerHighest | `#FFFFFF` × 0.13 | `#111113` × 0.17 |
 
 ### 1.1a. Giao diện theo hệ (`PokeTypeTheme.kt`, T53)
 
-Bảng trên là giao diện **mặc định**, dùng khi `themeId` là `null` hoặc lạ (đúng hai `ColorScheme` cũ, không đổi một màu). Sáu giao diện `fire`, `water`, `grass`, `electric`, `psychic`, `dragon` lấy màu nhấn của app iOS; `onPrimary` là `#FFFFFF` (sáng) / `#101216` (tối):
+Bảng trên là giao diện **mặc định**, dùng khi `themeId` là `null` hoặc lạ. Sáu giao diện `fire`, `water`, `grass`, `electric`, `psychic`, `dragon` lấy màu nhấn của app iOS; `onPrimary` là `#FFFFFF` (sáng) / `#101216` (tối):
 
 | themeId | primary L / D | primaryContainer L / D | onPrimaryContainer L / D |
 |---|---|---|---|
-| fire | `#B3421A` / `#FF9B73` | `#FFE3D7` / `#5C2109` | `#3A1204` / `#FFE3D7` |
+| fire | `#B24700` / `#FFA552` | `#FFE4C7` / `#5A2C00` | `#331400` / `#FFE4C7` |
 | water | `#0B6B9E` / `#6CC7F5` | `#D3ECFA` / `#003A59` | `#001E30` / `#D3ECFA` |
 | grass | `#2E7031` / `#86D489` | `#D6F0D6` / `#17421A` | `#06210A` / `#D6F0D6` |
 | electric | `#7A5900` / `#F6C945` | `#FFEDB3` / `#473500` | `#251A00` / `#FFEDB3` |
@@ -63,9 +65,10 @@ Bảng trên là giao diện **mặc định**, dùng khi `themeId` là `null` h
 | dragon | `#4B46A8` / `#B0ABFF` | `#E6E4FF` / `#2C2870` | `#100C4A` / `#E6E4FF` |
 
 - Vai trò suy ra: `surfaceTint` = `primary`; `inversePrimary` = `primary` của chế độ kia (bản tối: sẫm thêm 10%).
-- Nền (`background`, `surface*`, `outline*`, chữ trên nền) pha màu nhấn vào trắng / đen trung tính, cùng mức ám màu như nền mặc định (tỉ lệ trong `PokeColorScheme.kt`), để không còn nền hồng san hô dưới màu nhấn xanh.
+- Nền (`background`, `surface*`, `outline*`, chữ trên nền) pha màu nhấn vào trắng / đen trung tính, cùng tỉ lệ cho mọi giao diện, mặc định cũng vậy (`PokeColorScheme.kt`), để không còn nền hồng san hô dưới màu nhấn xanh.
 - `secondary`, `tertiary`, `error` và container của chúng giữ nguyên ở mọi giao diện.
-- Test tương phản ≥ 4,5:1: mọi cặp `on*`, chữ trên mọi mức surface, `primary` làm chữ trên các mức tới `surfaceContainerHigh` (mặc định `primary` trên `Highest` chỉ 4,3:1 và app không viết chữ ở đó).
+- Test tương phản ≥ 4,5:1: mọi cặp `on*`, chữ trên mọi mức surface, `primary` làm chữ trên mọi mức kể cả `surfaceContainerHighest` (giá trên thẻ đặc).
+- Hai trang đa nền tảng nhận màu từ app (§ "Màu" của `docs/host-api.md` bên repo cross-platform): **đổi màu không cần phát hành lại thư viện cross**.
 
 ### 1.2. Typography (`Type.kt`)
 
@@ -94,7 +97,7 @@ fun pokeColorScheme(themeId: String?, darkTheme: Boolean): ColorScheme
 
 XML theme (đặt trong `:app`, xem screens.md §1): `Theme.PokePoke` (parent `Theme.AppCompat.DayNight.NoActionBar`, `android:windowBackground` = background) và `Theme.PokePoke.Starting` (parent `Theme.SplashScreen`).
 
-Icon launcher / splash (T32, resource của `:app`, build.md §4a): Pokéball nửa trên `#7A2410`, nửa dưới `#FFFFFF`, viền `#2A1410` (viền = 0,11 bán kính, nút = 0,30 bán kính, giống app iOS), nền launcher `#B8401F`; bóng luôn ở giữa; dev / qa / stg có thêm dải đáy `#1B2A41` chữ trắng đè lên phần dưới của bóng.
+Icon launcher / splash (T32, resource của `:app`, build.md §4a): Pokéball nửa trên `#7A1020`, nửa dưới `#FFFFFF`, viền `#2A1410` (viền = 0,11 bán kính, nút = 0,30 bán kính, giống app iOS), nền launcher `#BE1E37`; bóng luôn ở giữa; dev / qa / stg có thêm dải đáy `#1B2A41` chữ trắng đè lên phần dưới của bóng.
 
 ### 1.5. Icon (`PokeIcons.kt`)
 
