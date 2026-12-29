@@ -33,7 +33,6 @@ internal fun RewardsScreen(
         EmbeddedRewardsPage(
             hostApi = hostApi,
             startPath = state.startPath,
-            themeId = state.themeId,
             showBadge = showBadge,
             onClose = { onAction(RewardsUiAction.Close) },
             onOpenTopup = { onAction(RewardsUiAction.OpenTopup) },

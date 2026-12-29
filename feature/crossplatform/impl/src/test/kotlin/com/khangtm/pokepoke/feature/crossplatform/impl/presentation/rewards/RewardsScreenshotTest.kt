@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
@@ -17,7 +18,9 @@ import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.b
 import com.khangtm.pokepoke.core.testing.ScreenshotDevices
 import com.khangtm.pokepoke.ui.state.UiMessage
 import com.khangtm.pokepoke.ui.designsystem.theme.PokeTheme
+import com.khangtm.pokepoke.ui.designsystem.theme.pokeColorScheme
 import com.khangtm.pokepoke.ui.translation.R
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,6 +44,39 @@ class RewardsScreenshotTest {
     /** The shop with the message of the top up button over it. */
     @Test
     fun topup() = capture("rewards_topup_message", UiMessage(R.string.rewards_topup_unavailable))
+
+    /** The colours of the app reach the page: its background is the scheme's, and follows a change of theme. */
+    @Test
+    fun themed() = runComposeUiTest {
+        var themeId by mutableStateOf<String?>("fire")
+        setContent {
+            PokeTheme(darkTheme = false, themeId = themeId) {
+                RewardsScreen(
+                    RewardsUiState("rewards"),
+                    remember { RecordingHostApi() },
+                    onAction = {},
+                    snackbarHostState = remember { SnackbarHostState() },
+                    showBadge = true,
+                    darkTheme = false,
+                )
+            }
+        }
+        shoot("rewards_fire.png")
+        assertEquals(pokeColorScheme("fire", darkTheme = false).background.toArgb(), corner())
+
+        themeId = "water"
+        waitForIdle()
+
+        assertEquals(pokeColorScheme("water", darkTheme = false).background.toArgb(), corner())
+    }
+
+    /** A pixel of the page where nothing is drawn on its background. */
+    private fun ComposeUiTest.corner(): Int {
+        mainClock.advanceTimeBy(FRAME_MS * FRAMES)
+        waitForIdle()
+        val image = onRoot().captureToImage().asAndroidBitmap()
+        return image.getPixel(1, image.height / 2)
+    }
 
     @Test
     fun cart() = capture("rewards_cart", message = null, startPath = "rewards/cart")

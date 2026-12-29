@@ -8,7 +8,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.khangtm.pokepoke</groupId>
   <artifactId>rewards-android</artifactId>
-  <version>0.5.0</version>
+  <version>0.6.0</version>
   <packaging>aar</packaging>
   <dependencies>
     <dependency>

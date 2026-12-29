@@ -14,6 +14,7 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.currentPageColors
 import com.khangtm.pokepoke.feature.crossplatform.impl.presentation.components.pageLanguage
 import com.khangtm.pokepoke.collection_host.CollectionCallbacks
 import com.khangtm.pokepoke.collection_host.CollectionConfig
@@ -21,11 +22,10 @@ import com.khangtm.pokepoke.collection_host.CollectionHostApi
 
 /**
  * The page of the Flutter library over the whole screen (it leaves room for the system bars itself), told the language
- * and the theme of the app. While a card is open system back closes it; otherwise back is the app's (`NavDisplay`).
+ * and the colours of the app. While a card is open system back closes it; otherwise back is the app's (`NavDisplay`).
  */
 @Composable
 internal fun CollectionScreen(
-    state: CollectionUiState,
     hostApi: CollectionHostApi,
     pages: CollectionPageFactory,
     onAction: (CollectionUiAction) -> Unit,
@@ -33,7 +33,8 @@ internal fun CollectionScreen(
     modifier: Modifier = Modifier,
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
-    val config = CollectionConfig(pageLanguage(), darkTheme, state.themeId, showBadge = showBadge)
+    val colors = currentPageColors(darkTheme).toCollection()
+    val config = CollectionConfig(pageLanguage(), darkTheme, colors, showBadge = showBadge)
     val currentOnAction by rememberUpdatedState(onAction)
     val callbacks = remember {
         object : CollectionCallbacks {

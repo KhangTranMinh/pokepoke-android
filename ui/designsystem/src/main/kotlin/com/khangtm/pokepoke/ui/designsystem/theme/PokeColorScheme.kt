@@ -6,85 +6,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
-val PokeLightColorScheme: ColorScheme = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = LightOnPrimary,
-    primaryContainer = LightPrimaryContainer,
-    onPrimaryContainer = LightOnPrimaryContainer,
-    secondary = LightSecondary,
-    onSecondary = LightOnSecondary,
-    secondaryContainer = LightSecondaryContainer,
-    onSecondaryContainer = LightOnSecondaryContainer,
-    tertiary = LightTertiary,
-    onTertiary = LightOnTertiary,
-    tertiaryContainer = LightTertiaryContainer,
-    onTertiaryContainer = LightOnTertiaryContainer,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer,
-    background = LightBackground,
-    onBackground = LightOnBackground,
-    surface = LightBackground,
-    onSurface = LightOnBackground,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline,
-    outlineVariant = LightOutlineVariant,
-    surfaceContainerLowest = LightSurfaceContainerLowest,
-    surfaceContainerLow = LightSurfaceContainerLow,
-    surfaceContainer = LightSurfaceContainer,
-    surfaceContainerHigh = LightSurfaceContainerHigh,
-    surfaceContainerHighest = LightSurfaceContainerHighest,
-)
-
-val PokeDarkColorScheme: ColorScheme = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = DarkOnPrimary,
-    primaryContainer = DarkPrimaryContainer,
-    onPrimaryContainer = DarkOnPrimaryContainer,
-    secondary = DarkSecondary,
-    onSecondary = DarkOnSecondary,
-    secondaryContainer = DarkSecondaryContainer,
-    onSecondaryContainer = DarkOnSecondaryContainer,
-    tertiary = DarkTertiary,
-    onTertiary = DarkOnTertiary,
-    tertiaryContainer = DarkTertiaryContainer,
-    onTertiaryContainer = DarkOnTertiaryContainer,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer,
-    background = DarkBackground,
-    onBackground = DarkOnBackground,
-    surface = DarkBackground,
-    onSurface = DarkOnBackground,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    outline = DarkOutline,
-    outlineVariant = DarkOutlineVariant,
-    surfaceContainerLowest = DarkSurfaceContainerLowest,
-    surfaceContainerLow = DarkSurfaceContainerLow,
-    surfaceContainer = DarkSurfaceContainer,
-    surfaceContainerHigh = DarkSurfaceContainerHigh,
-    surfaceContainerHighest = DarkSurfaceContainerHighest,
-)
-
-/**
- * The scheme of [themeId]; null or unknown gives [PokeLightColorScheme] / [PokeDarkColorScheme] themselves. A type theme
- * changes the primary roles and tints the surfaces with its accent, as the default surfaces are tinted with the brand
- * colour; secondary, tertiary and error stay.
- */
-fun pokeColorScheme(themeId: String?, darkTheme: Boolean): ColorScheme {
-    val theme = PokeTypeTheme.of(themeId)
-    return when {
-        theme == null -> if (darkTheme) PokeDarkColorScheme else PokeLightColorScheme
-        // The dark scheme's inverse surface is light: the light accent, a shade deeper to stay readable on it.
-        darkTheme -> PokeDarkColorScheme.accented(theme.dark, lerp(theme.light.primary, Color.Black, 0.1f), DarkTint)
-        else -> PokeLightColorScheme.accented(theme.light, theme.dark.primary, LightTint)
-    }
-}
-
 /** A neutral colour and how much of the accent is mixed into it. */
 private class Tone(private val neutral: Color, private val amount: Float) {
     fun of(accent: Color): Color = lerp(neutral, accent, amount)
@@ -136,6 +57,43 @@ private val DarkTint = Color(0xFF111113).let { black ->
     )
 }
 
+/** The default look is an accent like a type theme's: its surfaces are tinted the same way. */
+private val DefaultLight = PokeTypeTheme.Accent(LightPrimary, LightOnPrimary, LightPrimaryContainer, LightOnPrimaryContainer)
+private val DefaultDark = PokeTypeTheme.Accent(DarkPrimary, DarkOnPrimary, DarkPrimaryContainer, DarkOnPrimaryContainer)
+
+/** The inverse surface of the dark scheme is light: the light accent, a shade deeper to stay readable on it. */
+private fun deeper(accent: Color): Color = lerp(accent, Color.Black, 0.1f)
+
+val PokeLightColorScheme: ColorScheme = lightColorScheme(
+    secondary = LightSecondary,
+    onSecondary = LightOnSecondary,
+    secondaryContainer = LightSecondaryContainer,
+    onSecondaryContainer = LightOnSecondaryContainer,
+    tertiary = LightTertiary,
+    onTertiary = LightOnTertiary,
+    tertiaryContainer = LightTertiaryContainer,
+    onTertiaryContainer = LightOnTertiaryContainer,
+    error = LightError,
+    onError = LightOnError,
+    errorContainer = LightErrorContainer,
+    onErrorContainer = LightOnErrorContainer,
+).accented(DefaultLight, DefaultDark.primary, LightTint)
+
+val PokeDarkColorScheme: ColorScheme = darkColorScheme(
+    secondary = DarkSecondary,
+    onSecondary = DarkOnSecondary,
+    secondaryContainer = DarkSecondaryContainer,
+    onSecondaryContainer = DarkOnSecondaryContainer,
+    tertiary = DarkTertiary,
+    onTertiary = DarkOnTertiary,
+    tertiaryContainer = DarkTertiaryContainer,
+    onTertiaryContainer = DarkOnTertiaryContainer,
+    error = DarkError,
+    onError = DarkOnError,
+    errorContainer = DarkErrorContainer,
+    onErrorContainer = DarkOnErrorContainer,
+).accented(DefaultDark, deeper(DefaultLight.primary), DarkTint)
+
 private fun ColorScheme.accented(accent: PokeTypeTheme.Accent, inverse: Color, tint: Tint): ColorScheme {
     val hue = accent.primary
     return copy(
@@ -159,4 +117,18 @@ private fun ColorScheme.accented(accent: PokeTypeTheme.Accent, inverse: Color, t
         surfaceContainerHigh = tint.high.of(hue),
         surfaceContainerHighest = tint.highest.of(hue),
     )
+}
+
+/**
+ * The scheme of [themeId]; null or unknown gives [PokeLightColorScheme] / [PokeDarkColorScheme] themselves. A type theme
+ * changes the primary roles and tints the surfaces with its accent, as the default does with the brand colour;
+ * secondary, tertiary and error stay.
+ */
+fun pokeColorScheme(themeId: String?, darkTheme: Boolean): ColorScheme {
+    val theme = PokeTypeTheme.of(themeId)
+    return when {
+        theme == null -> if (darkTheme) PokeDarkColorScheme else PokeLightColorScheme
+        darkTheme -> PokeDarkColorScheme.accented(theme.dark, deeper(theme.light.primary), DarkTint)
+        else -> PokeLightColorScheme.accented(theme.light, theme.dark.primary, LightTint)
+    }
 }

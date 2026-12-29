@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private const val BADGE = "CMP 0.5.0"
+private const val BADGE = "CMP 0.6.0"
 
 /** The reward shop screen: the library's page with the callbacks and the messages of the app. */
 @OptIn(ExperimentalTestApi::class)

@@ -3,7 +3,7 @@
   "component": {
     "group": "com.khangtm.pokepoke.collection",
     "module": "flutter_release",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "attributes": {
       "org.gradle.status": "release"
     }
@@ -55,19 +55,19 @@
           "group": "com.khangtm.pokepoke.collection_host",
           "module": "collection_host_release",
           "version": {
-            "requires": "0.3.0"
+            "requires": "0.4.0"
           }
         }
       ],
       "files": [
         {
-          "name": "flutter_release-0.3.0.aar",
-          "url": "flutter_release-0.3.0.aar",
-          "size": 3973219,
-          "sha512": "05611627e9e7c026f900e64e15c1f3175d1e97dd3dc91a750a54800c3a8d58a9bae45206075d960a14bff3b7e4a1685fb60d8a8706d33ece14ae469ea59affa3",
-          "sha256": "2e7ce619bb3536244a23a30dfa8414c059faccb2926e87bfa8a96009301a1607",
-          "sha1": "a6ebb59bfe137bd2f173a0df78cbd20e5176d0b4",
-          "md5": "3c7e73f0ff09ea1521b690d3baadf337"
+          "name": "flutter_release-0.4.0.aar",
+          "url": "flutter_release-0.4.0.aar",
+          "size": 3971929,
+          "sha512": "9c9b4c6ce9079b9975fe2ba1337633415d7c2d99063d524e29e8bd836236747bc7f771fdca50f699f5c58420172bdb8ab78cd40cc8125e5f0715dc19c737dd9c",
+          "sha256": "dbb6ca52a21230fa2a5f957f4f16fed4ba1ebadfa1d194efb30c6d9723f237d7",
+          "sha1": "aa7a5bd0c0c6035879d21374124afc9f48570cfa",
+          "md5": "eda8ec819a8f311dc5b1879a0ecb1386"
         }
       ]
     },
@@ -112,19 +112,19 @@
           "group": "com.khangtm.pokepoke.collection_host",
           "module": "collection_host_release",
           "version": {
-            "requires": "0.3.0"
+            "requires": "0.4.0"
           }
         }
       ],
       "files": [
         {
-          "name": "flutter_release-0.3.0.aar",
-          "url": "flutter_release-0.3.0.aar",
-          "size": 3973219,
-          "sha512": "05611627e9e7c026f900e64e15c1f3175d1e97dd3dc91a750a54800c3a8d58a9bae45206075d960a14bff3b7e4a1685fb60d8a8706d33ece14ae469ea59affa3",
-          "sha256": "2e7ce619bb3536244a23a30dfa8414c059faccb2926e87bfa8a96009301a1607",
-          "sha1": "a6ebb59bfe137bd2f173a0df78cbd20e5176d0b4",
-          "md5": "3c7e73f0ff09ea1521b690d3baadf337"
+          "name": "flutter_release-0.4.0.aar",
+          "url": "flutter_release-0.4.0.aar",
+          "size": 3971929,
+          "sha512": "9c9b4c6ce9079b9975fe2ba1337633415d7c2d99063d524e29e8bd836236747bc7f771fdca50f699f5c58420172bdb8ab78cd40cc8125e5f0715dc19c737dd9c",
+          "sha256": "dbb6ca52a21230fa2a5f957f4f16fed4ba1ebadfa1d194efb30c6d9723f237d7",
+          "sha1": "aa7a5bd0c0c6035879d21374124afc9f48570cfa",
+          "md5": "eda8ec819a8f311dc5b1879a0ecb1386"
         }
       ]
     },
@@ -138,8 +138,8 @@
       },
       "files": [
         {
-          "name": "flutter_release-0.3.0-sources.jar",
-          "url": "flutter_release-0.3.0-sources.jar",
+          "name": "flutter_release-0.4.0-sources.jar",
+          "url": "flutter_release-0.4.0-sources.jar",
           "size": 1117,
           "sha512": "a81a19067257526373fccf1d6619bec8ed3fb634dca31471df4924f21b6ae96a8835c047670e1a5c62514728bf0beb242977a21653698e329d4a75a04644e408",
           "sha256": "6ee416fe1dad3a4ae1f7b82ccf3701392a5bba9c625b5cc82aeb43a56bbad773",
@@ -158,13 +158,13 @@
       },
       "files": [
         {
-          "name": "flutter_release-0.3.0-javadoc.jar",
-          "url": "flutter_release-0.3.0-javadoc.jar",
+          "name": "flutter_release-0.4.0-javadoc.jar",
+          "url": "flutter_release-0.4.0-javadoc.jar",
           "size": 404742,
-          "sha512": "cbffa8c309c0ad5a77c01cc4583f7b499b57f918e4f07007e1c88199d0f77a980a5c5a1d4ec37afd8f51881702fba64fa5c2d2b0f6096f02a88256bc636925b5",
-          "sha256": "ce62ce191028d72f0ed237f4b01ad2773cf9ac650135dfd1d0e14b34f117be04",
-          "sha1": "9c75c2e4106b6a73bee76247bca5f4166ac25b01",
-          "md5": "de04c9a1ba2108e459577553c71acf89"
+          "sha512": "0363b197c88610d527aa81bf96ecd680b095e4b04d2502fd5b3be415f11b0be0489a50417c791e8b80ec5b36320e5371a6c0578f68f5547019c2d78b8c927328",
+          "sha256": "b8ac6449f052182712d34c5ba183bf97702f67355a3ec0842d61bd84cedd22d5",
+          "sha1": "0c752c1bb40dbf26d93947a95479f44d5db68356",
+          "md5": "1492ed317092b88110f4ca143b6cf2dd"
         }
       ]
     }
