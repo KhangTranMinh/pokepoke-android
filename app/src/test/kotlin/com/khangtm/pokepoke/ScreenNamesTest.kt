@@ -34,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Screen names of the whole app (backend `docs/api.md` §15.3). That no `NavKey` is left without a mapper is checked by
+ * Screen names of the whole app (backend docs). That no `NavKey` is left without a mapper is checked by
  * `:konsist`.
  */
 @HiltAndroidTest

@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 internal object PushConfigModule {
 
-    /** FCM topic of the flavor from `configs/env/config.toml` (backend docs/api.md §10.1). */
+    /** FCM topic of the flavor from `configs/env/config.toml` (backend docs). */
     @Provides
     fun providePushNotificationConfig(): PushNotificationConfig = PushNotificationConfig(topic = BuildConfig.PUSH_TOPIC)
 }

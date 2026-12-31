@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.payment.impl.domain.model
 
-/** `payment.status` of backend `docs/api.md` §19.2. A value this version does not know counts as [PENDING]. */
+/** `payment.status` of backend docs. A value this version does not know counts as [PENDING]. */
 internal enum class PaymentStatus {
     PENDING,
     PROCESSING,

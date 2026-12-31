@@ -1,6 +1,6 @@
 # Phase 3: quiz, credit, chatbot, kho quà, thanh toán, tin in-app
 
-> Hợp đồng API: `../pokepoke-backend/docs/api.md` §13–§22 (**nguồn chuẩn**, file này không chép lại JSON). Kế hoạch chung: `../pokepoke-backend/docs/plan.md` §13. File này là thiết kế phía Android, ngang hàng `contracts.md` cho các module mới; mẫu file, layer, test vẫn theo `screens.md` §0 và `layers.md`.
+> Hợp đồng API: docs backend (**nguồn chuẩn**, file này không chép lại JSON). File này là thiết kế phía Android, ngang hàng `contracts.md` cho các module mới; mẫu file, layer, test vẫn theo `screens.md` §0 và `layers.md`.
 >
 > Khi làm xong một module, chép chữ ký cuối cùng vào `contracts.md` (và route vào `deeplinks.md`), sửa mục tương ứng ở đây thành một dòng trỏ sang.
 
@@ -8,8 +8,8 @@
 
 Feature **luôn** gọi Retrofit thật. Từ T40 backend đi trước app (quiz, chatbot, kho quà đã chạy trên dev), nên:
 
-- **T41, T43, T44, T46 viết thẳng theo api.md**, test bằng `MockWebServer`, **không** thêm route mock vào debug tool. Task ghép T42, T45, T47 chỉ còn kiểm với API thật.
-- Ví dụ JSON của api.md chép vào `src/test/resources/backend_*.json` của **module có DTO** (đã làm cho §13–§15), không để trong debug tool; api.md đổi thì chép lại.
+- **T41, T43, T44, T46 viết thẳng theo docs backend**, test bằng `MockWebServer`, **không** thêm route mock vào debug tool. Task ghép T42, T45, T47 chỉ còn kiểm với API thật.
+- Ví dụ JSON của docs backend chép vào `src/test/resources/backend_*.json` của **module có DTO** (đã làm cho cờ, credit, sự kiện), không để trong debug tool; docs backend đổi thì chép lại.
 - **Mock của debug tool chỉ dùng cho API chưa có trên dev.** Khi đó task thêm route vào `MOCK_ROUTES` (`MockRoutes.kt`, `:debugtool`) cùng JSON trong `debugtool/src/main/assets/mock/`, và task ghép xóa cả route lẫn asset. Không để lại mock của đợt đã ghép.
 
 Khung mock (T36a; chữ ký: contracts.md §2.1, màn: screens.md §8) giữ nguyên, hiện **không có route nào** (mock đợt 0 xóa ở T40):
@@ -66,7 +66,7 @@ Route là `MockRoute(method, pathPattern, scenarios)`, mock không có trạng t
 
 ## 6. Cầu nối CMP / Flutter (T39, T46, T48)
 
-Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, hợp đồng với trang: `docs/host-api.md` của repo `pokepoke-crossplatform`, cách lấy thư viện: `libs-repo/README.md`.
+Phần CMP đã làm ở T39; chữ ký và hành vi: contracts.md §12g, hợp đồng với trang: docs cross-platform, cách lấy thư viện: `libs-repo/README.md`.
 
 Kho quà đã làm ở T46: contracts.md §12g, màn: screens.md §7g. `RewardsNavKey` không có tên màn, `screen_viewed` chỉ ghi từ callback của trang. Nút nạp do trang vẽ và `HostConfig` chưa có cách ẩn: T49 cho nó mở trang nạp (từ T60: `CreditNavKey`) khi cờ `topup` bật; muốn ẩn khi cờ tắt thì phải thêm field vào `HostConfig` (repo cross-platform).
 
@@ -125,7 +125,7 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 
 - `InAppMessagePendingInterceptor` (`:app`, `@AppInterceptors`): response có `X-InApp-Pending: 1` → `InAppMessagePendingSignal` → tải tin (gộp 1 lần / 10 giây).
 - Hiện bằng `ShellCover` (trên cả thanh điều hướng); popup là dialog, `banner` ở đầu màn. Tối đa 1 tin mỗi lần mở app. Key trên cùng là `NoInterruption` (Onboarding, Login, Quiz, Credit, Subscription, kho quà) hoặc có dialog / sheet → chờ (contracts.md §12m, screens.md §7m).
-- `shown` / `clicked` / `dismissed` gửi qua §21.2 **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
+- `shown` / `clicked` / `dismissed` gửi lên server **kể cả khi tắt theo dõi**; id đã hiện và hành động chưa gửi được lưu lại, gửi bù.
 - FCM token: `PUT` sau đăng nhập và khi `onNewToken`; `DELETE` trong `LogoutUseCase` **trước** khi gọi API logout, tối đa 2 giây, lỗi bỏ qua. `PUT` cũng khi app ra trước mà user / token khác lần gửi thành công cuối; đăng nhập lại luôn gửi lại. Auth không biết gì về push: extension point `BeforeLogoutAction` (contracts.md §10, §12a).
 - `CrmPushParser` cạnh `RandomPokemonPushParser`; channel `crm_promotion`, `crm_service`; chưa đăng nhập thì bỏ qua.
 - Bấm push: mở `link` (cùng danh sách `ServerLinks` với tin in-app; rỗng / lạ → chỉ mở app), ghi `push_opened {messageId}` một lần khi vẫn là user đó.
@@ -133,4 +133,4 @@ T43, T44 đã làm; chữ ký và hành vi: contracts.md §12j (`ShellOverlay`, 
 
 ## 12. Deeplink
 
-Đúng bảng api.md §22. Trang thanh toán không dùng deeplink.
+Đúng bảng deeplink trong docs backend. Trang thanh toán không dùng deeplink.

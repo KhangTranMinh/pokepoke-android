@@ -5,7 +5,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-/** Backend `docs/api.md` §19.1, §19.2. */
+/** Backend docs. */
 internal interface PaymentApi {
     @GET("v1/payments/products")
     suspend fun catalog(): PaymentCatalogDto

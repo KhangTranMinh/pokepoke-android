@@ -14,7 +14,7 @@ internal data class BackendErrorBody(val code: String? = null)
 
 /**
  * Reads `error.code` from the Pokepoke backend's error body `{"error":{"code":"rate_limited","message":...}}`
- * (backend `docs/api.md` §7). `error.message` is never read: the client shows its own translated text for the code.
+ * (backend docs). `error.message` is never read: the client shows its own translated text for the code.
  * A body that is not that shape (empty, not JSON, no code) gives null.
  */
 internal class BackendErrorCodeParser @Inject constructor() : HttpErrorCodeParser {

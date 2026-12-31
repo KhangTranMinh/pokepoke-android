@@ -1,6 +1,6 @@
 # Widget "Pokémon hôm nay"
 
-> Trạng thái: **kế hoạch** (2026-12-31), chưa code. Task: Android T80, iOS I53. §1–§2 dùng chung cho hai app.
+> Trạng thái: **kế hoạch** (2026-12-31), chưa code. Task: T80. §1–§2 phải giống app iOS; đổi thì báo để iOS đổi theo.
 
 ## 1. Hành vi chung
 
@@ -43,7 +43,3 @@ Cả hai app phải có test với đúng bảng này:
 - Cập nhật: một việc WorkManager chạy sau 0 giờ, cần mạng, tự đặt lịch cho ngày kế; cập nhật thêm khi mở app và khi đổi ngày / múi giờ. Hệ thống có thể chạy trễ vài phút, chấp nhận được. Widget cuối cùng bị gỡ thì hủy lịch.
 - Chuỗi `widget_*` ở `:ui:translation`. Màu lấy từ `ColorScheme` của `:ui:designsystem`, không viết mã màu trong module.
 - Test: công thức theo bảng trên; đủ 4 trạng thái; đúng URI khi bấm; lịch kế tiếp khi đổi múi giờ và qua ngày đổi giờ mùa hè; gỡ widget thì hết lịch. Thử tay trên emulator: hai cỡ, sáng / tối, TalkBack đọc tên Pokémon.
-
-## 4. iOS
-
-Thiết kế riêng ở `docs/widget.md` của repo iOS (WidgetKit).

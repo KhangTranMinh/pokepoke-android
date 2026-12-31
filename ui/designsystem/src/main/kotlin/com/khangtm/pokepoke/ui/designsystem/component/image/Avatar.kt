@@ -25,7 +25,7 @@ import com.khangtm.pokepoke.ui.designsystem.icon.PokeIcons
 
 /**
  * The user in a circle: the image of the chosen Pokémon, or [initial] when none is chosen. [frameId] is a ring drawn in
- * code (ids of backend `docs/api.md` §20); an id this version does not know draws no ring. Decorative: the name or the
+ * code (ids of backend docs); an id this version does not know draws no ring. Decorative: the name or the
  * row next to it says what it is.
  */
 @Composable

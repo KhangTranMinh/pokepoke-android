@@ -11,11 +11,11 @@ private const val DEFAULT_LANGUAGE = "en"
 private const val VIETNAMESE = "vi"
 
 /**
- * Adds the headers every backend request carries (backend `docs/api.md`, top): `Accept-Language` (the language the
+ * Adds the headers every backend request carries (backend docs, top): `Accept-Language` (the language the
  * app is shown in, so server text and e-mails match it), `X-Device-Name` (shown in the list of signed-in
- * devices), `X-Installation-Id` (`docs/api.md` §13; left out when [installationId] cannot give one), `X-Session-Id` (the usage
- * session, `docs/api.md` §15; left out when [sessionId] gives none, i.e. the user turned sharing off), and `X-App-Platform` / `X-App-Version` (the server refuses versions that are too old with `426
- * update_required`, `docs/api.md` §12). [languageProvider] is read on every request, so a language change takes effect at once.
+ * devices), `X-Installation-Id` (backend docs; left out when [installationId] cannot give one), `X-Session-Id` (the usage
+ * session, backend docs; left out when [sessionId] gives none, i.e. the user turned sharing off), and `X-App-Platform` / `X-App-Version` (the server refuses versions that are too old with `426
+ * update_required`, backend docs). [languageProvider] is read on every request, so a language change takes effect at once.
  * `Authorization` is not added here.
  */
 internal class ClientHeadersInterceptor(

@@ -78,7 +78,7 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     var paymentStatus: String = "pending"
 
-    /** The plan of the signed-in user (api.md §19.3): none until [paymentStatus] of a plan is `succeeded`. */
+    /** The plan of the signed-in user (backend docs): none until [paymentStatus] of a plan is `succeeded`. */
     @Volatile
     var planStatus: String? = null
 
@@ -86,7 +86,7 @@ class BackendServerRule : ExternalResource() {
     @Volatile
     private var paymentProductId: String = "credit_300"
 
-    /** The avatar and frame of the signed-in user (api.md §20); the server has no plan, so no frame is effective. */
+    /** The avatar and frame of the signed-in user (backend docs); the server has no plan, so no frame is effective. */
     @Volatile
     var avatarPokemonId: Int? = null
 
@@ -127,7 +127,7 @@ class BackendServerRule : ExternalResource() {
     /** Every body of `POST v1/chatbot`. */
     val chatbotBodies: MutableList<JsonObject> = CopyOnWriteArrayList()
 
-    /** Answers `POST v1/chatbot` with these bubble samples of `:feature:chatbot:impl` instead of the reply of api.md. */
+    /** Answers `POST v1/chatbot` with these bubble samples of `:feature:chatbot:impl` instead of the reply of backend docs. */
     @Volatile
     var chatbotBubbles: List<String> = emptyList()
 
@@ -269,7 +269,7 @@ class BackendServerRule : ExternalResource() {
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
     }
 
-    /** api.md §21.1, §21.2. */
+    /** backend docs. */
     private fun respondInAppMessage(request: RecordedRequest): MockResponse {
         if (request.method == "POST") {
             val id = request.url.pathSegments.dropLast(1).last()
@@ -280,7 +280,7 @@ class BackendServerRule : ExternalResource() {
             .body("""{"items":[${inAppMessages.joinToString(",")}]}""").build()
     }
 
-    /** The quiz of api.md §16, from the samples of `:feature:quiz:impl`; a correct answer changes the balance. */
+    /** The quiz of backend docs, from the samples of `:feature:quiz:impl`; a correct answer changes the balance. */
     private fun respondQuiz(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
@@ -292,7 +292,7 @@ class BackendServerRule : ExternalResource() {
             .body(File("../feature/quiz/impl/src/test/resources/$name").readText()).build()
     }
 
-    /** The chatbot of api.md §17, from the samples of `:feature:chatbot:impl`; an answer changes the balance. */
+    /** The chatbot of backend docs, from the samples of `:feature:chatbot:impl`; an answer changes the balance. */
     private fun respondChatbot(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
@@ -317,7 +317,7 @@ class BackendServerRule : ExternalResource() {
         return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json").body(body).build()
     }
 
-    /** The reward shop of api.md §18, from the samples of `:feature:crossplatform:impl`; a checkout spends credit. */
+    /** The reward shop of backend docs, from the samples of `:feature:crossplatform:impl`; a checkout spends credit. */
     private fun respondRewards(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
@@ -346,7 +346,7 @@ class BackendServerRule : ExternalResource() {
             .body(File("../feature/crossplatform/impl/src/test/resources/$name").readText()).build()
     }
 
-    /** The card collection of api.md §18.4; the Bearer is checked by the caller. */
+    /** The card collection of backend docs; the Bearer is checked by the caller. */
     private fun respondCollection(): MockResponse {
         collectionUnauthorizedOnce?.let { code ->
             collectionUnauthorizedOnce = null
@@ -358,8 +358,8 @@ class BackendServerRule : ExternalResource() {
 
     private fun chatbotSample(name: String): String = File("../feature/chatbot/impl/src/test/resources/$name").readText()
 
-    /** `v1/me` endpoints need the Bearer token, like the real backend (api.md §1): without one it is `401 unauthorized`. */
-    /** Products and payments, api.md §19.1, §19.2. */
+    /** `v1/me` endpoints need the Bearer token, like the real backend (backend docs): without one it is `401 unauthorized`. */
+    /** Products and payments, backend docs. */
     private fun respondPayments(request: RecordedRequest): MockResponse {
         if (request.headers["Authorization"]?.startsWith("Bearer ") != true) {
             return MockResponse.Builder().code(401).body("""{"error":{"code":"unauthorized","message":"x","requestId":"r"}}""").build()
@@ -463,13 +463,13 @@ class BackendServerRule : ExternalResource() {
     }
 
     companion object {
-        /** `PokemonItem`s of the backend (api.md §2; the same as in the samples of `:business:pokemon:impl`). */
+        /** `PokemonItem`s of the backend (backend docs; the same as in the samples of `:business:pokemon:impl`). */
         private val FAVOURITE_ITEMS = mapOf(
             1 to """{"id":1,"name":"bulbasaur","imageUrl":"https://dev.pokepoke-khang.duckdns.org/images/artwork/1.png","thumbnailUrl":"https://dev.pokepoke-khang.duckdns.org/images/thumb/1.png","types":["grass","poison"]}""",
             25 to """{"id":25,"name":"pikachu","imageUrl":"https://dev.pokepoke-khang.duckdns.org/images/artwork/25.png","thumbnailUrl":"https://dev.pokepoke-khang.duckdns.org/images/thumb/25.png","types":["electric"]}""",
         )
 
-        /** `Session` as in the backend `docs/api.md` §2. */
+        /** `Session` as in the backend docs. */
         /** One top-up, the only page. */
         private val TRANSACTIONS = """{"items":[{"id":"t1","kind":"topup","productId":"credit_300","amountVnd":25000,
             "status":"succeeded","failureCode":null,"cardLast4":"0806","credits":300,"periodStart":null,
@@ -479,7 +479,7 @@ class BackendServerRule : ExternalResource() {
             """{"accessToken":"$accessToken","accessTokenExpiresAt":"2026-12-22T08:15:00Z",""" +
                 """"refreshToken":"$refreshToken","refreshTokenExpiresAt":"2027-02-20T08:00:00Z"}"""
 
-        /** `LoginResult` as in the backend `docs/api.md` §2. */
+        /** `LoginResult` as in the backend docs. */
         private val LOGIN_RESULT = """
             {"status":"authenticated",
              "session":${session("e2e-access-1", "e2e-refresh-1")},

@@ -68,7 +68,7 @@ Bảng trên là giao diện **mặc định**, dùng khi `themeId` là `null` h
 - Nền (`background`, `surface*`, `outline*`, chữ trên nền) pha màu nhấn vào trắng / đen trung tính, cùng tỉ lệ cho mọi giao diện, mặc định cũng vậy (`PokeColorScheme.kt`), để không còn nền hồng san hô dưới màu nhấn xanh.
 - `secondary`, `tertiary`, `error` và container của chúng giữ nguyên ở mọi giao diện.
 - Test tương phản ≥ 4,5:1: mọi cặp `on*`, chữ trên mọi mức surface, `primary` làm chữ trên mọi mức kể cả `surfaceContainerHighest` (giá trên thẻ đặc).
-- Hai trang đa nền tảng nhận màu từ app (§ "Màu" của `docs/host-api.md` bên repo cross-platform): **đổi màu không cần phát hành lại thư viện cross**.
+- Hai trang đa nền tảng nhận màu từ app (docs cross-platform): **đổi màu không cần phát hành lại thư viện cross**.
 
 ### 1.2. Typography (`Type.kt`)
 

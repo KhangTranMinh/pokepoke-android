@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.payment.impl.domain.model
 
 import com.khangtm.pokepoke.feature.payment.api.PlanTier
 
-/** `canceled` and `past_due` still have the plan (backend `docs/api.md` §19.3). Null = it cannot be told. */
+/** `canceled` and `past_due` still have the plan (backend docs). Null = it cannot be told. */
 internal fun CurrentPlan.tier(): PlanTier? {
     val subscription = subscription ?: return PlanTier.NONE
     return when (subscription.status) {

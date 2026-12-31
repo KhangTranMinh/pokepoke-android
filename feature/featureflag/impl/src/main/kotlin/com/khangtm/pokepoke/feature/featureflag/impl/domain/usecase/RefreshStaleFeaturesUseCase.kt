@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Loads the flags unless the last successful load was for the current user and less than [FEATURE_MAX_AGE_MILLIS] ago
- * (backend `docs/api.md` §13.3, coming to the foreground).
+ * (backend docs, coming to the foreground).
  */
 internal fun interface RefreshStaleFeaturesUseCase {
     suspend operator fun invoke(): AppResult<Unit>

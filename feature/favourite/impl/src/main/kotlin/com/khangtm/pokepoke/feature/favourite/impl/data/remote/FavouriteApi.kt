@@ -5,7 +5,7 @@ import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.Path
 
-/** Pokepoke backend favourite endpoints (backend `docs/api.md` §6) used by [FavouriteRepositoryImpl]; they need the Bearer token. */
+/** Pokepoke backend favourite endpoints (backend docs) used by [FavouriteRepositoryImpl]; they need the Bearer token. */
 internal interface FavouriteApi {
     @GET("v1/me/favourites")
     suspend fun list(): FavouriteListDto

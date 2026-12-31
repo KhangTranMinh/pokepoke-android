@@ -21,7 +21,7 @@ internal data class UpdateRequiredBody(
 )
 
 /**
- * Notes every `426 update_required` answer (backend `docs/api.md` §12.2) so the app can block itself. The response
+ * Notes every `426 update_required` answer (backend docs) so the app can block itself. The response
  * goes on unchanged: the caller fails as for any HTTP error, nothing is retried and the session is kept.
  */
 internal class UpdateRequiredInterceptor @Inject constructor(

@@ -4,7 +4,7 @@ Repo Maven dạng file cho thư viện không có trên registry (`settings.grad
 
 ## `com.khangtm.pokepoke:rewards:0.6.0`
 
-Trang Compose Multiplatform của repo `pokepoke-crossplatform`, build từ commit `9c3f1ce` (C14: app đưa màu vào trang, `docs/host-api.md` của repo đó). Version khai báo ở `gradle/libs.versions.toml` (`rewards`).
+Trang Compose Multiplatform của repo `pokepoke-crossplatform`, build từ commit `9c3f1ce` (C14: app đưa màu vào trang). Version khai báo ở `gradle/libs.versions.toml` (`rewards`).
 
 Chỉ commit phần app Android cần: `.module` + `.pom` của `rewards` và `.aar` + `.module` + `.pom` của `rewards-android`. Không commit klib iOS, sources jar, jar metadata, checksum.
 

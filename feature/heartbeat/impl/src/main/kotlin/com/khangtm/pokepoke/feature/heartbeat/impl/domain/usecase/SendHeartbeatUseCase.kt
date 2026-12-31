@@ -12,7 +12,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
 /**
- * Reports this device to the backend when it is due (backend `docs/api.md` §11.2): the last successful heartbeat is at
+ * Reports this device to the backend when it is due (backend docs): the last successful heartbeat is at
  * least [HEARTBEAT_INTERVAL_MILLIS] old, or what it reported changed since (signed in / out, language, notification
  * permission), or there was none. Otherwise it does nothing and succeeds. Every trigger just calls this; a failure is
  * returned, never thrown, and nothing is recorded, so the next trigger tries again.

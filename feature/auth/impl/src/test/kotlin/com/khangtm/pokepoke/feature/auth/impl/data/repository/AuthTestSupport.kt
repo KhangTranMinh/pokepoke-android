@@ -14,7 +14,7 @@ internal fun json(code: Int, body: String): MockResponse =
 internal fun errorJson(code: Int, errorCode: String): MockResponse =
     json(code, """{"error":{"code":"$errorCode","message":"never shown","requestId":"r1"}}""")
 
-/** A real `LoginResult` of the backend (api.md §2). */
+/** A real `LoginResult` of the backend (backend docs). */
 internal fun sessionJson(accessToken: String = "access-1", refreshToken: String = "refresh-1"): String =
     """{"accessToken":"$accessToken","accessTokenExpiresAt":"2026-12-22T08:15:00Z",""" +
         """"refreshToken":"$refreshToken","refreshTokenExpiresAt":"2027-02-20T08:00:00Z"}"""

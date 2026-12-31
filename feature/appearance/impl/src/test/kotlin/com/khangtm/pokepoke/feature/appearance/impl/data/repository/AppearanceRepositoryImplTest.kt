@@ -22,7 +22,7 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-/** The wire of backend `docs/api.md` §20 on a `MockWebServer`. */
+/** The wire of backend docs on a `MockWebServer`. */
 class AppearanceRepositoryImplTest {
 
     private val server = MockWebServer()

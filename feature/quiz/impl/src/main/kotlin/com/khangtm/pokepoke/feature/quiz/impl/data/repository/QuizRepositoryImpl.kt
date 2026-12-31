@@ -51,7 +51,7 @@ internal class QuizRepositoryImpl @Inject constructor(
             if (response.isSuccessful && body != null) body.toOutcome() else refusal(response)
         }
 
-    /** The answers that end this quiz (§16.2); anything else is an error the same option can be sent after. */
+    /** The answers that end this quiz (backend docs); anything else is an error the same option can be sent after. */
     private fun refusal(response: Response<QuizAnswerDto>): AnswerOutcome {
         val error = errorOf(response)
         return when {

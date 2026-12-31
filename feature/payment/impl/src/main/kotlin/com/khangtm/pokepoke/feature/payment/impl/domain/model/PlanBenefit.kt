@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.payment.impl.domain.model
 
-/** One line of what the plans give (backend `docs/api.md` §19.1); [NONE] and [ALL] are special values. */
+/** One line of what the plans give (backend docs); [NONE] and [ALL] are special values. */
 internal data class PlanBenefit(
     val key: BenefitKey,
     val platforms: List<String>,

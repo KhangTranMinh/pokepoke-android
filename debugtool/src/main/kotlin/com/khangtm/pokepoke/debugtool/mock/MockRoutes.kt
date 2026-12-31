@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.debugtool.mock
 
-/** One answer a route can give: HTTP [status] and the body in `assets/mock/`[asset] (copied from the backend's api.md). */
+/** One answer a route can give: HTTP [status] and the body in `assets/mock/`[asset] (copied from the backend docs). */
 internal data class MockScenario(val id: String, val asset: String, val status: Int = 200)
 
 /**

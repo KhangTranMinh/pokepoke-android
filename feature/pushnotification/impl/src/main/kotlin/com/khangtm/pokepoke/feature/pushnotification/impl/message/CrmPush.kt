@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.pushnotification.impl.message
 
 /**
- * A CRM push for one user (backend `docs/api.md` §21.4). The text is already written for them. [imageUrl] null = no
+ * A CRM push for one user (backend docs). The text is already written for them. [imageUrl] null = no
  * picture, [link] null = the tap just opens the app.
  */
 internal data class CrmPush(

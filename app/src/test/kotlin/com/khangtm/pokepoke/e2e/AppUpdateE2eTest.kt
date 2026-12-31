@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The app-version gate (docs/tasks.md T35, backend api.md §12) with the real app and a fake server. */
+/** The app-version gate (docs/tasks.md T35, backend docs) with the real app and a fake server. */
 @HiltAndroidTest
 class AppUpdateE2eTest : E2eTest() {
 

@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>
-        <!-- Receives the data-only push of the random Pokémon (backend docs/api.md §10). Only FCM may bind to it. -->
+        <!-- Receives the data-only push of the random Pokémon (backend docs). Only FCM may bind to it. -->
         <service
             android:name=".message.RandomPokemonMessagingService"
             android:exported="false">

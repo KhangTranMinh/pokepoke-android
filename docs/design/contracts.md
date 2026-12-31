@@ -24,7 +24,7 @@ sealed interface DataError {
     sealed interface Network : DataError {
         data object NoConnection : Network                    // IOException (không phải timeout), NetworkMonitor offline
         data object Timeout : Network                         // SocketTimeoutException
-        data class Http(val code: Int, val errorCode: String? = null) : Network  // HTTP khác 2xx, khác 404; errorCode = `error.code` trong body lỗi của server (vd. "rate_limited"), null nếu không đọc được. Không giữ `error.message` của server (api.md §8: client dùng text đã dịch của mình) (T25a)
+        data class Http(val code: Int, val errorCode: String? = null) : Network  // HTTP khác 2xx, khác 404; errorCode = `error.code` trong body lỗi của server (vd. "rate_limited"), null nếu không đọc được. Không giữ `error.message` của server (docs backend: client dùng text đã dịch của mình) (T25a)
         data class Parse(val cause: Throwable) : Network      // SerializationException, lỗi map DTO → model
     }
     sealed interface Local : DataError {
@@ -179,7 +179,7 @@ fun interface HttpErrorCodeParser {
 
 Cài đặt: OkHttpClient (connect 10s, read 15s, các interceptor từ `@AppInterceptors Set<Interceptor>`, rồi `@NetworkObservers Set<Interceptor>`, rồi `@NetworkMocks Set<Interceptor>`, đều là application interceptor), `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`, Retrofit (`internal`, sau `ApiServiceFactory(baseUrl, client, json)`) với `asConverterFactory("application/json".toMediaType())`; `:app` (`di/core/NetworkModule`) khai báo `@Multibinds @AppInterceptors abstract fun interceptors(): Set<Interceptor>`, `@Multibinds @NetworkObservers abstract fun observers(): Set<Interceptor>`, `@Multibinds @NetworkMocks abstract fun mocks(): Set<Interceptor>`. Manifest khai báo `INTERNET`.
 
-Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (backend api.md §12.2, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `X-Installation-Id` (T36, backend api.md §13) = `InstallationIdProvider` (§12b), `runBlocking` trên thread OkHttp, chỉ request đầu đọc đĩa; đọc lỗi → không có header. `X-Session-Id` (T38, api.md §15) = `UsageSessionIdProvider` (§12f); user tắt chia sẻ dữ liệu → không có header. Mọi request, kể cả `POST v1/auth/google`. `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
+Header chung (T25a, T35): `:app` đóng góp `ClientHeadersInterceptor` (`@IntoSet @AppInterceptors`, `NetworkHeadersModule`) thêm `Accept-Language` (`en` / `vi`: ngôn ngữ app đang chọn qua `AppCompatDelegate`, theo hệ thống → ngôn ngữ máy, không phải `vi` thì `en`; đọc mỗi request) và `X-Device-Name` (`Build.MANUFACTURER` + `Build.MODEL`, chỉ ASCII in được, ≤ 64 ký tự, rỗng → `Android`), cùng `X-App-Platform: android` và `X-App-Version` = `BuildConfig.VERSION_NAME` (docs backend, mọi request kể cả refresh và heartbeat; `426` xử lý ở §12c). `X-Installation-Id` (T36, docs backend) = `InstallationIdProvider` (§12b), `runBlocking` trên thread OkHttp, chỉ request đầu đọc đĩa; đọc lỗi → không có header. `X-Session-Id` (T38, docs backend) = `UsageSessionIdProvider` (§12f); user tắt chia sẻ dữ liệu → không có header. Mọi request, kể cả `POST v1/auth/google`. `Authorization: Bearer` do `auth:impl` thêm (`BearerInterceptor`, §10, T25c).
 
 testFixtures: `createTestApiServiceFactory(baseUrl: String, interceptors: Set<Interceptor> = emptySet()): ApiServiceFactory` — `ApiServiceFactory` thật, cùng cấu hình Json / OkHttp / Retrofit với production, dùng trong test Repository của `:business:pokemon:impl` với `MockWebServer`: `testImplementation(testFixtures(projects.core.network))`.
 
@@ -497,7 +497,7 @@ Android library (`pokepoke.android.library` + `pokepoke.hilt` + `pokepoke.room` 
 
 
 ```kotlin
-// toàn bộ DTO là internal; hợp đồng: pokepoke-backend docs/api.md §2–§3. Json của :core:network: ignoreUnknownKeys.
+// toàn bộ DTO là internal; hợp đồng: docs backend. Json của :core:network: ignoreUnknownKeys.
 internal interface PokemonApi {
     @GET("v1/pokemon") suspend fun list(@Query("offset") offset: Int, @Query("limit") limit: Int): PokemonListDto
     @GET("v1/pokemon/{id}") suspend fun detail(@Path("id") id: Int): PokemonDetailDto
@@ -541,7 +541,7 @@ Room `PokemonDatabase` (`pokemon.db`, version 2 — T25b thêm `thumbnail_url`; 
 
 ## 8b. Favourite (`:feature:favourite:api` / `:impl`, từ T41c)
 
-Favourite là dữ liệu của `:feature:favourite`, dùng `PokemonSummary` của §8. Chặn khi chưa login, tải lại sau login và xóa khi logout cũng do feature này lo (§11). **Nguồn sự thật = server** (backend `docs/api.md` §6), Room `FavouriteDatabase` chỉ là cache của nó (T25d). Module khác chỉ thấy `:feature:favourite:api`.
+Favourite là dữ liệu của `:feature:favourite`, dùng `PokemonSummary` của §8. Chặn khi chưa login, tải lại sau login và xóa khi logout cũng do feature này lo (§11). **Nguồn sự thật = server** (docs backend), Room `FavouriteDatabase` chỉ là cache của nó (T25d). Module khác chỉ thấy `:feature:favourite:api`.
 
 ### 8b.1. `:api` và `impl/domain`
 
@@ -716,8 +716,8 @@ internal fun interface ClearExpiredSessionUseCase { suspend operator fun invoke(
 internal fun interface DiscardLegacySessionUseCase { suspend operator fun invoke(): AppResult<Unit> }
 ```
 
-- `AuthApi` (Retrofit, `internal`): `POST v1/auth/google {idToken}` → `LoginResult`, `POST v1/auth/refresh {refreshToken}` → `{session}` (`Call`, chạy đồng bộ), `POST v1/auth/logout {refreshToken}` → `204`, `GET v1/me` → `User`, `GET v1/me/sessions` → `{items}`, `DELETE v1/me/sessions/{id}` → `204` (T25e). DTO theo api.md §2 (`LoginResultDto(status, session?, user?)`, `SessionDto(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt)`).
-- `loginWithGoogle`: lỗi đi qua `toNetworkDataError(HttpErrorCodeParser)` (parser do `:app` bind, `auth:impl` chỉ inject interface của `:core:network`). `status != "authenticated"` (hoặc thiếu `session` / `user`) → `Network.Parse` → `AppError.Unknown` (api.md §8: Phase 2 có thể trả `mfa_required`). Thứ tự ghi: xóa khóa cũ `token` / `expires_at`, rồi `refresh_token`, `refresh_token_expires_at`, `access_token`, `access_token_expires_at`, `email`, `display_name`, `logged_in_at`, `user_id` (cuối cùng, để observer không thấy session nửa vời), rồi cập nhật cache token. Mọi lệnh ghi token (login, refresh, xóa phiên) giữ chung `SessionTokenCache.writeLock`.
+- `AuthApi` (Retrofit, `internal`): `POST v1/auth/google {idToken}` → `LoginResult`, `POST v1/auth/refresh {refreshToken}` → `{session}` (`Call`, chạy đồng bộ), `POST v1/auth/logout {refreshToken}` → `204`, `GET v1/me` → `User`, `GET v1/me/sessions` → `{items}`, `DELETE v1/me/sessions/{id}` → `204` (T25e). DTO theo docs backend (`LoginResultDto(status, session?, user?)`, `SessionDto(accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt)`).
+- `loginWithGoogle`: lỗi đi qua `toNetworkDataError(HttpErrorCodeParser)` (parser do `:app` bind, `auth:impl` chỉ inject interface của `:core:network`). `status != "authenticated"` (hoặc thiếu `session` / `user`) → `Network.Parse` → `AppError.Unknown` (docs backend: Phase 2 có thể trả `mfa_required`). Thứ tự ghi: xóa khóa cũ `token` / `expires_at`, rồi `refresh_token`, `refresh_token_expires_at`, `access_token`, `access_token_expires_at`, `email`, `display_name`, `logged_in_at`, `user_id` (cuối cùng, để observer không thấy session nửa vời), rồi cập nhật cache token. Mọi lệnh ghi token (login, refresh, xóa phiên) giữ chung `SessionTokenCache.writeLock`.
 - `LoginUseCaseImpl(repository, initializers: Set<@JvmSuppressWildcards SessionInitializer>)`: `Failure(Network.Http(401, "invalid_google_token"))` → `Success(InvalidGoogleToken)`; Failure khác → `Failure(e.toAppError())`; Success(session) → `launch` từng `SessionInitializer.onLoggedIn()` trên `@ApplicationScope` (session đã lưu nên request của chúng mang Bearer mới; kết quả bỏ qua; **không chờ**, initializer treo không làm treo login) rồi trả ngay `Success(LoggedIn(session))`. Initializer không chạy khi login lỗi.
 - `ObserveAuthStateUseCaseImpl`: `observeSession().toAppResult().map { r -> r.map { it?.let(AuthState::LoggedIn) ?: AuthState.LoggedOut } }`.
 - `ClearSessionLocallyUseCaseImpl(repository, cleaners: Set<@JvmSuppressWildcards SessionCleaner>)`: `clearSession()` trước, rồi từng cleaner; trả lỗi đầu tiên. `LogoutUseCaseImpl(repository, clearSessionLocally, beforeLogout: Set<BeforeLogoutAction>)`: các `BeforeLogoutAction` (≤ 2 giây), rồi `repository.logout()` (đọc refresh token trước khi xóa cục bộ; kết quả bỏ qua) rồi `clearSessionLocally()`.
@@ -841,7 +841,7 @@ fun interface RecordCrmPushOpenedUseCase { suspend operator fun invoke(messageId
 
 ## 12b. `:feature:heartbeat:api` (T29)
 
-Báo "thiết bị đang hoạt động" cho dashboard backend (backend `docs/api.md` §11, `POST v1/heartbeat`, không bắt buộc đăng nhập).
+Báo "thiết bị đang hoạt động" cho dashboard backend (docs backend, `POST v1/heartbeat`, không bắt buộc đăng nhập).
 
 ```kotlin
 package com.khangtm.pokepoke.feature.heartbeat.api
@@ -858,16 +858,16 @@ fun interface InstallationIdProvider { suspend fun get(): DataResult<String> }
 ```
 
 `:feature:heartbeat:impl` (không có UI; phụ thuộc `auth:api`, `core:network`, `core:storage:api`, `lifecycle-process`; chỉ `:app` phụ thuộc impl):
-- `HeartbeatApi` (`POST v1/heartbeat`, `204` không body) + `HeartbeatRequestDto` (đúng tên field api.md §11.1; `platform` luôn `android`) — internal.
+- `HeartbeatApi` (`POST v1/heartbeat`, `204` không body) + `HeartbeatRequestDto` (đúng tên field docs backend; `platform` luôn `android`) — internal.
 - `HeartbeatRepository` (internal; interface ở `domain/repository/`, `HeartbeatRecord` ở `domain/model/`, `HeartbeatRepositoryImpl` ở `data/repository/`; `DataResult`, `dataResultOf`): `getLastSent()`, `send(info)`, `saveLastSent(record)`. Store `KeyValueStoreFactory.create("heartbeat")`: `installation_id` (do `InstallationIdProviderImpl` giữ từ T36, cùng store và key như T29 nên ID cũ không đổi: UUID v4 `UUID.randomUUID()`, sinh lần đầu cần, một `Mutex`; không dùng ANDROID_ID), `last_sent_at` (Long, epoch ms), `last_sent_signature` (String). Lỗi mạng / 4xx / 5xx / lưu trữ đều thành `Failure`, không ném.
 - `SendHeartbeatUseCase` (internal, `AppResult<Unit>`): tính `signature = "<userId|null>|<locale>|<pushEnabled>"` từ `ObserveAuthStateUseCase` + `HeartbeatDeviceInfoProvider`; **không gửi** (trả `Success`) khi bản ghi gần nhất có cùng signature và cách `Clock` hiện tại `[0, 15 phút)`; ngược lại gửi, thành công mới ghi `last_sent_*`. Đổi signature (đăng nhập / đăng xuất / đổi tài khoản / đổi ngôn ngữ / đổi quyền notification) = gửi ngay, nên mọi trigger chỉ cần gọi use case. `Clock` là `fun interface` của `:core:common-kotlin` (dùng chung với auth; `CommonModule` của `:core:common-android` cung cấp bản `System.currentTimeMillis()`, test dùng lambda). Không đọc được bản ghi = coi như chưa gửi.
 - `HeartbeatStarterImpl`: gom trigger thành một luồng rồi `debounce(500 ms)` và gọi use case tuần tự trên `@ApplicationScope` + `@IoDispatcher` (UI không chờ; kết quả bỏ qua; không retry, lần trigger sau tự thử lại). Trigger: `ProcessLifecycleOwner` `ON_START` và `ON_RESUME` (resume bắt cả việc quay lại sau hộp thoại quyền / màn cài đặt notification), `ComponentCallbacks.onConfigurationChanged` của Application (đổi ngôn ngữ app trên Android 13+), và `userId` của `ObserveAuthStateUseCase` đổi (đăng nhập / đăng xuất).
-- Bearer gắn bởi `BearerInterceptor` có sẵn (đăng nhập thì server gắn user). `401` từ `v1/heartbeat` không xóa phiên: `BearerInterceptor` bỏ qua 401 của path này (test ở auth:impl); backend cũng không trả 401 ở đây (api.md §11.1).
+- Bearer gắn bởi `BearerInterceptor` có sẵn (đăng nhập thì server gắn user). `401` từ `v1/heartbeat` không xóa phiên: `BearerInterceptor` bỏ qua 401 của path này (test ở auth:impl); backend cũng không trả 401 ở đây (docs backend).
 - Hilt: `HeartbeatBindingsModule` (internal; repository, clock, use case) và `HeartbeatProvidesModule` (internal; `HeartbeatApi`, `HeartbeatStarter` với `ProcessLifecycleOwner.get().lifecycle`). `:app` cung cấp `HeartbeatDeviceInfoProvider` ở `HeartbeatInfoModule` (tách khỏi `AppModule` để test e2e vẫn có).
 
 ## 12c. `:feature:appupdate:impl` — phiên bản app tối thiểu (T35)
 
-Backend `docs/api.md` §12. Không có module `api`: không module nào khác dùng; chỉ `:app` phụ thuộc impl và gọi `AppUpdateRoute(content)` (public, `presentation/`) bọc ngoài `PokePokeApp` trong `MainActivity`.
+docs backend. Không có module `api`: không module nào khác dùng; chỉ `:app` phụ thuộc impl và gọi `AppUpdateRoute(content)` (public, `presentation/`) bọc ngoài `PokePokeApp` trong `MainActivity`.
 
 | Phần | Nội dung |
 |---|---|
@@ -880,7 +880,7 @@ Luật: `Required` = đã nhận `426`, hoặc phiên bản đang chạy (`AppIn
 
 ## 12d. `:feature:featureflag` — tính năng bật/tắt (T36)
 
-Backend `docs/api.md` §13.
+docs backend.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.featureflag.api
@@ -914,7 +914,7 @@ Màn sau cờ chỉ cần key implement `FeatureGated`; phần còn lại tự c
 
 ## 12e. `:feature:credit` — số dư và lịch sử credit (T37)
 
-Backend `docs/api.md` §14.
+docs backend.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.credit.api
@@ -948,7 +948,7 @@ fun interface UpdateCreditBalanceUseCase { suspend operator fun invoke(balance: 
 
 ## 12f. `:feature:analytics` — sự kiện sử dụng (T38)
 
-Backend `docs/api.md` §15.
+docs backend.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.analytics.api
@@ -982,7 +982,7 @@ Luật:
 
 ## 12g. `:feature:crossplatform` — trang Compose Multiplatform và Flutter (T39, T46, T48)
 
-Thư viện `com.khangtm.pokepoke:rewards` (`libs-repo/`), hợp đồng `HostApi` ở `docs/host-api.md` của repo `pokepoke-crossplatform`; đường dẫn: backend `docs/api.md` §18. Bộ sưu tập là thư viện Flutter `com.khangtm.pokepoke.collection:flutter_release` (cùng repo, mục "Trang Flutter" của `docs/host-api.md`).
+Thư viện `com.khangtm.pokepoke:rewards` (`libs-repo/`), hợp đồng `HostApi`: docs cross-platform; đường dẫn: docs backend. Bộ sưu tập là thư viện Flutter `com.khangtm.pokepoke.collection:flutter_release` (cùng repo).
 
 ```kotlin
 package com.khangtm.pokepoke.feature.crossplatform.api
@@ -1052,7 +1052,7 @@ data class ExploreCard(
 
 ## 12i. `:feature:quiz` — màn quiz (T41)
 
-Backend `docs/api.md` §16.
+docs backend.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.quiz.api
@@ -1070,7 +1070,7 @@ data object QuizNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // c�
 
 ## 12j. `:feature:chatbot` — chatbot (T43)
 
-Backend `docs/api.md` §17.
+docs backend.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.chatbot.api
@@ -1090,7 +1090,7 @@ data object ChatbotNavKey : NavKey, RequiresAuth, FeatureGated, FullScreen   // 
 
 ## 12k. `:feature:payment` — nạp credit, gói, lịch sử giao dịch (T49–T51)
 
-Hợp đồng server: backend `docs/api.md` §19.1–§19.4 (thanh toán mô phỏng). Hành vi theo bản iOS.
+Hợp đồng server: docs backend (thanh toán mô phỏng). Hành vi theo bản iOS.
 
 ```kotlin
 package com.khangtm.pokepoke.feature.payment.api
@@ -1108,7 +1108,7 @@ fun interface ObserveKnownPlanTierUseCase { operator fun invoke(): Flow<AppResul
 | `domain/usecase/` | `GetCreditPacksUseCase`; `StartPaymentUseCase(requestId, productId)`: tạo, **lưu trước khi mở trang**, trả URL; `CheckPaymentUseCase`: hỏi server về thanh toán đang chờ, kết quả cuối thì xóa bản chờ (không thành công thì không báo), thành công thì `RefreshCreditUseCase`, `404` thì quên; `ObservePaymentProgressUseCase` (theo user đang đăng nhập); `DismissPaymentResultUseCase(paymentId)` |
 | `domain/usecase/` (gói) | `GetPlansUseCase`, `ObserveSubscriptionUseCase`, `RefreshSubscriptionUseCase`, `Cancel` / `Resume` / `ChangePlan...UseCase` (`409` thì tải lại), `FollowPlanDeadlineUseCase` (hỏi lại 2 giây sau mốc hết kỳ / hết hạn chờ, ít nhất 10 giây một lần, không tự coi là hết). `CheckPaymentUseCase` / `StartPaymentUseCase` tải lại gói khi thanh toán gói xong hoặc bị `subscription_exists` |
 | Lịch sử (T51) | `TransactionApi` (`GET v1/payments/transactions?type&cursor&limit=20`, `type` = `topup` / `subscription`), `TransactionRepository` (không lưu gì), `GetTransactionsUseCase`; model `PaymentTransaction` (`creditChange` chỉ có khi `succeeded`), `kind` lạ → `OTHER`, `status` lạ → `UNKNOWN`; `presentation/transactions/` |
-| `domain/model/PlanOffer` | Bấm một gói làm gì (bảng api.md §19.2) |
+| `domain/model/PlanOffer` | Bấm một gói làm gì (bảng docs backend) |
 | `domain/PaymentSessionCleaner` | Đăng xuất / mất phiên: xóa bản chờ và RAM |
 | `presentation/payment/` | `PaymentFlow` (mua, mở trang, hỏi kết quả; mỗi ViewModel giữ một cái, bản chờ / kết quả chung qua repository), thẻ đang xử lý và dialog lỗi dùng chung |
 | `presentation/result/` | `PaymentResultShellCover` + `PaymentResultViewModel`: dialog thành công trên mọi màn; mở lại app / đăng nhập mà còn bản chờ thì hỏi một lần |
@@ -1148,7 +1148,7 @@ fun interface ObserveThemeIdUseCase { operator fun invoke(): Flow<AppResult<Stri
 | `:impl` | Nội dung |
 |---|---|
 | `domain/repository/` | `InAppMessageRepository` (tải tin; id đã hiện, hàng chờ theo user), `InAppMessageImageRepository` (tải ảnh vào cache Coil), `InAppMessagePendingRepository` |
-| `domain/usecase/` | `LoadInAppMessages` (gửi bù rồi tải, bỏ tin đã hiện / hết hạn), `PrepareInAppMessage` (ảnh ≤ 5 giây, lỗi → không ảnh), `RecordInAppMessageAction` (lưu rồi gửi), `SyncInAppMessageActions`, `ObserveInAppMessagePending`, `OpenInAppMessageLink` (`ServerLinks.uri` của `:feature:main:api` rồi `DeepLinkDispatcher`, chỉ đường dẫn api.md §22) |
+| `domain/usecase/` | `LoadInAppMessages` (gửi bù rồi tải, bỏ tin đã hiện / hết hạn), `PrepareInAppMessage` (ảnh ≤ 5 giây, lỗi → không ảnh), `RecordInAppMessageAction` (lưu rồi gửi), `SyncInAppMessageActions`, `ObserveInAppMessagePending`, `OpenInAppMessageLink` (`ServerLinks.uri` của `:feature:main:api` rồi `DeepLinkDispatcher`, chỉ đường dẫn docs backend) |
 | `data/` | `GET v1/me/inapp-messages`, `POST …/{id}/actions`; KeyValueStore `inappmessage`, key `history.<userId>` (≤ 100 id, ≤ 100 hành động), **giữ khi đăng xuất** (không `SessionCleaner`) |
 | `presentation/` | `InAppMessageShellCover` → `InAppMessageViewModel` (sống theo activity) |
 

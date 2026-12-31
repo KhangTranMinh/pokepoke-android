@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.ui.designsystem.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * The themes by Pokémon type (backend `docs/api.md` §20), the accent colours of the iOS table. [id] is the server's
+ * The themes by Pokémon type (backend docs), the accent colours of the iOS table. [id] is the server's
  * `themeId`; no theme, or an id not listed here, is the default look.
  */
 enum class PokeTypeTheme(val id: String, internal val light: Accent, internal val dark: Accent) {

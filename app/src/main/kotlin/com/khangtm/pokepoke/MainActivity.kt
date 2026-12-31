@@ -103,11 +103,11 @@ class MainActivity : AppCompatActivity() {
         intent.data?.let { deepLinkDispatcher.dispatch(it.toString()) }
     }
 
-    /** `push_opened` (backend `docs/api.md` §15.3). Only the topic this build listens to: any app can send the extra. */
+    /** `push_opened` (backend docs). Only the topic this build listens to: any app can send the extra. */
     private fun trackPushOpened(intent: Intent) {
         val messageId = intent.getStringExtra(EXTRA_CRM_MESSAGE_ID)
         if (messageId != null) {
-            // A CRM push (§21.4): counted by the feature, only for the user it was sent to.
+            // A CRM push (backend docs): counted by the feature, only for the user it was sent to.
             val userId = intent.getStringExtra(EXTRA_CRM_USER_ID) ?: return
             lifecycleScope.launch { recordCrmPushOpened(messageId, userId) }
             return

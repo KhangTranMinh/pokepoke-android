@@ -44,7 +44,7 @@ internal class SendHostRequestUseCaseImpl @Inject constructor(
         private const val ID = "[1-9][0-9]{0,17}"
 
         /**
-         * What each page calls (backend `docs/api.md` §18.1-18.3 the shop, §18.4 the collection), nothing more. The
+         * What each page calls (backend docs), nothing more. The
          * whole path must match, so a query, `..`, `%2F`, a leading `/` or an absolute URL never does.
          */
         private val ALLOWED: Map<HostPage, List<Pair<String, Regex>>> = mapOf(

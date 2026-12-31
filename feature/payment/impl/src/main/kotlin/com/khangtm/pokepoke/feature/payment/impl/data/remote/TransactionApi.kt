@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.payment.impl.data.remote
 import retrofit2.http.GET
 import retrofit2.http.Query
 
-/** Backend `docs/api.md` §19.4. */
+/** Backend docs. */
 internal interface TransactionApi {
     @GET("v1/payments/transactions")
     suspend fun transactions(

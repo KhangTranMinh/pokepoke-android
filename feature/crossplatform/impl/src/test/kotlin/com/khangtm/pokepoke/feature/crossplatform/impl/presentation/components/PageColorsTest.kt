@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** What is passed to the pages, for every theme, light and dark (host-api.md, "Màu"). */
+/** What is passed to the pages, for every theme, light and dark (cross-platform docs). */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 class PageColorsTest {

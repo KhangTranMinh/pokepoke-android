@@ -7,7 +7,7 @@ internal data class GoogleLoginRequestDto(val idToken: String)
 
 /**
  * Backend `LoginResult`. Phase 1 is always `authenticated`; any other [status] (e.g. `mfa_required` later) is an error
- * for this app version (api.md §8), so [session] and [user] are optional here.
+ * for this app version (backend docs), so [session] and [user] are optional here.
  */
 @Serializable
 internal data class LoginResultDto(

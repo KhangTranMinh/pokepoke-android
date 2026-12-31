@@ -22,7 +22,7 @@ internal fun AppError.messageRes(): Int = when (this) {
 
 private class ErrorStrings(@StringRes val titleRes: Int, @StringRes val messageRes: Int)
 
-/** Texts of the backend error codes (backend `docs/api.md` §7); null for a null or unknown code. */
+/** Texts of the backend error codes (backend docs); null for a null or unknown code. */
 private fun serverStrings(errorCode: String?): ErrorStrings? = when (errorCode) {
     "rate_limited" -> ErrorStrings(R.string.error_rate_limited_title, R.string.error_rate_limited_message)
     "upstream_unavailable" ->
@@ -53,7 +53,7 @@ private fun AppError.messageArgs(): List<Any> = when (this) {
 /** Server `errorCode`s are mapped to translated text. */
 fun AppError.titleText(): UiText = UiText.Res(titleRes())
 
-/** Server `errorCode`s are mapped to translated text; the server's own `message` is never shown (api.md §8). */
+/** Server `errorCode`s are mapped to translated text; the server's own `message` is never shown (backend docs). */
 fun AppError.messageText(): UiText = UiText.Res(messageRes(), messageArgs())
 
 fun AppError.toUiMessage(): UiMessage = UiMessage(messageText())

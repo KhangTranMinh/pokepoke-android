@@ -4,7 +4,7 @@ import com.khangtm.pokepoke.business.pokemon.api.EvolutionStage
 import com.khangtm.pokepoke.business.pokemon.api.PokemonStat
 
 /**
- * One piece of an answer (backend `docs/api.md` §17.3). Each carries all it needs to be drawn. [description] is the
+ * One piece of an answer (backend docs). Each carries all it needs to be drawn. [description] is the
  * text the server sends with every type but `text` (`fallbackText`): read out by TalkBack, empty when missing.
  */
 internal sealed interface ChatbotBubble {

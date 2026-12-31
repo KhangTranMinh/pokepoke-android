@@ -10,7 +10,7 @@ import com.khangtm.pokepoke.rewards.RewardsPageColors
 import com.khangtm.pokepoke.ui.designsystem.theme.creditGold
 
 /**
- * The colours of the app as the two pages take them (`docs/host-api.md` of the cross-platform repository, "Màu"): the
+ * The colours of the app as the two pages take them (cross-platform docs): the
  * one mapping from a [ColorScheme] to their twelve roles, each `0xRRGGBB`. The libraries have no palette of their own.
  */
 internal data class PageColors(

@@ -18,7 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 
-/** The wire of backend `docs/api.md` §19.1, §19.2 on a `MockWebServer`. */
+/** The wire of backend docs on a `MockWebServer`. */
 class PaymentRepositoryImplTest {
 
     private val server = MockWebServer()

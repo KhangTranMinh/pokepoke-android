@@ -15,7 +15,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
-/** The app side of the collection page (`docs/host-api.md` of the cross-platform repository). */
+/** The app side of the collection page (cross-platform docs). */
 @HiltViewModel
 internal class CollectionViewModel @Inject constructor(
     sendHostRequest: SendHostRequestUseCase,

@@ -76,7 +76,7 @@ fun MainShell(
 
 ### 1.2a. Notification Pokémon ngẫu nhiên (`:feature:pushnotification:impl`, T26)
 
-Không phải màn hình; không có screenshot. Dựng từ tin FCM chỉ có `data` (backend api.md §10.3).
+Không phải màn hình; không có screenshot. Dựng từ tin FCM chỉ có `data` (docs backend).
 
 | Thành phần | Giá trị |
 |---|---|
@@ -507,7 +507,7 @@ Screenshot: `quiz_{playing,wrong_retry,send_failed,correct,daily_limit,no_quiz,p
 - Câu trả lời mới nhất có `actions` (hết credit): nút theo action (`open_quiz` khi cờ `quiz` bật; `open_topup` khi cờ `topup` bật, mở trang Credit §7i) và **Hỏi lại** (cùng `messageId`).
 - Câu trả lời mới được cuộn tới từ câu hỏi; bàn phím mở thì phần đang ở dưới cùng vẫn ở dưới cùng.
 - Hội thoại nằm trong ViewModel: giữ qua xoay màn và qua màn mở chồng lên, đóng màn là mất. Mất phiên / đổi user → Login rồi vào lại chat (như quiz §7e).
-- **Bubble** (T44, api.md §17.3): `image` (ảnh 220 dp), `pokemon_card`, `pokemon_list` (cuộn ngang), `stats` (thẻ chỉ số như Details + tổng), `evolution_chain` (như Details, không đánh dấu con nào), `compare` (hai bên, không tô con nào hơn; cỡ chữ ≥ 1,5 thì hai thẻ xếp dọc). Chữ và nút chừa lề phải, bubble còn lại rộng hết. Ảnh có placeholder và trạng thái lỗi (`RemoteImage`).
+- **Bubble** (T44, docs backend): `image` (ảnh 220 dp), `pokemon_card`, `pokemon_list` (cuộn ngang), `stats` (thẻ chỉ số như Details + tổng), `evolution_chain` (như Details, không đánh dấu con nào), `compare` (hai bên, không tô con nào hơn; cỡ chữ ≥ 1,5 thì hai thẻ xếp dọc). Chữ và nút chừa lề phải, bubble còn lại rộng hết. Ảnh có placeholder và trạng thái lỗi (`RemoteImage`).
 - Bấm một Pokémon → `Push(DetailsNavKey)`, chỉ mở một lần; Back về đúng hội thoại và chỗ cuộn.
 - **Cảm giác gõ:** "Đang nhập…" ít nhất 1 giây, bubble hiện lần lượt (cách 250 ms), chữ chạy khoảng 100 chữ/giây theo grapheme. Bubble chiếm đủ chỗ ngay từ đầu nên danh sách không nhảy; TalkBack đọc cả câu một lần (bubble không phải chữ đọc bằng `fallbackText`; hàng so sánh đọc kèm hai tên). Nút theo action hiện khi xong. Hỏi câu mới hoặc mở màn khác thì hiện hết ngay; xoay màn không chạy lại. Hệ thống tắt animation (`ANIMATOR_DURATION_SCALE = 0`) thì không có hiệu ứng, không chờ.
 - Danh sách chỉ giữ đáy khi **bàn phím** lấy chỗ (thanh tab của màn mở chồng lên cũng làm chat thấp đi).
@@ -516,7 +516,7 @@ Screenshot: `chatbot_{conversation,sending,failed,out_of_credit,failed_large_tex
 
 ## 7g. Kho quà (`:feature:crossplatform`, T46)
 
-Giao diện của hai trang này (§7g, §7h) do thư viện vẽ: `docs/design.md` của repo `pokepoke-crossplatform` (từ `rewards` 0.4.0, `collection` 0.2.0), cùng bảng màu với app. Cờ `PAGE_BADGE_ENABLED` (build.md §4b; dev / qa / stg bật, prod tắt): trang tự vẽ nhãn công nghệ cho người test (`docs/host-api.md`, "Nhãn công nghệ"; T73), app không vẽ gì thêm.
+Giao diện của hai trang này (§7g, §7h) do thư viện vẽ: docs cross-platform (từ `rewards` 0.4.0, `collection` 0.2.0), cùng bảng màu với app. Cờ `PAGE_BADGE_ENABLED` (build.md §4b; dev / qa / stg bật, prod tắt): trang tự vẽ nhãn công nghệ cho người test (T73), app không vẽ gì thêm.
 
 `RewardsNavKey` (`FullScreen`, cờ `rewards`, cần đăng nhập). Vào từ thẻ Explore (`rewards_card_*`, minh họa hộp quà) hoặc deeplink `rewards`, `rewards/cart`. Cả màn là `RewardsPage` của thư viện: chữ, theme, danh sách, giỏ, đổi quà là của trang (repo `pokepoke-crossplatform`); app truyền ngôn ngữ app, sáng / tối theo hệ thống.
 
@@ -582,7 +582,7 @@ Từ trên xuống: thẻ đang xử lý (chỉ khi đang xử lý; dialog thàn
 
 Đang chờ đổi gói: vạch ngăn, "Kỳ sau chuyển sang …" + "Giữ gói hiện tại". `testMode`: thêm dòng giải thích.
 
-**Các gói:** một thẻ chứa bảng: cột đầu tên quyền lợi, rồi "Tháng" | "Năm" (giá dưới tên), mỗi quyền lợi một hàng, vạch ngăn giữa hàng; cột gói đang dùng tô nhạt; không có cột Miễn phí; quyền lợi `platforms` không có `android` không hiện. Cuối mỗi cột: Đăng ký / Nâng cấp / Đổi khi hết kỳ / Trả tiền, hoặc chữ "Đang dùng" / "Từ kỳ sau". Dòng "không hoàn phần còn lại của kỳ" dưới bảng khi có nút Nâng cấp. Bề rộng bảng < 300 dp × cỡ chữ (vd. máy 320 dp): xếp chồng mỗi gói một thẻ. TalkBack đọc ô: quyền lợi, gói, giá trị. Bấm gói làm gì: api.md §19.2.
+**Các gói:** một thẻ chứa bảng: cột đầu tên quyền lợi, rồi "Tháng" | "Năm" (giá dưới tên), mỗi quyền lợi một hàng, vạch ngăn giữa hàng; cột gói đang dùng tô nhạt; không có cột Miễn phí; quyền lợi `platforms` không có `android` không hiện. Cuối mỗi cột: Đăng ký / Nâng cấp / Đổi khi hết kỳ / Trả tiền, hoặc chữ "Đang dùng" / "Từ kỳ sau". Dòng "không hoàn phần còn lại của kỳ" dưới bảng khi có nút Nâng cấp. Bề rộng bảng < 300 dp × cỡ chữ (vd. máy 320 dp): xếp chồng mỗi gói một thẻ. TalkBack đọc ô: quyền lợi, gói, giá trị. Bấm gói làm gì: docs backend.
 
 - `409 subscription_exists`: dialog chữ riêng, một nút (không Thử lại), tải lại. `no_active_subscription`, `payment_required`: snackbar chữ riêng, tải lại. Thanh toán gói không thành công (`canceled` / `expired`) không báo gì.
 

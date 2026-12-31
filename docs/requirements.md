@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan
 
-Ứng dụng Android hiển thị thông tin Pokémon (thông tin, hình ảnh, kỹ năng, các cấp độ tiến hóa), dữ liệu lấy từ RESTful API: <https://fallendeity.github.io/pokeapi.co/>. Từ giai đoạn 7 (T25a–T25e) app gọi backend riêng `pokepoke-backend` (hợp đồng: `docs/api.md` của repo đó); backend tự lấy dữ liệu từ PokeAPI.
+Ứng dụng Android hiển thị thông tin Pokémon (thông tin, hình ảnh, kỹ năng, các cấp độ tiến hóa), dữ liệu lấy từ RESTful API: <https://fallendeity.github.io/pokeapi.co/>. Từ giai đoạn 7 (T25a–T25e) app gọi backend riêng `pokepoke-backend` (hợp đồng: docs backend); backend tự lấy dữ liệu từ PokeAPI.
 
 Ứng dụng gồm các thành phần:
 
@@ -63,7 +63,7 @@
 
 ### 2.8. Phase 3 (từ 2026-12-25)
 
-Thiết kế: [design/phase3.md](design/phase3.md); lý do: `docs/ideas-261225/` của repo backend. Mỗi tính năng nằm sau một cờ bật / tắt từ server.
+Thiết kế: [design/phase3.md](design/phase3.md); lý do: docs backend. Mỗi tính năng nằm sau một cờ bật / tắt từ server.
 
 - **Tab Explore** (giữa Home và Favourite): giới thiệu quiz, kho quà, bộ sưu tập; xem được khi chưa đăng nhập. Bấm vào mới yêu cầu đăng nhập, xong thì mở thẳng trang đó.
 - **Tab Me:** nạp credit và mua gói, mở trang riêng. Chưa đăng nhập thì không thấy.
@@ -105,11 +105,11 @@ Thiết kế: [design/phase3.md](design/phase3.md); lý do: `docs/ideas-261225/`
 
 ### 3.4a. Giám sát
 
-- App gửi **heartbeat** cho backend (giai đoạn 10, T29) để dashboard của backend đếm thiết bị đang hoạt động theo flavor / phiên bản. Hợp đồng và lịch gửi: backend api.md §11. Không gửi dữ liệu cá nhân (id cài đặt là UUID ngẫu nhiên).
+- App gửi **heartbeat** cho backend (giai đoạn 10, T29) để dashboard của backend đếm thiết bị đang hoạt động theo flavor / phiên bản. Hợp đồng và lịch gửi: docs backend. Không gửi dữ liệu cá nhân (id cài đặt là UUID ngẫu nhiên).
 
 ### 3.5. Navigation
 
-- **Push Pokémon ngẫu nhiên** (giai đoạn 8, T26): cứ mỗi khoảng thời gian (do backend quyết định, cấu hình theo flavor ở server; xem backend api.md §10) nhận một notification về một Pokémon ngẫu nhiên, đủ 4 flavor. Bấm vào → mở Details của Pokémon đó (chưa đăng nhập thì đăng nhập trước). Chỉ xin quyền hiển thị notification sau khi xong onboarding, hỏi một lần.
+- **Push Pokémon ngẫu nhiên** (giai đoạn 8, T26): cứ mỗi khoảng thời gian (do backend quyết định, cấu hình theo flavor ở server; xem docs backend) nhận một notification về một Pokémon ngẫu nhiên, đủ 4 flavor. Bấm vào → mở Details của Pokémon đó (chưa đăng nhập thì đăng nhập trước). Chỉ xin quyền hiển thị notification sau khi xong onboarding, hỏi một lần.
 - Chuẩn bị sẵn điều hướng từ **push notification**, **deep link / app link**:
   - Có thể mở bất kỳ tab nào hoặc màn hình Details.
   - Nếu chưa đăng nhập thì phải đăng nhập xong mới mở màn hình đích.

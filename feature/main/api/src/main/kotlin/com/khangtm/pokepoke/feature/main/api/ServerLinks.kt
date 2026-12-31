@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.main.api
 
 /**
- * A link the backend asks the app to open, in an in-app message or a push (backend `docs/api.md` §22): the part after
+ * A link the backend asks the app to open, in an in-app message or a push (backend docs): the part after
  * `<scheme>://`. Only the paths listed there; it then goes the way of any deeplink, with its login and flag rules.
  */
 object ServerLinks {

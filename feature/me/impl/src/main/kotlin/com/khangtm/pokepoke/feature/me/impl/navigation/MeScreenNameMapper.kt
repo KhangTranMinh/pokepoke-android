@@ -5,7 +5,7 @@ import com.khangtm.pokepoke.feature.analytics.api.ScreenView
 import com.khangtm.pokepoke.feature.me.api.MeNavKey
 import com.khangtm.pokepoke.feature.me.api.SessionsNavKey
 
-/** Screen names of `screen_viewed` (backend `docs/api.md` §15.3). */
+/** Screen names of `screen_viewed` (backend docs). */
 internal val MeScreenNameMapper = ScreenNameMapper { key ->
     when (key) {
         MeNavKey -> ScreenView("me")

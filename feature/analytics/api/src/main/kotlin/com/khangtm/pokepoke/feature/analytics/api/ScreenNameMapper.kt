@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.analytics.api
 
 import androidx.navigation3.runtime.NavKey
 
-/** [screen] is a name of backend `docs/api.md` §15.3; [pokemonId] only for `details`. */
+/** [screen] is a name of backend docs; [pokemonId] only for `details`. */
 data class ScreenView(val screen: String, val pokemonId: Int? = null)
 
 /**

@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The app side of the reward shop page (`docs/host-api.md` of the cross-platform repository). */
+/** The app side of the reward shop page (cross-platform docs). */
 @HiltViewModel(assistedFactory = RewardsViewModel.Factory::class)
 internal class RewardsViewModel @AssistedInject constructor(
     sendHostRequest: SendHostRequestUseCase,
@@ -111,7 +111,7 @@ internal class RewardsViewModel @AssistedInject constructor(
     private fun isOnTop(): Boolean = navigator.backStack.lastOrNull() == key
 
     private companion object {
-        /** The names the page may report (backend `docs/api.md` §15.3). Anything else is dropped. */
+        /** The names the page may report (backend docs). Anything else is dropped. */
         private val PAGE_SCREENS = setOf("rewards", "cart")
     }
 }

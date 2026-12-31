@@ -4,7 +4,7 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 /**
- * A rule of this backend (`docs/api.md` §21.1): a response may carry `X-InApp-Pending: 1`, "a message is waiting for
+ * A rule of this backend (backend docs): a response may carry `X-InApp-Pending: 1`, "a message is waiting for
  * you". The response passes through untouched; [onPending] only takes note.
  */
 internal class InAppMessagePendingInterceptor(private val onPending: () -> Unit) : Interceptor {

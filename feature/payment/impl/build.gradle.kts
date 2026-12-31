@@ -19,7 +19,7 @@ dependencies {
     implementation(projects.core.deeplink)
     implementation(projects.core.network)
     implementation(projects.core.storage.api)
-    // The payment page opens in a Custom Tab, never in a WebView (backend docs/api.md §19.2).
+    // The payment page opens in a Custom Tab, never in a WebView (backend docs).
     implementation(libs.androidx.browser)
     testImplementation(testFixtures(projects.core.commonKotlin))
     testImplementation(testFixtures(projects.core.network))
