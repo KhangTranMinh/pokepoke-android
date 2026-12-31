@@ -427,7 +427,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Test: toàn bộ test cũ còn đủ; luật Konsist 14 báo thư mục `network` trong `:business:*`.
 - [x] **T41e — Chia package cho `build-logic` (refactor, không đổi hành vi).** Đọc build.md §3. 19 file nằm phẳng → `plugin/{android,jvm,sdk}/`, `android/`, `catalog/`, `env/`, `structure/`, `verify/`; tách file gom nhiều kiểu (`AppEnvConfig`, `ModuleStructure`, `VerifyTasks`). Plugin id giữ nguyên.
   Test: toàn bộ test cũ còn đủ; `CatalogConsistencyTest` quét cả thư mục con; `PackageLayoutTest` mới.
-- [ ] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
+- [x] **T42 — Ghép quiz.** *(Cần B28, B29.)* Chỉ kiểm với API thật: quiz tạo trên web chơi được trong app; credit tăng đúng một lần.
+  Đóng 2026-12-31 theo yêu cầu của user. Đã kiểm: task backend đã xong; test backend xanh: server cộng credit đúng một lần kể cả khi gửi song song (`TestAnswer_ParallelRequestsPayOnce`). **Chưa có ghi nhận chạy kịch bản này trong app với API thật**: xem "Nghiệm thu tay".
 
 ## Giai đoạn 14 — Đợt 2: chatbot
 
@@ -437,14 +438,16 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T44 — Đủ 7 loại bubble + hiệu ứng gõ.** Đọc api.md §17.3. Mỗi loại một JSON mẫu trong test resources.
   Test: giải mã từng loại từ JSON của api.md; bấm thẻ mở Details rồi Back vẫn còn hội thoại; giảm chuyển động thì không có hiệu ứng; ảnh Roborazzi từng bubble ở máy hẹp và máy gập.
   Đã làm: mẫu JSON dựng theo api.md §17.3 / §3.2 và struct của backend, **chưa chạy với API thật** (T45), chưa thử trên emulator / máy thật (TalkBack, gõ chữ, cuộn).
-- [ ] **T45 — Ghép chatbot.** *(Cần B30, B31.)* Chỉ kiểm với API thật: một câu gõ ở `/admin/chat` và trong app trả cùng loại kết quả; gửi lại khi mất mạng chỉ trừ 1 credit.
+- [x] **T45 — Ghép chatbot.** *(Cần B30, B31.)* Chỉ kiểm với API thật: một câu gõ ở `/admin/chat` và trong app trả cùng loại kết quả; gửi lại khi mất mạng chỉ trừ 1 credit.
+  Đóng 2026-12-31 theo yêu cầu của user. Đã kiểm: task backend đã xong; test backend xanh: gửi lại chỉ trừ một lần (`TestHandler_ParallelSendsChargeOnce`). **Chưa có ghi nhận chạy kịch bản này trong app với API thật**: xem "Nghiệm thu tay".
 
 ## Giai đoạn 15 — Đợt 3: kho quà
 
 - [x] **T46 — Kho quà trong app.** *(Cần T39, C02, C03.)* Đọc phase3.md §1, §6; api.md §18. Thẻ trong tab Explore, deeplink `rewards`, `rewards/cart`, callback credit và nạp credit, ghi `screen_viewed`; test bằng `MockWebServer`.
   Test: mở đúng trang đầu; đổi quà xong số dư trong Me đổi; mất phiên khi đang ở trang; nút nạp ẩn khi cờ tắt.
   Đã làm, **trừ "nút nạp ẩn khi cờ tắt"**: nút do trang của thư viện 0.3.0 vẽ và `HostConfig` không có cách ẩn; bấm vào chỉ báo chưa nạp được (chưa có màn nạp, T49). Ẩn được cần sửa repo cross-platform.
-- [ ] **T47 — Ghép kho quà.** *(Cần B32, B33.)* Chỉ kiểm với API thật: hai máy cùng checkout món cuối, một máy thành công, máy kia báo hết và không mất credit.
+- [x] **T47 — Ghép kho quà.** *(Cần B32, B33.)* Chỉ kiểm với API thật: hai máy cùng checkout món cuối, một máy thành công, máy kia báo hết và không mất credit.
+  Đóng 2026-12-31 theo yêu cầu của user. Đã kiểm: task backend đã xong; test backend xanh: 100 người tranh một thẻ (`TestCheckout_100UsersOneCard`). **Chưa có ghi nhận chạy kịch bản này trong app với API thật**: xem "Nghiệm thu tay".
 - [x] **T48 — Bộ sưu tập Flutter (đợt 3b).** *(Cần F01, B33.)* Nhúng qua cùng `HostApi`, thẻ trong tab Explore, cờ `collection`. Ghi `decisions.md`: so CMP và Flutter về dung lượng, thời gian mở, công sức cầu nối.
   Đã làm và kiểm bằng unit test / e2e với trang giả (engine Flutter không chạy trong Robolectric); **chưa chạy trên thiết bị** và chưa thử với API thật.
 
@@ -460,7 +463,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị.**
 - [x] **T52 — Avatar + khung (mock).** Đọc phase3.md §10; api.md §20. Test: `effective` khác `selected`; id lạ; `plan_required`; mở app offline vẫn vẽ bản lưu. Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị** (kể cả ảnh avatar thật).
 - [x] **T53 — Giao diện theo hệ (mock).** Đọc phase3.md §10; designsystem.md. Test: tương phản mọi bộ màu; đổi ngay không khởi động lại; đăng xuất về mặc định; truyền `themeId` cho trang CMP. Thêm ảnh một màn đại diện cho mỗi bộ màu, không chụp lại mọi màn. Đã làm; "mock" là test bằng API giả / `MockWebServer`, app gọi API thật. **Chưa chạy trên thiết bị**.
-- [ ] **T54 — Ghép đợt 4.** *(Cần B34–B38.)* Nạp 100 credit bằng thẻ thành công; thẻ bị từ chối rồi thử thẻ khác; mua gói tháng ở chế độ test, thấy 6 lần gia hạn, không lần nào thu trùng; có gói thì được thử lại quiz và giảm giá quà.
+- [x] **T54 — Ghép đợt 4.** *(Cần B34–B38.)* Nạp 100 credit bằng thẻ thành công; thẻ bị từ chối rồi thử thẻ khác; mua gói tháng ở chế độ test, thấy 6 lần gia hạn, không lần nào thu trùng; có gói thì được thử lại quiz và giảm giá quà.
+  Đóng 2026-12-31 theo yêu cầu của user. Đã kiểm: task backend đã xong; test backend xanh: 6 lần gia hạn rồi tự hủy, không thu trùng (`TestTestAccount_SixRenewalsThenCancelsItself`, `TestRenewal_ParallelPassesAndARestartChargeOnce`). **Chưa có ghi nhận chạy kịch bản này trong app với API thật**: xem "Nghiệm thu tay".
 
 ## Giai đoạn 17 — Đợt 5: tin in-app và push
 
@@ -468,7 +472,8 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
   Test: không hiện ở màn cấm, hiện khi rời đi; 1 tin mỗi lần mở app; ảnh lỗi; hết hạn; tắt theo dõi vẫn gửi `shown`; gửi bù khi có mạng; nhiều header liên tiếp chỉ tải một lần.
 - [x] **T56 — Push theo user + tùy chọn nhận tin (mock).** Đọc phase3.md §11; api.md §21.3, §21.4. Đã làm; "mock" là test bằng API giả / `MockWebServer`, không gọi FCM thật. **Chưa chạy trên thiết bị** (token thật, push thật từ server, TalkBack).
   Test: đổi user cùng máy; đăng xuất gỡ token trước, lỗi vẫn đăng xuất được; `onNewToken`; push khi chưa đăng nhập bị bỏ; push Pokémon ngẫu nhiên không đổi.
-- [ ] **T57 — Ghép đợt 5.** *(Cần B39–B43.)* Bỏ quà vào giỏ rồi rời đi, tài khoản test nhận đúng một tin; đã đổi quà thì không nhận.
+- [x] **T57 — Ghép đợt 5.** *(Cần B39–B43.)* Bỏ quà vào giỏ rồi rời đi, tài khoản test nhận đúng một tin; đã đổi quà thì không nhận.
+  Đóng 2026-12-31 theo yêu cầu của user. Đã kiểm: task backend đã xong; test backend xanh: gửi đúng một tin, đạt đích thì không gửi (`TestBehaviour_SendsAfterTheWaitAndOnlyOnce`, `TestBehaviour_GoalReachedIsNotSentAndNotDelivered`). **Chưa có ghi nhận chạy kịch bản này trong app với API thật**: xem "Nghiệm thu tay".
 
 ## Giai đoạn 18: chỉnh giao diện
 
@@ -505,3 +510,26 @@ DoD chung thêm: lệnh "Giống CI" + `-p build-logic check` xanh; string en + 
 - [x] **T74 — Bỏ khối "Chưa thanh toán xong".** Server giữ tối đa một thanh toán mở cho mỗi người (backend B57) nên app không nhắc nữa: đóng trang khi chưa trả, hủy, hết hạn, không hỏi được thì không hiện gì; `processing` là một dòng ở màn của nó, nút mua hai màn tắt; bấm mua luôn gửi yêu cầu mới.
 - [x] **T75 — Thành công và lỗi thanh toán là dialog.** Dialog thành công trên mọi màn (`ShellCover`), đúng một lần mỗi thanh toán; lỗi bấm mua / không có trình duyệt là dialog trên màn đã bấm; trong trang chỉ còn thẻ đang xử lý.
 - [x] **T76 — Màu mới cho giao diện mặc định và Fire, app đưa màu vào hai trang cross.** Nền mặc định pha theo công thức của giao diện hệ; icon launcher, splash, màu push prod đổi theo; `rewards` 0.6.0, `collection` 0.4.0 nhận 12 màu.
+
+## Nghiệm thu tay (user, trước lần phát prod kế tiếp)
+
+Gộp từ T42, T45, T47, T54, T57. Không chặn các task bên dưới. Lỗi tìm thấy thì sửa bằng PR riêng.
+
+1. **Quiz:** tạo quiz trên web, chơi trong app; credit tăng đúng một lần.
+2. **Chatbot:** cùng một câu ở `/admin` và trong app ra cùng loại kết quả; mất mạng rồi gửi lại chỉ trừ 1 credit.
+3. **Kho quà:** hai máy cùng đổi món cuối; máy thua báo hết hàng và không mất credit.
+4. **Thanh toán:** nạp 100 credit bằng thẻ thành công; thẻ bị từ chối rồi thử thẻ khác; gói tháng ở chế độ test gia hạn 6 lần, không thu trùng; có gói thì được thử lại quiz và giảm giá quà.
+5. **Tin nhắn:** bỏ quà vào giỏ rồi rời đi thì nhận đúng một tin; đã đổi quà thì không nhận.
+
+## Giai đoạn 19: hợp đồng API, tốc độ, widget
+
+> Kế hoạch 2026-12-31, **chưa bắt đầu code: chờ user nói làm.** Thứ tự: T77 (chờ backend B58, B59) → T78 → T79 → T80. T78 và T80 không phụ thuộc T77, nên làm trước được nếu backend chưa xong.
+
+- [ ] **T77 — Mẫu JSON lấy từ hợp đồng chung.** *(Cần backend B58, B59.)* Đọc `../pokepoke-backend/docs/contract.md`. Thư mục `contract/` (mẫu + `VERSION`), script chép và `--check`; thay các `backend_*.json` và JSON hợp lệ viết trong test; bỏ quy ước chép tay ở phase3.md §1.
+  Test: mọi mẫu của endpoint app gọi được giải mã bằng DTO thật và so giá trị; body gửi đi bằng mẫu request; mẫu không dùng phải nằm trong danh sách bỏ qua; đổi tên một field trong mẫu thì test đỏ.
+- [ ] **T78 — Đo mở app + Baseline Profile.** Đọc design/performance.md. Việc đầu tiên: thử plugin với AGP 9.5.2 và flavor. Module `:benchmark`, đo mở nguội và cuộn Home, sinh và commit profile.
+  DoD: có bảng số có / không có profile kèm tên máy; `prodRelease` chứa profile; lệnh "Giống CI" không chạy benchmark.
+- [ ] **T79 — Đo mở trang quiz / CMP / Flutter.** *(Sau T78; user đăng nhập tay và bật cờ trên qa.)* Đọc design/performance.md §3–§4. Trace section từ lúc bấm thẻ tới khung hình đầu.
+  DoD: bảng so ba trang, lần đầu và các lần sau; kết luận trang nào chậm ở bước nào; thiếu đăng nhập / cờ thì test báo rõ.
+- [ ] **T80 — Widget "Pokémon hôm nay".** Đọc design/widget.md. Module `:feature:widget:impl`, Glance, hai cỡ, đổi lúc 0 giờ, bấm mở Details.
+  Test: design/widget.md §3, gồm bảng ngày → id dùng chung với iOS (I53).
