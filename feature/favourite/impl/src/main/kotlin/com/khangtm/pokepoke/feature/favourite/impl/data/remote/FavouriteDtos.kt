@@ -10,6 +10,6 @@ internal data class FavouriteListDto(val items: List<FavouriteItemDto>)
 @Serializable
 internal data class FavouriteItemDto(val pokemon: FavouritePokemonDto, val addedAt: String)
 
-/** The backend's Pokémon item (backend `docs/api.md` §2); `types` is not read. */
+/** The backend's Pokémon item (backend docs); `types` is not read. */
 @Serializable
 internal data class FavouritePokemonDto(val id: Int, val name: String, val imageUrl: String, val thumbnailUrl: String)

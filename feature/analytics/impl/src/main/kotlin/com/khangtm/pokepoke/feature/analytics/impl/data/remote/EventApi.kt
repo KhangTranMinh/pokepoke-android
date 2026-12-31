@@ -5,7 +5,7 @@ import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
 
-/** Backend `docs/api.md` §15.1. The body of the `200` (accepted / duplicates / rejected) is not needed. */
+/** Backend docs. The body of the `200` (accepted / duplicates / rejected) is not needed. */
 internal interface EventApi {
     /** [skipAuth] non-null: no Bearer, and a `401` leaves the session alone. Null: the header is left out. */
     @POST("v1/events")

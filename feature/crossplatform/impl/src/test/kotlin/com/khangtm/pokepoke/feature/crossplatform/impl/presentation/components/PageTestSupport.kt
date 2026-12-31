@@ -18,7 +18,7 @@ internal fun blockImages() {
     SingletonImageLoader.setUnsafe(ImageLoader.Builder(context).components { add(failing) }.build())
 }
 
-/** A sample of backend `docs/api.md` §18 from `src/test/resources`. */
+/** A sample of backend docs from `src/test/resources`. */
 internal fun sample(name: String): String =
     checkNotNull(RecordingHostApi::class.java.classLoader?.getResource(name)) { "No sample $name" }.readText()
 

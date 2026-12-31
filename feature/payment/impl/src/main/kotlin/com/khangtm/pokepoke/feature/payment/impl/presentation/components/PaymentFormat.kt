@@ -22,7 +22,7 @@ internal fun priceText(vnd: Long): String = NumberFormat.getCurrencyInstance(Loc
 internal fun countText(value: Int): String =
     NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(value)
 
-/** A test period lasts minutes, so its times show the seconds (backend `docs/api.md` §19.3). */
+/** A test period lasts minutes, so its times show the seconds (backend docs). */
 @Composable
 internal fun planDateText(instant: Instant, testMode: Boolean): String = DateTimeFormatter
     .ofLocalizedDateTime(FormatStyle.MEDIUM, if (testMode) FormatStyle.MEDIUM else FormatStyle.SHORT)

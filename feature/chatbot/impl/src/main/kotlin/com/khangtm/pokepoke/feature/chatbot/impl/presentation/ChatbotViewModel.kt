@@ -46,7 +46,7 @@ private const val LETTERS_PER_TICK = 2
 internal const val BUBBLE_PAUSE_MS = 250L
 
 /**
- * The conversation with the bot (backend `docs/api.md` §17). The server decides the answer, the price and the balance;
+ * The conversation with the bot (backend docs). The server decides the answer, the price and the balance;
  * nothing is stored, so closing the screen loses the conversation.
  */
 @HiltViewModel

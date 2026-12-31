@@ -368,7 +368,7 @@ Giá trị khác nhau giữa dev / qa / stg / prod (URL, cờ, secret) là **d�
 # configs/env/config.toml
 [common]                 # mọi flavor; flavor ghi đè key trùng tên (hiện để rỗng: BASE_URL khác nhau theo flavor)
 
-# PUSH_TOPIC = topic FCM của flavor (T26; backend api.md §10.1): `random-pokemon-<flavor>`, mỗi flavor một topic dù chung Firebase project.
+# PUSH_TOPIC = topic FCM của flavor (T26; docs backend): `random-pokemon-<flavor>`, mỗi flavor một topic dù chung Firebase project.
 # CRASHLYTICS_ENABLED = cờ gửi crash lên Crashlytics (T28): dev = false, qa / stg / prod = true; chỉ có tác dụng ở build release (debug luôn tắt).
 # PAGE_BADGE_ENABLED = nhãn cho người test biết trang dùng chung viết bằng gì (T73): dev / qa / stg = true, prod = false.
 # Deeplink theo môi trường (deeplinks.md §1). Tạm thời: dev / qa / stg gắn tên môi trường vào scheme và host
@@ -599,7 +599,7 @@ Hai Firebase project. Prod tách khỏi qa: tester, quyền và (sau này) Crash
 - **App Distribution không cần SHA.** Khai báo SHA để sau này dùng Google Sign-In, App Check hoặc Dynamic Links thì khỏi phải thêm lại.
 - **Đổi khóa release thì phải cập nhật SHA của `pokepoke-prod`** (Firebase `pokepoke2026-prod` → Project settings → app → *Add fingerprint*) và cập nhật bảng trên.
 - **`qaDebug` / `prodDebug` không phát hành.** Từ T24 bản debug dùng chung package với bản release cùng flavor (`com.khangtm.pokepoke.qa`, `com.khangtm.pokepoke`) nên dùng chung app Firebase, không cần app riêng. Riêng prod: khóa debug khác khóa release, nên cần thêm SHA-1 của khóa debug vào app `com.khangtm.pokepoke` khi muốn Google Sign-In chạy trên `prodDebug` (việc của user).
-- **SDK Firebase (từ T26, FCM):** plugin `com.google.gms.google-services` (build.md §1.2) đọc `google-services.json` theo flavor, ưu tiên `app/src/<flavor>/` rồi tới `app/`: `app/google-services.json` của `pokepoke2026` (chứa app `.dev`, `.qa`, `.stg`) và `app/src/prod/google-services.json` của `pokepoke2026-prod` (app `com.khangtm.pokepoke`). Hai file **được commit** (API key trong đó không phải bí mật, đã nằm sẵn trong APK; giới hạn key ở Google Cloud Console). Thêm app Firebase mới (flavor mới) = tải lại file của project đó. Topic FCM theo flavor: `PUSH_TOPIC` ở §4b; backend gửi tin tới topic (backend docs/api.md §10).
+- **SDK Firebase (từ T26, FCM):** plugin `com.google.gms.google-services` (build.md §1.2) đọc `google-services.json` theo flavor, ưu tiên `app/src/<flavor>/` rồi tới `app/`: `app/google-services.json` của `pokepoke2026` (chứa app `.dev`, `.qa`, `.stg`) và `app/src/prod/google-services.json` của `pokepoke2026-prod` (app `com.khangtm.pokepoke`). Hai file **được commit** (API key trong đó không phải bí mật, đã nằm sẵn trong APK; giới hạn key ở Google Cloud Console). Thêm app Firebase mới (flavor mới) = tải lại file của project đó. Topic FCM theo flavor: `PUSH_TOPIC` ở §4b; backend gửi tin tới topic (docs backend).
 - **Crashlytics (từ T28):** plugin `com.google.firebase.crashlytics` + `firebase-crashlytics` (BoM) ở `:app`. Thu thập tắt trong manifest (`firebase_crashlytics_collection_enabled` = false); `FirebaseCrashReporter` bật lên trong code chỉ khi `BuildConfig.CRASHLYTICS_ENABLED` (§4b: dev = false) **và** build không phải debug, còn lại là `NoOpCrashReporter` (chọn ở `CrashModule`). Upload mapping R8 tắt mặc định (build local / CI không cần mạng), chỉ lane `distribute_*` bật (§12.6). Interface `CrashReporter` ở `:core:common-kotlin` (contracts.md §1).
 
 ### 12.2. Workflow `distribute-qa.yml` / `distribute-prod.yml` (từ T15h)

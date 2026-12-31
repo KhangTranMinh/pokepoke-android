@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.credit.impl.data.remote
 import retrofit2.http.GET
 import retrofit2.http.Query
 
-/** Backend `docs/api.md` §14. */
+/** Backend docs. */
 internal interface CreditApi {
     @GET("v1/me/credit")
     suspend fun balance(): CreditDto

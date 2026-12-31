@@ -6,7 +6,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PUT
 
-/** Backend `docs/api.md` §20. */
+/** Backend docs. */
 internal interface AppearanceApi {
     @GET("v1/me/appearance")
     suspend fun appearance(): AppearanceDto

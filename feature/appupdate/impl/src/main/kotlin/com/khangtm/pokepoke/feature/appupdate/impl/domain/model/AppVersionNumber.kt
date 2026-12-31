@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.appupdate.impl.domain.model
 
-/** The numeric `MAJOR.MINOR.PATCH` of a version name; a suffix is not part of it (backend `docs/api.md` §12.2). */
+/** The numeric `MAJOR.MINOR.PATCH` of a version name; a suffix is not part of it (backend docs). */
 internal data class AppVersionNumber(val major: Long, val minor: Long, val patch: Long) : Comparable<AppVersionNumber> {
     override fun compareTo(other: AppVersionNumber): Int =
         compareValuesBy(this, other, AppVersionNumber::major, AppVersionNumber::minor, AppVersionNumber::patch)

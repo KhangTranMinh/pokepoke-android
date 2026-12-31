@@ -1,7 +1,7 @@
 package com.khangtm.pokepoke.feature.heartbeat.api
 
 /**
- * What the device reports in a heartbeat (backend `docs/api.md` §11.1), read on every send. [locale] is the language the
+ * What the device reports in a heartbeat (backend docs), read on every send. [locale] is the language the
  * app is shown in (`en` / `vi`), [pushEnabled] whether notifications are allowed right now.
  */
 data class HeartbeatDeviceInfo(

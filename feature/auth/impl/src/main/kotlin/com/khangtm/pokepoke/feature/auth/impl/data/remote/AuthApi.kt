@@ -9,7 +9,7 @@ import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-/** Pokepoke backend endpoints (backend `docs/api.md` §4.6, §4.9, §4.10, §5) of the session. */
+/** Pokepoke backend endpoints (backend docs) of the session. */
 internal interface AuthApi {
     /** No `Authorization` header: the user is signing in, and a 401 here must not end an old session by mistake. */
     @Headers("${BearerInterceptor.SKIP_AUTH_HEADER}: true")

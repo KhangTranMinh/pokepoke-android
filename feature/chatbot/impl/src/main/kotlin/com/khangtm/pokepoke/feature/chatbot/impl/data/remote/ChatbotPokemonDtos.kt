@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.chatbot.impl.data.remote
 
 import kotlinx.serialization.Serializable
 
-/** The Pokémon parts of the bubbles: `PokemonItem` and the shapes of the detail endpoint (api.md §3.1, §3.2). */
+/** The Pokémon parts of the bubbles: `PokemonItem` and the shapes of the detail endpoint (backend docs). */
 @Serializable
 internal data class ChatbotPokemonDto(
     val id: Int,

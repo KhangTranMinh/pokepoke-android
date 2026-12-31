@@ -4,7 +4,7 @@ import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Every row of the table "buying a plan while having one", backend `docs/api.md` §19.2. */
+/** Every row of the table "buying a plan while having one", backend docs. */
 class PlanOfferTest {
 
     private val plans = listOf(SubscriptionPlan(PlanId.MONTHLY, 1), SubscriptionPlan(PlanId.YEARLY, 2))

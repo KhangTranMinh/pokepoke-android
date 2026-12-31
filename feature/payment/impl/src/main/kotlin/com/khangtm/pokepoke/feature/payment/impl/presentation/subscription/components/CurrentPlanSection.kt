@@ -31,7 +31,7 @@ import com.khangtm.pokepoke.ui.translation.R
 private val ProgressSize = 20.dp
 
 /**
- * The plan of the user in as little room as its state needs (backend `docs/api.md` §19.3): the plan and the card with
+ * The plan of the user in as little room as its state needs (backend docs): the plan and the card with
  * what can be done, then when it renews or ends.
  */
 @Composable

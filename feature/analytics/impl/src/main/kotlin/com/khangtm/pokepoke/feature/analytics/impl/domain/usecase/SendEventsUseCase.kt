@@ -28,7 +28,7 @@ internal enum class SendTrigger {
     SCHEDULED,
 }
 
-/** Sends the whole queue, one request at a time (backend `docs/api.md` §15.5). Must be a singleton. */
+/** Sends the whole queue, one request at a time (backend docs). Must be a singleton. */
 internal fun interface SendEventsUseCase {
     suspend operator fun invoke(trigger: SendTrigger): AppResult<Unit>
 }

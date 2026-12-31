@@ -12,7 +12,7 @@ import com.khangtm.pokepoke.feature.pushnotification.impl.domain.repository.Push
 import javax.inject.Inject
 
 /**
- * Registers the FCM token for the signed-in user when needed (backend `docs/api.md` §21.4). [newToken] is the one FCM
+ * Registers the FCM token for the signed-in user when needed (backend docs). [newToken] is the one FCM
  * just gave, null to ask for the current one.
  */
 internal fun interface SyncPushTokenUseCase {

@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.pushnotification.impl.message
 
 import com.khangtm.pokepoke.core.deeplink.DeepLinkConfig
 
-/** A "random Pokémon" push (backend docs/api.md §10.3). [name] is the API name (`mr-mime`); [imageUrl] may be absent. */
+/** A "random Pokémon" push (backend docs). [name] is the API name (`mr-mime`); [imageUrl] may be absent. */
 internal data class RandomPokemonPush(val pokemonId: Int, val name: String, val imageUrl: String?)
 
 internal object RandomPokemonPushParser {

@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.chatbot.impl.data.remote
 
 import kotlinx.serialization.Serializable
 
-/** The bubble types of backend `docs/api.md` §17.3; `type` and `fallbackText` are read by the mapper. */
+/** The bubble types of backend docs; `type` and `fallbackText` are read by the mapper. */
 @Serializable
 internal data class TextBubbleDto(val text: String)
 

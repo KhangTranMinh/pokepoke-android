@@ -30,7 +30,7 @@ class ScreenNameRulesTest {
     fun `every NavKey has a screen name`() {
         val missing = navKeys.filter { key -> mapperSources.none { names(it, key) } }
         if (missing.isNotEmpty()) {
-            fail("No ScreenNameMapper names these keys (backend api.md §15.3): ${missing.joinToString()}")
+            fail("No ScreenNameMapper names these keys (backend docs): ${missing.joinToString()}")
         }
     }
 

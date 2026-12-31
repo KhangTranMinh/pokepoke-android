@@ -135,7 +135,7 @@
     <string name="details_type_fairy">Fairy</string>
     <string name="details_type_unknown">Unknown</string>
 
-    <!-- Backend error codes (api.md §7), shown by AppError.Server(code, errorCode). -->
+    <!-- Backend error codes (backend docs), shown by AppError.Server(code, errorCode). -->
     <string name="error_rate_limited_title">Too many requests</string>
     <string name="error_rate_limited_message">Please wait a moment and try again.</string>
     <string name="error_upstream_unavailable_title">Service unavailable</string>
@@ -165,17 +165,17 @@
     <string name="pushnotification_random_pokemon_title">Pokémon of the moment</string>
     <string name="pushnotification_random_pokemon_text">Meet %1$s! Tap to see its details.</string>
 
-    <!-- app_update_ (backend api.md §12) -->
+    <!-- app_update_ (backend docs) -->
     <string name="app_update_required_title">New version required</string>
     <string name="app_update_required_message">This version of the app is no longer supported. Please update to continue.</string>
     <string name="app_update_button">Update</string>
     <string name="app_update_available">A new version is available.</string>
     <string name="app_update_dismiss">Dismiss</string>
 
-    <!-- featureflag_ (backend api.md §13) -->
+    <!-- featureflag_ (backend docs) -->
     <string name="featureflag_paused">This feature is paused.</string>
 
-    <!-- credit_ (backend api.md §14) -->
+    <!-- credit_ (backend docs) -->
     <string name="credit_title">Credit</string>
     <string name="credit_history_title">Credit history</string>
     <string name="credit_your_balance">Your balance</string>
@@ -198,7 +198,7 @@
     <string name="explore_login_required">Login required</string>
     <string name="explore_empty">Nothing to explore yet.</string>
 
-    <!-- quiz_ (backend api.md §16) -->
+    <!-- quiz_ (backend docs) -->
     <string name="quiz_card_title">Who\'s that Pokémon?</string>
     <string name="quiz_card_description">Look at the silhouette, guess the name and earn credits.</string>
     <string name="quiz_title">Quiz</string>
@@ -223,7 +223,7 @@
     <string name="quiz_option_wrong">Wrong answer</string>
     <string name="quiz_option_sending">Sending</string>
 
-    <!-- chatbot_ (backend api.md §17) -->
+    <!-- chatbot_ (backend docs) -->
     <string name="chatbot_title">Chat</string>
     <string name="chatbot_open">Open the Pokémon assistant</string>
     <string name="chatbot_balance">Credits: %1$d</string>

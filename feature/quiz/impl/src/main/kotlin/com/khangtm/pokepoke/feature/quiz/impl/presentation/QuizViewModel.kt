@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Plays one batch quiz after the other (backend `docs/api.md` §16). The server decides everything that counts. */
+/** Plays one batch quiz after the other (backend docs). The server decides everything that counts. */
 @HiltViewModel
 internal class QuizViewModel @Inject constructor(
     private val getQuizBatch: GetQuizBatchUseCase,

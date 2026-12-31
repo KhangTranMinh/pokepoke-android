@@ -7,7 +7,7 @@
 # BASE_URL = backend Pokepoke theo môi trường (API có tiền tố `v1/`); qa và stg dùng chung backend qa.
 # GOOGLE_WEB_CLIENT_ID = Web client ID (không bí mật) của project Google Cloud của môi trường: dev / qa / stg = `pokepoke2026`, prod = `pokepoke2026-prod`.
 # Là `serverClientId` của đăng nhập Google; phải có trong `GOOGLE_CLIENT_IDS` của backend.
-# PUSH_TOPIC = topic FCM của flavor (backend api.md §10.1; topic là của cả Firebase project nên mỗi flavor một hậu tố).
+# PUSH_TOPIC = topic FCM của flavor (docs backend; topic là của cả Firebase project nên mỗi flavor một hậu tố).
 # CRASHLYTICS_ENABLED = cờ gửi crash lên Firebase Crashlytics (T28): chỉ có tác dụng ở build release (debug luôn tắt); dev = false.
 # PAGE_BADGE_ENABLED = trang kho quà / bộ sưu tập vẽ nhãn công nghệ cho người test (T73): prod tắt.
 # Deeplink theo môi trường (docs/design/deeplinks.md §1). Tạm thời dev / qa / stg gắn tên môi trường vào scheme và host

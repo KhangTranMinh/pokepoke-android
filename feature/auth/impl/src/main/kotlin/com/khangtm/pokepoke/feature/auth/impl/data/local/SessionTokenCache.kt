@@ -10,7 +10,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 
-/** The pair of tokens of a signed-in session (backend `docs/api.md` §2). */
+/** The pair of tokens of a signed-in session (backend docs). */
 internal data class SessionTokens(val accessToken: String, val refreshToken: String)
 
 /**

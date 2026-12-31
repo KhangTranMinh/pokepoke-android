@@ -5,7 +5,7 @@ import com.khangtm.pokepoke.feature.analytics.api.ScreenView
 import com.khangtm.pokepoke.feature.crossplatform.api.CollectionNavKey
 import com.khangtm.pokepoke.feature.crossplatform.api.RewardsNavKey
 
-/** Screen names of `screen_viewed` (backend `docs/api.md` §15.3). */
+/** Screen names of `screen_viewed` (backend docs). */
 internal val CrossPlatformScreenNameMapper = ScreenNameMapper { key ->
     when (key) {
         // The pages report `rewards` / `cart` / `collection` themselves: a name here would count the screen twice.

@@ -1,6 +1,6 @@
 package com.khangtm.pokepoke.feature.payment.impl.domain.model
 
-/** What pressing a plan does (backend `docs/api.md` §19.2, "buying a plan while having one"). */
+/** What pressing a plan does (backend docs, "buying a plan while having one"). */
 internal enum class PlanAction {
     /** No plan yet: pay. */
     SUBSCRIBE,

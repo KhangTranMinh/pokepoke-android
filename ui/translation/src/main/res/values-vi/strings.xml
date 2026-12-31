@@ -135,7 +135,7 @@
     <string name="details_type_fairy">Tiên</string>
     <string name="details_type_unknown">Không rõ</string>
 
-    <!-- Backend error codes (api.md §7), shown by AppError.Server(code, errorCode). -->
+    <!-- Backend error codes (backend docs), shown by AppError.Server(code, errorCode). -->
     <string name="error_rate_limited_title">Quá nhiều yêu cầu</string>
     <string name="error_rate_limited_message">Vui lòng đợi một lát rồi thử lại.</string>
     <string name="error_upstream_unavailable_title">Dịch vụ không khả dụng</string>
@@ -165,17 +165,17 @@
     <string name="pushnotification_random_pokemon_title">Pokémon của lúc này</string>
     <string name="pushnotification_random_pokemon_text">Gặp %1$s nào! Bấm để xem chi tiết.</string>
 
-    <!-- app_update_ (backend api.md §12) -->
+    <!-- app_update_ (backend docs) -->
     <string name="app_update_required_title">Vui lòng cập nhật</string>
     <string name="app_update_required_message">Phiên bản này không còn được hỗ trợ. Hãy cập nhật ứng dụng để tiếp tục.</string>
     <string name="app_update_button">Cập nhật</string>
     <string name="app_update_available">Đã có phiên bản mới.</string>
     <string name="app_update_dismiss">Bỏ qua</string>
 
-    <!-- featureflag_ (backend api.md §13) -->
+    <!-- featureflag_ (backend docs) -->
     <string name="featureflag_paused">Tính năng tạm dừng.</string>
 
-    <!-- credit_ (backend api.md §14) -->
+    <!-- credit_ (backend docs) -->
     <string name="credit_title">Credit</string>
     <string name="credit_history_title">Lịch sử credit</string>
     <string name="credit_your_balance">Số dư của bạn</string>
@@ -198,7 +198,7 @@
     <string name="explore_login_required">Cần đăng nhập</string>
     <string name="explore_empty">Chưa có gì để khám phá.</string>
 
-    <!-- quiz_ (backend api.md §16) -->
+    <!-- quiz_ (backend docs) -->
     <string name="quiz_card_title">Đố bạn Pokémon nào?</string>
     <string name="quiz_card_description">Nhìn bóng đen, đoán tên, nhận credit.</string>
     <string name="quiz_title">Quiz</string>
@@ -223,7 +223,7 @@
     <string name="quiz_option_wrong">Đáp án sai</string>
     <string name="quiz_option_sending">Đang gửi</string>
 
-    <!-- chatbot_ (backend api.md §17) -->
+    <!-- chatbot_ (backend docs) -->
     <string name="chatbot_title">Trò chuyện</string>
     <string name="chatbot_open">Mở trợ lý Pokémon</string>
     <string name="chatbot_balance">Credit: %1$d</string>

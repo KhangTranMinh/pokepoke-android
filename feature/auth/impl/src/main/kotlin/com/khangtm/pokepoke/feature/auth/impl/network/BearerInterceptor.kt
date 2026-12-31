@@ -17,7 +17,7 @@ import okhttp3.Response
 
 /**
  * Adds `Authorization: Bearer <access token>` while a session exists and handles a `401` to a request that carried it
- * (backend `docs/api.md` §8, T25c, T30). The token comes from [SessionTokenCache], not from the encrypted storage.
+ * (backend docs, T25c, T30). The token comes from [SessionTokenCache], not from the encrypted storage.
  *
  * - `token_expired`: [SessionRefresher] gets a new pair (one refresh at a time) and the request is sent again, once.
  *   If the refresh token is refused the session is over and the `401` is returned. If the refresh gets no deciding
@@ -27,7 +27,7 @@ import okhttp3.Response
  *   for it again.
  *
  * A request marked [SKIP_AUTH_HEADER] (login, refresh, logout) or sent while signed out is left alone, and so is a
- * `401` to `v1/heartbeat`: that endpoint must never sign the user out (backend `docs/api.md` §11.1).
+ * `401` to `v1/heartbeat`: that endpoint must never sign the user out (backend docs).
  *
  * [clearSession] is `Lazy`: it ends up at the repository, which needs the `OkHttpClient` this interceptor belongs to.
  */

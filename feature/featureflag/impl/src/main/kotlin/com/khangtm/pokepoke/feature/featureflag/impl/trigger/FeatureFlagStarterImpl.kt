@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Triggers of backend `docs/api.md` §13.3. The first auth state is the app start; each change of user loads again at
+ * Triggers of backend docs. The first auth state is the app start; each change of user loads again at
  * once; `ON_START` only loads a copy that is old. Loads run on [scope], nothing waits for them.
  */
 internal class FeatureFlagStarterImpl(

@@ -36,7 +36,7 @@ internal sealed interface RefreshOutcome {
 }
 
 /**
- * `POST v1/auth/refresh`, one at a time (backend `docs/api.md` §8, T30). Called by the interceptor on an OkHttp thread
+ * `POST v1/auth/refresh`, one at a time (backend docs, T30). Called by the interceptor on an OkHttp thread
  * and blocks it.
  *
  * The request is run with `Call.execute()` on that thread: a queued (`suspend`) call would wait for one of the 5 slots

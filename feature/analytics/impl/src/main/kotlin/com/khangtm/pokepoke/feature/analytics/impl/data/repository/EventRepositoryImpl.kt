@@ -17,7 +17,7 @@ import javax.inject.Inject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Limits of one request (backend `docs/api.md` §15.1). */
+/** Limits of one request (backend docs). */
 internal const val MAX_BATCH_EVENTS = 30
 internal const val MAX_BODY_BYTES = 16 * 1024
 

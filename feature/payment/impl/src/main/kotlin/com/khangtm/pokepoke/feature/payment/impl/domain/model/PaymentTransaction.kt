@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.payment.impl.domain.model
 
 import java.time.Instant
 
-/** One charge or refund (backend `docs/api.md` §19.4). */
+/** One charge or refund (backend docs). */
 internal data class PaymentTransaction(
     val id: String,
     val kind: TransactionKind,

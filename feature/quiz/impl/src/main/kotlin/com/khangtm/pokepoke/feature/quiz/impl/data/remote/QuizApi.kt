@@ -7,7 +7,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-/** Backend `docs/api.md` §16. */
+/** Backend docs. */
 internal interface QuizApi {
     @GET("v1/quizzes/random")
     suspend fun random(@Query("limit") limit: Int): QuizBatchDto

@@ -22,7 +22,7 @@ internal const val NEW_SESSION_AFTER_MILLIS = 30 * 60 * 1000L
 internal const val EVENT_APP_OPENED = "app_opened"
 
 /**
- * Usage sessions and `seq` (backend `docs/api.md` §15.2): everything that writes to the queue goes through one
+ * Usage sessions and `seq` (backend docs): everything that writes to the queue goes through one
  * [Mutex], in the order of the calls. A session opens with `app_opened`, at the latest just before its first event.
  */
 @Singleton

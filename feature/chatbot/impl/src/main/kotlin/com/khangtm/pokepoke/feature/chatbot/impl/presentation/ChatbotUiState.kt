@@ -3,7 +3,7 @@ package com.khangtm.pokepoke.feature.chatbot.impl.presentation
 import com.khangtm.pokepoke.core.common.AppError
 import com.khangtm.pokepoke.feature.chatbot.impl.domain.model.ChatbotAction
 
-/** The limit of the server, in code points after trimming (backend `docs/api.md` §17.2). */
+/** The limit of the server, in code points after trimming (backend docs). */
 internal const val MAX_MESSAGE_LENGTH = 200
 
 /** [balance] is null while unknown or while the `credit_balance` flag is off. */

@@ -9,7 +9,7 @@ internal data class InAppMessage(
     val body: String,
     val imageUrl: String?,
     val buttonText: String,
-    /** The part after `://` of a deeplink (backend `docs/api.md` §22); null = the button only closes. */
+    /** The part after `://` of a deeplink (backend docs); null = the button only closes. */
     val link: String?,
     val expiresAt: Instant,
 )

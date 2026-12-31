@@ -23,7 +23,7 @@ internal data class FeatureDisabledEnvelope(val error: FeatureDisabledBody? = nu
 internal data class FeatureDisabledBody(val code: String? = null, val feature: String? = null)
 
 /**
- * On `403 feature_disabled` (backend `docs/api.md` §13.3): the flag is saved as off before the caller gets the answer,
+ * On `403 feature_disabled` (backend docs): the flag is saved as off before the caller gets the answer,
  * then all flags are loaded again in the background. The response goes on unchanged.
  *
  * The use cases are [Lazy]: they need the API, which needs the OkHttp client that holds this interceptor.

@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.appearance.impl.data.remote
 
 import kotlinx.serialization.Serializable
 
-/** The error body of a refused change (backend `docs/api.md` §7). */
+/** The error body of a refused change (backend docs). */
 @Serializable
 internal data class AppearanceErrorDto(val error: AppearanceErrorBodyDto? = null)
 

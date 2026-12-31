@@ -2,7 +2,7 @@ package com.khangtm.pokepoke.feature.payment.impl.domain.model
 
 import java.time.Instant
 
-/** The plan of the user (backend `docs/api.md` §19.3). A null [planId] is a plan this version does not know. */
+/** The plan of the user (backend docs). A null [planId] is a plan this version does not know. */
 internal data class Subscription(
     val planId: PlanId?,
     val status: SubscriptionStatus,

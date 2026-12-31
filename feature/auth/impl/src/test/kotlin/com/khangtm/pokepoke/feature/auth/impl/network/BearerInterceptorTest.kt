@@ -154,7 +154,7 @@ class BearerInterceptorTest {
         assertEquals("tok-1", cache.current()?.tokens?.accessToken)
     }
 
-    /** Same shape as the heartbeat endpoint (backend api.md §11): the real API lives in `:feature:heartbeat:impl`. */
+    /** Same shape as the heartbeat endpoint (backend docs): the real API lives in `:feature:heartbeat:impl`. */
     private interface HeartbeatLikeApi {
         @retrofit2.http.POST("v1/heartbeat")
         suspend fun send()

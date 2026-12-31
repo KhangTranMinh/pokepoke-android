@@ -7,7 +7,7 @@ import com.khangtm.pokepoke.feature.inappmessage.impl.domain.currentUserId
 import com.khangtm.pokepoke.feature.inappmessage.impl.domain.repository.InAppMessageRepository
 import javax.inject.Inject
 
-/** Sends what the signed-in user has waiting; also with the `inapp_message` flag off (backend `docs/api.md` §21.2). */
+/** Sends what the signed-in user has waiting; also with the `inapp_message` flag off (backend docs). */
 internal fun interface SyncInAppMessageActionsUseCase {
     suspend operator fun invoke(): AppResult<Unit>
 }

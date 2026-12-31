@@ -7,7 +7,7 @@ import com.khangtm.pokepoke.feature.analytics.api.AnalyticsEvent
 import com.khangtm.pokepoke.feature.analytics.api.TrackEventUseCase
 
 /**
- * `screen_viewed` of an embedded page, under the names it reports (backend `docs/api.md` §15.3): anything not in
+ * `screen_viewed` of an embedded page, under the names it reports (backend docs): anything not in
  * [screens] is dropped. A page reports its screen again when its Activity is recreated, so it is recorded only when it
  * changes.
  */

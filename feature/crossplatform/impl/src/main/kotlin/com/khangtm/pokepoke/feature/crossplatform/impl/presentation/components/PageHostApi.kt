@@ -10,8 +10,8 @@ import com.khangtm.pokepoke.rewards.HostNetworkException
 import com.khangtm.pokepoke.rewards.HostResponse
 
 /**
- * `HostApi` of the library: turns the results of the use case back into what the page expects (`docs/host-api.md` of
- * the cross-platform repository). Cancellation passes through untouched.
+ * `HostApi` of the library: turns the results of the use case back into what the page expects (cross-platform docs).
+ * Cancellation passes through untouched.
  */
 internal class PageHostApi(private val sendHostRequest: SendHostRequestUseCase) : HostApi {
 

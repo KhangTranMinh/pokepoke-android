@@ -8,7 +8,7 @@ import javax.inject.Inject
 
 /**
  * Opens the link of a message as a deeplink of this app (same login and flag rules). Only the paths of backend
- * `docs/api.md` §22; anything else does nothing.
+ * backend docs; anything else does nothing.
  */
 internal fun interface OpenInAppMessageLinkUseCase {
     operator fun invoke(link: String): AppResult<Unit>

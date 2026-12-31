@@ -53,7 +53,7 @@ class AuthRepositoryAccountTest {
          "linkedProviders":["google"],"twoFactorEnabled":false,"createdAt":"2026-12-01T08:00:00Z"}
     """.trimIndent()
 
-    // The shape of api.md section 5.
+    // The shape in the backend docs.
     private val sessionsJson = """
         {"items":[
           {"id":"s1","deviceName":"Google Pixel 9","createdAt":"2026-12-01T08:00:00Z","lastUsedAt":"2026-12-09T10:30:00Z","current":true},
